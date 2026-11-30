@@ -12,11 +12,11 @@ const repo = path.resolve(here, '..');
 const splitSymbols = path.resolve(repo, '../../orbital-rust/crates/orbital-core/scripts/split-symbols.sh');
 
 export const PLATFORMS = [
-  { name: 'darwin-arm64', os: 'darwin', cpu: 'arm64', target: 'aarch64-apple-darwin', addonTarget: 'aarch64-apple-darwin', exe: '', node: 'liborbital_node.dylib', python: 'liborbital_kernel.dylib', pythonOut: 'orbital_kernel.abi3.so' },
-  { name: 'darwin-x64', os: 'darwin', cpu: 'x64', target: 'x86_64-apple-darwin', addonTarget: 'x86_64-apple-darwin', exe: '', node: 'liborbital_node.dylib', python: 'liborbital_kernel.dylib', pythonOut: 'orbital_kernel.abi3.so' },
-  { name: 'linux-x64', os: 'linux', cpu: 'x64', target: 'x86_64-unknown-linux-musl', addonTarget: 'x86_64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so', python: 'liborbital_kernel.so', pythonOut: 'orbital_kernel.abi3.so' },
-  { name: 'linux-arm64', os: 'linux', cpu: 'arm64', target: 'aarch64-unknown-linux-musl', addonTarget: 'aarch64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so', python: 'liborbital_kernel.so', pythonOut: 'orbital_kernel.abi3.so' },
-  { name: 'windows-x64', os: 'win32', cpu: 'x64', target: 'x86_64-pc-windows-msvc', addonTarget: 'x86_64-pc-windows-msvc', exe: '.exe', node: 'orbital_node.dll', python: 'orbital_kernel.dll', pythonOut: 'orbital_kernel.pyd' },
+  { name: 'darwin-arm64', os: 'darwin', cpu: 'arm64', target: 'aarch64-apple-darwin', addonTarget: 'aarch64-apple-darwin', exe: '', node: 'liborbital_node.dylib' },
+  { name: 'darwin-x64', os: 'darwin', cpu: 'x64', target: 'x86_64-apple-darwin', addonTarget: 'x86_64-apple-darwin', exe: '', node: 'liborbital_node.dylib' },
+  { name: 'linux-x64', os: 'linux', cpu: 'x64', target: 'x86_64-unknown-linux-musl', addonTarget: 'x86_64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so' },
+  { name: 'linux-arm64', os: 'linux', cpu: 'arm64', target: 'aarch64-unknown-linux-musl', addonTarget: 'aarch64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so' },
+  { name: 'windows-x64', os: 'win32', cpu: 'x64', target: 'x86_64-pc-windows-msvc', addonTarget: 'x86_64-pc-windows-msvc', exe: '.exe', node: 'orbital_node.dll' },
 ];
 
 export function parseArgs(argv) {
@@ -39,7 +39,14 @@ export function languageRange(versionLine) {
   return match[1];
 }
 
-export function platformManifest(platform, version, reads) {
+/** The IR version `orb --ir-version` answers, the one a shell must accept. */
+export function irVersion(text) {
+  const match = /^(\d+)$/.exec(text.trim());
+  if (!match) throw new Error(`'${text.trim()}' is no IR version`);
+  return Number(match[1]);
+}
+
+export function platformManifest(platform, version, reads, ir) {
   return {
     name: `@almadar/orb-${platform.name}`,
     version,
@@ -49,6 +56,7 @@ export function platformManifest(platform, version, reads) {
     os: [platform.os],
     cpu: [platform.cpu],
     orbReads: reads,
+    orbIr: ir,
   };
 }
 
@@ -80,6 +88,9 @@ function stage({ version, from, profile, out }) {
   const reads = languageRange(
     execFileSync(built(from, host.target, profile, 'orb'), ['--version'], { env: { ...process.env, ORB_HANDED_OFF: '1' } }).toString(),
   );
+  const ir = irVersion(
+    execFileSync(built(from, host.target, profile, 'orb'), ['--ir-version'], { env: { ...process.env, ORB_HANDED_OFF: '1' } }).toString(),
+  );
 
   for (const platform of PLATFORMS) {
     const dir = path.join(packages, `orb-${platform.name}`);
@@ -92,7 +103,6 @@ function stage({ version, from, profile, out }) {
 
     const addons = [
       [platform.node, 'kernel.node', 'kernel-node', 'orbital_node.pdb'],
-      [platform.python, platform.pythonOut, 'python-kernel', 'orbital_kernel.pdb'],
     ];
     for (const [file, outName, label, pdb] of addons) {
       const dest = path.join(dir, outName);
@@ -101,7 +111,7 @@ function stage({ version, from, profile, out }) {
       execFileSync('bash', [splitSymbols, dest, path.join(symbols, `orb-${platform.name}.symbols.${label}`)], { stdio: 'inherit' });
       fs.rmSync(path.join(dir, `${path.parse(outName).name}.pdb`), { force: true });
     }
-    fs.writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify(platformManifest(platform, version, reads), null, 2)}\n`);
+    fs.writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify(platformManifest(platform, version, reads, ir), null, 2)}\n`);
 
     if (platform.exe) {
       execFileSync('zip', ['-j', '-q', path.join(archives, `orb-${platform.name}.zip`), orb]);
