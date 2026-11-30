@@ -6,6 +6,7 @@
  *
  * Usage: node scripts/build-site.mjs --organism <name> --origin <https://site>
  *          [--static static] [--studio-release src/data/studio-release.json] [--out build] [--recapture-posters] [--web-client]
+ *          [--dev-packages <monorepo root>]
  * Demos shown as images (`presentation: "image"`) get their posters captured from their demo
  * behavior into the static dir when missing (or always, with --recapture-posters).
  * The compiler is the installed @almadar/orb (node_modules/.bin/orb), or ORB_BIN.
@@ -13,6 +14,9 @@
  * --web-client ships the compiler's own prebuilt client instead of vite-building the generated app against the
  * installed packages: under a development ORB_BIN that is the local build of the shell and the kernel, for a site
  * that needs language work no release carries yet.
+ *
+ * --dev-packages builds the generated app against a monorepo checkout's own builds of the kernel, the shells, core and
+ * std instead of the published packages: the in-browser path for a site deployed before a release carries its runtime.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -29,6 +33,7 @@ const { values } = parseArgs({
     out: { type: 'string', default: 'build' },
     'web-client': { type: 'boolean', default: false },
     'recapture-posters': { type: 'boolean', default: false },
+    'dev-packages': { type: 'string' },
   },
 });
 if (!values.organism || !values.origin) {
@@ -85,6 +90,23 @@ if (fs.existsSync(values.static)) fs.cpSync(values.static, served, { recursive: 
 // The installers the site serves are the CLI's own (cli/), never a second copy.
 for (const installer of ['install.sh', 'install.ps1']) {
   fs.copyFileSync(path.join(import.meta.dirname, '..', 'cli', installer), path.join(served, installer));
+}
+if (values['dev-packages']) {
+  const repo = path.resolve(values['dev-packages']);
+  const shell = path.join(repo, 'orbital-rust', 'crates', 'orbital-shell-typescript');
+  const manifestFile = path.join(app, 'package.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  manifest.pnpm = { ...manifest.pnpm, overrides: { ...manifest.pnpm?.overrides,
+    '@almadar/kernel': `link:${path.join(repo, 'orbital-rust', 'crates', 'orbital-wasm', 'js')}`,
+    '@almadar/core': `link:${path.join(shell, 'core')}`,
+    '@almadar/shell-web': `link:${path.join(shell, 'renderers', 'web')}`,
+    '@almadar/shell-browser': `link:${path.join(shell, 'hosts', 'browser')}`,
+    '@almadar/shell-runtime': `link:${path.join(shell, 'runtime', 'kernel')}`,
+    '@almadar/logger': `link:${path.join(shell, 'runtime', 'logger')}`,
+    '@almadar/syntax': `link:${path.join(shell, 'tooling', 'syntax')}`,
+    '@almadar/std': `link:${path.join(repo, 'packages', 'almadar-std')}`,
+  } };
+  fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
 }
 run('pnpm', ['install', '--no-frozen-lockfile'], app);
 run('pnpm', ['exec', 'playwright', 'install', 'chromium'], client);
