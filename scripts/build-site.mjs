@@ -5,7 +5,7 @@
  * every route the compiler listed, and copy the static files beside it.
  *
  * Usage: node scripts/build-site.mjs --organism <name> --origin <https://site>
- *          [--static static] [--studio-release src/data/studio-release.json] [--out build] [--recapture-posters] [--web-client]
+ *          [--static static] [--out build] [--recapture-posters] [--web-client]
  *          [--dev-packages <monorepo root>] [--docs-markdown]
  * Demos shown as images (`presentation: "image"`) get their posters captured from their demo
  * behavior into the static dir when missing (or always, with --recapture-posters).
@@ -22,14 +22,13 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { applyStudioRelease, posterSources } from './site-lib.mjs';
+import { posterSources } from './site-lib.mjs';
 
 const { values } = parseArgs({
   options: {
     organism: { type: 'string' },
     origin: { type: 'string' },
     static: { type: 'string', default: 'static' },
-    'studio-release': { type: 'string' },
     out: { type: 'string', default: 'build' },
     'web-client': { type: 'boolean', default: false },
     'recapture-posters': { type: 'boolean', default: false },
@@ -38,7 +37,7 @@ const { values } = parseArgs({
   },
 });
 if (!values.organism || !values.origin) {
-  console.error('usage: build-site.mjs --organism <name> --origin <https://site> [--static dir] [--studio-release file] [--out dir]');
+  console.error('usage: build-site.mjs --organism <name> --origin <https://site> [--static dir] [--out dir]');
   process.exit(2);
 }
 
@@ -66,10 +65,6 @@ const sourceFile = located.replace(/ \(@[^)]*\)$/, '');
 const lowered = JSON.parse(execFileSync(orb, ['lower', sourceFile], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 30 }).trim().split('\n')[0]);
 if (lowered.error !== undefined) throw new Error(`${values.organism}: ${lowered.error}`);
 const program = lowered.orb;
-if (values['studio-release']) {
-  const filled = applyStudioRelease(program, JSON.parse(fs.readFileSync(values['studio-release'], 'utf8')));
-  console.log(`[build-site] studio release → ${filled} Downloads orbital(s)`);
-}
 
 fs.rmSync(work, { recursive: true, force: true });
 fs.mkdirSync(work, { recursive: true });
