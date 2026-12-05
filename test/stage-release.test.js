@@ -24,7 +24,7 @@ test('every flag is required and comes as a pair', () => {
 
 test('a platform package declares its os, cpu and the range its orb reads', () => {
   const linux = PLATFORMS.find((p) => p.name === 'linux-arm64');
-  assert.deepEqual(platformManifest(linux, '19.2.0', '^1'), {
+  assert.deepEqual(platformManifest(linux, '19.2.0', '^1', 3), {
     name: '@almadar/orb-linux-arm64',
     version: '19.2.0',
     description: 'Orb CLI binary for linux-arm64',
@@ -33,6 +33,7 @@ test('a platform package declares its os, cpu and the range its orb reads', () =
     os: ['linux'],
     cpu: ['arm64'],
     orbReads: '^1',
+    orbIr: 3,
   });
 });
 

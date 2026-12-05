@@ -6,7 +6,7 @@
  *
  * Usage: node scripts/build-site.mjs --organism <name> --origin <https://site>
  *          [--static static] [--studio-release src/data/studio-release.json] [--out build] [--recapture-posters] [--web-client]
- *          [--dev-packages <monorepo root>]
+ *          [--dev-packages <monorepo root>] [--docs-markdown]
  * Demos shown as images (`presentation: "image"`) get their posters captured from their demo
  * behavior into the static dir when missing (or always, with --recapture-posters).
  * The compiler is the installed @almadar/orb (node_modules/.bin/orb), or ORB_BIN.
@@ -34,6 +34,7 @@ const { values } = parseArgs({
     'web-client': { type: 'boolean', default: false },
     'recapture-posters': { type: 'boolean', default: false },
     'dev-packages': { type: 'string' },
+    'docs-markdown': { type: 'boolean', default: false },
   },
 });
 if (!values.organism || !values.origin) {
@@ -48,6 +49,14 @@ const client = path.join(app, 'packages', 'client');
 const out = path.resolve(values.out);
 const orb = process.env.ORB_BIN ?? path.join(root, 'node_modules', '.bin', 'orb');
 const run = (cmd, args, cwd, env = process.env) => execFileSync(cmd, args, { cwd, env, stdio: 'inherit' });
+
+// --docs-markdown: the orb-docs-markdown behavior writes the site's English docs to docs/ as Markdown
+if (values['docs-markdown']) {
+  const exporter = execFileSync(orb, ['behaviors', 'which', 'almadar-behaviors/orb-docs-markdown'], { cwd: root, encoding: 'utf8' }).trim().replace(/ \(@[^)]*\)$/, '');
+  fs.rmSync(path.join(root, 'docs'), { recursive: true, force: true });
+  run(orb, ['run', exporter], root);
+  console.log('[build-site] docs → docs/');
+}
 
 // `orb` resolves the organism through the installed package's manifest (the
 // published package's materialized registry, or a workspace package's live

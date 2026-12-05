@@ -12,7 +12,7 @@
 Orb is a programming language in which every program is a composition of finite-state behaviors represented as data.
 The compiler checks every path, and one source compiles to five platforms.
 
-[Docs](https://orb.almadar.io/docs) · [Playground](https://orb.almadar.io/playground) · [Standard library](https://orb.almadar.io/stdlib) · [Blog](https://orb.almadar.io/blog)
+[Docs](docs/README.md) · [Playground](https://orb.almadar.io/playground) · [Standard library](https://orb.almadar.io/stdlib) · [Blog](https://orb.almadar.io/blog)
 
 [![npm](https://img.shields.io/npm/v/@almadar/orb?label=%40almadar%2Forb)](https://www.npmjs.com/package/@almadar/orb)
 [![CI](https://github.com/almadar-io/orb/actions/workflows/ci.yml/badge.svg)](https://github.com/almadar-io/orb/actions/workflows/ci.yml)
@@ -157,7 +157,7 @@ You write `.lolo`. `orb` lowers it to the `.orb` program, validates the whole gr
 
 ## This repository
 
-This repo is how `orb` reaches you, and the source of [orb.almadar.io](https://orb.almadar.io). It holds the installers (`cli/install.sh`, `cli/install.ps1`), the `@almadar/orb` npm launcher and its five platform packages (`@almadar/orb-<platform>`), the published binaries and GitHub releases, and the reusable [`orb-advisory-redeploy`](.github/workflows/orb-advisory-redeploy.yml) workflow that redeploys an app when an urgent release goes out:
+This repo is how `orb` reaches you, and the source of [orb.almadar.io](https://orb.almadar.io). The [documentation](docs/README.md) is here too, as Markdown generated from the site's docs by `pnpm build`; the live examples link to their page on the site. It holds the installers (`cli/install.sh`, `cli/install.ps1`), the `@almadar/orb` npm launcher and its five platform packages (`@almadar/orb-<platform>`), the published binaries and GitHub releases, and the reusable [`orb-advisory-redeploy`](.github/workflows/orb-advisory-redeploy.yml) workflow that redeploys an app when an urgent release goes out:
 
 ```yaml
 # .github/workflows/orb-advisory.yml in your app
