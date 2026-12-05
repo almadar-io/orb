@@ -19,7 +19,7 @@ A real app is several orbitals: each owns its data and screens, and they talk on
 
 ## 2. The program
 
-```lolo
+```clojure
 app library [
   version: "1.0.0",
   description: "A small library: a shelf composed from the standard library, and a loan log that listens to it."

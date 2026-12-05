@@ -14,7 +14,7 @@ Namespaces on this page: `anim/`, `ease/`, `noise/`, `prob/`.
 
 Facing direction string from (dx,dy); 4-way (default) or 8-way
 
-```lolo
+```clojure
 (anim/direction-from-delta dx dy)
 ```
 
@@ -29,7 +29,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (anim/direction-from-delta 1 0) // => "right"
 ```
 
@@ -37,7 +37,7 @@ Returns: `string`
 
 Frame index for elapsed time; loops by default, else clamps to last
 
-```lolo
+```clojure
 (anim/frame-at elapsed frameCount frameDuration)
 ```
 
@@ -53,7 +53,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (anim/frame-at 1000 8 100) // => 2
 ```
 
@@ -61,7 +61,7 @@ Returns: `number`
 
 Source rect {sx,sy,sw,sh} for a frame index on a sprite sheet
 
-```lolo
+```clojure
 (anim/sheet-rect frameIdx frameW frameH sheetW)
 ```
 
@@ -78,7 +78,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (anim/sheet-rect 1 32 32 128) // => {"sx": 32, "sy": 0, "sw": 32, "sh": 32}
 ```
 
@@ -90,7 +90,7 @@ Returns: `object`
 
 Apply an easing curve to t∈[0,1]: linear, in-quad, out-quad, in-out-quad, in-cubic, out-cubic, in-out-cubic, elastic-out, bounce-out (unknown → linear)
 
-```lolo
+```clojure
 (ease/apply t curve)
 ```
 
@@ -105,7 +105,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (ease/apply 0.5 "in-quad") // => 0.25
 ```
 
@@ -113,7 +113,7 @@ Returns: `number`
 
 Smoothstep: clamp((x-edge0)/(edge1-edge0),0,1) then t*t*(3-2*t)
 
-```lolo
+```clojure
 (ease/smoothstep x edge0 edge1)
 ```
 
@@ -129,7 +129,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (ease/smoothstep 0.5 0 1) // => 0.5
 ```
 
@@ -141,7 +141,7 @@ Returns: `number`
 
 Fractal Brownian motion: summed perlin octaves (clamped 1..8); output [-1,1]
 
-```lolo
+```clojure
 (noise/fbm x y octaves)
 ```
 
@@ -157,7 +157,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (noise/fbm 0.5 0.3 4) // => 0.234
 ```
 
@@ -165,7 +165,7 @@ Returns: `number`
 
 2D Perlin noise at (x,y) with optional seed; output [-1,1]
 
-```lolo
+```clojure
 (noise/perlin x y)
 ```
 
@@ -180,7 +180,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (noise/perlin 0.5 0.3) // => 0.123
 ```
 
@@ -188,7 +188,7 @@ Returns: `number`
 
 Value-coherent noise (perlin-derived) at (x,y) with optional seed; output [-1,1]
 
-```lolo
+```clojure
 (noise/simplex x y)
 ```
 
@@ -203,7 +203,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (noise/simplex 0.5 0.3) // => 0.567
 ```
 
@@ -215,7 +215,7 @@ Returns: `number`
 
 Sample from a Beta(alpha, beta) distribution
 
-```lolo
+```clojure
 (prob/beta alpha beta)
 ```
 
@@ -230,7 +230,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (prob/beta 2 5) // => value in (0, 1), mean ≈ 0.286
 ```
 
@@ -238,7 +238,7 @@ Returns: `number`
 
 Weighted random selection from items
 
-```lolo
+```clojure
 (prob/categorical items weights)
 ```
 
@@ -253,7 +253,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (prob/categorical (a "b" "c") [1 2 1]) // => "b" ~50%
 ```
 
@@ -261,7 +261,7 @@ Returns: `any`
 
 Mark current sample as rejected if predicate is false
 
-```lolo
+```clojure
 (prob/condition predicate)
 ```
 
@@ -275,7 +275,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (prob/condition [">",5,0])
 ```
 
@@ -283,7 +283,7 @@ Returns: `void` · Runs on: `any`
 
 Compute symmetric credible interval from samples
 
-```lolo
+```clojure
 (prob/credible-interval samples alpha)
 ```
 
@@ -298,7 +298,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (prob/credible-interval [1,2,3,4,5] 0.05) // => 95% CI
 ```
 
@@ -306,7 +306,7 @@ Returns: `array`
 
 Mean of numeric samples
 
-```lolo
+```clojure
 (prob/expected-value samples)
 ```
 
@@ -320,7 +320,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (prob/expected-value [1 2 3 4]) // => 2.5
 ```
 
@@ -328,7 +328,7 @@ Returns: `number`
 
 Bernoulli trial: returns true with probability p
 
-```lolo
+```clojure
 (prob/flip p)
 ```
 
@@ -342,7 +342,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (prob/flip 0.7) // => true ~70% of the time
 ```
 
@@ -350,7 +350,7 @@ Returns: `boolean`
 
 Sample from a Gaussian (normal) distribution
 
-```lolo
+```clojure
 (prob/gaussian mu sigma)
 ```
 
@@ -365,7 +365,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (prob/gaussian 0 1) // => standard normal sample
 ```
 
@@ -373,7 +373,7 @@ Returns: `number`
 
 Bin numeric samples into a histogram
 
-```lolo
+```clojure
 (prob/histogram samples bins)
 ```
 
@@ -388,7 +388,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (prob/histogram [1,2,3,4,5] 2)
 ```
 
@@ -396,7 +396,7 @@ Returns: `object`
 
 Like posterior but returns {mean, variance, samples, acceptRate}
 
-```lolo
+```clojure
 (prob/infer model evidence query n)
 ```
 
@@ -413,7 +413,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (prob/infer ["prob/gaussian",0,1] [0.5] "mu" 5000)
 ```
 
@@ -421,7 +421,7 @@ Returns: `object`
 
 Get the p-th percentile (0-100) from samples
 
-```lolo
+```clojure
 (prob/percentile samples p)
 ```
 
@@ -436,7 +436,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (prob/percentile [1,2,3,4,5] 50) // => median
 ```
 
@@ -444,7 +444,7 @@ Returns: `number`
 
 Sample from a Poisson distribution
 
-```lolo
+```clojure
 (prob/poisson lambda)
 ```
 
@@ -458,7 +458,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (prob/poisson 4) // => integer, mean ≈ 4
 ```
 
@@ -466,7 +466,7 @@ Returns: `number`
 
 Rejection sampling: returns accepted query values
 
-```lolo
+```clojure
 (prob/posterior model evidence query n)
 ```
 
@@ -483,7 +483,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (prob/posterior ["prob/gaussian",0,1] [0.5] "mu" 5000)
 ```
 
@@ -491,7 +491,7 @@ Returns: `array`
 
 Evaluate an expression n times and collect results
 
-```lolo
+```clojure
 (prob/sample n expr)
 ```
 
@@ -506,7 +506,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (prob/sample 1000 (prob/flip 0.5))
 ```
 
@@ -514,7 +514,7 @@ Returns: `array`
 
 Set seeded PRNG for deterministic probabilistic sampling
 
-```lolo
+```clojure
 (prob/seed n)
 ```
 
@@ -528,7 +528,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (prob/seed 42)
 ```
 
@@ -536,7 +536,7 @@ Returns: `void` · Runs on: `any`
 
 Sample from a uniform distribution [lo, hi)
 
-```lolo
+```clojure
 (prob/uniform lo hi)
 ```
 
@@ -551,7 +551,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (prob/uniform 0 1) // => value in [0, 1)
 ```
 
@@ -559,7 +559,7 @@ Returns: `number`
 
 Population variance of numeric samples
 
-```lolo
+```clojure
 (prob/variance samples)
 ```
 
@@ -573,7 +573,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (prob/variance [2 4 4 4 5 5 7 9]) // => 4
 ```
 

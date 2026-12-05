@@ -12,7 +12,7 @@
 
 std-accounting — shapes invoice and journal rows into import-ready CSV. No network: ACCOUNTING_EXPORT_INVOICES and ACCOUNTING_EXPORT_JOURNAL each answer with the CSV content (CRLF rows, header first, cells quoted when they hold a quote, comma or line break), a dated filename and the row count.
 
-```lolo
+```clojure
 uses AccountingExport from "std/behaviors/std-accounting-export"
 ```
 
@@ -28,7 +28,7 @@ Entity: `AccountingExport` (runtime)
 
 arXiv paper search through the keyless public Atom API (export.arxiv.org). ARXIV_SEARCH requests a relevance-ranked feed of papers that contain every word of the query (each word searched in all fields, joined with AND); a blank query or a non-2xx reply answers an empty result list. A 2xx feed is read with xml/parse into the paper list; a failed call or a 2xx body that is not well-formed XML answers ARXIV_SEARCH_ERROR { error, kind } (kind: timeout, failed, refused, unconfigured or malformed).
 
-```lolo
+```clojure
 uses Arxiv from "std/behaviors/std-arxiv"
 ```
 
@@ -60,7 +60,7 @@ Entity: `ArxivLookup` (runtime)
 
 lists the machine code of one symbol in a compiled binary or object file by running the platform disassembler through std-cli (os/spawn, os/read, os/wait) and parsing its text into typed instruction records. ASM_INSPECT { path, symbol } runs objdump --disassemble-symbols=<symbol> --no-show-raw-insn <path> and answers ASM_LISTED { symbol, instructions, count, bytes }. ASM_COMPARE { path, a, b } lists both symbols one after the other and answers ASM_COMPARED { a, b, countA, countB, smaller }, so a program can choose between two strategies by their compiled size. The documented objdump line format is the whole contract: an instruction line is <hex address>: <tab> <mnemonic> <tab> <operands>; blank lines, the <file>: file format line, the Disassembly of section line and the <hex address> <symbol>: header are skipped; any other line fails the run with kind invalid naming that line. ASM_ERROR kinds: tool_failed (objdump exited non-zero; error carries its stderr), symbol_missing (the symbol produced no instructions), invalid, asm_busy, or the std-cli code of a run that could not be made (cli_spawn_failed when the tool is absent). The disassembler is the commands knob of the AsmCli trait; the header grant covers the default /usr/bin/objdump, a call site that moves it grants its own. Pass a single-architecture file: a universal binary prints one architecture banner per slice, which is not part of the documented format and fails as invalid. Throughput estimation through llvm-mca is not provided: its text output is not specified here.
 
-```lolo
+```clojure
 uses AsmInspect from "std/behaviors/std-asm-inspect"
 ```
 
@@ -89,7 +89,7 @@ Entity: `AsmInspection` (runtime)
 
 AssetPackLoader — SOLE writer of the asset-pack fields on a board frame's entity. A board declares its pack (assetPack, packPath, transport); at INIT the atom reads <packPath> (an AssetPackManifest: pack, version, base, assets = a list of Asset rows keyed by their key field, group/name) over http (origin knob, must be in the app's egress) or os/read-file (assetsRoot anchor), resolves every entry url against base, and publishes assetByKey (flat) plus assetManifest (nested by the groups knob). Until the load answers, and after a failed load, every expectedKeys entry is a visible placeholder; every key the pack lacks is a placeholder and gets one ASSET_PACK_MISSING { pack, key }.
 
-```lolo
+```clojure
 uses AssetPack from "std/behaviors/std-asset-pack"
 ```
 
@@ -133,7 +133,7 @@ Entity: `StdAssetPack` (runtime)
 
 bank-account reads through GoCardless Bank Account Data (bankaccountdata.gocardless.com). BANKING_CREATE_REQUISITION starts the bank-connection consent flow and answers the requisition id and the link the user authorizes at, BANKING_LIST_ACCOUNTS lists the account ids linked under a completed requisition, BANKING_LIST_TRANSACTIONS lists the booked transactions of an account, optionally between two dates. The API logs in with a secret id and key exchanged for a short-lived access token that the host caches; every failure answers BANKING_FAILED. The access token is a json-token grant held by the host credential store, not a program value: a request carries the stored token, a not-held token is minted once and the call retried once, and every grant or transport failure answers BANKING_FAILED.
 
-```lolo
+```clojure
 uses Banking from "std/behaviors/std-banking"
 ```
 
@@ -198,7 +198,7 @@ Entity: `BankingRequest` (runtime)
 
 a bearer-token HTTP API as one atom: BEARER_API_REQUEST carries a method (GET, POST, PUT, PATCH or DELETE), an endpoint path starting with / and an optional text body; the atom sends it to the origin knob authenticated with the bearer credential knob and answers BEARER_API_RESPONSE with the status, whether it was 2xx, and the reply body, whatever the status. POST, PUT and PATCH send the body as application/json text; GET and DELETE send none. A method outside the five or an endpoint without a leading / answers BEARER_API_FAILED with code VALIDATION_ERROR; an unreachable API answers BEARER_API_FAILED with the network error message and no code. Set the origin knob to the API and declare that origin in the app egress list.
 
-```lolo
+```clojure
 uses BearerApi from "std/behaviors/std-bearer-api"
 ```
 
@@ -258,7 +258,7 @@ Entity: `BearerApiCall` (runtime)
 
 two-way Google Calendar synchronization engine. PUSH: a 15-minute cron scan (and the user-addressable SYNC_NOW) walks `targetEntity` rows whose `externalEventId` marker is blank and creates a remote event per row through calendar.createEvent, reading the summary/start/end via the configured field mapping (`titleField`/`startField`/`endField`/`durationMinutes` fallback/`locationField`/`descriptionField`) — so ANY event-shaped host entity pushes, provided it declares the two marker columns `externalEventId : string` and `syncedAt : instant?` (the remindedAt precedent). PULL: `CAL_REMOTE_CHANGED` (emitted by the google-calendar inbound hook, /api/hooks/google-calendar, for a calendar.watch channel) or the same cycle after a clean push lists remote events (incremental via the in-memory sync token; a restart falls back to a full window list) and upserts each into the atom's own canonical `CalendarEvent` store, matched by `externalEventId` — pulls land in the canonical store, NOT the arbitrary target, because persist keys are static in the language; bind calendar UI to `CalendarEvent` to surface remote events. Conflict detection (local-newer-than-remote) needs a local-modified marker convention and is a recorded gap, not a decorative state. Composes with std-notify-on-event via CAL_SYNCED / CAL_SYNC_FAILED.
 
-```lolo
+```clojure
 uses CalendarSync from "std/behaviors/std-calendar-sync"
 ```
 
@@ -342,7 +342,7 @@ Entity: `CalendarSyncRun` (persistent)
 
 drives one headless Chrome tab through a composed std-daemon (launch) and std-cdp (transport). CHROME_START creates the profile and download directories (anchored knobs), launches Chrome detached with --headless=new, --remote-debugging-port, --user-data-dir and the extraArgs knob (no --no-sandbox by default: the container organism sets it), connects, creates a target (Target.createTarget about:blank), attaches it with a flat session (Target.attachToTarget), enables Page, Runtime and Accessibility on the session, sets Browser.setDownloadBehavior allow into the download directory with events, and answers CHROME_READY { browser, targetId } (the page target's id, so another CDP client such as std-cdp-profile can attach to the same tab on its own connection). Every page request carries a caller key, runs one at a time (a second one answers PAGE_FAILED busy) and answers on that key. NAVIGATE: Page.navigate, then the session's Page.loadEventFired or the navigation timeout, then location and title; an errorText answers navigation-failed. With the waitFor knob networkIdle it first enables Page.setLifecycleEventsEnabled and answers only after the navigated frame's networkIdle lifecycle event (after load), the evaluation of document.fonts.ready and the settleMs wait, all inside the navigation timeout. ELEMENT_SHOT is DOM.getDocument, DOM.querySelector, DOM.scrollIntoViewIfNeeded, the elementSettleMs wait, DOM.getBoxModel, Page.getLayoutMetrics and a clipped Page.captureScreenshot (the margin knob elementMargin clamped inside the content), answering the image with its clip and the element box relative to the clip; no match answers element-missing, no box or size element-hidden. PRELOAD is Page.addScriptToEvaluateOnNewDocument. TEXT, LINKS, FOCUSED and MEASURE are Runtime.evaluate of measuring-only expressions held in knobs; LINKS and CLICK share one element list. CLICK clicks and, after clickSettleMs, reports navigated (location changed or main-frame Page.frameNavigated). KEY sends Input.dispatchKeyEvent keyDown and keyUp from the keys table. VIEWPORT is Emulation.setDeviceMetricsOverride with page zoom for textZoom. SCREENSHOT is Page.captureScreenshot (base64 to bytes); AX_TREE is Accessibility.getFullAXTree. DOWNLOAD clicks as CLICK does and waits for Browser.downloadWillBegin and downloadProgress completed; the path is the filePath of the completed event. PRINT_PDF with html navigates about:blank, sets the document content from Page.getFrameTree and prints with Page.printToPDF; with an absolute path it navigates to file:// plus the path, waits for load and prints; exactly one of html and path. INJECT reads the script file (a path relative to the scriptDir knob; an absolute path or one that climbs out with .. answers PAGE_FAILED bad-script) and evaluates it. CHROME_STOP closes the target, disconnects and stops the browser it started (a browser that was already listening is left running, unless the closeReused knob is on: then Browser.close ends it, so a browser an earlier run of the program left on the port does not stay behind). With the startOnNavigate knob, a PAGE_NAVIGATE or PAGE_PRINT_PDF while stopped starts the browser and is held until it is ready, then runs (a start that fails answers it PAGE_FAILED start-failed); every other page request while stopped still answers not-started, since it reads a page a stopped browser no longer has. With the ChromeIdle idleStopMs knob above 0, the browser stops once it has answered nothing for that long while ready (the composed std-delay under the key idle, re-armed by every answer), and answers CHROME_STOPPED. The composer grants exec for the Chrome binary, net 127.0.0.1 on the port, fs create, read and write on the profile directory, fs create and read on the download directory and fs read on the scriptDir directory, and sets ChromeDaemon commands (default the ORB_CHROME environment variable), readyPort and the CdpHttp and CdpWs port when it changes port.
 
-```lolo
+```clojure
 uses Chrome from "std/behaviors/std-chrome"
 ```
 
@@ -463,7 +463,7 @@ Entity: `ChromeTab` (runtime)
 
 the generic data mechanism of a chat conversation: the persisted message row and the coordinator that writes it. MessagePersistor owns every write to a conversation's messages: DO_CREATE persists a message stamped with the viewer's id and name and announces MESSAGE_SAVED, then MEMBERS_MENTIONED when the message mentions people; DO_DELETE removes a message (MESSAGE_DELETED); DO_PIN persists the pinned flag (MESSAGE_PINNED); DO_REACT persists the reaction set and its display roll-up and announces MESSAGE_REACTED with the reactor's emoji. Each persist failure surfaces as an error notification and its own failure event. The atom renders nothing and never reads: a consumer rebinds MessagePersistor onto its own message entity (the field names here are the contract) and listens its composer, viewer and reactor events into the DO_* inputs. With `stampTime` on, a created message also carries the dispatch's time in `timestamp`, so a conversation can be ordered and timed by it. ReadMarker owns the read state: MARK_READ { channel, channelName?, isDirect? } upserts the signed-in viewer's own ConversationMember row (id `<channel>:<viewer>`) with `lastReadAt` now and `unreadCount` 0 (and, when given, the conversation's name and kind, so a first read creates a complete membership) and announces READ_MARKED, which reaches every open window as a persist; a message is unread for a member when it is newer than their `lastReadAt` and someone else sent it, and read by everyone once every other member's `lastReadAt` has passed it, so unread counts and read receipts are derived from one fact and no write fans out per message. An anonymous viewer marks nothing. DirectMessageOpener: OPEN_DM { id, name } opens the direct message with a person, a conversation whose id is derived from its two people (dm-<lower id>-<higher id>, the same from either side), by upserting both memberships (each named for the other person, isDirect) and announcing DM_OPENED { channel, name, peer } once both are written. MemberAdder: ADD_MEMBER { channel, channelName, id, name } upserts that person's membership (MEMBER_ADDED). TokenMessagePersistor posts for a person with no account who holds a token: POST_BY_TOKEN { token, content, channel, threadRootId, once } asks the composed std-opaque-token resolver for the token's holder (TOKEN_POST_RESOLVE out, TOKEN_POST_HOLDER or TOKEN_POST_NO_HOLDER back), and writes the message with that holder's id and name as its sender and announces TOKEN_POST_SAVED, so a caller can never name the sender; with once the row's id is the thread and the holder, so a holder posts at most one message under a thread (a vote), and a second is refused as repeat (TOKEN_POST_REFUSED). ReactionToggle: REACT { id, emoji, reactions } toggles the viewer's emoji in the message's current "emoji:userId" entries (taking it back when already there) and emits REACT_REQUESTED { id, emoji, reactions, reactionSummary } for DO_REACT, the summary rolling each emoji up with its count. ThreadRollup: REPLY_SAVED { threadRootId } (wire MESSAGE_SAVED) recounts the thread's replies and writes replyCount and repliers (each name once) on its first message (THREAD_UPDATED); a channel message recounts nothing.
 
-```lolo
+```clojure
 uses Conversation from "std/behaviors/std-conversation"
 ```
 
@@ -500,7 +500,7 @@ Entity: `ConversationMessage` (persistent)
 
 transactional email through SendGrid or Resend over the composed std-http-client. EMAIL_SEND sends one message through the vendor the `vendor` knob names and answers EMAIL_SENT { key?, id?, status } or EMAIL_SEND_FAILED { key?, code?, message }; an optional key on EMAIL_SEND is echoed on its answer so a caller with several sends can tell them apart (it rides the vendor request's wire key as <vendor>:<key>; absent, the answers carry no key). Optional attachments (filename, contentType, bytes content) ride the vendor request as base64. Credentials are the SENDGRID_API_KEY / RESEND_API_KEY names, resolved by the host.
 
-```lolo
+```clojure
 uses Email from "std/behaviors/std-email"
 ```
 
@@ -597,7 +597,7 @@ Entity: `EmailDelivery` (runtime)
 
 e-signature through the DocuSign eSignature REST API. ESIGN_SEND_ENVELOPE sends a document to one signer, ESIGN_GET_ENVELOPE_STATUS polls an envelope, ESIGN_DOWNLOAD_DOCUMENT fetches the combined signed PDF as base64. Each action answers with its result event, or its failure event ({code, message}) when DocuSign refuses (non-2xx), is unavailable (5xx) or cannot be reached.
 
-```lolo
+```clojure
 uses Esign from "std/behaviors/std-esign"
 ```
 
@@ -658,7 +658,7 @@ Entity: `EsignEnvelope` (runtime)
 
 the GitHub REST API (api.github.com) as one atom: open a pull request, list a pull request's review comments, list and read issues, open an issue, read a file at a ref, list commits, list a repository's workflow runs and a run's jobs, read an organization's or user's monthly billing usage, and run a GraphQL query (answered as the reply text; its failure carries the HTTP status, 0 when unreachable). Requests are authenticated with the GitHub token knob and carry the 2022-11-28 API version. A non-2xx reply answers the action's failure event with GitHub's code (RATE_LIMIT_ERROR for 429, AUTH_ERROR for 401/403, SERVICE_ERROR otherwise) and message; an unreachable API answers NETWORK_ERROR. The git CLI actions (clone, branch, commit, push) are local processes, not HTTP, and are not part of this atom.
 
-```lolo
+```clojure
 uses Github from "std/behaviors/std-github"
 ```
 
@@ -721,7 +721,7 @@ Entity: `GithubCall` (runtime)
 
 this month's GitHub enhanced billing usage for the organizations and users the accounts knob lists, read one after another through std-github (GITHUB_TOKEN; the token needs the user scope for a user and admin:org for an organization). Per account it sums every usage item's gross, net and discount amounts (rounded to cents), and groups them per product (net to 4 places, quantity whole), per SKU (with the SKU's first product and unit, quantity to one place) and per repository, each list sorted by gross, highest first, ties in the order GitHub listed them; netByCategory sums net per cost category, which the unitCategories knob reads from GitHub's declared unit (Minutes compute, GigabyteHours storage, Gigabytes transfer, any other unit other). A missing product, SKU or unit counts as other, (unknown) and empty. An account whose usage cannot be read is available false with GitHub's message as its error. BILLING_LOAD answers BILLING from the cache within cacheTtlMs; BILLING_REFRESH reads afresh; a load asked for during a read is answered by that read. BILLING carries the accounts, the period (YYYY-MM, UTC), the totals and fetchedAt (when the read began).
 
-```lolo
+```clojure
 uses GithubBilling from "std/behaviors/std-github-billing"
 ```
 
@@ -790,7 +790,7 @@ Entity: `GithubBillingBoard` (runtime)
 
 the morning inbox connector over the Gmail REST API (gmail.googleapis.com/gmail/v1): read recent inbox messages and create reply drafts, never send. The access token is minted by the host credential store (a refresh_token grant for the user, scopes gmail.readonly and gmail.compose granted with the refresh token) and carried by one keyed HTTP client, never by an event. Every call runs on its own row under its own key, so concurrent calls never share state; an inbox listing reads its messages one at a time. A request may carry a tag, the caller's own mark, which every answer to it carries back (empty when the caller gave none), so a caller tells its answers from another's. A failure answers GMAIL_FAILED with the provider's message.
 
-```lolo
+```clojure
 uses Gmail from "std/behaviors/std-gmail"
 ```
 
@@ -858,7 +858,7 @@ Entity: `GmailRequest` (runtime)
 
 Google Calendar through the REST API (www.googleapis.com/calendar/v3): list, create, update and delete events, free-busy queries and push-channel watch. Each action is one input event with a typed payload and one result event carrying the provider's result record; an API or transport failure answers on that action's failure event with the error message; an unconfigured service account answers code NOT_CONFIGURED; a 2xx reply whose JSON body cannot be read answers code MALFORMED_REPLY. Push notifications arrive at the inbound hook google-calendar: the CalendarPushInbound trait checks the watch-channel token, acknowledges the sync handshake and emits CAL_REMOTE_CHANGED.
 
-```lolo
+```clojure
 uses GoogleCalendar from "std/behaviors/std-google-calendar"
 ```
 
@@ -930,7 +930,7 @@ Entity: `CalendarRequest` (runtime)
 
 Google Meet transcripts through the Meet REST API v2 (meet.googleapis.com). LIST_CONFERENCES answers the conference records that started at or after a time, following nextPageToken; MEET_FETCH_TRANSCRIPT takes the first generated transcript of a conference, reads its entries page by page until nextPageToken runs out, resolves each distinct participant's display name once, and answers Name: text lines in startTime order with the first entry's language code. Transcript text passes through byte for byte: no translation, no truncation. The access token is minted by the host credential store (a refresh_token grant for the user) and carried by a keyed HTTP client, never by an event; every call runs on its own row under its own key, and each step retries under std-retry. A failure answers MEET_FAILED with the provider's message, NO_TRANSCRIPT when the conference has none, NOT_CONFIGURED when no credential is set.
 
-```lolo
+```clojure
 uses GoogleMeet from "std/behaviors/std-google-meet"
 ```
 
@@ -997,7 +997,7 @@ Entity: `MeetRequest` (runtime)
 
 brand-logo and icon resolution through the keyless Iconify API (api.iconify.design). ICONIFY_SVG_EXISTS probes a logo path, ICONIFY_SEARCH lists matching icon ids, ICONIFY_GET_ICON_BODY resolves an icon id to its SVG body (through an alias when the set defines one). Every transport failure, non-2xx reply or unreadable body answers as not found (false / [] / null), never as an error.
 
-```lolo
+```clojure
 uses Iconify from "std/behaviors/std-iconify"
 ```
 
@@ -1030,7 +1030,7 @@ Entity: `IconifyLookup` (runtime)
 
 image generation over the OpenAI-compatible /images API, OpenRouter's /images and the local flux server: text-to-image and image-to-image with reference images, seed, steps, size and a transparent background. The provider, its origin, base path and default model are config knobs, never inferred; the credential is a secret knob naming the host env var (the local server has none). A request that cannot be answered, or a reply image with neither base64 data nor a url, ends in IMAGE_FAILED. A request marked `checked` on OpenRouter first reads the model's supported parameters and strips the ones it lacks (background, seed, steps, strength, references), naming them in `dropped`; on the local server the checked set is fixed. A fetch failure or a 5xx is retried twice on every provider but the local one.
 
-```lolo
+```clojure
 uses Image from "std/behaviors/std-image"
 ```
 
@@ -1164,7 +1164,7 @@ Entity: `ImageCall` (runtime)
 
 publish a post as an organization page or a member through the LinkedIn Posts API (POST https://api.linkedin.com/rest/posts). PUBLISH_POST { key?, author, text, linkUrl?, linkTitle? } answers POST_PUBLISHED { key?, postUrn } (the URN is the x-restli-id header of the 201 reply) or POST_FAILED { key?, code?, message }; an optional key is echoed on its answer. The text is escaped for LinkedIn's little-text format (| { } @ [ ] ( ) < > # \ * _ ~ are backslash-escaped) so the post is neither rejected nor mangled. The member or organization OAuth access token is minted and renewed by the host credential store (a refresh_token grant at www.linkedin.com/oauth/v2/accessToken over credential-connect) and carried by the keyed HTTP client, never by an event. LinkedIn has no scheduling API: a caller schedules by sending PUBLISH_POST at the right time. Every call runs on its own row under its own key, so concurrent posts never share state.
 
-```lolo
+```clojure
 uses Linkedin from "std/behaviors/std-linkedin"
 ```
 
@@ -1227,7 +1227,7 @@ Entity: `LinkedinRequest` (runtime)
 
 text generation, classification, summarization, embeddings and Jev decisions over OpenAI-compatible and Anthropic chat endpoints. The provider, its origin, base path and default model are config knobs, never inferred; credentials are secret knobs naming the host env var. A request that cannot be answered ends in LLM_FAILED; a call-tools reply cut off at the output cap ends in LLM_FAILED with code output-cut, and a call-tools request that timed out with code timeout. extract returns the reply's JSON text for the caller to read under its own shape; call-tools runs the model's tool loop and hands each batch of tool calls to the caller, which runs them and answers. A call that carries a key can be cancelled by LLM_CANCEL while it waits for its provider: its request is aborted on the wire (LLM_CHAT_WIRE_CANCEL, LLM_EMBED_WIRE_CANCEL), it ends in LLM_CANCELLED, and the aborted request answers nothing (std-http-request and std-http-client drop a late reply). Each request carries the wire's deadline (the composed std-http-request timeoutMs). With firstByteTimeoutMs above 0 a request that has shown no first byte in that time is aborted on the wire and sent once more (LLM_FIRST_BYTE_START, LLM_FIRST_BYTE_ELAPSED and LLM_FIRST_BYTE_STOP answer to a keyed std-delay), and a second miss ends in LLM_FAILED with code first-byte-timeout. On the openrouter provider the provider routing (providerSort, providerOrder, providerQuantizations), reasoning, toolTemperature, parallelToolCalls and cacheControl knobs shape the request body; every default keeps the body as it was. With cache on, an extract, classify, classify-many or generate request at temperature 0 is answered from the LlmCacheRow store when it holds a reply younger than cacheTtlMs, and a fresh reply is written to it.
 
-```lolo
+```clojure
 uses Llm from "std/behaviors/std-llm"
 ```
 
@@ -1267,7 +1267,7 @@ Entity: `LlmCall` (runtime)
 
 structured prompts, classification and embeddings on the device's own model and embedder (browser/prompt, browser/embed), with std-llm's request, result and failure events for classify, classifyMany and embed. The host plugs its model in; a host with none ends a request in LLM_FAILED with code NOT_CONFIGURED, one whose model cannot answer now with MODEL_UNAVAILABLE. A request that carries a key can be cancelled by LLM_CANCEL or by (cancel-call key) and ends in LLM_CANCELLED; a reply that arrives after the cancel is dropped.
 
-```lolo
+```clojure
 uses LlmLocal from "std/behaviors/std-llm-local"
 ```
 
@@ -1283,7 +1283,7 @@ Entity: `LlmLocalCall` (runtime)
 
 geocoding, reverse geocoding and great-circle distance through the keyless OpenStreetMap Nominatim API (nominatim.openstreetmap.org). GEOCODE answers GEOCODED with lat, lng and formattedAddress; REVERSE_GEOCODE answers REVERSE_GEOCODED with address and formattedAddress; DISTANCE answers DISTANCE_COMPUTED with the haversine distanceKm and makes no network call. A blank query, an empty result, a non-2xx reply or a transport failure answers MAPS_FAILURE with error and code. Nominatim's usage policy allows one request per second and requires an identifying User-Agent.
 
-```lolo
+```clojure
 uses Maps from "std/behaviors/std-maps"
 ```
 
@@ -1316,7 +1316,7 @@ Entity: `MapsLookup` (runtime)
 
 read-only Meta Graph API Marketing Insights. META_ADS_GET_SPEND answers total spend, impressions and clicks of an ad account over a date range; META_ADS_LIST_CAMPAIGNS lists the account's campaigns with dailyBudget converted from Meta's minor units. The access token is the credential of the composed std-http-client trait MetaAdsHttp, written by the host as the access_token query parameter; a failed call answers META_ADS_FAILED.
 
-```lolo
+```clojure
 uses MetaAds from "std/behaviors/std-meta-ads"
 ```
 
@@ -1377,7 +1377,7 @@ Entity: `MetaAdsLookup` (runtime)
 
 the Microsoft 365 connector over the Graph REST API (graph.microsoft.com/v1.0): read and search mail, create a draft or a reply draft, send a draft, read and create calendar events, and list or search OneDrive and SharePoint files of the signed-in user. The access token is minted by the host credential store (a refresh_token grant for the user) and carried by one keyed HTTP client, never by an event. Every call runs on its own row under its own key, so concurrent calls never share state. Reads are retried; a write is sent once. A failure answers GRAPH_FAILED with the provider's message.
 
-```lolo
+```clojure
 uses MicrosoftGraph from "std/behaviors/std-microsoft-graph"
 ```
 
@@ -1445,7 +1445,7 @@ Entity: `GraphRequest` (runtime)
 
 model inference through a deployed serving orbital. ML_INFER posts the INFER event to the serving orbital's per-trait /events route and answers ML_INFERRED with the model output, confidence and contract violations, or ML_INFER_FAILED with a code and message when the host is unconfigured, unreachable, answers non-2xx, reports a failure or returns no valid inference result.
 
-```lolo
+```clojure
 uses Ml from "std/behaviors/std-ml"
 ```
 
@@ -1478,7 +1478,7 @@ Entity: `MlInference` (runtime)
 
 per-user notification preferences, web-push subscriptions, and the digest drain for suppressed notifications. Owns the two owner-scoped stores std-notify-on-event consults at dispatch time: NotificationPreference rows (per event key: mode instant/digest/off, channel override, per-user quiet hours) and PushSubscription rows (captured via the browser/push-subscribe flow — the shared service worker + PushManager subscription, persisted as flat endpoint/p256dh/auth credentials). The DigestDrain trait is the delivery half of every suppression std-notify-on-event records: an hourly cron tick scans NotificationRecord audit rows left undispatched for digest/quiet-hours reasons and at least `minAgeHours` old, delivers each by email (the digest channel), and marks it dispatched — the reminder-scheduler self-driving scan loop verbatim. Compose alongside std-notify-on-event: the listener suppresses and records, this atom captures subscriptions, edits preferences, and drains.
 
-```lolo
+```clojure
 uses NotificationCenter from "std/behaviors/std-notification-center"
 ```
 
@@ -1646,7 +1646,7 @@ Entity: `NotificationPreference` (persistent)
 
 per-person notification preference store plus a consultable gate. Owns NotificationPreference rows (one per person + event key: channel override in_app/email/push/slack/sms/webhook, mode instant/digest/off, quiet-hours window 'HH:MM-HH:MM' such as 22:00-07:00). The PreferencesManage trait is standard CRUD over the store (list / create / update / delete, persisted, success/failure cascade arms): a data-grid browse plus ModalRecordModal create/edit forms whose SAVE carries the full row payload (std-list daisy-chain idiom). The PreferenceGate trait is the consult half other notify traits call: emit CHECK_PREFERENCE { personId, eventKey } and the gate fetches the matching row (a row whose eventKey is blank applies to every event) and answers PREFERENCE_RESOLVED { personId, eventKey, channel, mode, suppressed } — suppressed is true only when the row's quietHours window covers the current hour; mode 'digest' rides on the verdict for the caller to defer. Default policy: no matching row — or a failed lookup — resolves fail-open to { channel: in_app, mode: instant, suppressed: false }; the absence of a preference never silences a notification.
 
-```lolo
+```clojure
 uses NotificationPreferences from "std/behaviors/std-notification-preferences"
 ```
 
@@ -1731,7 +1731,7 @@ Entity: `NotificationPreference` (persistent)
 
 cross-orbital wiring atom. Subscribes to events from another orbital (e.g. CheckoutOrbital emits OrderPlaced, OrderRecordOrbital reacts via this atom) and dispatches a notification. Use when one orbital needs to react to or be notified about events that happen in another orbital — the wiring goes through this atom's `EventOccurred` listener which the molecule renames via traitOverrides.events to the upstream event name. Dispatch gates on `guardOp`: `eq` (default) does string-equality on `triggerStatus` against the upstream event's `status` field; `gt`/`lt`/`gte`/`lte` instead numerically compare `guardField` (read from the event's `data` payload) against `guardValue`, for threshold-crossing asks such as low-stock alerts. Resolves recipients from `recipients` (every entry, notified one after another through the per-recipient checks; `audience: subscribers` instead notifies every user holding a PushSubscription row, and `excludeActor` leaves out the acting user), falling back to `fallbackRecipient` when set, or `@user.id` otherwise. Skips dispatch when the recipient is in `suppressionList`. Delivery consults std-notification-center data before dispatching: per-person NotificationPreference rows (matched on `personId` = recipient and `eventKey` = this listener's `eventKey`, blank = all) can mute (`mode: off`), defer to the digest drain (`mode: digest`), override the channel, or impose per-user quiet hours (a 'HH:MM-HH:MM' window, blank = none); the atom-level `quietStartHour`/`quietEndHour` window and the `frequencyCapPerWeek` rolling cap (counted against dispatched NotificationRecord audit rows for the same recipient + channel) suppress likewise. Every suppression persists an honest audit row (`dispatched: false` with the reason in `error`: quiet-hours / digest-deferred / muted-by-preference / frequency-cap / no-push-subscription) which std-notification-center's digest cycle drains later. Channels: `in-app` emits the `notify` toast; `email` and `sms` dispatch through std-email (EMAIL_SEND) and std-twilio (TWILIO_SEND_SMS), `webhook` through call-service (webhook.send); `push` looks up the recipient's PushSubscription row (owned by std-notification-center) and dispatches web-push through std-push (PUSH_SEND) (`pushTitle` falls back to `template`; `pushDeepLink`/`pushIcon` optional). The audit row's `dispatched` flag is honest — true only once the service call succeeds.
 
-```lolo
+```clojure
 uses NotifyOnEvent from "std/behaviors/std-notify-on-event"
 ```
 
@@ -2277,7 +2277,7 @@ Entity: `NotificationRecord` (persistent)
 
 Byte transport over a PL011 UART through the os/ device operators. SERIAL_START enables the UART, unmasks its receive interrupt and waits on its irq line; each interrupt drains the receive FIFO, delivering one INPUT_BYTES per byte, then clears and acknowledges the interrupt and waits again. WRITE_BYTES queues bytes and writes them one register write at a time while the transmit FIFO has room. Every register access is an os/mmio-read or os/mmio-write inside the granted window at base; a failed device call emits SERIAL_ERROR and stops the driver. The grant covers the defaults (QEMU virt UART0); a call site that moves base or irq grants its own window and line.
 
-```lolo
+```clojure
 uses OsSerial from "std/behaviors/std-os-serial"
 ```
 
@@ -2300,7 +2300,7 @@ Entity: `SerialSession` (runtime)
 
 opens a URL in a new, focused browser tab and reports the tab. Wire OPEN to something the person does (a button or a row action), so a page only ever opens because they asked for it. Needs a host with browser tabs (a browser extension).
 
-```lolo
+```clojure
 uses PageOpen from "std/behaviors/std-page-open"
 ```
 
@@ -2316,7 +2316,7 @@ Entity: `PageOpenRecord` (runtime)
 
 Reads declared fields from every matching element of one explicitly selected browser tab, only on READ. It never watches, changes, opens or closes a page, and never truncates results.
 
-```lolo
+```clojure
 uses PageRead from "std/behaviors/std-page-read"
 ```
 
@@ -2339,7 +2339,7 @@ Entity: `PageReadRecord` (runtime)
 
 runs one search on a site in a background tab: opens `searchUrl` with the query as the `queryParam` parameter, reads up to `maxResults` elements matching `resultSelector` (waiting up to `waitMs` for the results to appear), closes the tab, and reports RESULTS with the fields read from each. One search at a time: SEARCH is accepted again once RESULTS or SEARCH_FAILED is reported. It never clicks anything. Needs a host with browser tabs (a browser extension with access to the search pages).
 
-```lolo
+```clojure
 uses PageSearch from "std/behaviors/std-page-search"
 ```
 
@@ -2367,7 +2367,7 @@ Entity: `PageSearchRecord` (runtime)
 
 applies a declared visual treatment to one element of a browser tab (hide, blur, highlight, or label it with text) or restores it, and reports which element it treated. TREAT takes the tab and element id std-page-watch reports; TREAT_MANY treats a whole list at once and reports which elements were treated and which had already left their page. The treatments are a fixed, declared set: no arbitrary styles or scripts. Needs a host with browser tabs (a browser extension).
 
-```lolo
+```clojure
 uses PageTreat from "std/behaviors/std-page-treat"
 ```
 
@@ -2383,7 +2383,7 @@ Entity: `PageTreatRecord` (runtime)
 
 watches every browser tab whose URL matches `match` for elements matching `itemSelector`, and reports each element once as ITEM with the `fields` read from it, now and as the page changes. Needs a host with browser tabs (a browser extension, which asks for access to exactly the `match` pages). Each item carries its tab and element id; compose std-page-treat to hide, blur, highlight or label it.
 
-```lolo
+```clojure
 uses PageWatch from "std/behaviors/std-page-watch"
 ```
 
@@ -2408,7 +2408,7 @@ Entity: `PageWatchRecord` (runtime)
 
 Web Push delivery to a browser PushSubscription, done in .lolo over std-http-client: PUSH_SEND checks the subscription, draws a 16-byte salt, runs an ephemeral ECDH P-256 with the subscription key, derives the content key with HKDF-SHA256 and encrypts the notification as aes128gcm records of 4096 bytes (RFC 8291, RFC 8188), signs a VAPID ES256 token (RFC 8292) with the stored private key, and posts it to the subscription endpoint. A push service reply answers PUSH_SEND_RESULT {statusCode, ok, expired} (expired when the subscription is gone, 404 or 410); a 5xx reply, a transport failure, an invalid subscription or VAPID setting, an endpoint host outside pushHosts answers PUSH_SEND_FAILED with the message. The endpoint host must be one of the push services composed below and in the app egress list.
 
-```lolo
+```clojure
 uses Push from "std/behaviors/std-push"
 ```
 
@@ -2652,7 +2652,7 @@ Entity: `PushDelivery` (runtime)
 
 the local rigger service (FastAPI mesh-rigging, cutout-layer and image-generation server, default http://127.0.0.1:8181) as one atom: health, build a mesh bundle, render a preset, list presets, load and save a rig file, build the pixel-ownership map, cut the layers, sample a pose and generate an image. Every action POSTs (or GETs) JSON to its endpoint and answers a typed result event; a non-2xx reply answers the action's failure event with the message `Rigger <path> returned <status>: <detail>` (detail is the service's `detail` field when present) and no code; an unreachable service answers the network error message. Generation is validated before it is sent: the model must be z-image-turbo or kontext, and kontext needs a sourcePath.
 
-```lolo
+```clojure
 uses Rigger from "std/behaviors/std-rigger"
 ```
 
@@ -2695,7 +2695,7 @@ Entity: `RiggerCall` (runtime)
 
 UTF-8 line transport over native standard input and output. INPUT_START begins reading; INPUT_NEXT acknowledges each INPUT_LINE before another line is delivered or another read is requested. Bytes are buffered until LF before decoding, preserving fragmented UTF-8, empty lines and multiple lines per read. The LF is removed; all other bytes, including CR, are preserved. EOF delivers a nonempty unterminated final line before STDIO_CLOSED. WRITE_LINE appends one LF without interpreting its content.
 
-```lolo
+```clojure
 uses StdioLines from "std/behaviors/std-stdio-lines"
 ```
 
@@ -2717,7 +2717,7 @@ Entity: `StdioLinesSession` (runtime)
 
 payments and subscriptions through the Stripe API (api.stripe.com, version 2025-02-24.acacia): PaymentIntents, refunds, customers, hosted Checkout and Billing Portal sessions, and subscription read, create, update and cancel. Requests are form-encoded with bearer auth and an idempotency key on every POST. Every failure answers STRIPE_FAILED with Stripe's own message. The inbound hook POST /api/hooks/stripe-webhook verifies Stripe's signed webhooks (the stripe-signature header, HMAC-SHA256 over <t>.<rawBody> with the STRIPE_WEBHOOK_SECRET credential, a replay tolerance) and reports each accepted customer.subscription.created, updated or deleted event as STRIPE_SUBSCRIPTION_CHANGED; the hook always answers 200 { received: true } or 400 { received: false, error }.
 
-```lolo
+```clojure
 uses Stripe from "std/behaviors/std-stripe"
 ```
 
@@ -2782,7 +2782,7 @@ Entity: `StripeCall` (runtime)
 
 captures what one browser tab shows. CAPTURE { tab } brings the tab to the front of its window and captures the window in the format knob's format (png, or jpeg at jpegQuality), then reports CAPTURED { tab, format, image } with the image as bytes, or CAPTURE_FAILED { tab, error, kind }: kind unavailable when the host has no browser tabs, not-ready when the browser will not capture that page, invalid or failed otherwise. One capture at a time: CAPTURE is accepted again once CAPTURED or CAPTURE_FAILED is reported. Needs a host with browser tabs (a browser extension).
 
-```lolo
+```clojure
 uses TabCapture from "std/behaviors/std-tab-capture"
 ```
 
@@ -2805,7 +2805,7 @@ Entity: `TabCaptureRecord` (runtime)
 
 speech to text through the Whisper transcription API of OpenAI or Groq over the composed std-http-client. TRANSCRIBE sends one audio file as a multipart/form-data POST to <base>/audio/transcriptions (fields file, model, language when one is given, response_format verbose_json) and answers TRANSCRIBED { key?, text, language, durationSeconds } or TRANSCRIBE_FAILED { key?, code?, message }; an optional key is echoed on its answer (it rides the wire key as <vendor>:<key>). The language is an ISO-639-1 code (sl, en, ar, ...): the request's language wins over the language knob, and an empty or absent one sends no language field so the provider detects it. The multipart body is built in .lolo as bytes, so the text of the reply (Slovenian č, š, ž included) is kept exactly as returned. A file over 25 MB is refused with TOO_LARGE before any request. The credential is OPENAI_API_KEY or GROQ_API_KEY, resolved by the host.
 
-```lolo
+```clojure
 uses Transcribe from "std/behaviors/std-transcribe"
 ```
 
@@ -2904,7 +2904,7 @@ Entity: `Transcription` (runtime)
 
 outbound SMS and WhatsApp through the Twilio Messages REST resource (api.twilio.com). TWILIO_SEND_SMS sends a text (sender defaults to the configured phone number), TWILIO_SEND_WHATSAPP sends a whatsapp: message from the configured number. Each answers a result event with the message sid and status, or a failure event carrying the provider error message.
 
-```lolo
+```clojure
 uses Twilio from "std/behaviors/std-twilio"
 ```
 
@@ -2965,7 +2965,7 @@ Entity: `TwilioMessageRequest` (runtime)
 
 redirect-resolved Wikipedia page lookup through the keyless MediaWiki API (en.wikipedia.org). WIKIMEDIA_GET_PAGE answers WIKIMEDIA_PAGE_RESULT with the page title, a one-line description, the Commons thumbnail and the lead-section extract; a blank title, a missing page or a non-2xx reply answers an empty page.
 
-```lolo
+```clojure
 uses Wikimedia from "std/behaviors/std-wikimedia"
 ```
 
@@ -2998,7 +2998,7 @@ Entity: `WikimediaLookup` (runtime)
 
 YouTube Data API v3 search, video and channel lookups. YOUTUBE_SEARCH lists matching video snippets, YOUTUBE_GET_VIDEO and YOUTUBE_GET_CHANNEL fetch snippet and statistics. The API key is the credential of the composed std-http-client trait YoutubeHttp, written by the host as the key query parameter; server errors, rate limiting and dead connections are retried as the googleapis SDK does.
 
-```lolo
+```clojure
 uses Youtube from "std/behaviors/std-youtube"
 ```
 
@@ -3057,7 +3057,7 @@ Entity: `YoutubeLookup` (runtime)
 
 Zoom cloud-recording transcripts through the REST API (api.zoom.us/v2) for a Server-to-Server OAuth app. LIST_RECORDINGS answers the cloud recordings of a date range, following next_page_token, and whether each has a transcript; ZOOM_FETCH_TRANSCRIPT reads one meeting's recording files, downloads its TRANSCRIPT file (WebVTT) and answers the raw file and its plain Speaker: line text. The text passes through byte for byte: no translation, no truncation. The access token is minted and held by the host credential store (a client-credentials grant with Zoom's account_credentials grant type and the account id, the client id and secret as HTTP Basic), re-minted by the store when it expires, and carried by one keyed HTTP client, never by an event or a row. Every call runs on its own row under its own key; each step retries under std-retry. A failure answers ZOOM_FAILED with the provider's message, NO_TRANSCRIPT when the meeting has no transcript file, NOT_CONFIGURED when no credential or account is set.
 
-```lolo
+```clojure
 uses Zoom from "std/behaviors/std-zoom"
 ```
 

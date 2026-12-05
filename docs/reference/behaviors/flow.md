@@ -12,7 +12,7 @@
 
 sprite animation clock atom. Owns a global animation counter and exposes the current frame NAME (@entity.frameName = frames[counter % len]) every 100ms tick. Boards compose it via `uses` + a trait-ref rebound (linkedEntity) to the board entity; render-ui merges @entity.frameName onto the animated sprite's asset, replacing the inlined animTick frame counters that were duplicated across game boards. 1.1.0 redesign: the 1.0.0 units-frame-advance / effects-aging sets were removed — numeric unit frames served the pre-animation-contract regime (draw-sprite paints atlas sub-texture NAMES, which is exactly what frameName now exposes; zero consumers existed), effects aging is owned by std-fx-particles, and the shared-entity one-writer rule (ORB_SHARED_ENTITY_FIELD_CONFLICT) forbids a shared atom co-writing fields a board's own ticks also write. Tick interval is a language-level literal (100ms); the config surface is `frames`.
 
-```lolo
+```clojure
 uses AnimTick from "std/behaviors/std-anim-tick"
 ```
 
@@ -34,7 +34,7 @@ Entity: `AnimTickItem` (runtime)
 
 generic approval gate / approver workflow. Use when a user voices that an action must be reviewed, approved, signed off, or authorized by a privileged role before it proceeds (admin approval, supervisor sign-off, manager approval, gatekeeper review, editor approval, senior editor approval, reviewer approval, publishing approval, draft approval, content review, submit drafts then editors review and approve or reject, needs approval before going live, requires sign-off before publish). Persists ApprovalRequest rows + surfaces the PENDING ones in a review queue showing what is being approved and who asked, with Approve / Deny actions — Deny captures a written reason. approverRoles is ENFORCED by the review transitions themselves: an APPROVE/DENY from a viewer whose role is not listed does not fire. blockSelfApproval additionally stops a reviewer approving their own request (four-eyes) — DENY stays allowed as self-withdrawal. On approval emits ApprovalGranted; on denial emits ApprovalDenied (with the reason). Hosts that replay the gated action MUST route a failed replay back via APPROVAL_REPLAY_FAILED so the request reopens instead of being silently consumed. Compose onto any orbital whose action you want to gate: the target orbital emits an external event, an ApprovalRequest row is created (stamp subjectLabel/subjectId/requestedBy so reviewers see what they are judging), and downstream effects wait on ApprovalGranted. Differs from std-mod-queue, which is content-moderation-specific.
 
-```lolo
+```clojure
 uses ApprovalGate from "std/behaviors/std-approval-gate"
 ```
 
@@ -344,7 +344,7 @@ Entity: `ApprovalRequest` (persistent)
 
 flow atom — std-circuit-breaker (states: closed, halfOpen, open)
 
-```lolo
+```clojure
 uses CircuitBreaker from "std/behaviors/std-circuit-breaker"
 ```
 
@@ -828,7 +828,7 @@ Entity: `ServiceNode` (runtime)
 
 ability/action cooldown primitive; START begins the countdown, READY fires when it expires.
 
-```lolo
+```clojure
 uses Cooldown from "std/behaviors/std-cooldown"
 ```
 
@@ -850,7 +850,7 @@ Entity: `CooldownRecord` (runtime)
 
 collapse a burst of INPUTs into one SETTLED emitted after quietMs without a new INPUT. maxWaitMs bounds how long a steady burst may postpone it (0 = unbounded). Replaces the retired async/debounce and os/debounce operators.
 
-```lolo
+```clojure
 uses Debounce from "std/behaviors/std-debounce"
 ```
 
@@ -873,7 +873,7 @@ Entity: `DebounceBurst` (runtime)
 
 wait a declared number of milliseconds, then emit one event. START arms the deadline, CANCEL disarms it, ELAPSED fires once when the deadline passes. Replaces the retired async/delay operator. A START or CANCEL carrying a key arms or disarms that key's own deadline instead, in either state, so one timer serves many waits at once (a server's open connections); each fires ELAPSED { key, waitedMs } once it passes. A keyless START, CANCEL and ELAPSED are the single timer, unchanged. The trait rests in idle with nothing armed, waiting with the single timer armed, keyed with keyed deadlines armed and keyedWaiting with both; its two deadline ticks fire only at an armed instant (EXEC-TICK-9), so a timer nothing armed never ticks.
 
-```lolo
+```clojure
 uses Delay from "std/behaviors/std-delay"
 ```
 
@@ -895,7 +895,7 @@ Entity: `DelayTimer` (runtime)
 
 the publish order and parallel waves of a dependency graph, as data. WAVES_REQUEST carries nodes { name, deps }; a dep naming no node is ignored. WAVES_ANSWERED returns order (every node after each of its deps, ties by name) and waves (a node sits one wave after its deepest dep, so a wave's nodes can run at once; names sorted). A dependency cycle answers WAVES_CYCLE instead, one entry per cycle, its members sorted and joined by ' <-> '. Levels settle in one round per node; a level that reaches the node count means a cycle. An acyclic graph closes reach in one pass in level order. A cyclic one names its cycles by repeated forward-colour and backward-search passes over index arrays (strongly connected components of two or more nodes, no recursion), at most one pass per node. No cap on path length or node count.
 
-```lolo
+```clojure
 uses DependencyWaves from "std/behaviors/std-dependency-waves"
 ```
 
@@ -911,7 +911,7 @@ Entity: `WavesRun` (runtime)
 
 fixed-timestep authoritative clock games compose to drive time; emits GameClockTicked every 100ms while running.
 
-```lolo
+```clojure
 uses GameClock from "std/behaviors/std-game-clock"
 ```
 
@@ -933,7 +933,7 @@ Entity: `GameClockRecord` (runtime)
 
 a generic one-at-a-time job runner over a composed std-queue; it knows nothing about what a job does. SCHEDULE { job, when: "now" | "tonight", nightly? } enqueues the job on nowQueue or nightQueue (nightly also stores a template row in templateQueue, never dequeued, and copies its id onto the job as templateId) and answers SCHEDULED { jobId, when, position, templateId }; a "now" job starts at once when the runner is idle. A "tonight" job starts only on WINDOW_TICK, which the app sends from its own literal cron tick (a tick interval cannot be a knob): when idle it first re-queues every template whose lastRunAt is older than refillAfterHours into nightQueue (setting the template's lastRunAt to now), then leases a night job, else a now job. A leased job emits JOB_RUN { job, attempt } (attempt above 1 means a resumed job: the handler must resume, not restart, and skip work already persisted for job.id) and the runner waits: RUN_DONE completes it on the queue, RUN_FAILED fails it, and either ends with JOB_FINISHED { jobId, kind, label, ownerEmail, status completed | failed | dead, result, resultUrl, attempts, error, stage } (dead = the queue's JOB_GAVE_UP after maxAttempts takeovers); resultUrl and finishedAt are written onto the job row. Two literal [background] ticks run on the server with no client open: while running, every 60 s the runner first checks runTimeoutMs (above 0 and the job has run that long: FAIL on the queue with error run_timeout, then JOB_FINISHED status failed, stage timeout, error run_timeout; a later RUN_DONE or RUN_FAILED is stale and ignored) and otherwise RENEWs the job's lease (LEASE_LOST on a renew or a settle means a takeover owns the job now, so the runner goes idle and emits nothing for it); while idle, every 15 s it leases the now queue, so an expired now lease is taken over after a crash. The 60 s renew interval is a literal and must stay below leaseMs. CANCEL_JOB { jobId } cancels an unclaimed job (JOB_CANCELLED passes through); STOP_NIGHTLY { templateId } deletes the template row (NIGHTLY_STOPPED). Any storage failure answers RUNNER_FAILED { op, error }. Everything is rows, so a restarted server resumes at the next tick. SCHEDULE, CANCEL_JOB and STOP_NIGHTLY run one at a time: one that arrives while another is in flight answers RUNNER_FAILED op schedule/cancel/stop-nightly. The queue's cursor entity is shared by its four traits, so the app should not drive another queue op on the same instance.
 
-```lolo
+```clojure
 uses JobRunner from "std/behaviors/std-job-runner"
 ```
 
@@ -976,7 +976,7 @@ Entity: `RunnerJob` (persistent)
 
 count the outcomes of a fan-out. The caller starts N keyed asks and sends START with the keys it started; each ITEM_SUCCEEDED or ITEM_FAILED settles one key once (a repeat or an unknown key is ignored). With failFast on, the first failure ends the join with JOIN_FAILED; with it off, the join waits for every key and fails if any failed. All succeeded emits JOINED. Replaces the retired async/all operator.
 
-```lolo
+```clojure
 uses JoinAll from "std/behaviors/std-join-all"
 ```
 
@@ -998,7 +998,7 @@ Entity: `JoinRun` (runtime)
 
 generic epistemic-loop / decision-gate machinery. Use when a user voices that a claim, hypothesis, or fix needs to be varied, predicted, falsified, independently checked, and calibrated before it is trusted (root-cause investigation, hypothesis testing, a fix that needs sign-off before it ships, a claim that needs a second opinion). The topology (vary -> compare -> hypothesize -> predict -> falsify -> verify -> generalize -> isolate & intervene -> compose -> calibrate -> select next target -> vary again) is fixed and never re-authored per domain. Each gate is announced: entering falsification emits FalsificationRequested, entering verification emits VerificationRequested, entering calibration emits CalibrationRequested (all carry the claim's title + candidateStructure). Who answers a gate is the consumer's call: with manualFalsification / manualVerification on (the default) the atom renders Survived/Failed and Checks-agree/Checks-disagree buttons and a person judges; a consumer that can compute the verdict sets the knob off, authors a sibling trait that listens for the *Requested event, does the domain check, and emits its result, then overrides listens {} at the call site to route that result into SURVIVED/FAILED or CHECKS_AGREE/CHECKS_DISAGREE — the `when` guard on that route IS the consumer's definition of what the gate means (e.g. ReproCheck.REPRO_RESULT -> SURVIVED when (>= ?passRate 0.95)). Calibration is enforced by the atom itself: a submitted numeric score is checked against reliabilityThreshold. On a claim clearing calibration, emits LoopConcluded (title, reliabilityScore) so a composing host can act on the validated result.
 
-```lolo
+```clojure
 uses KnowledgeLoop from "std/behaviors/std-knowledge-loop"
 ```
 
@@ -1307,7 +1307,7 @@ Entity: `KnowledgeClaim` (runtime)
 
 age-based lifecycle for a target entity, as two traits. LifecycleScheduler: a periodic tick scans the target for records in `fromStatus` whose `dateField` is older than `ageDays` and moves each one to `toStatus`, via a self-driving scan loop (process the head of a filtered fetch, persist the status, re-fetch until the set drains); its target needs a `status` field. LifecycleRetention: the same scan removes each aged record instead (retention); a record with no `dateField` value is never aged, `ageDays` 0 turns it off, and its target needs no status field. LifecycleStatusRetention: retention narrowed to aged records whose `statusField` holds `fromStatus`. Compose the one that matches the target onto any orbital and bind `targetEntity` + the knobs.
 
-```lolo
+```clojure
 uses Lifecycle from "std/behaviors/std-lifecycle"
 ```
 
@@ -1351,7 +1351,7 @@ Entity: `LifecycleRunLog` (persistent)
 
 moderation queue for content review. Owns a ModQueueItem entity (one row per flagged target) and a single review trait that loads pending items, renders them in a data-grid with Approve / Reject / Escalate actions, and persists the reviewer's verdict back to the row.
 
-```lolo
+```clojure
 uses ModQueue from "std/behaviors/std-mod-queue"
 ```
 
@@ -1597,7 +1597,7 @@ Entity: `ModQueueItem` (persistent)
 
 a durable job queue over a persisted job entity named by the jobEntity knob (the app's storage backend is the queue; the job's payload fields are the app's own, typed by that entity). Input events: ENQUEUE, DEQUEUE, JOB_STATUS, COMPLETE, FAIL, RENEW, CANCEL, QUEUE_SIZE; each answers with a typed result event or QUEUE_FAILED. Jobs dequeue by highest priority, then oldest enqueuedAt, once availableAt (enqueuedAt plus delay) has passed. Every claim is a conditional write: a create of QueueClaim row '<jobId>:<n>' (n = attempts + 1) fails duplicate-id on a taken id on every store, so exactly one consumer wins attempt n. A dequeued job is leased for leaseMs; after that DEQUEUE may take it over as attempt n + 1. The maxAttempts knob (0 = unlimited) bounds takeovers: when a DEQUEUE would take over an expired lease and the job already has attempts >= maxAttempts, it settles the job failed with error 'max_attempts' through the same claim-slot write as FAIL (so it races a late settle for one winner), emits JOB_GAVE_UP { jobId, attempts, job } and continues with the next eligible job or QUEUE_EMPTY. RENEW { jobId, attempt, leaseMs? } extends the lease of the caller's attempt to now + leaseMs (default the leaseMs knob) and answers LEASE_RENEWED { jobId, attempt, leaseExpiresAt }; it applies only while the job is processing, its attempts equal attempt and the lease has not yet expired, otherwise it answers LEASE_LOST with op 'renew'. COMPLETE and FAIL take the same next slot, so they race a takeover for one winner, and a settle that loses answers LEASE_LOST. A claim whose job update never landed (crash between the two writes) is recovered by the next DEQUEUE: it reads the claim row that holds the slot and, when that worker lease has expired, takes the next slot, or finishes the settle the claim row recorded (a give-up claim row, kind gave-up, is finished as the max_attempts failure and emits JOB_GAVE_UP)). Each operation kind (enqueue and cancel, dequeue, complete and fail, renew, inspect) keeps its own runtime cursor entity, so one operation of each kind may be in flight at once without disturbing another kind; two overlapping operations of the SAME kind still share that kind's cursor.
 
-```lolo
+```clojure
 uses Queue from "std/behaviors/std-queue"
 ```
 
@@ -1630,7 +1630,7 @@ Entity: `QueueJob` (persistent)
 
 first outcome wins. START names the keys of the asks the caller has started; the first ITEM_SUCCEEDED ends the race with WON and every other key is cancelled. With ignoreFailures on, a failure only drops its key and the race fails with ALL_FAILED when none is left; with it off, the first failure ends the race as LOST. Replaces the retired async/race operator.
 
-```lolo
+```clojure
 uses Race from "std/behaviors/std-race"
 ```
 
@@ -1652,7 +1652,7 @@ Entity: `RaceRun` (runtime)
 
 scheduled rules over a target entity: deadline reminders by default, or threshold rules (`rule: threshold`: a field, optionally as a percentage of another, at least or at most a value, or a list that is not empty) so data that arrived without an event (seeded, imported) still fires the same alerts once. Deadline reminders: A periodic tick scans the target for records whose `dateField` deadline (an instant) is within `offsetHours` of now and that have not been reminded yet, and emits `ReminderDue` for each — every matching record, via a self-driving scan loop. `direction` picks which side of now the scan matches: 'future' (default) fires for deadlines up to `offsetHours` ahead; 'past' fires once a record's date is at least `offsetHours` behind now. `matches` restricts the scan to records whose named fields equal the given values. Marks each record's `markField` (default `remindedAt`; one field per rule) so it isn't reminded twice — and only when the record actually matched the scan, so records outside the window stay eligible for later passes. A failed scan or dedup write answers ReminderScanFailed { message }. Compose alongside std-notify-on-event to deliver the reminder.
 
-```lolo
+```clojure
 uses ReminderScheduler from "std/behaviors/std-reminder-scheduler"
 ```
 
@@ -1687,7 +1687,7 @@ Entity: `ReminderRunLog` (persistent)
 
 the Erlang restart-intensity window, one row per supervised key, subject-agnostic. RESTART_ASKED { key } drops the key's log entries older than periodMs, then answers RESTART_ALLOWED { key, restarts } when fewer than maxRestarts remain in the window (restarts counts this one, which is logged at @now) and RESTART_REFUSED { key, restarts } when the window is full (nothing is logged). RESTART_COUNT { key } reads the key's window without logging: it drops the aged-out entries and answers RESTART_COUNTED { key, restarts } with what is left. RESTART_RESET { key } clears the key's log. The row is the key: a composer routes both inputs with per @payload.key (a listens edge `Source.RESTART_ASKED -> RESTART_ASKED per @payload.key`), so one atom counts many supervised things apart; a composer that adds no per clause counts every key together on the one row.
 
-```lolo
+```clojure
 uses RestartIntensity from "std/behaviors/std-restart-intensity"
 ```
 
@@ -1710,7 +1710,7 @@ Entity: `RestartWindow` (runtime)
 
 retry one keyed ask with exponential backoff. START carries the CallKey the caller makes with the as cast and emits ATTEMPT (attempt 1); a FAILED outcome schedules the next ATTEMPT after baseDelayMs * multiplier^(attempt-1), capped at maxDelayMs, until maxAttempts is spent, then GAVE_UP. SUCCEEDED ends the run with COMPLETED. No jitter: the schedule is deterministic and replayable. Replaces the retired async/retry operator and the http retry option.
 
-```lolo
+```clojure
 uses Retry from "std/behaviors/std-retry"
 ```
 
@@ -1735,7 +1735,7 @@ Entity: `RetryRun` (runtime)
 
 revise-and-resubmit review workflow (document review, pull-request review, design review, editorial review, submission review, send back for changes, request changes, resubmit, review rounds, four-eyes approval). A record moves draft → in review → changes requested → in review → … → approved. One SUBMIT event serves both the first submission and every resubmission; the atom counts review rounds and marks resubmissions on the emitted ReviewRequested. Every move writes a ReviewEvent history row stamped with the states it left and entered. `requireSeparateApproval` enforces four-eyes review: an approval raised in the same action that submitted the record (an auto-responding rule or bot) is rejected. Headless — the host renders the badge and buttons and routes its actions to SUBMIT / REQUEST_CHANGES / APPROVE.
 
-```lolo
+```clojure
 uses ReviewCycle from "std/behaviors/std-review-cycle"
 ```
 
@@ -1758,7 +1758,7 @@ Entity: `ReviewItem` (persistent)
 
 run named steps strictly in order. START emits STEP for steps[0]; the caller does that step's work and answers STEP_DONE or STEP_FAILED naming it; STEP_DONE emits STEP for the next, the last one emits COMPLETED, and a failure stops the sequence with FAILED at that step. Replaces the retired async/sequence operator.
 
-```lolo
+```clojure
 uses Sequence from "std/behaviors/std-sequence"
 ```
 
@@ -1780,7 +1780,7 @@ Entity: `SequenceRun` (runtime)
 
 approval by shared link, for a reviewer with no account (a client signing off a design, a draft or a video). The link's token is a std-opaque-token (LinkMint mints it, LinkResolve finds its link): a signed-in person issues a link for one item with ISSUE_LINK { targetId, title, mediaUrl, mediaType, days }, which mints a token, stores only its SHA-256 as the link's id with the item and an expiry `days` from now, and answers LINK_ISSUED { targetId, url } once. Opening `/review-link/:token` (a public route) runs the guest trait on the server: LinkResolve reads exactly the link the token hashes to (the entity is `@read server`, so no visitor can list links), and the guest shows the item with its title, and lets the reviewer approve it or request changes with their name and a note; an expired, revoked or already-decided link says so and takes no decision. The decision is stored on the link and announced as LINK_DECIDED { targetId, decision, reviewerName, note }, for the host app to act on (mark the asset approved, notify its owner).
 
-```lolo
+```clojure
 uses ShareLinkReview from "std/behaviors/std-share-link-review"
 ```
 
@@ -2167,7 +2167,7 @@ Entity: `ReviewLink` (persistent)
 
 Infra substrate: data-driven entity status lifecycle. The statuses and the allowed transitions are config data over a fixed single-state topology, so a host organism can expand or collapse its lifecycle without forking. Compose onto an entity, rename the ChangeStatusRequested listen to the host's status-change action, and supply `states` + `transitions`. A requested move is validated against the `transitions` table (illegal moves are rejected), then the new value is written to `statusField` on the target entity and StatusChanged is emitted. Surfaces nothing — the host renders the badge and buttons.
 
-```lolo
+```clojure
 uses StatusLifecycle from "std/behaviors/std-status-lifecycle"
 ```
 
@@ -2193,7 +2193,7 @@ Entity: `StatusRecord` (persistent)
 
 Erlang-style supervisor for OS child processes. START spawns every configured child (or the child specs it carries) in order (os/spawn) and watches each (os/wait). A child exit, or a DOWN event naming a child index, is judged by the child's restart policy (permanent always restarts, transient restarts on abnormal exit, temporary never). A restart stops siblings per strategy (os/kill: one-for-one none, one-for-all every other child, rest-for-one the children after it) and respawns them in order. RESTART { index } signals a running child with os/kill, waits for its exit and respawns it alone, never counted. Restarts are counted by the composed std-restart-intensity (SupervisorRestarts, one row, sliding periodMs window of @now stamps, the maxRestarts and periodMs knobs of the orbital); one more than maxRestarts stops the remaining children and emits SUPERVISOR_GAVE_UP. A composer of the Supervisor trait also composes SupervisorRestarts (or std-restart-intensity itself) and routes RESTART_ASKED, RESTART_COUNT and RESTART_RESET to it per @payload.key and its answers back. Needs the exec grant for every configured command.
 
-```lolo
+```clojure
 uses Supervisor from "std/behaviors/std-supervisor"
 ```
 
@@ -2220,7 +2220,7 @@ Entity: `Supervisor` (runtime)
 
 pass at most one INPUT per intervalMs. The first INPUT passes at once as PASSED and opens the interval; INPUTs inside it count as suppressed. With trailing on, the last interval that suppressed anything ends with one more PASSED. Replaces the retired async/throttle operator.
 
-```lolo
+```clojure
 uses Throttle from "std/behaviors/std-throttle"
 ```
 
@@ -2243,7 +2243,7 @@ Entity: `ThrottleGate` (runtime)
 
 race one keyed ask against a deadline. START carries the ask's CallKey, which the caller makes with the as cast and runs its call-service or http under; the first of SUCCEEDED, FAILED or the deadline wins. On the deadline the atom cancels that key itself (cancel-call) and then emits TIMED_OUT; an outcome after the deadline is ignored. Replaces the retired async/timeout operator.
 
-```lolo
+```clojure
 uses Timeout from "std/behaviors/std-timeout"
 ```
 
@@ -2270,7 +2270,7 @@ Entity: `TimeoutRun` (runtime)
 
 Status lifecycle control — infra molecule pairing std-status-lifecycle's StatusMachine, which deliberately surfaces no UI of its own. Pure presentational: shows the current status and one button per legal next move (config.transitions filtered on config.currentStatus), emitting ChangeStatusRequested with the picked move's id/from/to on click. Driven entirely by config (currentStatus/recordId/transitions) rather than a bound entity, so a host embeds it inline at the record it's viewing (currentStatus={@entity.status} recordId={@entity.id} transitions matching the paired StatusMachine's own config.transitions) and points that StatusMachine's `listens` at this trait's emit (`<Composer>.ChangeStatusRequested -> ChangeStatusRequested`) instead of at a dead declared-only event.
 
-```lolo
+```clojure
 uses StatusLifecycleControl from "std/behaviors/std-status-lifecycle-control"
 ```
 

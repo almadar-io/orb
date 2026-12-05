@@ -10,7 +10,7 @@ A guard is an expression after `when`. If it is false, the event is refused: no 
 
 ## On the entity
 
-```lolo
+```clojure
 APPROVE -> approved when (<= @entity.amount 500)
   (set @entity.note "Approved")
 ```
@@ -19,7 +19,7 @@ APPROVE -> approved when (<= @entity.amount 500)
 
 ## On the payload
 
-```lolo
+```clojure
 PAY -> paid when (> ?amount 0)
   (set @entity.total ?amount)
 ```
@@ -32,7 +32,7 @@ Here the checkout refuses a payment of zero, and an unpaid order has no way to s
 
 `std-orb-sample-checkout.lolo`
 
-```lolo
+```clojure
 app std-orb-sample-checkout [
   version: "1.0.0",
   description: "std-orb-sample-checkout — the checkout program shown on orb.almadar.io's home page, running: an order that cannot ship before it is paid. The page shows this file as code beside the running trait, and each move is reported (MOVED) so its state machine can follow along."
@@ -112,14 +112,14 @@ What happens when **PAY** fires:
 
 ## On the viewer
 
-```lolo
+```clojure
 APPROVE -> approved when (= @user.role "manager")
   (set @entity.approvedBy @user.id)
 ```
 
 `@user` is the signed-in viewer. Declare its shape once with an `[identity]` entity, and the validator rejects a role that is not in the vocabulary:
 
-```lolo
+```clojure
 entity Person [persistent: people, identity] {
   id : string! @key
   role : "employee" | "manager" = employee
@@ -132,7 +132,7 @@ entity Person [persistent: people, identity] {
 
 `(and …)`, `(or …)` and `(not …)` combine conditions. When an event should do different things depending on a value, write one transition per case with exclusive guards, or let `match` write them for you:
 
-```lolo
+```clojure
 REVIEW -> reviewed match @entity.priority {
   "high" -> (notify warning "Escalated")
   _ -> (notify info "Queued")

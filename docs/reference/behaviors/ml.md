@@ -12,7 +12,7 @@
 
 the ONE std flow that owns catalog rows with vectors, whole in one orbital: the controller, the texts, the sources, the resolver with its stores and writers and its five embedding provider clients, so a composer aliases the orbital and wires one ask and two answers. Its page is a route, not boot, so each viewer's ask is answered in that viewer's own session (a boot-only trait is program-wide and would answer in the program session, where the asking viewer's traits do not hear it); CatalogVectorsStatus is the small page trait that says what was read. CATALOG_VECTORS_ASK { paths, exposure, traits } lists the installed behaviors under the registry folders with the facts their embedding texts read (`behavior/catalog` with texts: true), builds each row's organism and capability texts (std-behavior-texts), reads where the vectors live and which embedding provider is configured (std-vector-sources), and resolves every text package snapshot first, then the user store, then the configured provider for what no store holds (std-vector-resolve, which writes what it embeds back to the user store), then answers CATALOG_VECTORS_ROWS { rows, model }: each row with its `vectors` keyed `description` and, when the behavior declares capabilities, `capabilities`. A host never attaches vectors to a catalog row, so a consumer that ranks by meaning (a search, a retrieval ladder, a scope listing) asks this atom and never reads `vectors` off a plain `behavior/catalog` answer. Nothing is answered empty: a row whose description has no vector, a package that cannot be read, no vector in any store with no provider configured, or a provider failure answers CATALOG_VECTORS_REFUSED { code, detail }, and the consumer shows it. The provider call is std-llm over std-http-request and std-http-client; a keyed provider's key rides the HttpClient credential knobs, which the host fills into the os/send at the boundary. The composer declares the same fs, env, exec and net grants as this app.
 
-```lolo
+```clojure
 uses CatalogVectors from "std/behaviors/std-catalog-vectors"
 ```
 
@@ -460,7 +460,7 @@ Entity: `CatalogVectorsRun` (runtime)
 
 pure buffer-accumulation atom, parameterized for any ML domain. Collects data points into a buffer and fires BUFFER_READY with the full accumulated buffer once it reaches config.bufferSize, then resets for the next cycle. No ML compute, no model call — state machine + array operators only. Use ahead of a training loop, a batch inference call, or any downstream rung that needs a fixed-size window of accumulated observations.
 
-```lolo
+```clojure
 uses DataCollector from "std/behaviors/std-data-collector"
 ```
 
@@ -483,7 +483,7 @@ Entity: `DataPoint` (runtime)
 
 golden set in, metrics report out, for LLM and RAG systems. EVAL_RUN scores each prediction against its golden case: retrieval metrics (recall@k, precision@k, hit@k, MRR, per case and aggregated; a case with no relevantIds is reported as not scored for retrieval), optional normalized exact match of answer against reference, and LLM-as-judge verdicts (pass or fail with a reason) per configured criterion, one sequential std-llm call per case per criterion. Judge calibration compares one criterion's verdicts with the human labels, and every judge pass rate carries a Beta credible interval so a small golden set shows its uncertainty. Predictions whose caseId is not in the golden set are listed as unmatchedPredictions, never dropped. Vocabulary, criteria and judge instructions live in config.
 
-```lolo
+```clojure
 uses EvalHarness from "std/behaviors/std-eval-harness"
 ```
 
@@ -589,7 +589,7 @@ Entity: `EvalRunView` (runtime)
 
 Graph construction atom — builds node/edge structures from an entity collection for downstream GNN pipelines; pure array/object transform, no ML compute.
 
-```lolo
+```clojure
 uses GraphBuilder from "std/behaviors/std-graph-builder"
 ```
 
@@ -614,7 +614,7 @@ Entity: `GraphSource` (runtime)
 
 the generation step of RAG, with citations. Asks the model through std-llm (LLM_GENERATE) to answer a question only from the supplied passages, citing each claim as [id], then reads the reply deterministically: every bracketed token is a cited id; citations are the ids that match a supplied passage, unknownCitations are bracketed ids that were not supplied, uncitedPassages are supplied ids never cited, and refused is true when the reply equals or starts with config.refusalText. More passages than config.maxPassages are refused with GROUNDED_FAILED, never silently dropped. The instructions, refusal text and passage limit are config; the prompt vocabulary is the caller's.
 
-```lolo
+```clojure
 uses GroundedAnswer from "std/behaviors/std-grounded-answer"
 ```
 
@@ -713,7 +713,7 @@ Entity: `GroundedAnswer` (runtime)
 
 Generative rung (R5) — structured LLM verdict from a closed category set, through std-llm (LLM_CLASSIFY). Bottom of the fall-through: always answers or fails, never abstains.
 
-```lolo
+```clojure
 uses MlClassify from "std/behaviors/std-ml-classify"
 ```
 
@@ -808,7 +808,7 @@ Entity: `ClassifierVerdict` (runtime)
 
 Rung R0 of the intelligence ladder — normalizes and compares a candidate value against a key value; abstains on no match.
 
-```lolo
+```clojure
 uses MlExactCheck from "std/behaviors/std-ml-exact-check"
 ```
 
@@ -832,7 +832,7 @@ Entity: `ExactCheck` (runtime)
 
 the learned rung (R4) of the intelligence ladder, and the seam between a .lolo circuit and a trained model deployed on masar (or off-the-shelf HuggingFace weights) reached through std-ml. Sends the caller-supplied input straight to std-ml (ML_INFER), then guards the raw output before it ever becomes an effect: validates it against the declared outputContract, clamps it into range, and only then decides. Emits INFERRED when the output satisfies the contract and confidence clears confidenceFloor — carrying the clamped output, confidence, and an empty violations list. Otherwise abstains with INFER_ABSTAINED, whose reason is one of: low confidence (contract satisfied but below floor, violations empty), contract violation (violations populated for diagnosis: a shape_mismatch when the contract shape's product is not the output length, and a range_violation for each output index outside its range), or unavailable (the inference call itself failed — a masar cold start or a down endpoint, never surfaced as a user-visible error). Use when a numeric or tensor-shaped model answer needs a licensed guard before becoming a decision — classification scores, regressions, embedding-derived predictions — and the next rung (R5 generative) should take over on any abstain.
 
-```lolo
+```clojure
 uses MlInfer from "std/behaviors/std-ml-infer"
 ```
 
@@ -869,7 +869,7 @@ Entity: `Inference` (runtime)
 
 records a labeled example (input, verdict, source rung, observed outcome) so that expensive top-rung answers become training data for a cheaper rung later. Generic: it knows nothing about grading or students. sampleRate gates what fraction of examples are kept (1 = capture all); sink tags which named destination the example is attributed to.
 
-```lolo
+```clojure
 uses MlLabelCapture from "std/behaviors/std-ml-label-capture"
 ```
 
@@ -892,7 +892,7 @@ Entity: `LabeledExample` (persistent)
 
 The two ends of an escalating decision chain — LadderEntry takes DECIDE and starts the first rung, LadderVerdictSink turns whichever rung answered (or the generative floor failing) into the one public DECIDED or DECISION_FAILED.
 
-```lolo
+```clojure
 uses MlLadder from "std/behaviors/std-ml-ladder"
 ```
 
@@ -909,7 +909,7 @@ Entity: `LadderRequest` (runtime)
 
 Rung R1 of the intelligence ladder — finds the candidate value in a list of accepted values; abstains when nothing matches.
 
-```lolo
+```clojure
 uses MlLookup from "std/behaviors/std-ml-lookup"
 ```
 
@@ -932,7 +932,7 @@ Entity: `KeyLookup` (runtime)
 
 the statistical rung (R2) of the intelligence ladder. Holds a Beta(alpha, beta) belief over an unknown success rate and updates it from boolean observations (OBSERVE) or rebuilds it from success and failure counts (OBSERVE_COUNTS) (Bayesian updating, knowledge tracing, Thompson-sampling prior). After each observation it draws samples from the posterior, computes a credible interval, and decides: MASTERY_REACHED when the mean clears the floor with a tight interval, REMEDIATION_NEEDED when the mean sits at or below the ceiling with the same confidence, or EVIDENCE_INSUFFICIENT — the abstain — when the interval is still too wide to trust. Use when a hand-tuned score needs to become a belief that can say 'not enough evidence yet' (mastery, skill, risk, preference, difficulty).
 
-```lolo
+```clojure
 uses MlPosterior from "std/behaviors/std-ml-posterior"
 ```
 
@@ -959,7 +959,7 @@ Entity: `Posterior` (runtime)
 
 Retrieval rung (R3) — embed a candidate against references through std-llm (LLM_EMBED) and gate on cosine floor + margin; abstains when not confident. The gate is SimilarityGate, which SimilarityRun asks once the embeddings arrive: COMPARE_VECTORS { query, references } gates vectors a caller already holds (resolved through std-vector-resolve, so query and references share one model) without an embed call; each reference is a { key, vector }, a key may carry several vectors and scores its best, and keys rank against each other, so its SIMILARITY_MATCHED carries the winning key and its index among the distinct keys in first-seen order. floor and margin are SimilarityGate knobs.
 
-```lolo
+```clojure
 uses MlSimilarity from "std/behaviors/std-ml-similarity"
 ```
 
@@ -1057,7 +1057,7 @@ Entity: `SimilarityComparison` (runtime)
 
 splits a document into retrieval chunks, the step before embedding in a RAG pipeline. Strategy fixed cuts every chunkSize characters, carrying overlap characters into the next chunk; sentence and paragraph cut the text after each configured delimiter and pack whole units into chunks of at most chunkSize characters, carrying overlap whole units into the next chunk (a single unit longer than chunkSize becomes its own chunk, and a chunk always takes at least one unit beyond the carried ones, so a carried run plus that unit may exceed chunkSize). A final chunk shorter than minChunkSize is merged into the chunk before it, so the merged chunk may exceed chunkSize; minChunkSize 0 keeps every tail. Empty text yields zero chunks, text no longer than chunkSize yields one, and an overlap that cannot advance (fixed: overlap >= chunkSize) is refused. Chunk ids are stable (docId#index) and start/end are character offsets into the text. Pure circuit logic: str/* and array/* operators only, no model call.
 
-```lolo
+```clojure
 uses TextChunker from "std/behaviors/std-text-chunker"
 ```
 
@@ -1084,7 +1084,7 @@ Entity: `ChunkedDocument` (runtime)
 
 a text-preprocessing atom for tokenization. Splits raw text into a token sequence using a configurable method (whitespace, character, or arbitrary delimiter), normalizes and truncates the sequence, then maps each token to a vocabulary id (falling back to unkId when the token is absent from config.vocab). Feeds downstream embedding or sequence-model atoms. Pure circuit logic: str/* and array/* operators only, no ML compute, no model call.
 
-```lolo
+```clojure
 uses Tokenizer from "std/behaviors/std-tokenizer"
 ```
 
@@ -1114,7 +1114,7 @@ Entity: `TokenSequence` (runtime)
 
 a nearest-neighbour index of the transitions written in a set of .lolo roots, by meaning. TV_INDEX { roots, rebuild } loads the index from cachePath when it holds one for the same roots and rebuild is false; otherwise it lists every .lolo under the roots (absolute paths) with ripgrep (listArgs, so .gitignore and the spec, .orbital and locales folders are skipped), reads each file and outlines it with std-lolo-transitions, keeps one entry per transition { key: <path>#<pointer>, path, label: <trait>.<EVENT>, text: its source lines }, reports TV_PROGRESS { done, total } per file, writes the entries to cachePath, and resolves every entry's vector the way orb does (std-vector-sources, then the composer's std-vector-resolve over TV_RESOLVE: package snapshots, the user store, then the configured embedder, which writes what it embeds back to the user store). TV_INDEX_PACKAGES { rebuild, prefixes } does the same over the installed behavior packages (behavior/packages) whose prefix is in prefixes, each package root's behaviors/lolo. TV_READY { count, model } answers when every entry has its vector. TV_NEAREST { requestId, items: [{ key, path, text }] } resolves the items' vectors and answers TV_PEERS { requestId, results: [{ key, peers: [{ key, path, label, score }] }] }: per item the `peers` most similar entries by cosine, best first, never an entry of the item's own path. Asked before TV_READY or while another lookup runs, the latest lookup waits and runs after. A failure answers TV_REFUSED { code, detail }.
 
-```lolo
+```clojure
 uses TransitionVectors from "std/behaviors/std-transition-vectors"
 ```
 
@@ -1148,7 +1148,7 @@ Entity: `TransitionIndex` (runtime)
 
 find which of a set of candidates a short text means. MATCH { query, candidates } takes the text and the candidates, each an id with the texts that describe it (a name, synonyms, a description); it reads where the vectors live and which embedding provider is configured (std-vector-sources), resolves the query and every candidate text in one batch the way orb does (std-vector-resolve: the user store first, then the provider, writing what it embeds back to the store, so a candidate text is embedded once and query and candidates share one model), and gates the query vector against the candidates' vectors with std-ml-similarity's SimilarityGate (COMPARE_VECTORS) (a candidate scores its best text; the best candidate must reach `floor` and lead the next one by `margin`). It answers MATCH_FOUND { query, id, score }, MATCH_ABSTAINED { query, reason } when no candidate is confident (below floor, thin margin, no candidates), or MATCH_FAILED { query, code, detail } when the vectors cannot be read or embedded. A MATCH that arrives while one is running is answered MATCH_FAILED { code: "VECTOR_MATCH_BUSY" }. The composer declares the same env, fs, net and exec grants as this app.
 
-```lolo
+```clojure
 uses VectorMatch from "std/behaviors/std-vector-match"
 ```
 
@@ -1597,7 +1597,7 @@ Entity: `VectorMatchRun` (runtime)
 
 turn embedding vectors into ORBVEC records exactly as orbital-core quantize does. QUANTIZE { model, records:[{ text, vector }] } casts every component to binary32 through std-f32 (the embedder parse is an f64 to f32 cast), then per record takes scale = max |v| (1 when all zero), bytes = floor(v / scale * 127 + 0.5) clamped to -128..127 in double arithmetic, stores the scale rounded to 6 significant digits as binary32 through std-sig6 (exact over the whole binary32 range), and keys the record by sha256(model, NUL, text). QUANTIZED { dims, rows } answers one record per input in input order, each key[32] | scale f32 little-endian | int8 x dims as bytes. QUANTIZE_REFUSED { code, detail }: ORB_VECTOR_BAD_MODEL (empty model, no components, or over 65535), ORB_VECTOR_BAD_RECORD (a vector whose length is not the first one's), or the F32 overflow. The scale rounding runs over the whole binary32 range through std-sig6.
 
-```lolo
+```clojure
 uses VectorQuantize from "std/behaviors/std-vector-quantize"
 ```
 
@@ -1616,7 +1616,7 @@ Entity: `QuantizeRun` (runtime)
 
 resolve embedding vectors for a batch of texts the way orb does: package snapshots first, then the user store, then the configured provider for what no store holds. RESOLVE { wanted, snapshots, userDir, userAnchor, providerModel } takes the texts with the caller's keys, the snapshot files as bytes (empty = missing), the user vectors directory ($ALMADAR_VECTORS_DIR or ~/.almadar/vectors, resolved by the caller) and the model the configured provider produces (empty when no provider is configured). The model is the first non-empty snapshot's, else the provider's, else baai/bge-base-en-v1.5; an empty wanted list answers at once. It asks for the user store with USER_STORE_NEEDED { path, model } (userDir/model-slug.vec, characters outside A-Za-z0-9._- become _), the caller answers USER_STORE_READ { data }, and std-vector-store resolves every text across the layers. Texts it holds are answered; the rest are deduplicated and embedded through std-llm in batches of 64. With misses and no provider it refuses ORB_VECTOR_PROVIDER_MISSING naming the count and the first 5 caller keys; a provider whose model differs from the stored model refuses ORB_VECTOR_MODEL_MISMATCH. The embedded vectors are persisted into the user store through std-vector-write (quantized, merged, locked) and the whole lookup is run again, so VECTORS_ANSWERED { model, vectors } carries one { key, vector } per wanted text with the int8-rounded values Rust returns; VECTORS_EMBEDDED { model, texts, vectors } still reports the raw provider vectors; VECTORS_REFUSED { code, detail } carries any refusal, the store's included.
 
-```lolo
+```clojure
 uses VectorResolve from "std/behaviors/std-vector-resolve"
 ```
 
@@ -2090,7 +2090,7 @@ Entity: `ResolveRun` (runtime)
 
 write a package's vector snapshot (dist/vectors.vec) the way `orb behaviors vectors snapshot` does. SNAPSHOT { wanted, userDir, userAnchor, providerModel, out, locked } reads the existing snapshot at out and the package's locked snapshot (each only when the file exists, the locked one only when it is not out), resolves every wanted text through std-vector-resolve (snapshots first, then the user store, embedding and persisting misses through the provider), then re-reads the user store and takes the stored quantized record of each distinct text from std-vector-store, so the written bytes are the stored ones, never re-quantized. The records, one per distinct text, are sorted strictly ascending by key (the key as 64 lower-case hex digits through array/sort, which orders bytewise), written in the ORBVEC layout to out.tmp and renamed over out. An empty wanted list refuses ORB_VECTOR_EMPTY. SNAPSHOT_DONE { model, records, out } on success; SNAPSHOT_REFUSED { code, detail } otherwise, with the resolve and store refusals passed through. Same inputs, same bytes.
 
-```lolo
+```clojure
 uses VectorSnapshot from "std/behaviors/std-vector-snapshot"
 ```
 
@@ -2535,7 +2535,7 @@ Entity: `SnapshotRun` (runtime)
 
 read where orb's embedding vectors live and which embedding provider is configured. SOURCES { paths } reads the environment the Rust embedder read (ALMADAR_VECTORS_DIR, HOME, EMBEDDING_PROVIDER, EMBEDDING_API_KEY, OPENAI_API_KEY, OPEN_ROUTER_API_KEY, EMBEDDING_MODEL, LMSTUDIO_EMBEDDING_MODEL) and each package snapshot path in order (a file that does not exist is an empty bytes value; any other read failure is a refusal), then answers SOURCES_READY { snapshots, snapshotPaths, userDir, userAnchor, providerModel, providerKind, embedModel } for std-vector-resolve: userDir is ALMADAR_VECTORS_DIR, else HOME/.almadar/vectors, and userAnchor says which (`env` or `home`), the anchor the user store is addressed under; providerKind selects the embedding instance (openrouter-shared, openrouter-own, openai-shared, openai-own, lmstudio, empty without a provider; openai and openrouter need a key); providerModel is the model it produces and embedModel the name it is asked for. USER_STORE_NEEDED { model, path } answers USER_STORE_READ { data } with the user store file (empty bytes when it does not exist), read under ALMADAR_VECTORS_DIR when set, else under ~/.almadar/vectors. SOURCES_REFUSED { code, detail } carries a failed read.
 
-```lolo
+```clojure
 uses VectorSources from "std/behaviors/std-vector-sources"
 ```
 
@@ -2551,7 +2551,7 @@ Entity: `SourcesRun` (runtime)
 
 read ORBVEC embedding stores (the orb vector store, one sorted int8-quantized file per scope) over bytes/*, hash/sha 256, array/* and math/*. VECTOR_LOOKUP_MANY { stores, model, texts } takes the layered store files as bytes in lookup order (package snapshots first, the user store last; an empty bytes value is a missing file and is skipped), validates each store once (magic, version, header, length, strict key order), requires one model and dims across them, and looks every text's key sha256(model, NUL, text) up by binary search, first store winning. It answers VECTOR_RESOLVED { model, entries } with one { found, dims, scale, vector } per text in order, the vector decoded as int8 * scale / 127 where scale is what Rust reads a stored binary32 scale back as (its decimal text parsed as a double), exact over the whole range through std-sig6; VECTOR_REFUSED { code, detail } carries the ORB_VECTOR_* code of the first refusal. VECTOR_LOOKUP { stores, model, text } is the same for one text and answers VECTOR_FOUND { model, dims, scale, vector } or VECTOR_MISSED { model }. A text no store holds is a miss for the caller to embed through std-llm. Read side only: writing, locking and quantizing are std-vector-write and std-vector-quantize.
 
-```lolo
+```clojure
 uses VectorStore from "std/behaviors/std-vector-store"
 ```
 
@@ -2570,7 +2570,7 @@ Entity: `VectorRun` (runtime)
 
 write embedding vectors into an ORBVEC user store the way insert_many does. VECTOR_WRITE { path, anchor, model, records } quantizes through std-vector-quantize, creates the directory, takes the writer lock path.lock by exclusive create, reads the store, has std-vector-store validate it, refuses a model or dims that differ from the stored ones (ORB_VECTOR_MODEL_MISMATCH, ORB_VECTOR_DIMS_MISMATCH), merges (an incoming record wins a shared key, a later incoming duplicate wins an earlier one), keeps strictly ascending key order by inserting the sorted incoming records into the existing ones with a binary search, writes path.tmp and renames it over the store, then removes the lock. The store is addressed under the anchor the caller declares, the way std-vector-sources reads it: `anchor` is `env` for the directory ALMADAR_VECTORS_DIR names (each file by its base name under that anchor) and `home` for ~/.almadar/vectors; `path` is the same file as an absolute path, used in messages and answers only. VECTOR_WRITTEN { path, count } carries the total records; VECTOR_WRITE_REFUSED { code, detail } carries any refusal after the lock was released. A held lock is waited on with the Rust backoff (5 ms doubling to 100 ms, delayed through std-delay whose resolution is its 100 ms deadline check) until 180 s, then ORB_VECTOR_LOCKED; a lock older than 120 s or whose recorded pid is gone (kill -0) is renamed aside and removed.
 
-```lolo
+```clojure
 uses VectorWrite from "std/behaviors/std-vector-write"
 ```
 
@@ -2599,7 +2599,7 @@ Entity: `VectorWriteRun` (runtime)
 
 a constraint-checking atom for model weights, applying the same discipline as the zero-warning validator to weights: constrained and checked, not trusted (Almadar_Intelligence_Ladder.md §7.5). Checks a candidate weight tensor against three pure predicate constraints — magnitude bounds (every element's absolute value must clear maxMagnitude), forbidden regions (excluded [min,max] bands no weight may land in even within the magnitude bound), and a regression threshold against a baseline tensor (per-element drift must not exceed regressionThreshold; 0 disables the check) — and reports every violated check with its detail. Emits WEIGHTS_ACCEPTED when all three checks clear, or WEIGHTS_REJECTED carrying the full violations list otherwise. Pure circuit logic: predicates and comparisons only, no ML compute, no model call.
 
-```lolo
+```clojure
 uses WeightValidator from "std/behaviors/std-weight-validator"
 ```
 
@@ -2627,7 +2627,7 @@ Entity: `WeightValidation` (runtime)
 
 the intelligence ladder itself, as one reusable composition. One request enters at DECIDE and falls through the rungs in order — R0 exact check, R1 table lookup, R3 retrieval, R4 learned inference, R5 generative classification — each rung handing off to the next by abstaining, until one proves the answer. Exits DECIDED, tagged with which rung answered (rung, confidence, matched, reasoning), or DECISION_FAILED if even the generative floor could not serve it. The escalation is a chain, not a hub: each rung listens directly to the rung above it and projects its own inputs out of the carried request, so the trait graph is a DAG and no event ever returns to a rung that already ran. Domain-agnostic: it knows about candidates and categories, not students or quizzes — grading, routing, matching, moderation, and duplicate detection are all this same molecule with different knobs. R2 (the Beta posterior) is deliberately not in this chain: it is the 'decide what to do next' half of a turn and already lives in std-knowledge-tracing.
 
-```lolo
+```clojure
 uses EscalatingDecision from "std/behaviors/std-escalating-decision"
 ```
 
@@ -2821,7 +2821,7 @@ Entity: `LadderRequest` (runtime)
 
 turns one true/false observation ('did the learner get this right?') into a tracked belief about mastery, and captures the same observation as a labeled training example in the same motion. Composes std-ml-posterior (the R2 statistical rung — a Beta-Bernoulli belief over an unknown success rate) with std-ml-label-capture: every posterior verdict — MASTERY_REACHED, REMEDIATION_NEEDED, or the abstain EVIDENCE_INSUFFICIENT — becomes a persisted labeled example (the input skill, the posterior's own verdict, and the ground-truth outcome that produced it), so a cheaper rung can later be trained to reproduce the same call without running the statistics. Domain-agnostic: it knows about skills and observations, not students, quizzes, or courses. One instance tracks one belief (e.g. one learner × one skill); the host composes as many instances as it has beliefs to hold.
 
-```lolo
+```clojure
 uses KnowledgeTracing from "std/behaviors/std-knowledge-tracing"
 ```
 

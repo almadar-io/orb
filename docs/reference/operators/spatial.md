@@ -14,7 +14,7 @@ Namespaces on this page: `geo/`, `grid/`, `vec/`.
 
 Axis-aligned bounding box overlap test
 
-```lolo
+```clojure
 (geo/aabb-overlap a b)
 ```
 
@@ -29,7 +29,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (geo/aabb-overlap {"x":0,"y":0,"w":10,"h":10} {"x":5,"y":5,"w":10,"h":10}) // => true
 ```
 
@@ -37,7 +37,7 @@ Returns: `boolean`
 
 Circle overlap test: distance(centers) <= a.r+b.r
 
-```lolo
+```clojure
 (geo/circle-overlap a b)
 ```
 
@@ -52,7 +52,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (geo/circle-overlap {"x":0,"y":0,"r":3} {"x":4,"y":0,"r":2}) // => true
 ```
 
@@ -60,7 +60,7 @@ Returns: `boolean`
 
 Point containment in circle (inclusive)
 
-```lolo
+```clojure
 (geo/point-in-circle point circle)
 ```
 
@@ -75,7 +75,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (geo/point-in-circle {"x":1,"y":1} {"x":0,"y":0,"r":2}) // => true
 ```
 
@@ -83,7 +83,7 @@ Returns: `boolean`
 
 Point containment in rect (inclusive bounds)
 
-```lolo
+```clojure
 (geo/point-in-rect point rect)
 ```
 
@@ -98,7 +98,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (geo/point-in-rect {"x":5,"y":5} {"x":0,"y":0,"w":10,"h":10}) // => true
 ```
 
@@ -106,7 +106,7 @@ Returns: `boolean`
 
 Rect-circle overlap via closest point on rect to circle center
 
-```lolo
+```clojure
 (geo/rect-circle-overlap rect circle)
 ```
 
@@ -121,7 +121,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (geo/rect-circle-overlap {"x":0,"y":0,"w":10,"h":10} {"x":12,"y":5,"r":3}) // => true
 ```
 
@@ -129,7 +129,7 @@ Returns: `boolean`
 
 Reflect vector v across normal n (assumed normalized)
 
-```lolo
+```clojure
 (geo/reflect v n)
 ```
 
@@ -144,7 +144,7 @@ Returns: `vector`
 
 **Example**
 
-```lolo
+```clojure
 (geo/reflect {"x":1,"y":-1} {"x":0,"y":1})
 ```
 
@@ -152,7 +152,7 @@ Returns: `vector`
 
 Intersection point of two segments, or null when parallel/none
 
-```lolo
+```clojure
 (geo/segment-intersect seg1 seg2)
 ```
 
@@ -167,7 +167,7 @@ Returns: `point | null`
 
 **Example**
 
-```lolo
+```clojure
 (geo/segment-intersect {"x1":0,"y1":0,"x2":4,"y2":4} {"x1":0,"y1":4,"x2":4,"y2":0})
 ```
 
@@ -179,7 +179,7 @@ Returns: `point | null`
 
 All cells within Euclidean radius r (row-major order)
 
-```lolo
+```clojure
 (grid/cells-in-radius center radius)
 ```
 
@@ -194,7 +194,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (grid/cells-in-radius {"x":0,"y":0} 1)
 ```
 
@@ -202,7 +202,7 @@ Returns: `array`
 
 Chebyshev distance max(|dx|,|dy|)
 
-```lolo
+```clojure
 (grid/distance a b)
 ```
 
@@ -217,7 +217,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (grid/distance {"x":0,"y":0} {"x":3,"y":2}) // => 3
 ```
 
@@ -225,7 +225,7 @@ Returns: `number`
 
 World point to grid cell (floor)
 
-```lolo
+```clojure
 (grid/from-world point cellSize)
 ```
 
@@ -240,7 +240,7 @@ Returns: `cell`
 
 **Example**
 
-```lolo
+```clojure
 (grid/from-world {"x":80,"y":112} 32)
 ```
 
@@ -248,7 +248,7 @@ Returns: `cell`
 
 Whether cell lies within a w×h grid
 
-```lolo
+```clojure
 (grid/in-bounds cell width height)
 ```
 
@@ -264,7 +264,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (grid/in-bounds {"x":2,"y":3} 5 5) // => true
 ```
 
@@ -272,7 +272,7 @@ Returns: `boolean`
 
 Isometric cell to screen point
 
-```lolo
+```clojure
 (grid/iso-to-screen cell tileW tileH)
 ```
 
@@ -288,7 +288,7 @@ Returns: `point`
 
 **Example**
 
-```lolo
+```clojure
 (grid/iso-to-screen {"x":1,"y":0} 64 32)
 ```
 
@@ -296,7 +296,7 @@ Returns: `point`
 
 Bresenham line cells from a to b, inclusive, in step order
 
-```lolo
+```clojure
 (grid/line a b)
 ```
 
@@ -311,7 +311,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (grid/line {"x":0,"y":0} {"x":2,"y":2})
 ```
 
@@ -319,7 +319,7 @@ Returns: `array`
 
 Manhattan distance |dx|+|dy|
 
-```lolo
+```clojure
 (grid/manhattan-distance p1 p2)
 ```
 
@@ -334,7 +334,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (grid/manhattan-distance {"x":0,"y":0} {"x":3,"y":2}) // => 5
 ```
 
@@ -342,7 +342,7 @@ Returns: `number`
 
 Adjacent cells in order N,E,S,W (+NE,SE,SW,NW if diagonal)
 
-```lolo
+```clojure
 (grid/neighbors cell)
 ```
 
@@ -356,7 +356,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (grid/neighbors {"x":1,"y":1})
 ```
 
@@ -364,7 +364,7 @@ Returns: `array`
 
 Screen point to isometric cell coordinates
 
-```lolo
+```clojure
 (grid/screen-to-iso x y z)
 ```
 
@@ -380,7 +380,7 @@ Returns: `point`
 
 **Example**
 
-```lolo
+```clojure
 (grid/screen-to-iso 640 360 1)
 ```
 
@@ -388,7 +388,7 @@ Returns: `point`
 
 Cell to world-space center point
 
-```lolo
+```clojure
 (grid/to-world x y)
 ```
 
@@ -403,7 +403,7 @@ Returns: `point`
 
 **Example**
 
-```lolo
+```clojure
 (grid/to-world 10 15) // => 150
 ```
 
@@ -415,7 +415,7 @@ Returns: `point`
 
 Componentwise vector addition a+b
 
-```lolo
+```clojure
 (vec/add a b)
 ```
 
@@ -430,7 +430,7 @@ Returns: `vector`
 
 **Example**
 
-```lolo
+```clojure
 (vec/add [1 2 3] [4 5 6]) // => [5 7 9]
 ```
 
@@ -438,7 +438,7 @@ Returns: `vector`
 
 Heading atan2(y,x) (1 arg) or angle between two vectors (2 args), radians
 
-```lolo
+```clojure
 (vec/angle v other)
 ```
 
@@ -453,7 +453,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (vec/angle [1 1]) // => 0.785
 ```
 
@@ -461,7 +461,7 @@ Returns: `number`
 
 Clamp magnitude to max (preserves direction)
 
-```lolo
+```clojure
 (vec/clamp-length v max_length)
 ```
 
@@ -476,7 +476,7 @@ Returns: `vector`
 
 **Example**
 
-```lolo
+```clojure
 (vec/clamp-length [10 10] 12) // => [8.485 8.485]
 ```
 
@@ -484,7 +484,7 @@ Returns: `vector`
 
 3D cross product → vector; 2D → scalar ax·by-ay·bx
 
-```lolo
+```clojure
 (vec/cross a b)
 ```
 
@@ -499,7 +499,7 @@ Returns: `vector | number`
 
 **Example**
 
-```lolo
+```clojure
 (vec/cross [1 0 0] [0 1 0]) // => [0 0 1]
 ```
 
@@ -507,7 +507,7 @@ Returns: `vector | number`
 
 Euclidean distance length(sub(a,b))
 
-```lolo
+```clojure
 (vec/distance a b)
 ```
 
@@ -522,7 +522,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (vec/distance [0 0] [3 4]) // => 5
 ```
 
@@ -530,7 +530,7 @@ Returns: `number`
 
 Squared distance length-sq(sub(a,b))
 
-```lolo
+```clojure
 (vec/distance-sq a b)
 ```
 
@@ -545,7 +545,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (vec/distance-sq [0 0] [3 4]) // => 25
 ```
 
@@ -553,7 +553,7 @@ Returns: `number`
 
 Dot product ax·bx+ay·by(+az·bz)
 
-```lolo
+```clojure
 (vec/dot a b)
 ```
 
@@ -568,7 +568,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (vec/dot [1 2 3] [4 5 6]) // => 32
 ```
 
@@ -576,7 +576,7 @@ Returns: `number`
 
 Vector magnitude sqrt(dot(a,a))
 
-```lolo
+```clojure
 (vec/length v)
 ```
 
@@ -590,7 +590,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (vec/length [3 4]) // => 5
 ```
 
@@ -598,7 +598,7 @@ Returns: `number`
 
 Squared magnitude dot(a,a)
 
-```lolo
+```clojure
 (vec/length-sq v)
 ```
 
@@ -612,7 +612,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (vec/length-sq [3 4]) // => 25
 ```
 
@@ -620,7 +620,7 @@ Returns: `number`
 
 Componentwise linear interpolation a+(b-a)*t
 
-```lolo
+```clojure
 (vec/lerp a b t)
 ```
 
@@ -636,7 +636,7 @@ Returns: `vector`
 
 **Example**
 
-```lolo
+```clojure
 (vec/lerp [0 0] [10 10] 0.5) // => [5 5]
 ```
 
@@ -644,7 +644,7 @@ Returns: `vector`
 
 Unit vector a/len; zero-length → zero vector (same dim)
 
-```lolo
+```clojure
 (vec/normalize v)
 ```
 
@@ -658,7 +658,7 @@ Returns: `vector`
 
 **Example**
 
-```lolo
+```clojure
 (vec/normalize [3 4]) // => [0.6 0.8]
 ```
 
@@ -666,7 +666,7 @@ Returns: `vector`
 
 2D rotate by rad (z preserved): x'=x·cos-y·sin, y'=x·sin+y·cos
 
-```lolo
+```clojure
 (vec/rotate v rad)
 ```
 
@@ -681,7 +681,7 @@ Returns: `vector`
 
 **Example**
 
-```lolo
+```clojure
 (vec/rotate [1 0] 1.57) // => [0 1]
 ```
 
@@ -689,7 +689,7 @@ Returns: `vector`
 
 Componentwise scalar multiply a*k
 
-```lolo
+```clojure
 (vec/scale v k)
 ```
 
@@ -704,7 +704,7 @@ Returns: `vector`
 
 **Example**
 
-```lolo
+```clojure
 (vec/scale [1 2 3] 2) // => [2 4 6]
 ```
 
@@ -712,7 +712,7 @@ Returns: `vector`
 
 Componentwise vector subtraction a-b
 
-```lolo
+```clojure
 (vec/sub a b)
 ```
 
@@ -727,7 +727,7 @@ Returns: `vector`
 
 **Example**
 
-```lolo
+```clojure
 (vec/sub [5 7 9] [1 2 3]) // => [4 5 6]
 ```
 

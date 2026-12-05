@@ -10,7 +10,7 @@ An entity is the data an orbital owns. Every orbital declares exactly one primar
 
 ## Declaring fields
 
-```lolo
+```clojure
 entity Invoice [persistent: invoices] {
   id : string!
   client : string!
@@ -54,7 +54,7 @@ The program above as state machines, one per trait: each box is a state, each ar
 
 `std-orb-docex-notes.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-notes [
   version: "1.0.0",
   description: "std-orb-docex-notes — a stored list with a form: the list loads on mount, the form saves a new note, and a listens route reloads the list."
@@ -176,7 +176,7 @@ Rows are seeded once, into an empty store, and never over rows the viewer alread
 
 ## Reading and writing
 
-```lolo
+```clojure
 (fetch Note { emit: { success: NotesLoaded, failure: NotesFailed } })
 (fetch Note { id: ?id })
 (fetch Note { filter: ["=", (object/get @entity status), "open"], limit: 20 })
@@ -199,7 +199,7 @@ Typing a field as another entity creates a relation: `customerId : Customer` (on
 
 Access policies sit at the top of the entity body and are enforced once, at the data layer, for every trait bound to the entity:
 
-```lolo
+```clojure
 entity Session [persistent: sessions] {
   @read (or ["=", @user.role, "manager"] ["=", (object/get @entity trainerId), @user.id])
   @update ["=", (object/get @entity trainerId), @user.id]

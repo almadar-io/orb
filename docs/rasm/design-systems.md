@@ -24,7 +24,7 @@ An atom asks for a look by key and paints with whatever the system declares ther
 
 A page wears a system by composing its page orbital. This site does exactly this with Clay Print.
 
-```lolo
+```clojure
 uses Shell from "std/behaviors/std-rasm-system-clay-print"
 
 orbital Home = Shell.orbitals.RasmPage {

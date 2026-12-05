@@ -14,7 +14,7 @@ Namespaces on this page: `validate/`.
 
 Check if value is an array
 
-```lolo
+```clojure
 (validate/array value)
 ```
 
@@ -28,7 +28,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/array [1,2])
 ```
 
@@ -36,7 +36,7 @@ Returns: `boolean`
 
 Check if value is a boolean
 
-```lolo
+```clojure
 (validate/boolean value)
 ```
 
@@ -50,7 +50,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/boolean true)
 ```
 
@@ -58,7 +58,7 @@ Returns: `boolean`
 
 Run validation rules by field over a value, return { valid, errors }. The rules are a record of field to a list of rule records: `{ field: [{ rule, args? }] }`
 
-```lolo
+```clojure
 (validate/check value rules)
 ```
 
@@ -73,7 +73,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (validate/check {"name":"Ann","email":"ann@example.com","age":20} {"name":[{"rule":"required"},{"rule":"minLength","args":[2]},{"rule":"maxLength","args":[50]}],"email":[{"rule":"required"},{"rule":"email"}],"age":[{"rule":"number"}]})
 ```
 
@@ -81,7 +81,7 @@ Returns: `any`
 
 Check if value is a valid credit card number (Luhn algorithm)
 
-```lolo
+```clojure
 (validate/creditCard value)
 ```
 
@@ -95,7 +95,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/creditCard "4111111111111111")
 ```
 
@@ -103,7 +103,7 @@ Returns: `boolean`
 
 Check if value is a valid date
 
-```lolo
+```clojure
 (validate/date value)
 ```
 
@@ -117,7 +117,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/date "2024-01-18")
 ```
 
@@ -125,7 +125,7 @@ Returns: `boolean`
 
 Check if value is a valid email format
 
-```lolo
+```clojure
 (validate/email value)
 ```
 
@@ -139,7 +139,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/email "ann@example.com")
 ```
 
@@ -147,7 +147,7 @@ Returns: `boolean`
 
 Deep equality check
 
-```lolo
+```clojure
 (validate/equals a b)
 ```
 
@@ -162,7 +162,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/equals "secret" "secret")
 ```
 
@@ -170,7 +170,7 @@ Returns: `boolean`
 
 Check if string/array has exact length
 
-```lolo
+```clojure
 (validate/length exact)
 ```
 
@@ -184,7 +184,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/length "ABC123" 6)
 ```
 
@@ -192,7 +192,7 @@ Returns: `boolean`
 
 Check if number is <= maximum
 
-```lolo
+```clojure
 (validate/max value max)
 ```
 
@@ -207,7 +207,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/max 50 100)
 ```
 
@@ -215,7 +215,7 @@ Returns: `boolean`
 
 Check if string/array has maximum length
 
-```lolo
+```clojure
 (validate/maxLength max)
 ```
 
@@ -229,7 +229,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/maxLength "Ann" 50)
 ```
 
@@ -237,7 +237,7 @@ Returns: `boolean`
 
 Check if number is >= minimum
 
-```lolo
+```clojure
 (validate/min value min)
 ```
 
@@ -252,7 +252,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/min 21 18)
 ```
 
@@ -260,7 +260,7 @@ Returns: `boolean`
 
 Check if string/array has minimum length
 
-```lolo
+```clojure
 (validate/minLength min)
 ```
 
@@ -274,7 +274,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/minLength "password123" 8)
 ```
 
@@ -282,7 +282,7 @@ Returns: `boolean`
 
 Check if value is not in list of disallowed values
 
-```lolo
+```clojure
 (validate/noneOf value options)
 ```
 
@@ -297,7 +297,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/noneOf "alice" ["admin","root","system"])
 ```
 
@@ -305,7 +305,7 @@ Returns: `boolean`
 
 Check if value is a number
 
-```lolo
+```clojure
 (validate/number value)
 ```
 
@@ -319,7 +319,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/number 42)
 ```
 
@@ -327,7 +327,7 @@ Returns: `boolean`
 
 Check if value is an object
 
-```lolo
+```clojure
 (validate/object value)
 ```
 
@@ -341,7 +341,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/object {"a":1})
 ```
 
@@ -349,7 +349,7 @@ Returns: `boolean`
 
 Check if value is in list of allowed values
 
-```lolo
+```clojure
 (validate/oneOf value options)
 ```
 
@@ -364,7 +364,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/oneOf "admin" ["admin","user","guest"])
 ```
 
@@ -372,7 +372,7 @@ Returns: `boolean`
 
 Check if string matches regex pattern
 
-```lolo
+```clojure
 (validate/pattern value regex)
 ```
 
@@ -387,7 +387,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/pattern "ABC123" "^[A-Z]{3}[0-9]{3}$")
 ```
 
@@ -395,7 +395,7 @@ Returns: `boolean`
 
 Check if value is a valid phone number
 
-```lolo
+```clojure
 (validate/phone value)
 ```
 
@@ -409,7 +409,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/phone "+15551234567")
 ```
 
@@ -417,7 +417,7 @@ Returns: `boolean`
 
 Check if number is within range [min, max]
 
-```lolo
+```clojure
 (validate/range value min max)
 ```
 
@@ -433,7 +433,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/range 4 1 5)
 ```
 
@@ -441,7 +441,7 @@ Returns: `boolean`
 
 Check if value is not null, undefined, or empty string
 
-```lolo
+```clojure
 (validate/required value)
 ```
 
@@ -455,7 +455,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/required "Ann")
 ```
 
@@ -463,7 +463,7 @@ Returns: `boolean`
 
 Check if value is a string
 
-```lolo
+```clojure
 (validate/string value)
 ```
 
@@ -477,7 +477,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/string "Ann")
 ```
 
@@ -485,7 +485,7 @@ Returns: `boolean`
 
 Check if value is a valid URL format
 
-```lolo
+```clojure
 (validate/url value)
 ```
 
@@ -499,7 +499,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/url "https://example.com")
 ```
 
@@ -507,7 +507,7 @@ Returns: `boolean`
 
 Check if value is a valid UUID
 
-```lolo
+```clojure
 (validate/uuid value)
 ```
 
@@ -521,7 +521,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (validate/uuid "550e8400-e29b-41d4-a716-446655440000")
 ```
 
@@ -529,7 +529,7 @@ Returns: `boolean`
 
 Validate an orbital or the composed schema using orb validate.
 
-```lolo
+```clojure
 (validate/validate path options)
 ```
 
@@ -544,7 +544,7 @@ Returns: `ValidateResult` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (validate/validate "composed")
 ```
 

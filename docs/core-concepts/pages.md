@@ -10,7 +10,7 @@ A page is an endpoint: how an orbital is reached from outside, and the traits th
 
 ## Declaring a page
 
-```lolo
+```clojure
 page "/notes" -> NoteList, NoteForm
 page "/notes/:id" as NoteDetail -> NoteView
 page "/" -> Home [initial]
@@ -29,7 +29,7 @@ Every page must be reachable: a link, a navigation item or a `navigate` effect m
 
 A page can also be the endpoint of a protocol. The address after the protocol name is an expression, so it can read `@config`:
 
-```lolo
+```clojure
 page http { host: @config.host, port: @config.port, path: "/" } as Api -> Router, Dispatch
 page stdio as Cli -> ArgsParser
 page boot as Start -> Warmup
@@ -48,7 +48,7 @@ page boot as Start -> Warmup
 
 Two traits that both render into `main` would stack two bodies on one page, which the validator rejects. Compose them instead: a page trait renders a layout and embeds the others with `@trait.Name`:
 
-```lolo
+```clojure
 trait LibraryPage -> LibraryView [client] {
   initial: idle
   state idle {
@@ -66,7 +66,7 @@ Each embedded trait keeps its own state machine and its own updates; the page tr
 
 `std-orb-docex-library.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-library [
   version: "1.0.0",
   description: "std-orb-docex-library — composition: two standard behaviors bound to a local entity and configured at the call site, with no state machine written by hand."
@@ -123,7 +123,7 @@ orbital LibraryOrbital {
 
 ## Moving between pages
 
-```lolo
+```clojure
 (navigate "/notes")
 (navigate "/notes/:id" { id: ?id })
 (navigate-back)

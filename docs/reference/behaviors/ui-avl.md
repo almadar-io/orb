@@ -12,7 +12,7 @@
 
 a whole app, drillable: the system map (one chip per orbital and the event wires between them, with a Dependencies lens over what each orbital imports), then one orbital's traits as state machines, then one transition as circuits. Step plays the transition on the kernel (`program/step`) and lights the machines and circuits with the run; a scene slider replays earlier steps. LOAD hands it the program to show (resolved) and the program as written (for its imports). Use for code workspaces and editors that let people explore how an app is wired.
 
-```lolo
+```clojure
 uses AvlCosmicZoom from "std/behaviors/std-avl-cosmic-zoom"
 ```
 
@@ -41,7 +41,7 @@ Entity: `CosmicZoomView` (runtime)
 
 Generic measured directed graph layout. Stable input ids are preserved, including parallel edges and self loops. Reachability identifies strongly connected groups; declaration order breaks cycles inside a group. Rank relaxation, barycenter ordering, measured placement and exterior orthogonal channels produce renderer-independent coordinates. Measurements use the renderer's units.
 
-```lolo
+```clojure
 uses GraphLayout from "std/behaviors/std-graph-layout"
 ```
 
@@ -72,7 +72,7 @@ Entity: `LayoutRun` (runtime)
 
 a running machine drawn beside its own source and moved by it: reads a trait with behavior/describe, then shows the trait's state machine (active state, fired transition, visited states) first, its .lolo source after it (the lines of the transition that fired are highlighted), so a narrow view stacks the machine on top. A running demo reports each move as ADVANCE { event, to? } (`to` picks the arm when one event leaves a state more than one way); an event with no transition from the active state is ignored. SUBJECT { behavior, trait } re-describes another trait by name and resets the view; the `subject` knob is the initial trait. On a page with no host the build answers behavior/describe, so guards and effects are the program's own code. LiveMachineOrbit draws the running page whole instead: ORBITAL_SUBJECT { behavior } to LiveMachineTrace reads the asking session's mounted orbital (program/self { mounted: true }), and every trait is drawn as a box nested in the trait that embeds it, starting from its current state. LiveMachineTrace follows the page through the composed std-page-trace, which opens one trace subscription for the traits that step in the browser and one for those on the server (EXEC-DIST-14), leaving out the observer traits (the tracer and the views it feeds) so it never traces its own work. Each move lights its fired transition, and LiveMachineSource describes the trait that moved last for the source column. ORBITAL_CLOSE closes the subscriptions. GUEST_ORBIT { behavior, guest } to LiveMachineOrbit draws a guest session (program/open) the same way: LiveMachineSource reads the guest's mounted orbital on the server (program/self { mounted: true, guest }), and the composer routes the guest's moves to MOVES.
 
-```lolo
+```clojure
 uses LiveMachine from "std/behaviors/std-live-machine"
 ```
 

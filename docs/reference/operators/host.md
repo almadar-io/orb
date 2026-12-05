@@ -14,7 +14,7 @@ Namespaces on this page: `browser/`, `i18n/`, `lolo/`, `memory/`, `os/`, `sessio
 
 Read text from the system clipboard (navigator.clipboard.readText / host clipboard). Requires a user gesture and clipboard permission. Resolves with the clipboard text via the trailing { emit } envelope.
 
-```lolo
+```clojure
 (browser/clipboard-read)
 ```
 
@@ -22,7 +22,7 @@ Returns: `string` · Runs on: `client`
 
 **Example**
 
-```lolo
+```clojure
 (browser/clipboard-read) // => "clipboard text"
 ```
 
@@ -30,7 +30,7 @@ Returns: `string` · Runs on: `client`
 
 Write text to the system clipboard (navigator.clipboard.writeText / host clipboard). Requires a user gesture. Emits success/failure via the trailing { emit } envelope.
 
-```lolo
+```clojure
 (browser/clipboard-write text)
 ```
 
@@ -44,7 +44,7 @@ Returns: `void` · Runs on: `client`
 
 **Example**
 
-```lolo
+```clojure
 (browser/clipboard-write "copied")
 ```
 
@@ -52,7 +52,7 @@ Returns: `void` · Runs on: `client`
 
 Read the current device position (navigator.geolocation.getCurrentPosition / host geolocation). Requires location permission. Resolves with { latitude, longitude, accuracy } via the trailing { emit } envelope.
 
-```lolo
+```clojure
 (browser/geolocation-current options)
 ```
 
@@ -66,7 +66,7 @@ Returns: `object` · Runs on: `client`
 
 **Example**
 
-```lolo
+```clojure
 (browser/geolocation-current) // => {"latitude": 37.77, "longitude": -122.41, "accuracy": 100}
 ```
 
@@ -74,7 +74,7 @@ Returns: `object` · Runs on: `client`
 
 Open the OS file picker (window.showOpenFilePicker / host dialog). Resolves with the selected file metadata list, or emits failure when the user cancels or the capability is denied. Async; use the trailing { emit } envelope for success/failure events.
 
-```lolo
+```clojure
 (browser/open-file-picker options)
 ```
 
@@ -88,7 +88,7 @@ Returns: `array` · Runs on: `client`
 
 **Example**
 
-```lolo
+```clojure
 (browser/open-file-picker) // => [{"name": "file.txt", "size": 1024, "type": "text/plain", "lastModified": 1234567890}]
 ```
 
@@ -96,7 +96,7 @@ Returns: `array` · Runs on: `client`
 
 Subscribe this browser to Web Push notifications: registers the shared push service worker, fetches the VAPID public key from the host (/api/push/vapid-public-key — no key material in the schema), and calls PushManager.subscribe. Requires notification permission (user gesture). Resolves with the flat subscription credentials { endpoint, p256dh, auth } via the trailing { emit } envelope — persist them on an owner-scoped entity row and pass them back to the push.send service as subscription: { endpoint, keys: { p256dh, auth } }. Emits failure when the Push API is unavailable, permission is denied, or the host has no VAPID key configured.
 
-```lolo
+```clojure
 (browser/push-subscribe)
 ```
 
@@ -104,7 +104,7 @@ Returns: `object` · Runs on: `client`
 
 **Example**
 
-```lolo
+```clojure
 (browser/push-subscribe) // => {"endpoint": "https://...", "p256dh": "...", "auth": "..."}
 ```
 
@@ -116,7 +116,7 @@ Returns: `object` · Runs on: `client`
 
 The active locale's message for a catalog key, with {{placeholders}} filled from params
 
-```lolo
+```clojure
 (i18n/t key params)
 ```
 
@@ -131,7 +131,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (i18n/t "posts.count" {"n":3}) // => "3 posts"
 ```
 
@@ -143,7 +143,7 @@ Returns: `string`
 
 Emit a .lolo orbital body from the LLM (free-lolo path). Returns the emitted lolo source.
 
-```lolo
+```clojure
 (lolo/emit-body prompt context config)
 ```
 
@@ -159,7 +159,7 @@ Returns: `LoloEmitResult` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (lolo/emit-body "PlayerOrbital" {"topics":["game/2d"]} "player ship with movement")
 ```
 
@@ -171,7 +171,7 @@ Returns: `LoloEmitResult` · Runs on: `any`
 
 List all memories, optionally filtered by category.
 
-```lolo
+```clojure
 (memory/list category)
 ```
 
@@ -185,7 +185,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (memory/list)
 ```
 
@@ -193,7 +193,7 @@ Returns: `array`
 
 Search memories by semantic query. Returns matching memory records.
 
-```lolo
+```clojure
 (memory/recall query)
 ```
 
@@ -207,7 +207,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (memory/recall "important events")
 ```
 
@@ -215,7 +215,7 @@ Returns: `array`
 
 Store a new memory. Returns the new memory ID.
 
-```lolo
+```clojure
 (memory/store content category)
 ```
 
@@ -230,7 +230,7 @@ Returns: `string` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (memory/store "User preference" "prefs") // => "mem-abc123"
 ```
 
@@ -242,7 +242,7 @@ Returns: `string` · Runs on: `any`
 
 Register cron schedule. Emits OS_CRON_FIRE events with { expression, timestamp } payload.
 
-```lolo
+```clojure
 (os/watch-cron expression)
 ```
 
@@ -256,7 +256,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (os/watch-cron "0 0 * * *")
 ```
 
@@ -264,7 +264,7 @@ Returns: `void` · Runs on: `server`
 
 Register environment variable watcher. Emits OS_ENV_CHANGED events with { variable, oldValue, newValue } payload.
 
-```lolo
+```clojure
 (os/watch-env name)
 ```
 
@@ -278,7 +278,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (os/watch-env "DATABASE_URL")
 ```
 
@@ -286,7 +286,7 @@ Returns: `void` · Runs on: `server`
 
 Register file system watcher. Emits OS_FILE_MODIFIED, OS_FILE_CREATED, OS_FILE_DELETED events with { path, name, dir, timestamp } payload.
 
-```lolo
+```clojure
 (os/watch-files path)
 ```
 
@@ -300,7 +300,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (os/watch-files "/tmp")
 ```
 
@@ -308,7 +308,7 @@ Returns: `void` · Runs on: `server`
 
 Register port monitor. Emits OS_PORT_OPENED, OS_PORT_CLOSED events with { port, protocol, pid, address } payload.
 
-```lolo
+```clojure
 (os/watch-port port)
 ```
 
@@ -322,7 +322,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (os/watch-port 8080)
 ```
 
@@ -330,7 +330,7 @@ Returns: `void` · Runs on: `server`
 
 Register process monitor. Emits OS_PROCESS_EXITED, OS_PROCESS_STARTED events with { pid, name, exitCode, signal, args, duration } payload.
 
-```lolo
+```clojure
 (os/watch-process pid)
 ```
 
@@ -344,7 +344,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (os/watch-process 12345)
 ```
 
@@ -352,7 +352,7 @@ Returns: `void` · Runs on: `server`
 
 Register OS signal handler. Emits OS_SIGNAL_USR1, OS_SIGNAL_HUP, etc. with { pid, timestamp } payload.
 
-```lolo
+```clojure
 (os/watch-signal signal)
 ```
 
@@ -366,7 +366,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (os/watch-signal "SIGUSR1")
 ```
 
@@ -378,7 +378,7 @@ Returns: `void` · Runs on: `server`
 
 Append an entry to the per-orbital conversation history.
 
-```lolo
+```clojure
 (session/append-history orbital entry)
 ```
 
@@ -393,7 +393,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (session/append-history "ProductOrbital" {"role":"user","content":"Add a search bar"})
 ```
 
@@ -401,7 +401,7 @@ Returns: `void` · Runs on: `any`
 
 Read the pre-computed analysis result.
 
-```lolo
+```clojure
 (session/read-analysis)
 ```
 
@@ -409,7 +409,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (session/read-analysis)
 ```
 
@@ -417,7 +417,7 @@ Returns: `object`
 
 Read validation errors for an orbital.
 
-```lolo
+```clojure
 (session/read-errors orbital)
 ```
 
@@ -431,7 +431,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (session/read-errors "validator") // => ["error1"]
 ```
 
@@ -439,7 +439,7 @@ Returns: `array`
 
 Read the per-orbital conversation history.
 
-```lolo
+```clojure
 (session/read-history orbital)
 ```
 
@@ -453,7 +453,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (session/read-history "chat") // => [{"role" "user"}]
 ```
 
@@ -461,7 +461,7 @@ Returns: `array`
 
 Read the per-orbital memory from the session store.
 
-```lolo
+```clojure
 (session/read-memory orbital)
 ```
 
@@ -475,7 +475,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (session/read-memory "agent") // => {"key" "value"}
 ```
 
@@ -483,7 +483,7 @@ Returns: `object`
 
 Read the per-orbital spec.json from the session store.
 
-```lolo
+```clojure
 (session/read-spec orbital)
 ```
 
@@ -497,7 +497,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (session/read-spec "game") // => {"version" "1.0"}
 ```
 
@@ -505,7 +505,7 @@ Returns: `object`
 
 Write validation errors for an orbital.
 
-```lolo
+```clojure
 (session/write-errors orbital errors)
 ```
 
@@ -520,7 +520,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (session/write-errors "validator" ["error"])
 ```
 
@@ -528,7 +528,7 @@ Returns: `void` · Runs on: `any`
 
 Write per-orbital memory to the session store.
 
-```lolo
+```clojure
 (session/write-memory orbital data)
 ```
 
@@ -543,7 +543,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (session/write-memory "ProductOrbital" {"notes":["initial draft"]})
 ```
 
@@ -551,7 +551,7 @@ Returns: `void` · Runs on: `any`
 
 Write the per-orbital spec.json to the session store.
 
-```lolo
+```clojure
 (session/write-spec orbital spec)
 ```
 
@@ -566,7 +566,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (session/write-spec "ProductOrbital" {"goal":"manage products"})
 ```
 
@@ -578,7 +578,7 @@ Returns: `void` · Runs on: `any`
 
 Archive (remove from active set) an orbital from the workspace.
 
-```lolo
+```clojure
 (workspace/archive-orbital name)
 ```
 
@@ -592,7 +592,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/archive-orbital "my-orbital")
 ```
 
@@ -600,7 +600,7 @@ Returns: `void` · Runs on: `any`
 
 Check if a file exists in the workspace.
 
-```lolo
+```clojure
 (workspace/exists path)
 ```
 
@@ -614,7 +614,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/exists "config.json") // => true
 ```
 
@@ -622,7 +622,7 @@ Returns: `boolean`
 
 List all orbital names in the workspace.
 
-```lolo
+```clojure
 (workspace/list-orbitals)
 ```
 
@@ -630,7 +630,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/list-orbitals) // => ["orbital1" "orbital2"]
 ```
 
@@ -638,7 +638,7 @@ Returns: `array`
 
 Read a file from the workspace.
 
-```lolo
+```clojure
 (workspace/read-file path)
 ```
 
@@ -652,7 +652,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/read-file "config.json")
 ```
 
@@ -660,7 +660,7 @@ Returns: `string`
 
 Read an orbital definition from the workspace by name.
 
-```lolo
+```clojure
 (workspace/read-orbital name)
 ```
 
@@ -674,7 +674,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/read-orbital "my-orbital")
 ```
 
@@ -682,7 +682,7 @@ Returns: `object`
 
 Read the plan snapshot from the workspace.
 
-```lolo
+```clojure
 (workspace/read-plan)
 ```
 
@@ -690,7 +690,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/read-plan)
 ```
 
@@ -698,7 +698,7 @@ Returns: `object`
 
 Read the composed schema.orb from the workspace.
 
-```lolo
+```clojure
 (workspace/read-schema)
 ```
 
@@ -706,7 +706,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/read-schema)
 ```
 
@@ -714,7 +714,7 @@ Returns: `object`
 
 Write a file to the workspace.
 
-```lolo
+```clojure
 (workspace/write-file path content)
 ```
 
@@ -729,7 +729,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/write-file "orbitals/Product.orb" {"orbitals":[]})
 ```
 
@@ -737,7 +737,7 @@ Returns: `void` · Runs on: `any`
 
 Write an orbital definition to the workspace.
 
-```lolo
+```clojure
 (workspace/write-orbital name definition)
 ```
 
@@ -752,7 +752,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/write-orbital "ProductOrbital" {"name":"ProductOrbital"})
 ```
 
@@ -760,7 +760,7 @@ Returns: `void` · Runs on: `any`
 
 Write the plan snapshot to the workspace.
 
-```lolo
+```clojure
 (workspace/write-plan plan)
 ```
 
@@ -774,7 +774,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/write-plan ["create entity","add list page"])
 ```
 
@@ -782,7 +782,7 @@ Returns: `void` · Runs on: `any`
 
 Write the composed schema.orb to the workspace.
 
-```lolo
+```clojure
 (workspace/write-schema schema)
 ```
 
@@ -796,7 +796,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (workspace/write-schema {"orbitals":[{"name":"ProductOrbital"}]})
 ```
 

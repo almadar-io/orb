@@ -12,7 +12,7 @@ This tutorial builds an expense approval: a claim is drafted, submitted, then ap
 
 Start with the data. A claim has an amount and a note; it lives in memory while the page is open.
 
-```lolo
+```clojure
 entity Expense [runtime] {
   id : string!
   amount : number = 120
@@ -26,7 +26,7 @@ entity Expense [runtime] {
 
 Every trait needs at least one state and a screen for it. `INIT` fires when the page opens:
 
-```lolo
+```clojure
 app expense-step-2 [
   version: "1.0.0",
   description: "Step 2: one state and its screen."
@@ -59,7 +59,7 @@ Validate it with `orb validate`. It passes: one state, a screen, a page that ren
 
 A claim is submitted, then approved or rejected. Each step is a state, and each button sends an event that some state accepts. If you add a button whose event no state handles, `orb validate` rejects it. Try it.
 
-```lolo
+```clojure
 state draft {
   SUBMIT -> submitted
     (render-ui main { type: stack, direction: horizontal, gap: sm, children: [
@@ -84,7 +84,7 @@ Notice that `approved` and `rejected` need a way out too: a state with no outgoi
 
 The company rule: claims over 500 EUR cannot be approved here. Write it on the transition:
 
-```lolo
+```clojure
 APPROVE -> approved when (<= @entity.amount 500)
   (set @entity.note "Approved")
 ```
@@ -101,7 +101,7 @@ The program above as state machines, one per trait: each box is a state, each ar
 
 `std-orb-docex-expense.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-expense [
   version: "1.0.0",
   description: "std-orb-docex-expense — an approval flow: four states, a guard on the amount, and a rule the shape of the program enforces."

@@ -12,7 +12,7 @@
 
 the browser's last answer to a keyed ask, shown at once while the host answers again (stale-while-revalidate). Composed beside an asker, it hears the ask (ASKED { key }) and the host's answer (ANSWERED, the answer's own payload with its key). On an ask it reads the answer last kept under that key from the kv store (config.store, IndexedDB in a browser) and, when one is kept and no newer answer to that key has arrived meanwhile, emits it as CACHED_ANSWER, which the call site names as the answer event so the asker paints it as it would the host's. The host's answer still arrives, is painted over it, and is kept for the next visit. The store is emptied on config.clearOn (sign-out), so one browser never shows a viewer another viewer's answers. A kv failure is a miss: it never blocks or fails the ask.
 
-```lolo
+```clojure
 uses AnswerCache from "std/behaviors/std-answer-cache"
 ```
 
@@ -34,7 +34,7 @@ Entity: `AnswerCacheRun` (runtime)
 
 the one definition of the asset vocabulary. Entity Asset carries a visual asset (url, atlas, sprite, role, category, animations, style, fxKind, dimension, aspect, prompt, choreography); entity AssetPackManifest carries a board's pack (pack, version, base, assets keyed group/name). Boards and asset atoms compose these entities instead of redeclaring the shape.
 
-```lolo
+```clojure
 uses AssetTypes from "std/behaviors/std-asset-types"
 ```
 
@@ -50,7 +50,7 @@ Entity: `Asset` (runtime)
 
 store atom — std-cache-aside (states: cached, empty, error, loading, stale)
 
-```lolo
+```clojure
 uses CacheAside from "std/behaviors/std-cache-aside"
 ```
 
@@ -1016,7 +1016,7 @@ Entity: `CacheEntry` (runtime)
 
 relational `owns` cascade. Listens for a parent-deleted sentinel (`ParentDeleted` — rename via traitOverrides.events to the consumer's actual parent-deleted event), then deletes every dependent row whose `foreignKeyField` points at the deleted parent — via a self-driving loop (delete the head of the matching set, re-fetch until none remain; each fetch is filtered by the foreign key store-side and reads one row). Emits `CascadeRowDeleted` per row and `CascadeCompleted` when done.
 
-```lolo
+```clojure
 uses CascadeOnDelete from "std/behaviors/std-cascade-on-delete"
 ```
 
@@ -1041,7 +1041,7 @@ Entity: `CascadeLog` (persistent)
 
 a row-store driver over the CouchDB REST API, the std twin of the kernel's CouchDB backend (one typed verb contract: ROW_READ, ROW_LIST, ROWS_QUERY, ROWS_WRITE; replies ROW_FOUND, ROWS_LISTED, ROWS_PAGE, ROWS_IDS, ROWS_WRITTEN, STORE_UNSUPPORTED, STORE_FAILED). An entity type is one database, named by the verb's declared collection or like its Postgres table (TimeEntry is time_entries); a row is the document whose _id is the id, and every answer hands the row back without _id and _rev. ROWS_QUERY translates the typed row query to a Mango selector sorted on _id and answers STORE_UNSUPPORTED with the reason for a query Mango cannot carry with the shared semantics (a contains leaf, an ordering comparison on a string, a nearest ask, an order other than by id); a total of none skips the count request and an ids query asks for _id only. ROWS_WRITE runs the ops in order, each its own _rev-guarded write; a guard is tested in process on the row read and a guard that fails is refused; a failure stops the run, an atomic batch is STORE_UNSUPPORTED and a rekey op fails the batch (rekey is unsupported by this store). The internal COUCH_* events are the per-document steps. COUCH_GET answers COUCH_ROW or COUCH_ROW_ABSENT (404). COUCH_CREATE makes the database once (PUT /db, 201 or 202 made, 409 or 412 already there) then PUTs the document; a 409 is COUCH_DUPLICATE_ID. COUCH_UPDATE merges changes over the stored document, COUCH_UPSERT replaces it keeping its createdAt, COUCH_DELETE removes it: each reads the document for its _rev and writes conditioned on it, and a 409 re-reads and tries again up to maxAttempts times before COUCH_FAILED (changed concurrently). COUCH_LIST reads /db/_all_docs; COUCH_FIND POSTs a Mango selector to /db/_find (404 is an empty answer), reads every page through the bookmark when no limit is given and counts the total when a full window cannot say it. Requests carry a Basic Authorization header from the user and password credentials. A non-2xx reply answers COUCH_FAILED with CouchDB's reason; an unreachable server answers status 0. One request is in flight per frame: the store seam asks the driver in a frame keyed by the ask (EXEC-STORE-4), and orb validate refuses a trait outside the driver that emits a row verb (ORB_STORE_VERB_OUTSIDE_SEAM).
 
-```lolo
+```clojure
 uses Couchdb from "std/behaviors/std-couchdb"
 ```
 
@@ -1104,7 +1104,7 @@ Entity: `CouchCall` (runtime)
 
 join-table primitive for N:M relationships. Listens for LinkRequested/UnlinkRequested/FETCH_LINKS_FOR and manages the junction collection (default CrossRefLink [persistent: cross_ref_links]). Rebind via linkedEntity={YourJunction} to your consumer junction; if your junction's id fields differ from leftId/rightId, override them with fields{} renames at the call site. A rebind target must supply leftId, rightId, createdAt, filteredLinks. Emits LinkCreated, LinkRemoved, LinksLoaded as external broadcasts for downstream consumers.
 
-```lolo
+```clojure
 uses CrossReference from "std/behaviors/std-cross-reference"
 ```
 
@@ -1126,7 +1126,7 @@ Entity: `CrossRefLink` (persistent)
 
 daily caps on something people start (a run, a question to an assistant): at most `cap` a day for each subject and at most `totalCap` a day for all subjects together, counted per UTC date (YYYY-MM-DD) in QuotaDay rows: `<date>|<subject>` for a subject and `<date>|*` for the total. QUOTA_PEEK { key, subject } answers QUOTA_LEFT { key, left }, how many the subject may still start today. QUOTA_CLAIM { key, subject } takes one: when the subject's count or the total has reached its cap it answers QUOTA_REFUSED { key, scope } (scope `subject` or `total`) and counts nothing; otherwise it counts one for the subject and one for the total and answers QUOTA_GRANTED { key, left }, what the subject may still start after this one. A subject that is empty or `*` answers QUOTA_FAILED, as does a count that cannot be read or saved. One peek or claim runs at a time; one asked while another runs answers QUOTA_REFUSED with scope `busy`. Two claims made at the same moment in different sessions may each read the count before the other saves it. The rows are readable and writable by any viewer and deleted by none (they hold counts and subject ids, nothing else); a composer that wants stricter policies retargets QuotaDay onto its own entity. Headless.
 
-```lolo
+```clojure
 uses DailyQuota from "std/behaviors/std-daily-quota"
 ```
 
@@ -1149,7 +1149,7 @@ Entity: `QuotaDay` (persistent)
 
 staged CSV import run, source-agnostic: upload → staged review → confirm → parse+map → handoff. UPLOAD_CSV opens a run and persists an ImportBatch row (status uploaded, fieldMappingJson recorded verbatim for provenance); once the batch row is persisted the atom parses the picked file's text with csv/parse and stages it itself with STAGE_ROWS, one JSON string per raw row (a host that parses elsewhere may still answer STAGE_ROWS directly), which the atom bulk-persists into import_rows against the batch id and presents as a staged review (row/error counts + Confirm/Discard). CONFIRM_IMPORT marks the batch confirmed, emits IMPORT_CONFIRMED { batchId, sourceName, rowCount }, and fetches the batch's staged rows; on fetch success the atom parses each rowJson via json/parse, remaps keys through the batch's mappingJson, and emits IMPORT_ROWS_PARSED { batchId, rows, failed } — the persist half is the CONSUMER organism's: it listens for IMPORT_ROWS_PARSED and persists the mapped rows into its own target entity (cross-atom persist into a consumer's entity is not expressible from here). This is deliberately the CSV-file path: the atom never calls a source service — sourceName/fieldMappingJson/targetEntity are consumer configs, and any persist failure marks the batch row failed and fires IMPORT_FAILED, never a silent swallow. Compose with std-import for the file-picker menu.
 
-```lolo
+```clojure
 uses DataImport from "std/behaviors/std-data-import"
 ```
 
@@ -1183,7 +1183,7 @@ Entity: `ImportBatch` (persistent)
 
 Google Drive through the REST API (www.googleapis.com/drive/v3): list, fetch, upload, create folders and share. Reads and shares use the service account when its key is configured, else the user's refresh token; uploads and folders prefer the user's refresh token, then the service account. Both access tokens are minted by the host credential store (a jwt-bearer grant for the service account, a refresh_token grant for the user) and carried by two keyed HTTP clients, never by an event. Every call runs on its own row under its own key, so concurrent calls never share state. A request may carry a tag, the caller's own mark, which every answer to it carries back (empty when the caller gave none), so a caller tells its answers from another's. A failure answers DRIVE_FAILED with the provider's message.
 
-```lolo
+```clojure
 uses Drive from "std/behaviors/std-drive"
 ```
 
@@ -1292,7 +1292,7 @@ Entity: `DriveRequest` (runtime)
 
 pages a ranked feed from candidates the caller supplies; an optional call `key` on FEED_RANK comes back on FEED_RANKED and FEED_REJECTED (empty when none was sent). FEED_RANK sorts the due items (most overdue first), the frontier (unlearned, every prerequisite learned enough, by tier then sequence then name) and the explore items into three buckets, lifts the neighbours of liked items, skips hidden and already-served items, interleaves the buckets by the mix and answers one page with a cursor for the next.
 
-```lolo
+```clojure
 uses FeedRanking from "std/behaviors/std-feed-ranking"
 ```
 
@@ -1322,7 +1322,7 @@ Entity: `FeedRun` (runtime)
 
 a directory other programs deliver files into. A delivery at the inbound hook file-drop (/api/hooks/file-drop) is the JSON `{ name, data }`: name is a relative path of letters, digits, `_`, `-` and `/` separated segments (no empty, `.` or `..` segment), data the file's bytes as standard base64. The file is written as <dir><name>.<extension> (the dir and extension knobs) and the hook answers 201 `{ path }`; a body that is not that JSON, or a name that is not that shape, answers 400 and writes nothing; a write the host refuses answers 500. Each written file is also reported as FILE_DROPPED { path }. Needs the fs write and create grants on the directory (`<dir>**`).
 
-```lolo
+```clojure
 uses FileDrop from "std/behaviors/std-file-drop"
 ```
 
@@ -1345,7 +1345,7 @@ Entity: `FileDropRecord` (runtime)
 
 uploads one chosen file through object storage. The ready state renders its form slot (formTrait); UPLOAD carries the chosen files and emits STORAGE_UPLOAD with the first file, the configured bucket, access level and size limit, then shows the uploading slot (uploadingTrait); the storage answer (FILE_STORED, FILE_STORE_FAILED) is reported as a toast and the form returns. Rebind linkedEntity and restate the storage client's STORAGE_UPLOADED and STORAGE_FAILED routes.
 
-```lolo
+```clojure
 uses FileUpload from "std/behaviors/std-file-upload"
 ```
 
@@ -1373,7 +1373,7 @@ Entity: `UploadTarget` (runtime)
 
 a row-store driver over the Firestore REST API, the std twin of runtime/src/stores/firestore.rs (contract: spec/store/firestore.lolo). It answers the same typed row verbs as every RowStoreDriver (spec/store/row-store.lolo): ROW_READ, ROW_LIST, ROWS_QUERY and ROWS_WRITE in, ROW_FOUND, ROWS_LISTED, ROWS_PAGE, ROWS_IDS, ROWS_WRITTEN, STORE_UNSUPPORTED or STORE_FAILED out, each carrying the asked key. Layout: with a root document path (an even number of segments) rows live at <root>/entities/<key>/rows/<id>, with an empty root at the top-level collection <key>/<id>, where <key> is the collection the kernel names on the verb (the entity's declared [persistent: tbl], per entity type on a write) else the entity type name; a document holds the row's fields and its id and a read stamps the document name's id over it. Wire (POST <origin>/v1/projects/<project>/databases/<database>/documents<suffix>?$alt=json%3Benum-encoding=int, JSON in and out, Authorization Bearer): a read is :batchGet with documents [<document name>], a list is <parent>:runQuery with from [{collectionId}], a query is <parent>:runQuery with the structured query the plan builds, a count is <parent>:runAggregationQuery, a write batch is one transaction (:batchGet with newTransaction {readWrite: {}} over every touched document, then :commit with the net change and the transaction id). The parent path segments are URI-encoded. Values use Firestore's typed encoding: stringValue, integerValue (a decimal string, whole numbers below 2^63), doubleValue, booleanValue, nullValue, arrayValue ({} when empty), mapValue {fields}; timestampValue and referenceValue read back as text. Query push-down: == and the four range operators, member (IN, at most 30 values), hasElement (ARRAY_CONTAINS), all, and an any over one field and one leaf kind (IN or ARRAY_CONTAINS_ANY); an id comparison is a referenceValue on __name__. Index paths: the kernel sends each entity's declared `@index` paths on every query and write verb (indexes); an orderBy path's field is orderable, and a nearest path (`@index { fields, nearest: { field, dimension } }`) declares a vector field; ROWS_ENSURE_INDEXES is answered without learning anything, since a driver ask runs on a fresh row. a write stores such a field as a Firestore vector (mapValue {__type__: "__vector__", value: arrayValue of doubleValue}), a read answers every Firestore vector as its numbers, and a nearest query over such a field is the plan's where plus findNearest (COSINE, limit k, distance in __orb_distance) with no orderBy, its rows ordered by distance then id with the distance field dropped and its total the rows returned; a nearest over any other field declines. The vector index itself is the deployment's (orb firestore-indexes). A query Firestore cannot run answers STORE_UNSUPPORTED with the plan's reason word (leaf-unsupported, combinator-unsupported, value-kind-unsupported, order-field, nearest) and so does a Firestore refusal with status FAILED_PRECONDITION or INVALID_ARGUMENT (the reason is that status); a query that can match nothing answers an empty page without a request. The total is settled from the window when it can be (a non-empty window that ended before its limit, an empty first page), else counted. Writes: every touched document is read inside the transaction, the ops run over those rows with the reference semantics (create on a taken id is duplicate-id, update or delete of a miss is not-found, a guard that does not hold is refused, an id-less create or upsert fails with 'create needs a string id' or 'upsert needs a string id'), an atomic batch that fails commits nothing and reports rolled-back for the earlier ops, a stop batch commits what was applied; only changed documents are written, deletes before sets per entity type. A commit that Firestore aborts (ABORTED) repeats the whole transaction from its read, at most config.transactionAttempts times, then STORE_FAILED 'the Firestore transaction kept aborting: <last error text>'. A rekey op is STORE_FAILED 'rekey is unsupported by this store' before any request. Failures: a non-2xx reply is STORE_FAILED with the reply text, a transport failure with the transport's error text, a 2xx reply that is not JSON 'Firestore answered an unreadable reply', a count reply with no result 'Firestore answered a count with no result'. A root with an odd number of segments is STORE_FAILED. Auth: config.auth emulator sends Bearer owner, token sends Bearer <the access-token credential>, service-account mints an RS256 service-account bearer through the http jwt-bearer auth (scope https://www.googleapis.com/auth/datastore, audience https://oauth2.googleapis.com/token, refreshed a minute before expiry), and metadata asks the credential store's metadata grant for the token of the account the process runs as, with the same scope and no key, renewed by the store when it expires). One request is in flight per frame: the store seam asks the driver in a frame keyed by the ask (EXEC-STORE-4), and orb validate refuses a trait outside the driver that emits a row verb (ORB_STORE_VERB_OUTSIDE_SEAM).
 
-```lolo
+```clojure
 uses Firestore from "std/behaviors/std-firestore"
 ```
 
@@ -1515,7 +1515,7 @@ Entity: `FirestoreFlight` (runtime)
 
 cross-module federated search. Use when a user voices that one search box should query several modules at once (global search, search everything, unified search, cross-module search, federated search, search across records, omnisearch, one search box, aggregated results, grouped results). One SEARCH event fans out to every module key listed in the `modules` config (comma-separated, deterministic — no registry magic): the trait walks the parsed key list with an internal FAN_OUT_STEP sentinel and emits one scoped MODULE_SEARCH_REQUESTED { moduleKey, queryText, typeFilter, scopeClientId, scopePersonId, scopeFrom, scopeTo } -> external per key, so modules respond in parallel rather than in sequence. Modules answer with SEARCH_RESULTS { moduleKey, resultsJson }; each answer appends a SearchResultGroup to the entity, so the merged view stays grouped by module. A module that answers twice is counted once, a keyless answer is filed under the answering module's name, and every group records which behavior answered it. Client/person/date/type filters ride the typed `scopeClientId`, `scopePersonId`, `scopeFrom` and `scopeTo` fields (ISO dates, blank = no bound) — the atom never interprets them. Every query persists as a SearchQuery row (recent/saved searches) when `saveHistory` is on. The input is the mapped `search-input` type rendered inline with event renamed to SEARCH (the std-geosearch idiom); its native {searchTerm}/{value} payloads are bridged via default, so programmatic SEARCH { queryText, typeFilter, scopeClientId, scopePersonId, scopeFrom, scopeTo } emitters and the UI box drive the same arm.
 
-```lolo
+```clojure
 uses GlobalSearch from "std/behaviors/std-global-search"
 ```
 
@@ -1625,7 +1625,7 @@ Entity: `SearchQuery` (persistent)
 
 a generic typed node and edge graph with CRUD and traversal. Rows are keyed by graph. Node types and edge types are config vocabularies. Edges of the order types mean the source depends on the target; every write of such an edge recomputes each node's depth and dependency closure with one Kahn pass and stores them on the node, so reads stay plain fetches. GRAPH_REACH answers descendants or ancestors and GRAPH_ORDER answers the topological order and any cycle.
 
-```lolo
+```clojure
 uses Graph from "std/behaviors/std-graph"
 ```
 
@@ -1651,7 +1651,7 @@ Entity: `GraphNode` (persistent)
 
 an embedded knowledge base over chunk rows. A source document of a caller-declared kind is added page by page with KB_ADD: each page is cut with the paragraph chunker, the chunks are stored as KbChunk rows with their source, page, fetch time and sha256, and the meaning index embeds them. Re-adding a document with the same sha256 changes nothing; a changed sha256 replaces that document's chunks. KB_SEARCH answers the nearest chunks with their source, page and score, optionally limited to some kinds. KB_LIST answers every chunk of the asked kinds in document, page and chunk order, or fails when there are more than the store reads; KB_REMOVE deletes a document's chunks. KB_ASK searches, then asks the grounded answer step with those chunks as passages and maps each cited passage back to its document, source and page. Embeddings and answers go through the configured provider (OpenRouter by default). The document kinds a caller indexes are its vocabulary: it retypes `kind` and sets KbIndex `indexedTypes` at its call site.
 
-```lolo
+```clojure
 uses KnowledgeBase from "std/behaviors/std-knowledge-base"
 ```
 
@@ -1844,7 +1844,7 @@ Entity: `KbChunk` (persistent)
 
 keeps a device's copy of a list of records in its kv store (IndexedDB in a browser), fetched in the background one at a time. The call site hands it the records it wants (WANTED { items }, each an id and a version, in the order to fetch them); it fetches only those whose kept version differs (FETCH { id }), keeps each answer (FETCHED { id, value }) under its id with its version in an index, and skips a record whose fetch fails so the next WANTED retries it. A newer WANTED replaces the records still waiting; config.limit caps how many it keeps; CLEAR (sign-out) empties the store. While a page is open and nothing is being fetched, it asks the call site again every refreshMs (REFRESH), so a record changed elsewhere is fetched in the background; offline, the ask fails and the next refresh tries again.
 
-```lolo
+```clojure
 uses KvPrefetch from "std/behaviors/std-kv-prefetch"
 ```
 
@@ -1869,7 +1869,7 @@ Entity: `KvPrefetchRun` (runtime)
 
 the Asana project-export adapter of a migration run. Each fetched document is Asana's JSON project export: a bare task array, or an object { data: [...], name } whose name titles the project. The project becomes a folder unit (titled with the export name, or the document ref when it has none, carrying the top-level task count); each task becomes a root unit under it and each subtask, at any depth, a section unit under its parent task, carrying the notes as content and source, completed, dueOn, assignee and section as metadata. Units come out in document order, a task before its subtasks. A task with no name, subtasks included, is left out of the units and ledgered in skipped with the reason. A document that is not a task array or a data object fails the whole run with MIGRATION_SOURCE_UNREADABLE. Answers std-migration-job's MIGRATION_EXTRACT when the profile's adapter is asana.
 
-```lolo
+```clojure
 uses MigrationAdapterAsana from "std/behaviors/std-migration-adapter-asana"
 ```
 
@@ -1885,7 +1885,7 @@ Entity: `MigrationAdapterAsanaRun` (runtime)
 
 the Clockify report-export adapter of a migration run. Each fetched document is Clockify's detailed-report JSON: a bare entry array, or an object holding the entries under timeentries (or timeEntries). Entries group under one folder unit per project, created just before the project's first entry (an entry with no project name groups under '(no project)'); each entry becomes a root unit titled with its description ('(no description)' when blank), nested under its project folder, and carrying start, end, duration (as text), user, client and billable. An entry without timeInterval.start is left out of the units and ledgered in skipped with the reason. A document that is not a JSON entry array or timeentries object fails the whole run with MIGRATION_SOURCE_UNREADABLE. Answers std-migration-job's MIGRATION_EXTRACT when the profile's adapter is clockify.
 
-```lolo
+```clojure
 uses MigrationAdapterClockify from "std/behaviors/std-migration-adapter-clockify"
 ```
 
@@ -1901,7 +1901,7 @@ Entity: `MigrationAdapterClockifyRun` (runtime)
 
 the Firestore REST source adapter of a migration run. Each fetched document of the job carries a Firestore document resource name (projects/p/databases/(default)/documents/users/u/knowledgeGraphs/g); the adapter reads every document with a bearer-authenticated GET on sourceOrigin and decodes the typed values. A recipe, chosen by the profile's adapter id, names what the documents yield: the document itself as one unit (documentUnit, kind documentKind), each entry of a nodes map as one unit of the kind its node type names (nodeKinds; a node kind with requires makes a unit only of a node carrying a non-null value in at least one of those slots), and each entry of a relationships list as one unit of edgeKind. A scalar field becomes a metadata slot of the same name; a map or list field becomes the slot of the same name holding the Firestore value as JSON text, and the slot composite lists those names as JSON text. A node adds nodeId, nodeType and its own scalar fields as node_<field>; every unit carries documentId and documentPath. A relationship whose source or target is not an emitted node of its document is ledgered in skipped. A document that cannot be read is ledgered in skipped, or fails the run with MIGRATION_SOURCE_UNREADABLE when it is the only one. Answers std-migration-job's MIGRATION_EXTRACT when a recipe carries the profile's adapter.
 
-```lolo
+```clojure
 uses MigrationAdapterFirestore from "std/behaviors/std-migration-adapter-firestore"
 ```
 
@@ -1962,7 +1962,7 @@ Entity: `FirestoreSourceCall` (runtime)
 
 the markdown source adapter of a migration run. Each fetched document is one markdown file. A document becomes a root unit titled with its first level-1 heading (the document ref when a collection has none, 'document' for a lone document), whose content is the text before the first heading plus, when a single level-1 heading heads the file, the text under it; each further heading becomes a section unit nested by heading depth under the nearest shallower heading, with its own text as content, a slug (repeated slugs get -2, -3) and its line span as provenance. Headings inside fenced code blocks are text. Explicit pairs lift out of any body into qa units under their section and leave the body text: a Q:: line followed by an optional A:: line, and a **term** — definition line. Given several documents, the directory part of each ref becomes folder units, created once and nested, and a document nests under its directory's folder. A document with no title, body or heading is left out of the units and ledgered in skipped. Answers std-migration-job's MIGRATION_EXTRACT when the profile's adapter is markdown.
 
-```lolo
+```clojure
 uses MigrationAdapterMarkdown from "std/behaviors/std-migration-adapter-markdown"
 ```
 
@@ -1978,7 +1978,7 @@ Entity: `MigrationAdapterMarkdownRun` (runtime)
 
 the paste source adapter of a migration run: each fetched document becomes one root unit that carries the pasted text verbatim, titled with the document ref and annotated with its line count; no structure is inferred. A document with no non-blank character is left out of the units and ledgered in skipped with the reason. Answers std-migration-job's MIGRATION_EXTRACT when the profile's adapter is paste.
 
-```lolo
+```clojure
 uses MigrationAdapterPaste from "std/behaviors/std-migration-adapter-paste"
 ```
 
@@ -1994,7 +1994,7 @@ Entity: `MigrationAdapterPasteRun` (runtime)
 
 the Slack workspace-export adapter of a migration run. Each fetched document is one channel-day JSON file: an array of messages, whose ref is shaped channel/2026-08-01.json so that the directory before the file name is the channel. A channel becomes one folder unit titled #channel, created once at the first document of that channel (several documents share it); each ordinary message becomes a root unit nested under its channel, and a thread reply, matched by thread_ts, becomes a section unit nested under the message that opened the thread, carrying the text as content and source, channel, ts and author as metadata. A message that is not of type message, a system subtype such as a join or leave, or a blank message is left out of the units and ledgered in skipped with the reason. Given several documents, a document that is not a JSON array is ledgered in skipped and the rest still stage; given a single document it fails the run with MIGRATION_SOURCE_UNREADABLE. Answers std-migration-job's MIGRATION_EXTRACT when the profile's adapter is slack.
 
-```lolo
+```clojure
 uses MigrationAdapterSlack from "std/behaviors/std-migration-adapter-slack"
 ```
 
@@ -2010,7 +2010,7 @@ Entity: `MigrationAdapterSlackRun` (runtime)
 
 one import run of external data into the app, modeled as a persistent MigrationJob row with a lifecycle state machine: idle → fetching → mapping → reviewing → committing → done | failed. The source is a stored MigrationSourceProfile row, looked up by the picked source id: its http endpoints are read from the sourceOrigin knob with bearer auth named by the connectionRef secret knob (the secret itself never enters the run), each record the endpoints return becomes a document through the profile's shaping, and the profile's adapter parses the documents into target-neutral units — an adapter atom (std-migration-adapter-asana, -clockify, -slack, -markdown, -paste) answers MIGRATION_EXTRACT with MIGRATION_EXTRACTED. The profile's unitTargets and fieldMappings then map every unit onto a target entity deterministically: a slot with no mapping is ledgered in skipped, never dropped, and the staged rows are checked against the profile's captured target entities. Reviewing renders an ImportPreviewTree of the staged rows; once the user approves (MIGRATION_APPROVED) the job emits MIGRATION_COMMIT_REQUESTED with the typed staged units, and the importing app persists them with one explicit arm per target entity and answers MIGRATION_COMMIT_DONE. A host that stages itself may send MIGRATION_STAGED. Terminal runs persist the job row for provenance. A database source is a named seam awaiting the postgres effect. Rebind the entity to a host-owned job entity via linkedEntity; target, supportedAdapters, sourceOrigin, connectionRef and reviewSlot are config knobs.
 
-```lolo
+```clojure
 uses MigrationJob from "std/behaviors/std-migration-job"
 ```
 
@@ -2073,7 +2073,7 @@ Entity: `MigrationSourceCall` (runtime)
 
 the read-time owner overlay as data. OVERLAY_PICK chooses which of a set of shared rows 'is' a viewer: the row ids sorted, indexed by the first four bytes of SHA-256 of the owner id (big-endian) modulo the row count, so the same viewer lands on the same row whatever order the store read them in. OVERLAY_APPLY sets the named owner fields of that one row to the viewer in the answer only; every other row comes back as it was. Reading rows and answering a request are the host's.
 
-```lolo
+```clojure
 uses OwnerOverlay from "std/behaviors/std-owner-overlay"
 ```
 
@@ -2089,7 +2089,7 @@ Entity: `OverlayRun` (runtime)
 
 one read-only SQL query on a real Postgres server, over the held session of std-row-store-postgres (the v3 wire protocol is .lolo over os/tcp-connect, os/send and os/recv). PG_QUERY carries one SELECT (or WITH ... SELECT) and its bind values for $1, $2, ...; std-sql-select-guard refuses anything that writes before the session is touched. PG_RESULT answers the rows (maps of column name to value), the row count the server's CommandComplete reported and the columns with their type OIDs. A statement that is refused, a server error (with its SQLSTATE), an unreachable server or a rejected login answers PG_FAILED. Values: booleans, numbers, null, text and lists of those; an int8 past 2^53, numeric, json, jsonb, uuid, date, time, timestamp and every other type arrive as the text Postgres prints, timestamptz as UTC ISO text and bytea as base64. The connection is the DATABASE_URL form without the password (postgres://user@host:port/database) with an sslmode; the login password is the password credential (default POSTGRES_PASSWORD), which the kernel holds and the program never sees; the host and port knobs are the net grant the app declares.
 
-```lolo
+```clojure
 uses Postgres from "std/behaviors/std-postgres"
 ```
 
@@ -2124,7 +2124,7 @@ Entity: `RowStoreFlight` (runtime)
 
 profit and loss over the caller's own records: revenue rows (an amount, optionally only those whose status field holds the paid value), labour rows (hours at an internal cost rate, optionally billable hours at a bill rate) and, optionally, other-cost rows (an amount). COMPUTE_PROFITABILITY { key, scope, periodStart, periodEnd } reads the three entities the knobs name, keeps the rows whose scope field equals `scope` (blank = every row) and whose date falls in the period (blank bound = open), groups them by each entity's group field (blank = one total group) and answers PROFITABILITY_COMPUTED { key, rows, total }, every row and the total carrying revenue, laborCost, otherCost, profit, marginPercent, workedHours, billableHours, standardValue, realizationRate and utilization. marginPercent is profit over revenue, rounded; a group with cost and no revenue is -100, with neither 0. realizationRate is revenue over the billable hours' value at rate, utilization billable over worked hours (0 when the divisor is 0). A read over maxRows answers PROFITABILITY_FAILED naming the entity and the cap instead of computing over part of the rows; a read failure answers PROFITABILITY_FAILED with the store's message. A request while one is in flight answers PROFITABILITY_FAILED { code: busy }; route the request `per` its key to run several at once.
 
-```lolo
+```clojure
 uses Profitability from "std/behaviors/std-profitability"
 ```
 
@@ -2169,7 +2169,7 @@ Entity: `ProfitRevenueRecord` (persistent)
 
 saves a progress object through object storage. Renders its form slot (formTrait); UPLOAD emits STORAGE_UPLOAD with the configured bucket, access level and size limit, and the storage answer (PROGRESS_STORED, PROGRESS_STORE_FAILED) is reported as a toast. Rebind linkedEntity and restate the storage client's STORAGE_UPLOADED and STORAGE_FAILED routes.
 
-```lolo
+```clojure
 uses ProgressStorage from "std/behaviors/std-progress-storage"
 ```
 
@@ -2194,7 +2194,7 @@ Entity: `ProgressTarget` (runtime)
 
 saves the records other traits collect. Route a form's SAVE to DO_CREATE or DO_UPDATE and a delete confirmation to DO_DELETE; it runs the persist and emits RECORD_CREATED / RECORD_UPDATED / RECORD_DELETED so lists can reload.
 
-```lolo
+```clojure
 uses RecordStore from "std/behaviors/std-record-store"
 ```
 
@@ -2216,7 +2216,7 @@ Entity: `StoredRecord` (persistent)
 
 a cache, counter, lock and message channel on a real Redis server: each call becomes one RESP command for std-resp-client, which speaks RESP over os/tcp-connect, os/send, os/recv and os/close. REDIS_GET, REDIS_SET (ttl in seconds), REDIS_DELETE, REDIS_INCREMENT (INCRBY), REDIS_EXPIRE (seconds, PEXPIRE), REDIS_PUBLISH, REDIS_LOCK (SET NX PX, ttl in milliseconds; the lock id is drawn from the host CSPRNG) and REDIS_UNLOCK (EVAL of the compare-and-delete script, so only the holder releases). Values are text. Every failure answers REDIS_FAILED with the action, the failure kind (refused, timeout, failed, protocol, unsupported, redis), the server's error word when it answered one, and the message. Calls overlap: the wire pipelines them over one connection and answers each in order. AUTH and the ACL user ride the RedisWire knobs: authenticated true sends AUTH [user] password ahead of the command, the password being the credential the password secret knob names (default REDIS_PASSWORD), filled into the send by the host so the atom never holds it; a credential that is not held answers REDIS_FAILED unconfigured. Not carried yet: TLS (rediss) and subscribing (G-ORB-307). The server is the host and port knobs, which the net grant names.
 
-```lolo
+```clojure
 uses Redis from "std/behaviors/std-redis"
 ```
 
@@ -2249,7 +2249,7 @@ Entity: `RedisCall` (runtime)
 
 RESP2 over os/tcp-connect, os/send, os/recv and os/close, bytes/* and str/*: the wire of the retired runtime drivers/redis. RESP_RUN { key, argv } is one command; calls with different keys run concurrently over ONE connection: the first call connects, later calls are written at once (or after the handshake when one is configured), the keys in flight are an ordered table because RESP replies come back in the order the commands were written, and each reply frame answers the oldest key. The connection closes when the table empties. A configured AUTH and SELECT db (db above 0) are one pipelined write whose reply is checked to be +OK before any command goes out. A command is a RESP array of bulk strings (the length counts UTF-8 bytes); a reply split across reads asks for more until the frame is whole. Replies map: +OK is text, an integer is a number, $-1 and *-1 are null, a bulk is UTF-8 text (invalid UTF-8 answers kind unsupported), -ERR word ... answers that key with kind redis and the first word as code while the other keys go on; a frame with an unknown type byte, a non-integer or too small length or a bulk not CRLF-terminated, a close inside a reply, a read timeout, a refused or failed transport or a reply past the largest reply fails EVERY key in flight with the same kind (protocol, failed, timeout, refused) and closes. A read or failure that belongs to an earlier socket (its ask key names the socket) is ignored. When authenticated, AUTH [user] password is the first command of the handshake pipeline: the password is the password credential, a secret knob the host fills into the os/send at the boundary as a credential segment, so the program, the journal and RESP_WIRE_SENT never hold it (the wire diagnostic shows the frame without the password bytes); a credential that is not held fails every key in flight with kind unconfigured before any connect. Not carried yet: array replies (kind unsupported), integers beyond 2^53 and TLS (rediss).
 
-```lolo
+```clojure
 uses RespClient from "std/behaviors/std-resp-client"
 ```
 
@@ -2281,7 +2281,7 @@ Entity: `RespCall` (runtime)
 
 a row-store driver over one JSON file per entity type (<dir><entityType>.json holding { rows, changes }: the rows and the change log in the same file). ROW_READ answers the row with the id (or none), ROW_LIST every row; ROWS_QUERY is answered only for the plain whole-table query (no policy, filter, order, window or nearest: ROWS_PAGE or ROWS_IDS with the file's row count) and is STORE_UNSUPPORTED otherwise, because the file store pushes no query down (queryCapabilities lists nothing, so the kernel reads ROW_LIST and filters itself). ROWS_WRITE applies the batch's create, upsert, update and delete ops in order against the file's rows with the kernel's reference semantics: create on a taken id is duplicate-id, update or delete of a miss is not-found, a guard that does not hold on the stored row is refused (guards run through row/matches, the kernel's one predicate evaluator, so every guard form is declared), and update and delete report the row as it was only when the op carried a guard. An atomic batch writes nothing when an op fails and reports rolled-back for the earlier ops; a stop batch keeps what was applied and reports only the ops that ran. All ops of a batch must name one entity type. The entity type names the file, so it is letters, digits, _ and - only; anything else is STORE_FAILED. A batch lands through one temp file: the whole new value { rows, changes } (the log is the old changes plus one record { op, entityType, id, at } per applied create, update or delete; a record never copies the row, so the file grows with the live rows, not with the number of writes, and a record written before that rule loses its row copy on the next write) is written to <file>.tmp, then ONE rename puts it onto <type>.json, so rows and log can never disagree and a failed write leaves the previous file unchanged. A null counts as absent at every depth: op data is folded bottom-up (tree/fold over the nullable recursive type OpCell) so create and upsert store and report the row with every null map entry removed and every null list element removed (the list shrinks, later elements shift down), and an update merges the same normalized data and additionally removes each top-level field whose data value is null from the stored row; the file never holds a null anywhere and always reads back as a Row. A bare-array <type>.json (the retired format) is not accepted or migrated: reading one (or malformed JSON) is STORE_FAILED naming the expected { rows, changes } shape; a typed json/parse is not checked at run time, so conformance is decided by json/valid plus the presence of rows and changes; a missing file is empty. Needs the fs grants on the directory (read, write, remove, create).
 
-```lolo
+```clojure
 uses RowStoreFile from "std/behaviors/std-row-store-file"
 ```
 
@@ -2306,7 +2306,7 @@ Entity: `RowStoreFlight` (runtime)
 
 a row-store driver over a held Postgres v3 session, in .lolo over os/tcp-connect, os/send, os/recv and os/close, bytes/*, str/*, hash/* and bit/* (no postgres effect, no new operator): the native twin of runtime/src/stores/pg_rows.rs. It answers the row-store typed verbs (ROW_READ, ROW_LIST, ROWS_QUERY, ROWS_WRITE, ROWS_ENSURE_INDEXES) with the exact SQL of spec/store/row-store-postgres.lolo: one table per entity (snake_case, pluralised, or the declared collection), stamps in created_at and updated_at, parameterised two-valued-logic predicates pushed down, an exact total from a window count, atomic batches in BEGIN and COMMIT, stop batches and the atomic take in one statement, and column kinds discovered from information_schema. The wire is spoken here: an SSLRequest unless sslmode is disable or allow (an S answer is STORE_FAILED because os sockets carry no TLS), the startup message, cleartext, md5 and SCRAM-SHA-256 login (HMAC built from hash/sha 256 over bytes), then every statement is one Parse, Bind, Describe, Execute and Sync send read until ReadyForQuery. One session is held; a transport failure closes it and the next ask reconnects. Every send emits PG_WIRE_SENT with the stage, the SQL, the binds and the exact frame, the diagnostic the replay goldens assert. One request is in flight per frame: the store seam asks the driver in a frame keyed by the ask (EXEC-STORE-4), and orb validate refuses a trait outside the driver that emits a row verb (ORB_STORE_VERB_OUTSIDE_SEAM).
 
-```lolo
+```clojure
 uses RowStorePostgres from "std/behaviors/std-row-store-postgres"
 ```
 
@@ -2339,7 +2339,7 @@ Entity: `RowStoreFlight` (runtime)
 
 the explicit address of one stored row, separate from the row's domain id. A target is { kind: singleton } (the entity's one row: a [runtime] entity's frame address, storage key "singleton") or { kind: key, key } (the row stored under key). ROW_TARGET_RESOLVE answers the storage key for a read or a write and echoes the domain id unchanged, so a domain id change never moves the storage key. A key target needs a nonempty key and a singleton target needs a [runtime] singleton entity; anything else is ROW_TARGET_REFUSED with the reason. Nothing is read or written here.
 
-```lolo
+```clojure
 uses RowTarget from "std/behaviors/std-row-target"
 ```
 
@@ -2355,7 +2355,7 @@ Entity: `TargetRun` (runtime)
 
 an S3-compatible object store served by the program itself over std-http-server, so a host keeps its own files and std-storage talks to it as to any S3 service. A request std-http-router handed off (its externalPrefixes name the prefix knob, /s3/ by default) is path-style: <prefix><bucket>/<key>. PUT stores the body, GET answers it with its content type, HEAD answers the content type with no body, DELETE removes it (204, also when it was absent). Every request but a GET or HEAD on a bucket the publicBuckets knob lists is checked with AWS Signature Version 4 through the composed std-sigv4 signer, either in the authorization header or as a presigned url (X-Amz-Algorithm, X-Amz-Credential, X-Amz-Date, X-Amz-Expires, X-Amz-SignedHeaders, X-Amz-Signature; refused once its expiry has passed): the access key id must be the one STORAGE_ACCESS_KEY_ID holds, the signature must be the one the secret access key credential gives for the request as received, and a PUT's x-amz-content-sha256 must be the SHA-256 of its body unless it is UNSIGNED-PAYLOAD. Objects live under the directory S3_DATA_DIR names, o/<bucket>/<key>, with their content type in m/<bucket>/<key>; a key with a .. segment or a leading slash is refused (400). A refusal answers the S3 XML error body (Error, Code, Message): 403 AccessDenied or SignatureDoesNotMatch, 404 NoSuchKey, 405 MethodNotAllowed, 400 InvalidRequest, 500 InternalError for a file the store could not write.
 
-```lolo
+```clojure
 uses S3Server from "std/behaviors/std-s3-server"
 ```
 
@@ -2380,7 +2380,7 @@ Entity: `S3ServerRun` (runtime)
 
 meaning search over the vectors stored on graph rows. SEMANTIC_INDEX embeds each indexed row from a config recipe (ordered parts of name, description, numbers and lists, each with its label) through std-llm and stores the vector and the embedded text on the row; it re-embeds on every call, so a caller indexes after every write. SEMANTIC_SEARCH embeds a query and answers the nearest rows by cosine, optionally pre-filtered by graph and node type, dropping hits below the search floor. SEMANTIC_CANONICAL looks each item up among the rows of other graphs and adopts the best match when its cosine reaches the canonical threshold. SEMANTIC_PAIRS embeds the texts that come without a vector (an item may carry the vector it was embedded with, so a caller that keeps vectors embeds only new or changed texts) and answers every pair at or above the pair floor, with the vectors it made. A text longer than the piece length is split at word boundaries into pieces, each piece is embedded and the text keeps the mean of its pieces' vectors, so no part of a long text is dropped; the piece length is the pieceChars knob. The embedding provider, model and origin are std-llm knobs set on the composed trait. One request runs at a time; a request that arrives meanwhile is refused with SEMANTIC_REJECTED.
 
-```lolo
+```clojure
 uses SemanticIndex from "std/behaviors/std-semantic-index"
 ```
 
@@ -2487,7 +2487,7 @@ Entity: `SemanticRow` (persistent)
 
 the AWS Signature Version 4 computation, one step and no state, shared by the side that signs (std-storage) and the side that checks (std-s3-server). SIGV4_SIGN { tag, method, path, query, headers, payloadHash, stamp, region, service, echo } takes the canonical path as it is sent (already percent-encoded), the query parameters and the headers to sign as raw name/value pairs, the payload hash (a hex SHA-256 or UNSIGNED-PAYLOAD), the x-amz-date stamp (YYYYMMDDTHHmmssZ), the region and the service. It encodes each query name and value with RFC 3986 unreserved characters only, sorts them, lower-cases and sorts the header names and trims their values, builds the canonical request and the string to sign, derives the signing key from the secret held in the credential the secretAccessKey knob names (the kernel resolves it inside hmac/sha, the program never holds it), and answers SIGV4_SIGNED { tag, signature, signedHeaders, canonicalQuery, scope, headers, echo } with the hex signature and the headers it signed, or SIGV4_FAILED { tag, message, echo }; echo is the asker's own name/value context, handed back unchanged so the asker keeps no state between the two when the credential is not held or a hash fails.
 
-```lolo
+```clojure
 uses Sigv4 from "std/behaviors/std-sigv4"
 ```
 
@@ -2509,7 +2509,7 @@ Entity: `SigV4Run` (runtime)
 
 anonymous peer matching and conversations. SOCIAL_TOUCH records that a member is on a node. SOCIAL_PEERS lists the members active on the node recently, each behind a 10 minute token and an anonymous handle, ranked by overlap with the caller's own concept set then by who is active now. SOCIAL_OPEN turns a token into a connection with badges; a connection with no activity for 7 days archives when it is read. Badge labels and message moderation are steps a std-llm composition answers: SOCIAL_BADGES_REQUESTED and SOCIAL_MODERATION_REQUESTED leave under a call key and a pending row, SOCIAL_BADGES_PROVIDED and SOCIAL_MODERATION_SCORED return echoing the key, so any number of requests may be outstanding at once.
 
-```lolo
+```clojure
 uses SocialGraph from "std/behaviors/std-social-graph"
 ```
 
@@ -2544,7 +2544,7 @@ Entity: `NodePresence` (persistent)
 
 S3-compatible object storage over SigV4-signed HTTP, signed in .lolo and sent through the composed std-http-keyed under keyed std-retry and std-timeout, so every call (upload, batch item, download, list, delete, presigned url) runs on its own row under its own key and concurrent calls stay independent. The host comes from the STORAGE_S3_HOST environment variable (granted as an env-anchored net entry, read at boot) and the signing region from STORAGE_S3_REGION (the region knob when unset), so a virtual-hosted bucket host, a regional endpoint or an emulator is a deployment setting. STORAGE_UPLOAD stores one object (a file payload with a base64 data URL, or a key + content pair), STORAGE_UPLOAD_MANY stores a batch one after another, STORAGE_DOWNLOAD returns an object as base64, STORAGE_LIST lists keys, STORAGE_DELETE removes one, STORAGE_GET_SIGNED_URL presigns a get or put url. A request that reaches the store is retried on 429, 500, 502, 503, 504, a timeout or a transport failure: three attempts in all, 100 then 200 ms apart, each attempt signed again with a fresh date. Every action answers with its result event, or STORAGE_FAILED ({code, message}). One signing step (STORAGE_SIGN, STORAGE_SIGN_KEY, STORAGE_SIGN_KEYED) builds the canonical request, the string to sign and the signature for every request and every presigned url; the secret access key never enters program data, it is a credential slot of hmac/sha. The StorageClient tls and port knobs and the StorageHttp tls and port must agree, since the signed host header is the host the client sends.
 
-```lolo
+```clojure
 uses Storage from "std/behaviors/std-storage"
 ```
 

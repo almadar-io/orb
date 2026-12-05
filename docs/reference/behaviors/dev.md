@@ -12,7 +12,7 @@
 
 opens one installed behavior to run it live: LOAD_BEHAVIOR { behavior, value } asks the substrate for its resolved program (behavior/resolve) and its knobs and trait names (behavior/describe), and answers BEHAVIOR_PROGRAM { behavior, program } (internal: the program never travels to the browser) then BEHAVIOR_LOADED { behavior, knobs, traits } once both have answered, or BEHAVIOR_FAILED { behavior, error } when the resolved program could not be read. A refused describe does not fail the load: the knobs and trait names are empty. Opening never validates: a behavior that cannot run on its own fails when the host opens it, with the kernel's own reason.
 
-```lolo
+```clojure
 uses BehaviorLoader from "std/behaviors/std-behavior-loader"
 ```
 
@@ -28,7 +28,7 @@ Entity: `BehaviorLoad` (runtime)
 
 the dependency graph of a set of Rust crates, read from their own manifests on a git host and never from a lock file or a checkout. CARGO_WALK { key } starts at the repositories the roots knob names: it reads each one's Cargo.toml on the branch knob through the raw file host, takes every dependency line that carries git = "<gitPrefix><owner>/<repo>" as an edge to that repository and the next manifest to read, and every line that carries path = "<dir>" as an inner crate of the same repository whose manifest is read too. A repository or inner crate is read once. The answer is CARGO_GRAPH { key, crates, missing }: one entry per manifest with its package name, its repository, its folder and its dependencies, each marked build, dev or buildscript by the section that declares it and carrying the repository or the folder it points at (both empty for a registry dependency); missing lists every manifest that could not be read, so a broken read is never an empty graph.
 
-```lolo
+```clojure
 uses CargoGraph from "std/behaviors/std-cargo-graph"
 ```
 
@@ -106,7 +106,7 @@ Entity: `CargoWalkRun` (runtime)
 
 the hermetic environment of a forked server as data. FORK_ENV strips the declared credential variables from the inherited environment (unless real integrations are allowed), applies the mock flags, lets the caller's environment win over those, and pins mock mode and a development NODE_ENV last so no caller can omit or override a sandbox back to a live mode. FORK_ROOT picks the fork's one project root. The credential variable list is the caller's payload; spawning the process is the host's.
 
-```lolo
+```clojure
 uses ForkEnv from "std/behaviors/std-fork-env"
 ```
 
@@ -122,7 +122,7 @@ Entity: `ForkEnvRun` (runtime)
 
 reads a public repository: one folder's listing and one file's text. With the local knob on, each read is tried first on the folder the ALMADAR_REPOS_DIR environment variable names, which holds a checkout of each repository under its own name, and GitHub is asked only when the checkout cannot answer (the variable unset, the folder or file absent, a path that climbs with ..); every answer says where it was read in source (local or github). A local read is the files as they are on disk, committed or not, minus the names localSkip lists; a GitHub read is always the branch the knob names. GITHUB_DIR { key, repo, dir } answers GITHUB_DIR_READ { key, repo, dir, sha, entries }: the folders and then the files directly inside dir (empty for the root), each with its name, its path from the root, its kind (dir or file) and, for a file, its size in bytes; sha is the tree the listing was read from. What is read from GitHub is kept in the cache folder (the cacheDir knob, under the working directory, granted in fs by the program) so every visitor of the program shares it: per repository a commit file (the branch's commit, its ETag and when it was last checked), a tree file (the whole tree at that commit, read once from the API with git/trees recursive; a tree GitHub cut short is reported by truncated on the answer) and one file per file text, named by the file's content hash from the tree. A kept tree answers for refreshMinutes with no call to GitHub; after that the next ask asks GitHub for the branch's commit with the kept ETag, and the tree is read again only when the commit moved. A check GitHub refuses or that cannot be sent answers from the kept tree. GITHUB_FILE { key, repo, path } answers GITHUB_FILE_READ { key, repo, path, text }: the tree says the file's content hash, text kept under that hash answers with no call, and otherwise the file is read from the raw file host at the commit the tree was read at and kept, so kept text can never differ from its listing; a file the tree does not list is read and not kept. When a tree is read anew, the kept texts of that repository whose hash it no longer holds are removed. Every cache file is written under a temporary name and renamed, so a reader never sees half a file; a cache folder that cannot be read or written is a miss, never a failure of the ask. The API calls carry the GITHUB_TOKEN credential as a bearer when the host holds one (5,000 calls an hour instead of the 60 a caller with none gets) and are sent without it when it does not. A listing or a file that could not be read answers GITHUB_DIR_FAILED or GITHUB_FILE_FAILED { key, repo, error }, never an empty listing or empty text. key comes back on every answer. The owner knob holds the account every repository is read under; the agent knob is the name sent to the API, which refuses a caller that gives none.
 
-```lolo
+```clojure
 uses GithubRepo from "std/behaviors/std-github-repo"
 ```
 
@@ -258,7 +258,7 @@ Entity: `GithubRepoRun` (runtime)
 
 a page that asks for a file it holds no grant to read, so a guest session must report one denied operation: the path is computed from the entity, so only the kernel can refuse it. It is the control of the reads-only sweep: a sweep that opens this page and reports no denial cannot be trusted when it reports none elsewhere.
 
-```lolo
+```clojure
 uses GuestDenialProbe from "std/behaviors/std-guest-denial-probe"
 ```
 
@@ -274,7 +274,7 @@ Entity: `GuestDenialProbeRun` (runtime)
 
 works out, from resolved programs alone, which pages of the installed behaviors can be opened without changing anything. READ_PLAN_PAGES { program } answers READ_PLAN_PAGED: a page is read-only when nothing reachable from the INIT, $MOUNT and tick effects of its traits is an operator of the writeHeads knob. Reachable means following every emit and every emit route by event name, through trait listens, over every transition of that event in any state: the walk over-approximates, so a page it clears cannot reach a write and a page it refuses may only reach one behind a click. A behavior is closed when its startup or the page it opens on can reach a write, since a guest runs those before any route is chosen. A page with access authenticated is listed apart as needing sign-in and never opened: an anonymous guest is refused it. READ_PLAN_START lists the behaviors of the paths, exposure and level knobs, less the skipTopics knob, resolves them one at a time, and answers READ_PLAN_READY { targets, coverage }, where coverage names everything left out and why. A call-service always counts as a write: a program does not declare which service actions only read.
 
-```lolo
+```clojure
 uses GuestReadPlan from "std/behaviors/std-guest-read-plan"
 ```
 
@@ -300,7 +300,7 @@ Entity: `GuestReadPlanRun` (runtime)
 
 runs a program picked at run time as a guest session on the kernel, and paints it. GuestSession (server) resolves std-mock-page-seed as it mounts, and takes GUEST_OPEN { program, route? } (a resolved program value, closing any guest already open; a non-empty route is opened in the guest with program/navigate as soon as it is open), resolves std-mock-page-seed once, composes it with the program (program/compose, unless the program already declares the mock_seed_marks store) and opens the composed program with program/open, so the guest seeds each routed page's entities on its first visit inside its own kernel (EXEC-SEED-7), keeps the latest paint of every trait per slot (embedded children included) and emits GUEST_PAINTS { guest, paints } and GUEST_MOVED { guest, moves } (the transitions its traits took); a failed open is GUEST_ERROR { message }, a failed step is GUEST_NOTICE { message }, and GUEST_FAIL { message } lets the host that could not obtain a program say so the same way. GUEST_NAVIGATE { guest, route } opens that route in the guest with program/navigate. GUEST_SEND { guest, address, event, payload } steps the guest with program/dispatch when guest is the open one and is ignored for any other; GUEST_RESET closes it. GUEST_CLEARED tells the painter the guest is gone. GuestStage (client) keeps the paint, shows one guest-view for the configured slot holding the paint of every page-root trait in paint order (never an embedded child's; its source is the first root), and hands it every paint of the guest so an embedded @trait.X resolves to the guest's trait (a skeleton until the guest has painted, an alert when it failed) and turns a control of the guest it shows into GUEST_SEND. The host composes the traits under these names, supplies the program value, and embeds GuestStage inside its own chrome with @trait.GuestStage. Knob runs (server by default, on GuestSession and GuestLocal, keep them equal): with runs client, meant only for mock integrations, GuestSession ignores GUEST_OPEN and GuestLocal (client) opens the guest inside the viewer's browser kernel with program/open local, steps it with program/dispatch, navigates it with program/navigate and closes it with program/close, each carrying local, and emits the same GUEST_PAINTS, GUEST_MOVED, GUEST_ERROR, GUEST_NOTICE and GUEST_CLEARED GuestStage paints. program/compose runs only on the server, so under runs client the caller must pass an already composed program (std-mock-page-seed composed in) with GUEST_OPEN, and its seed trait is GuestLocal seedTrait. A local guest keeps its rows in its own in-memory store; persisting them to IndexedDB across reloads is not built. A split guest's host-run dispatches and pushed emits for its viewer (the dispatches of a GUEST_TICKED: a dispatch for this viewer, a push to this viewer as origin, or a push to the peers of another viewer) reach the stage as GUEST_DISPATCHED, and the view folds them into the viewer's kernel as host-run dispatches and pushes.
 
-```lolo
+```clojure
 uses GuestSession from "std/behaviors/std-guest-session"
 ```
 
@@ -368,7 +368,7 @@ Entity: `GuestRun` (runtime)
 
 key-chord matching for keyboard routing. KEY_CHORD spells Control+Alt+Shift+Meta+key; KEY_MAP_CODE spells Mod+Shift+Alt+code; RESOLVE_KEY_MAP finds the event a keyMap declares for a key event (a modified entry wins over the bare code, a bare entry still fires under undeclared modifiers, an editable target never routes); IS_EDITABLE says whether an element swallows keystrokes; MERGE_CAPTURE unions capture tables (keys union per target, mode any wins, distinct modes sorted and joined with a bar); ROUTE_KEY routes one keydown to the focused editor or the shell and says whether the key is captured, and skips a composition keydown.
 
-```lolo
+```clojure
 uses KeyChord from "std/behaviors/std-key-chord"
 ```
 
@@ -384,7 +384,7 @@ Entity: `KeyChordRun` (runtime)
 
 the launchpad's Orb view: this machine as one orb with the programs around it as stars, redrawn each time ORB_STATE { machine, stars } arrives. The machine is the centre node, labelled with its own label (the host puts its CPU and memory there); a running or starting star sits on the first ring and its size grows with its weight in bytes (minSize plus scale times the square root of the megabytes, held between minSize and maxSize); its colour is the one the colours knob names for its kind (the host's mock and production), or the freshColor knob while it is starting, and a kind the knob does not name takes the graph's own palette; a stopped star hangs on the outer ring from a hub node labelled by the hubLabel knob, dimmed to stoppedColor at minSize. Clicking a star selects it (and, with the openOnClick knob, also opens or reopens it) and shows its actions: Open and Close for an open or starting one (ORB_OPEN { id }, ORB_STOP { id }), Reopen for a stopped one (ORB_RELAUNCH { id }); clicking the machine or the hub clears the selection, and a state that no longer holds the selected star clears it too. The layout is the graph view's radial one, so the rings are fixed by depth from the machine. The look comes from the theme's own tokens.
 
-```lolo
+```clojure
 uses LaunchpadOrb from "std/behaviors/std-launchpad-orb"
 ```
 
@@ -418,7 +418,7 @@ Entity: `OrbRun` (runtime)
 
 the behaviors launched from the launchpad, remembered per machine in ~/.almadar/launchpad/recents.json. RECENTS_LOAD reads the file: a file that does not exist (os/read-file's not-found failure, and only that one) is an empty list, a file that is not a list of entries or any other failure answers RECENTS_FAILED { error }, and a good list answers RECENTS_LOADED { items }. RECENT_ADD { behavior, label, kind, command } puts the behavior first, drops its earlier entry, creates ~/.almadar/launchpad and writes the whole list back; an add that arrives before the file was read (a fresh store, or one a reload reset) is held and the file is read first, so the held adds go on top of what the file holds and the file is never written from a list that was not read; RECENTS_CHANGED { items } answers the list after the write succeeded and RECENTS_FAILED when the directory or the file could not be written (the list in memory is still the new one, so the row stays for the session). Entries are kept in full: nothing is dropped but the earlier entry of the same behavior.
 
-```lolo
+```clojure
 uses LaunchpadRecents from "std/behaviors/std-launchpad-recents"
 ```
 
@@ -434,7 +434,7 @@ Entity: `RecentsRun` (runtime)
 
 the launchpad's view of the update record orb's update notice keeps in ~/.orb/.update-check.json ({ checkedAt, available [[name, installed, newest, store]], urgent [[store, applied|failed, text]] }) and the button that runs the update. UPDATES_LOAD reads the record: the record is read through std-orb-update-record, its one owner: a file that does not exist is no update (UPDATES_LOADED with nothing), a file that is not a record in that shape (another writer's, garbled) answers UPDATES_UNCHECKED, any other read failure answers UPDATES_FAILED { error }, and a good record answers UPDATES_LOADED { available, urgent } (urgent is empty when the record has none). The banner draws UPDATES_UNCHECKED as an info alert titled No update check yet, saying the record is not readable and the next due update check writes it again, never as a failed update. UPDATES_RUN { store } runs `orb update --global` for the global store and `orb update` for any other store through std-cli (the orb on PATH) and, when the run ends, answers UPDATES_RAN { store } on exit 0 or UPDATES_RUN_FAILED { store, error } (the child's stderr, or its exit code, or why orb could not start), then reads the record again either way; The banner (UpdatesBanner) reads the record at INIT and on UPDATES_REFRESH and draws, as core patterns, an info alert with an Update button per store that has available updates, a success alert per applied urgent row (advisory text and the restart text), an error alert per failed urgent row (the vulnerable version is still installed) with a Retry button, a success alert after a finished run that says the launchpad restarts if a service manager runs it, each applied alert with a Restart button (UPDATES_RESTART_PRESSED, listened as UPDATES_RESTART, the store reads os/pid and sends os/kill TERM to its own pid, so the process exits and its service manager starts it again on the new orb), and an error alert for a failed run or a failed read; no record draws nothing. A run asked while another is in flight answers UPDATES_RUN_FAILED at once.
 
-```lolo
+```clojure
 uses LaunchpadUpdates from "std/behaviors/std-launchpad-updates"
 ```
 
@@ -465,7 +465,7 @@ Entity: `UpdatesRun` (runtime)
 
 the logging console's level arithmetic as data. LOG_TOGGLE turns a namespace group on (INFO, DEBUG with detail) or off (WARN) by setting its key:* level, its exact name when a logger has it, and clearing every explicit level beneath it so the choice holds for all of them. LOG_DETAIL moves the shown explicit levels between INFO and DEBUG. LOG_SHOWN counts the namespaces logging at INFO or more detailed. Reading and applying the live levels is the host's.
 
-```lolo
+```clojure
 uses LogLevels from "std/behaviors/std-log-levels"
 ```
 
@@ -481,7 +481,7 @@ Entity: `LogLevelsRun` (runtime)
 
 reviews the .lolo file open in an editor one transition at a time, and flags the transitions that need attention. Only a path ending in fileSuffix is reviewed; any other file gets no flags and no popover. After an edit and analyzeMs of quiet it asks for the file's transitions (TRANSITIONS_OF, std-lolo-transitions), who last changed each line (GIT_STEP blame of the unsaved text, std-git) and each transition's nearest transitions in the catalog (TV_NEAREST, std-transition-vectors, whose index of the installed packages named by indexPackages it asks for once with TV_INDEX_PACKAGES), and paints DECORATE source review: review-recent over a transition with a line not committed or committed within recentHours, review over one whose most similar catalog transition scores below driftThreshold (its shape departs from every known one). When the cursor or the pointer rests dwellMs on a transition, or REVIEW_NOW asks, it shows a POPOVER over that transition at once with its edit recency and nearest catalog transitions, then asks the model (LLM_GENERATE, std-llm) to judge it against the rules in config — each a one-line rule with the EXEC or CLAUDE.md rule it comes from — and adds the answer while the popover stays open; the answer is kept per transition and file version (pointer|version). Leaving the transition closes the popover and cancels a pending answer (LLM_CANCEL). The composer routes each request to its atom and each answer back.
 
-```lolo
+```clojure
 uses LoloReview from "std/behaviors/std-lolo-review"
 ```
 
@@ -512,7 +512,7 @@ Entity: `LoloReview` (runtime)
 
 the transitions a .lolo text declares, with where they sit in it. TRANSITIONS_OF { key, path, text } reads the text with program/read inspect (the kernel's own parse, lowering and source map; the text may be unsaved) and answers TRANSITIONS { key, path, items }: one item per transition written in this file (anchors of imported files are left out), in source-map order, each { pointer, trait, event, from, to, fromRow, fromCol, toRow, source } with zero-based rows from the arm's line to the end of its effects and source those lines of the text as written. A text that cannot be read answers TRANSITIONS_FAILED { key, path, error }. One read at a time: a request while reading waits, and only the latest waiting request runs next.
 
-```lolo
+```clojure
 uses LoloTransitions from "std/behaviors/std-lolo-transitions"
 ```
 
@@ -528,7 +528,7 @@ Entity: `TransitionsRun` (runtime)
 
 a program's state machine as data. MACHINE_READ carries a resolved program (the .orb IR program/read answers once its imports are inlined) and MACHINE_ANSWERED returns one row per transition of every inline trait, orbital by orbital in declaration order. Transitions sharing a (from, event) are one group: with no guard anywhere in the group there is one row per distinct target and guarded is false; with any guard there is one row per arm and guarded says whether that arm carries its own. A transition whose from is a list of states joins the group of each listed state, in the listed order, and a trait with no transitions has no rows. Each row carries the payload slots its event declares (name, type, required, optional values and entity). The walk is bounded array maps in one event, no cascade. MACHINE_FACTS_READ carries the same resolved program and MACHINE_FACTS returns its delivery facts: routes, one per listens entry of every inline trait in declaration order (orbital, trait, at the entry's position among the trait's listens, trigger as the triggers field or else the event, event, sourceKind any for a wildcard or no source, trait for a trait-name source, orbital for Orbital.Trait, sourceOrbital which for a trait-name source is the listener's own orbital and empty for any, sourceTrait, and keyed, guarded, mapped for the per key, when guard and with mapping); and mounts, one per page of every orbital in declaration order (orbital, page, path and protocol defaulting to empty, listed as the trait refs of the page in order, and embedded as the traits of the same orbital named by an @trait.Name string in a listed trait's config or state machine, naming a trait of any orbital of the program other than itself, followed transitively breadth first, each once in the order first met and never repeating a listed trait; ticks and listens are not read, as the kernel's route mount reads them); and hosts, one per trait that something embeds, in trait-name order, with its chain of embedding traits innermost first, as the kernel's seed bubble reads it (EXEC-SEED-3): a trait's direct host is the first trait in name order whose traitEmbedIds names its id, else the first in name order naming it by an @trait.Name string in its config or state machine, and the chain follows direct hosts until one repeats. A program without orbitals answers MACHINE_FACTS_UNREAD.
 
-```lolo
+```clojure
 uses Machine from "std/behaviors/std-machine"
 ```
 
@@ -544,7 +544,7 @@ Entity: `MachineRun` (runtime)
 
 the mock call-service answer for a response shape, no randomness and no clock. MOCK_VALUE { key, type } answers one flat value by type (a type ending in [] gives [], number 42, boolean true, object {}, anything else the string mock_<key>). MOCK_ANSWER { action, shape } answers a whole action: an empty shape gives {success: true, _mock: true, _action}, otherwise each field by its descriptor, folded with tree/fold: a descriptor is a record { type, items?, properties?, mapValue? } (a registry type string t is { type: t }); one with no items, properties or mapValue answers as MOCK_VALUE; an array type (array or ending in []) gives a one-element array of its items under the key <key>Item, or [] without items; properties give an object of each property; mapValue gives {sample: <mapValue>}; any other described field gives {}. The answer is JSON text with sorted keys, as json/stringify writes it. The services-registry lookup stays with the caller.
 
-```lolo
+```clojure
 uses MockAnswer from "std/behaviors/std-mock-answer"
 ```
 
@@ -560,7 +560,7 @@ Entity: `MockAnswerRun` (runtime)
 
 the seeded mock-data stream. One 32-bit linear congruential generator (state' = (state * 1664525 + 1013904223) mod 2^32, draw = state / 2^32) held on the entity; SEED resets it, every DRAW_* event advances it by a fixed number of draws and answers one value (integer, boolean, words, email, url, phone, uuid, a past date, a date straddling now). The same seed yields the same values on every host, matching the stream @almadar/core/mock seeds.
 
-```lolo
+```clojure
 uses MockRandom from "std/behaviors/std-mock-random"
 ```
 
@@ -583,7 +583,7 @@ Entity: `MockStream` (runtime)
 
 mock rows from declared fields, as pure expressions over a stack machine. WALK_START samples one field by walking its declared field tree (arrays, objects, tuples, unions), WALK_ROW and SAMPLE_ROWS sample rows, SEED_ROW seeds a store row with its Name Id n id and created and updated stamps drawn from the stream, and DATASET_INPUT seeds an already-resolved program with explicit owner pairs and optional locale while DATASET_START reads a source program: it reads the program, derives the store order, owner columns, relation links and projected fields, seeds the identity store first, owner-stamps the viewer, backfills later registrants of a store and links relations, then writes the rows in writer chunks: each chunk is a program/dispatch to its own DS_WRITE_CHUNK as its writer, so the app's own policies admit or refuse every row and a refusal fails the seed. A row whose entity declares no create policy is written as the asking viewer; otherwise its writer is the first of its owner (an identity row owns itself), the asking viewer and each identity row that the create policy admits. The index strategy derives a value from the row ordinal alone; the seeded strategy threads one linear congruential generator state (the std-mock-random stream) through the walk, so the draw order is the walk order. Gates in order: an intrinsic field takes its default or is omitted, a default is honored where it is a claim about every row, a declared mock is rotated by row or typed, a projected field is a placeholder, a vocabulary rotates one-based, then the type.
 
-```lolo
+```clojure
 uses MockSeed from "std/behaviors/std-mock-seed"
 ```
 
@@ -618,7 +618,7 @@ Entity: `MockCell` (runtime)
 
 the one answer to whether a program already carries the mock-seed marks store. MARKS_CHECK { program } answers MARKS_CHECKED { marked }: true when an orbital of the program declares an auxiliary entity whose collection is mock_seed_marks (the MockSeedMark store of std-mock-seed, so the program already composes it), false for a program without one or no program. It also answers `personas`: the .lolo text (a `uses` and `orbital DevLogin`, no app header) that composes std-dev-personas onto the program's `[identity]` entity — a DevPersona entity over the identity entity's collection, signed in as the first declared value of the identity entity's role field — or empty when the program has no identity entity or a trait already handles PERSONA_ACT_AS, so the mock seeder can sign each owner in and the guest has a signed-in viewer. orb serve and the catalog guest session each ask it before composing std-mock-page-seed.
 
-```lolo
+```clojure
 uses MockSeedMarks from "std/behaviors/std-mock-seed-marks"
 ```
 
@@ -634,7 +634,7 @@ Entity: `MarksRun` (runtime)
 
 the theme's motion shapes and element entry resolved once for the native shells. PARSE_TRANSFORM reads a CSS transform list (none, translateX/Y/Z, translate, uniform scale, and the calc(<n>px * var(--motion-enter-slide-sign)) inline sign on the x axis) into one scale, translate and inline-signed shape, composing left to right as CSS does, and refuses anything outside that vocabulary; CSS_TIME_MS reads a plain CSS time (450ms, 0.3s) in milliseconds; RESOLVE_MOTION resolves a theme's motion tokens against the base: a refused or absent shape keeps the base, the entry defaults to fade and the stagger to 40 ms.
 
-```lolo
+```clojure
 uses Motion from "std/behaviors/std-motion"
 ```
 
@@ -650,7 +650,7 @@ Entity: `MotionRun` (runtime)
 
 what the orb running this program reports about itself. ORB_STATS_ASK reads the kernel's counters with program/inputs { stats: true } (registeredSchemas, registeredTraits, activeInstances, cachedEntities, and heldBytes: the bytes of value data its rows, frames, open guests and arenas hold, EXEC-COST-2) and answers ORB_KERNEL_READ { registeredSchemas, registeredTraits, activeInstances, cachedEntities, heldBytes }; every ask also reads the uptime of the orb process: os/pid gives the host process id, the composed std-process-sample reads that process's start time, and the time since it started is answered as ORB_UPTIME_READ { uptimeMs }, so the figure is the process's, not the session's or the first ask's; the first ask also runs `orb --version` through std-cli (the orb on PATH) and answers ORB_VERSION_READ { version } with the output trimmed; the version is read once per mount, and every later ask answers ORB_VERSION_READ again with it, so a client that joined later still gets it. A kernel read that the host refuses, a version run that exits non-zero or cannot start, a pid the host cannot give, a reading the host refuses, or a process the host lists no process for or will not measure (code missing or unmeasured), answers ORB_STATS_FAILED { stat, code, error } (stat kernel, version or process-uptime) and the other stats are still answered. Subject-agnostic: it knows nothing of who asks.
 
-```lolo
+```clojure
 uses OrbStats from "std/behaviors/std-orb-stats"
 ```
 
@@ -680,7 +680,7 @@ Entity: `OrbStatsRun` (runtime)
 
 follows the asking session's running page through the kernel's trace (EXEC-DIST-14). PAGE_TRACE_OPEN { key } reads the mounted orbital (program/self { mounted: true }), answers PAGE_TRACE_READY { key, tree } with it, and opens one trace subscription for the traits that step in the browser and one for those that step on the server (a trace of both sites together is refused), each under its own key (<key>-browser, <key>-server) and leaving out the observer traits, so the tracer never traces its own work. Each dispatch that moved a traced trait arrives as PAGE_TRACED { key, dispatch }, in dispatch order. The cost knob asks each subscription for cost (EXEC-COST-1): each outcome and authored effect of a traced dispatch then carries cost { startNs, ns, allocs, allocBytes }. PAGE_TRACE_CLOSE cancels both subscriptions; PAGE_TRACE_OPEN while one is open re-reads the page under the new key. A page that cannot be read, or a subscription the host refuses, answers PAGE_TRACE_FAILED { key, error } and closes. Subject-agnostic: it knows nothing of the page it follows.
 
-```lolo
+```clojure
 uses PageTrace from "std/behaviors/std-page-trace"
 ```
 
@@ -702,7 +702,7 @@ Entity: `PageTraceRun` (runtime)
 
 the Layer 2 client render report and the declared answer for a pattern a renderer does not implement. RENDER_VERDICT counts the offenders and lists each distinct one, sorted; RENDER_HEADLINE reads PASS or FAIL with checks passed, slots rendered, the trait scope and the stubbed count; UNSUPPORTED_MESSAGE names the pattern, the renderer and its version; UNSUPPORTED_PATTERNS lists the registry patterns a renderer's coverage list lacks, sorted once.
 
-```lolo
+```clojure
 uses RenderReport from "std/behaviors/std-render-report"
 ```
 
@@ -718,7 +718,7 @@ Entity: `RenderReportRun` (runtime)
 
 reviewers leave feedback and questions pinned on a live view. ReviewPinsBoard wraps the trait its contentTrait knob names in the annotated-media pattern's content mode, so the view stays usable, and puts a Feedback tab on the right edge, collapsed to its icon until hovered, with the subject's total comment count. The tab opens a side drawer that lists every comment of the subject on every route (resolved ones only when shown), each naming its route. Add comment closes the drawer and waits for one click on the view: the click drops a pin there (x and y as percentages of the view) on the route the view shows and opens the drawer on its text; Cancel on the tab ends the wait. Pins are not drawn on the view until one is opened: opening a comment draws only its pin, and when the comment is on another route the board emits GUEST_NAVIGATE { guest, route } so the guest that shows the view goes there (ROUTE_SEEN { route, guest } names the view's route and guest). An open comment shows its replies, takes a reply, and resolves or reopens it. A viewer whose role is in changeRoles also sees Change this on an open comment: it emits PIN_CHANGE_ASKED { pin, replies, traits } for the composer to run, one change at a time; the composer reports CHANGE_STATUS { pin, status, message } (working, ready, previewing, deploying, deployed or failed), a ready change offers Preview (PIN_CHANGE_PREVIEW) and Deploy (PIN_CHANGE_DEPLOY), and Discard (PIN_CHANGE_DISCARD) drops it. A pin is one ReviewPin row: the subject it belongs to (REVIEW_OPEN { subject } names it, for example a review name and its version), the route, x, y, its kind (feedback or question), the text, what it was dropped on when the view's inspector picked something (targetTrait, targetPattern and targetText from PIN_PLACE; ROUTE_SEEN { page } names the traits on the view's page), its author (the signed-in viewer) and whether it is open or resolved; a reply is a row whose parentId names its pin. The atom states no access policy of its own: the composing program declares who may read and write ReviewPin rows.
 
-```lolo
+```clojure
 uses ReviewPins from "std/behaviors/std-review-pins"
 ```
 
@@ -783,7 +783,7 @@ Entity: `ReviewPin` (persistent)
 
 the stale-seed detector as data. FINGERPRINT hashes (SHA-256, lowercase hex) the compact JSON of the generator version and, per named field, the name, type, intrinsic flag, default and relation target the mock seed generator consumes, so any change to what a seed was built from changes the digest. The generatorVersion knob is bumped whenever the generator's output for the same declaration changes. Storing the digest on the seeded collection and comparing on read is the host's.
 
-```lolo
+```clojure
 uses SeedFingerprint from "std/behaviors/std-seed-fingerprint"
 ```
 
@@ -805,7 +805,7 @@ Entity: `FingerprintRun` (runtime)
 
 folds the measured cost of steps (EXEC-COST-1) into a table per trait and event and per effect operator, from any source: a traced dispatch's outcomes (std-page-trace with cost) or a program/step's played outcomes. COST_FOLD { site, outcomes } adds each outcome that carries cost { startNs, ns, allocs, allocBytes } to its row (site, trait, event): the count, the total and maximum time, every time measured (kept whole, so a percentile is read from the full sorted list), and the allocations and bytes; each of its effects { op, cost } is added to the row (site, trait, event, op) the same way. An outcome without cost (a dispatch measured by no meter, or a step that did not fire) is counted as unmeasured, never as zero. COST_TABLE_ASK { key } answers COST_TABLE { key, steps, effects, unmeasured }: the step rows by total time, highest first, each with its median and 95th percentile by nearest rank (the value at position ceil(q × count) of the sorted times); the effect rows the same way. COST_RESET empties the table. Subject-agnostic: it knows nothing of the program measured.
 
-```lolo
+```clojure
 uses TraceCost from "std/behaviors/std-trace-cost"
 ```
 
@@ -821,7 +821,7 @@ Entity: `TraceCostTable` (runtime)
 
 the kernel's judge_click (orbital-core verify/flows.rs) as data. AFFORDANCE_REQUEST carries a planned AffordanceStep and the ClickObservation {found, answered} a host saw clicking it; AFFORDANCE_ANSWERED returns the verdict {status, reason}: not found is inconclusive/not-driven, answered passes/reached, unanswered is a dead affordance (fail/arm-not-fired) unless the step's guard precondition is not shown to hold (kind 'unreachable', or proof 'unproven'), which is inconclusive/arm-not-fired. Not ported: plan_affordance and plan_click_paths (they read the whole schema through the Rust planner), and the Established precondition with unplanned fields.
 
-```lolo
+```clojure
 uses VerifyAffordance from "std/behaviors/std-verify-affordance"
 ```
 
@@ -837,7 +837,7 @@ Entity: `AffordanceRun` (runtime)
 
 the kernel's credit_failure_routes (orbital-core verify/plan_wire.rs) as data. CREDIT_REQUEST carries the planned steps as the credit pass sees them, each with the hops its own dispatch fired, and optionally fired: the hops the whole run fired, sent once (a walk that fires every hop into one shared list sends it there rather than copying it onto every step); CREDIT_ANSWERED returns a Credit {index, stateBefore, stateAfter} for each failure-route step (reply 'failure') that a dispatch already fired as a hop with the same trait, from and event, the arm matching when the step names one; the first matching hop credits, the steps' own hops in step order before the run-wide ones. Not ported: plan_init_credits (it reads the whole schema through the Rust planner).
 
-```lolo
+```clojure
 uses VerifyCredit from "std/behaviors/std-verify-credit"
 ```
 
@@ -853,7 +853,7 @@ Entity: `CreditRun` (runtime)
 
 the kernel's StepWire::expectation (orbital-core verify/plan_wire.rs, verifyExpect) as data. EXPECT_REQUEST carries one planned step; EXPECT_ANSWERED returns the Expectation it must meet: trait, from, event, toStates, guarded, solved, payloadCase always, and arm, reply, guardCase, guardSteerable, acceptStates (non-empty only), preconditionGap only when the step has them. preconditionGap is the Rust Precondition::gap: established with unplannedFields is multiple-preconditions-unplanned, an unproven proof gives its reason, unreachable is unreachable.
 
-```lolo
+```clojure
 uses VerifyExpect from "std/behaviors/std-verify-expect"
 ```
 
@@ -869,7 +869,7 @@ Entity: `ExpectRun` (runtime)
 
 the kernel's verdict logic (orbital-core verify/observers.rs) as data. JUDGE_REQUEST carries the items to judge, each a PlannedStep (std-verify-plan), the PlayedResult program/step answered for it and its rendered nodes, plus the resolved program, and is judged in one event (array/map), so a walk of any size is one hop; JUDGE_ANSWERED returns one result per item in request order: step_completed (failed with the played result's failure, such as a dispatch the kernel refused), then the verdicts as the Rust Verdict {name, passed, detail} plus the classes not yet ported with their Rust reason. effects_fired mirrors the Rust rule: every effect of the played arm that failed is an offender, detail 'N offender(s): trait:event type(target) failed: error', and a step the planner left unplanned is not evidence. The routed-http exemption: a failed effect carrying a routed event (the declared emit.failure the program routed it to) is handled, not an offender. proposition_held reads the @ensures the kernel judged on the played arm (PlayedResult.ensures, each held, broken with counterexample bindings, or inconclusive with its reason): broken ones are offenders (detail trait:from--event-->to @ensures <json>), inconclusive is never a failure; the answer's proposition is broken, else the first inconclusive, else held. entity_data_bound (optional rendered nodes) is the render-probe binding verdict, with read-gated empty lists in accessScopedEmpty. renderer_supported fails a dynamic, unsupported or stubbed node using the same render-probe flags. Ported-not-yet, listed in unported and never passed: proposition_held when the played result carries no ensures, and rendered checks when no nodes are supplied.
 
-```lolo
+```clojure
 uses VerifyJudge from "std/behaviors/std-verify-judge"
 ```
 
@@ -885,7 +885,7 @@ Entity: `JudgeRun` (runtime)
 
 the kernel's verify planner (orbital-core planner.rs plan_trait) as data. PLAN_REQUEST carries a resolved program (.orb IR) and std-machine rows; PLAN_ANSWERED returns one PlannedStep per row in row order. Planned: the payload of every unguarded row from its declared slots (row-key slot and id slot = the seed row id, values slot = first declared value, entity slot or bound @entity slot = a full sample row of that entity from the composed std-mock-seed (one SAMPLE_BATCH for every pending entity, so a plan costs a fixed number of deliveries however many entities it samples) carrying the seed id (a one-row array for an array slot), number and money 1, date 2026-01-01, datetime, timestamp and instant 2026-01-01T00:00:00Z, a Map slot {}, boolean true, email, url, image, phone, uuid, array [], other string 'verify', a slot of a declared record type (a key of the program's or an orbital's types) is left out when optional; a required one makes the row object-slot-unplanned). Unplanned with the Rust reason code: guard-unsolved (guarded row, the symbolic guard solver is not ported) and object-slot-unplanned (object or [object] slot, its properties are not on the row). Each planned step also carries `entity`: its linked row seeded with the seed id and a full std-mock-seed sample, so a transition played alone runs on a row with the fields an earlier transition would have set. With no viewer the planner samples one row of the program's one identity entity (with that entity's seed id) as the viewer, runs the baseline probes as it and returns it as PLAN_ANSWERED's viewer; with no identity entity the viewer stays anonymous, and several identity entities with no viewer are refused (which roster is the viewer is never picked by order). The walk is bounded array maps in one event, no cascade.
 
-```lolo
+```clojure
 uses VerifyPlan from "std/behaviors/std-verify-plan"
 ```
 
@@ -921,7 +921,7 @@ Entity: `PlanRun` (runtime)
 
 the structural half of the kernel's plan_transient_probe (orbital-core verify/flows.rs, verifyTransientProbe) as data. TRANSIENT_REQUEST carries the query {trait, from, event, to} and the trait's transitions {from, event, to, effects}; TRANSIENT_ANSWERED returns {outcome}: not-transient (the event is no declared emit.failure of a persist, fetch or call-service effect, or no effect-emitted event advances the machine out of from), finding (no persist declares the event as its failure: finding no-entering-persist) or entering, the transition that enters the failing persist with its entity, operation, the transient closure as acceptStates and the coverage key. Not ported: the denying viewer role (an entity policy analysis), the planned payload and the setup preamble (they read the whole schema through the Rust planner), so the host finishes an entering outcome; and effects nested inside if/do bodies (the walk is over each transition's top-level effects).
 
-```lolo
+```clojure
 uses VerifyTransientProbe from "std/behaviors/std-verify-transient-probe"
 ```
 

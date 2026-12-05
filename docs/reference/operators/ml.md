@@ -14,7 +14,7 @@ Namespaces on this page: `llm/`.
 
 Call the LLM with tool definitions. Returns the assistant response with optional tool calls and token usage.
 
-```lolo
+```clojure
 (llm/call-tools prompt tools)
 ```
 
@@ -29,7 +29,7 @@ Returns: `LlmCallToolsResult` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (llm/call-tools [{"role":"user","content":"What time is it?"}] [{"name":"getTime","description":"Get current time","parameters":{}}])
 ```
 
@@ -37,7 +37,7 @@ Returns: `LlmCallToolsResult` · Runs on: `any`
 
 Compact the context window. Returns before/after token counts.
 
-```lolo
+```clojure
 (llm/compact strategy)
 ```
 
@@ -51,7 +51,7 @@ Returns: `object` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (llm/compact) // => {before: 10000 after: 8000}
 ```
 
@@ -59,7 +59,7 @@ Returns: `object` · Runs on: `any`
 
 Generate embeddings for an array of texts. Returns a 2D array of floats.
 
-```lolo
+```clojure
 (llm/embed texts)
 ```
 
@@ -73,7 +73,7 @@ Returns: `array` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (llm/embed ["hello" "world"])
 ```
 
@@ -81,7 +81,7 @@ Returns: `array` · Runs on: `any`
 
 Generate text from an LLM. Returns the generated string.
 
-```lolo
+```clojure
 (llm/generate prompt)
 ```
 
@@ -95,7 +95,7 @@ Returns: `string` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (llm/generate "Write a haiku") // => "Spring rain falls gently"
 ```
 
@@ -103,7 +103,7 @@ Returns: `string` · Runs on: `any`
 
 Switch the active LLM provider and optionally the model.
 
-```lolo
+```clojure
 (llm/switch provider)
 ```
 
@@ -117,7 +117,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (llm/switch "claude")
 ```
 
@@ -125,7 +125,7 @@ Returns: `void` · Runs on: `any`
 
 Get the current token count in the context window.
 
-```lolo
+```clojure
 (llm/token-count)
 ```
 
@@ -133,7 +133,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (llm/token-count) // => 5432
 ```
 

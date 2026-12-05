@@ -12,7 +12,7 @@ A screen in Orb is a tree of patterns. This tutorial builds a dashboard with sta
 
 `stack` arranges children in a row or a column; `simple-grid` places them in equal columns:
 
-```lolo
+```clojure
 { type: simple-grid, cols: 3, gap: md, children: [
   { type: stat-display, label: "Open orders", value: 18 },
   { type: stat-display, label: "Shipped today", value: 7 },
@@ -26,7 +26,7 @@ A screen in Orb is a tree of patterns. This tutorial builds a dashboard with sta
 
 `alert` shows a message with a tone (`info`, `success`, `warning`, `error`). Tones come from the theme, so the same program looks right in every theme.
 
-```lolo
+```clojure
 { type: alert, variant: warning, message: "One order is past its delivery date." }
 ```
 
@@ -36,7 +36,7 @@ A screen in Orb is a tree of patterns. This tutorial builds a dashboard with sta
 
 Tabs are buttons in disguise: each item names the event it sends. Each event has a transition, and each transition renders its own body. The `activeTab` prop marks the current one.
 
-```lolo
+```clojure
 { type: tabs, activeTab: "overview", items: [
   { id: "overview", label: "Overview", event: SHOW_OVERVIEW },
   { id: "team", label: "Team", event: SHOW_TEAM }
@@ -53,7 +53,7 @@ The same trait as a state machine: each box is a state, each arrow an event that
 
 `std-orb-docex-dashboard.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-dashboard [
   version: "1.0.0",
   description: "std-orb-docex-dashboard — UI patterns: a render-ui tree of layout, display and action patterns, with tabs that switch what the main slot shows."

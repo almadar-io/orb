@@ -30,7 +30,7 @@ An atom paints once it knows its rect and its looks: it emits `RASM_PAINT` with 
 
 A title and a switch on a page that wears Clay Print. Each atom names the layout that places it and the theme that dresses it; the switch hears the pointer and emits `LIGHTS_FLIPPED` when it flips.
 
-```lolo
+```clojure
 app rasm-intro [
   version: "1.0.0",
   locales: [en],

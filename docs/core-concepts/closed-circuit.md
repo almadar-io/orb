@@ -24,7 +24,7 @@ The same trait as a state machine: each box is a state, each arrow an event that
 
 `std-orb-sample-checkout.lolo`
 
-```lolo
+```clojure
 app std-orb-sample-checkout [
   version: "1.0.0",
   description: "std-orb-sample-checkout — the checkout program shown on orb.almadar.io's home page, running: an order that cannot ship before it is paid. The page shows this file as code beside the running trait, and each move is reported (MOVED) so its state machine can follow along."

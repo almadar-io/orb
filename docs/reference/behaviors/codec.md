@@ -12,7 +12,7 @@
 
 exact comparison of scaled integers, the one primitive the exact decimal rounding in std-sig6 needs. BIGCMP_BATCH { items, tag } answers BIGCMP_ANSWERED { results, tag } (the tag is echoed so two batches with equal answers stay distinct events): per item the sign (-1, 0, 1) of A * 2^p2 * 10^p10 minus B * 2^q2 * 10^q10, with A = ahi * 2^24 + alo and B = bhi * 2^24 + blo. Negative exponents move to the other side, each side becomes an integer product held as 24 little-endian limbs of 24 bits (multiplied by small chunks of 2^16 and 10^7, carries propagated), and the limbs compare from the top. Exact up to 2^570; no floating point rounding is involved.
 
-```lolo
+```clojure
 uses Bigcmp from "std/behaviors/std-bigcmp"
 ```
 
@@ -28,7 +28,7 @@ Entity: `BigCmpRun` (runtime)
 
 Pack bytes through the brotli crate. BROTLI { data } answers BROTLI_ANSWERED { data, size, packed }; quality (0–11) and window (10–24) select the encoder parameters. A request may carry a key, which each answer echoes (empty when none), and a keyed run's fields return to their defaults once it has answered, so a composer can key each run to its own row (EXEC-STEP-1a) and the row ends quiet (EXEC-STEP-1b); an unkeyed run keeps them, as before.
 
-```lolo
+```clojure
 uses Brotli from "std/behaviors/std-brotli"
 ```
 
@@ -51,7 +51,7 @@ Entity: `BrotliRun` (runtime)
 
 the one owner for turning a file into text by pages, composing std-pdf-text, std-ocr and the file read. DOC_TEXT_READ { key, path } chooses by the path's extension, compared case-insensitively against three declared lists: a path in pdfExtensions is read by pdftotext through std-pdf-text and answers DOC_TEXT with method pdftotext, and when the PDF carries no text layer it is read by OCR through std-ocr and answers method ocr; a path in imageExtensions is read by OCR and answers method ocr; a path in textExtensions is read as UTF-8 text and answers one page with method text; a path in docxExtensions (Word documents) is read by the pandoc command through std-cli as `pandoc --to plain --wrap none <path>` and answers one page, the command's stdout, with method docx. DOC_TEXT { key, pages, method } numbers the pages from 1 in document order, nothing truncated. DOC_TEXT_FAILED { key, error, code } answers doc_unsupported (the extension is in no list), doc_not_text (a text file that is not valid UTF-8), doc_unreadable (a text file that could not be read), doc_no_text (OCR found no text on any page) and doc_busy (a read while another is in flight); a Word document pandoc could not read (it exited non-zero, could not be run, or the path starts with a dash) answers doc_unreadable with the command error; a failure of the composed readers passes through with its own pdf_unreadable, pdf_command_failed, ocr_unreadable, ocr_command_failed or ocr_unsupported code. The pdftotext, pdftoppm, tesseract and pandoc exec grants and the OCR work directory grant are this atom's own; the path is opened by the child or by the host relative to the working directory, so the composer decides which files it can name and may narrow the cwd read grant.
 
-```lolo
+```clojure
 uses DocumentText from "std/behaviors/std-document-text"
 ```
 
@@ -207,7 +207,7 @@ Entity: `DocRead` (runtime)
 
 encode numbers as IEEE 754 binary32 in exact integer arithmetic over math/*, no float-to-bits operator. F32_ENCODE { values, tag } answers F32_ENCODED { bits, rounded, tag } (the tag is echoed so two requests with equal answers stay distinct events): per value the unsigned bit pattern and the number it stands for, rounded to nearest with ties to the even mantissa (what a Rust f64 to f32 cast does). The binade is found from the natural log and corrected against exact powers of two; the value is scaled by an exact power of two to a count of units in the last place (2^-149 on the subnormal grid), rounded on that integer's exact fraction, and a round-up past 2^24 units carries into the next exponent. Overflow past the largest finite binary32 is refused as F32_REFUSED { index, reason: overflow }, never an infinity.
 
-```lolo
+```clojure
 uses F32 from "std/behaviors/std-f32"
 ```
 
@@ -223,7 +223,7 @@ Entity: `F32Run` (runtime)
 
 Pack and unpack gzip through flate2. GZIP answers GZIP_ANSWERED { data, size, crc }; GUNZIP answers GUNZIP_ANSWERED { data, size, crc } or GZIP_REFUSED { reason }. Every gzip member is checked; crc is the last member's CRC32. level controls crate compression (0–9). A request may carry a key, which each answer echoes (empty when none), and a keyed run's fields return to their defaults once it has answered, so a composer can key each run to its own row (EXEC-STEP-1a) and the row ends quiet (EXEC-STEP-1b); an unkeyed run keeps them, as before. maxBytes bounds decompression output; a request may supply its own cap. Refusal codes: magic, method, flags, header-crc, truncated, block, crc, size, trailing, output-limit.
 
-```lolo
+```clojure
 uses Gzip from "std/behaviors/std-gzip"
 ```
 
@@ -246,7 +246,7 @@ Entity: `GzipRun` (runtime)
 
 renders .lolo source as Kotlin text, so a learner who reads an exercise written in .lolo can see the same program as Kotlin that compiles against the Android shell's generated models and gives the kernel's answers. It is std-lolo-source with the Kotlin vocabulary in config and nothing else: LOLO_TO_KOTLIN { source, path } answers KOTLIN_RENDERED { text, warnings }, or KOTLIN_RENDER_FAILED { error } when the source cannot be read or the request carries no absolute path (the types come from the kernel checker). Each trait becomes a class holding the entity (a var, rebuilt by copy on every set), state, ports and config, with one on<Event> method per event: an if / else if branch per transition (the from-state and the guard), the effects, then the new state; an emit records an Emitted(event, payload) in emitted with the payload built as the shell's generated payload type. The file is in package generated, beside the shell's Entities.kt and Events.kt (written by orb compile -s android), so the entity and payload types need no import. entityNames mirrors the Android shell's KOTLIN_RESERVED_TYPES table (orbital-shell-android backend.rs): an entity named like a Kotlin or Compose type is generated with the suffix Entity (Pair is PairEntity), and the constructor uses that name. Every number is a Double, as in the kernel; a length is a Long or a Double as the checker types it. Kernel answers that are null (a division by zero, nth past the end, a square root of a negative number) are nullable values, and default is an elvis, written once as a small helper. String length and slicing count code points. An operator with no Kotlin template is a named warning and a stub that throws when run; persist, fetch, notify, navigate and call-service are invoked on the ports function and each is listed in warnings; render-ui is a comment. See std-lolo-source for the config knobs and the type placeholders.
 
-```lolo
+```clojure
 uses LoloKotlin from "std/behaviors/std-lolo-kotlin"
 ```
 
@@ -418,7 +418,7 @@ Entity: `LoloKotlinRun` (runtime)
 
 renders .lolo source as Python text, so a learner who reads an exercise written in .lolo can see the same program as Python that runs and gives the kernel's answers. It is std-lolo-source with the Python vocabulary in config and nothing else: LOLO_TO_PYTHON { source } answers PYTHON_RENDERED { text, warnings }, or PYTHON_RENDER_FAILED { error } when the source cannot be read. Each trait becomes a class holding state, entity, ports and config, with one on_<event> method per event: an if/elif branch per transition (the from-state and the guard), the effects, then the new state; an emit records (event, payload) in self.emitted with the payload built as the shell's generated payload type. The entity and payload types are imported from orbital_app.generated.entities and orbital_app.generated.events, the modules the Python shell generates. Kernel answers that are null (a division by zero, nth past the end, a missing key) come from small helper functions written once, and only the ones the output uses. An operator with no Python template is a named warning and a stub that raises when run. persist, fetch, notify, navigate and call-service are called on the injected ports object and each is listed in warnings; render-ui is a comment. See std-lolo-source for the config knobs and the type placeholders.
 
-```lolo
+```clojure
 uses LoloPython from "std/behaviors/std-lolo-python"
 ```
 
@@ -590,7 +590,7 @@ Entity: `LoloPythonRun` (runtime)
 
 renders .lolo source as Rust text, so a learner who reads an exercise written in .lolo can see the same program as Rust that compiles against the Rust shell's generated models and gives the kernel's answers. It is std-lolo-source with the Rust vocabulary in config and nothing else: LOLO_TO_RUST { source, path } answers RUST_RENDERED { text, warnings }, or RUST_RENDER_FAILED { error } when the source cannot be read or the request carries no path (the checker's types are required). Each trait becomes a struct holding state, entity, a ports callback and the emitted events, with one on_<event>(&mut self, payload: &<Trait><EVENT>Payload) method per event: an if / else if branch per transition (the from-state and the guard), the effects, then the new state; an emit records (event, the serde_json value of the payload built as the shell's generated payload type) in self.emitted. The entity and payload types are imported from crate::generated::entities and crate::generated::events, the modules the Rust shell generates. Numbers are f64. A failable operator (division, modulo, sqrt, ln, log10, pow, acos, asin, nth, first, last, to-int, avg, max, min) answers Option<f64> and default unwraps it. A set and every payload field convert the value with clone().into(), so a defaulted entity field (Option<T> in the shell's model) and a required one are written the same way, and a read of a defaulted entity field unwraps to its declared default. Kernel answers that are null or errors come from small helper functions written once, and only the ones the output uses; string length, slicing and padding count characters, and a count or index that is not a whole number panics as the kernel errors. An operator with no Rust template is a named warning and a stub that panics when run. persist, fetch, notify, navigate and call-service are called on the injected ports callback with the effect name and their arguments as JSON, and each is listed in warnings; render-ui is a comment. Limits: a trait's config knobs are not rendered; fields the checker types int are i64 in the shell's models and are not converted from f64; a literal dotted path in object/get is read as one flat key; array/zip needs two lists of one type; object/keys, values and entries have no template because the shell's maps are ordered by key while the kernel keeps insertion order. See std-lolo-source for the config knobs and the type placeholders.
 
-```lolo
+```clojure
 uses LoloRust from "std/behaviors/std-lolo-rust"
 ```
 
@@ -768,7 +768,7 @@ Types: with the original absolute path of the .lolo file the reader answers the 
 Literals: stringEscapes adds target-specific replacements inside every string literal (sorted key order, quotes untouched); numberIntForm writes a number whose JSON text is an integer and numberForm writes any other. A map literal with no pair is mapEmpty when set. entityNames renames the .lolo entity wherever its name is written, payloadFieldOrder sorted lists payload fields by name, and fileHeader is written before the imports.
 Known limits: a let binding named like an operator (path, list, log...) adds a spurious unsupported or port warning for the binding; entityReadDefault covers scalar and empty-collection defaults only; a fn body renders its last expression only.
 
-```lolo
+```clojure
 uses LoloSource from "std/behaviors/std-lolo-source"
 ```
 
@@ -940,7 +940,7 @@ Entity: `LoloSourceRun` (runtime)
 
 renders .lolo source as Swift, so a learner who reads an exercise written in .lolo can see the same program as Swift that compiles against the iOS shell's generated models and gives the kernel's answers. It is std-lolo-source with the Swift vocabulary in config and nothing else: LOLO_TO_SWIFT { source, path } answers SWIFT_RENDERED { text, warnings }, or SWIFT_RENDER_FAILED { error } when the source cannot be read or the request carries no path (Swift is typed, so the types come from the kernel checker). Each trait becomes a final class holding state, entity, ports and config, with one on<Event> method per event: an if / else if branch per transition (the from-state and the guard), the effects, then the new state; an emit records (event, payload) in emitted with the payload built as the shell's generated payload struct. The entity and payload structs are the ones Entities.swift and Events.swift of the iOS shell declare in the same module, so the output imports nothing but Foundation. entityNames mirrors the iOS shell's SWIFT_RESERVED_TYPES table (orbital-shell-ios backend.rs): an entity named like a Swift, Foundation or SwiftUI type is generated with the suffix Entity (Task is TaskEntity), and the constructor uses that name. payloadFieldOrder sorted builds a payload struct with its fields by name, the order the shell declares them in, which the memberwise initializer needs; mapEmpty writes the empty map as [:]. Every number is a Double, a string is measured and sliced by Unicode scalar like the kernel, and an answer that is null in the kernel (a division by zero, nth past the end, a missing key) is an Optional that default reads with ??. Kernel-semantics helpers are fileprivate functions written once, and only the ones the output uses. An operator with no Swift template is a named warning and a generic stub that stops when run. persist, fetch, notify, navigate and call-service are called on the ports dictionary of closures and each is listed in warnings; render-ui is a comment. See std-lolo-source for the config knobs and the type placeholders.
 
-```lolo
+```clojure
 uses LoloSwift from "std/behaviors/std-lolo-swift"
 ```
 
@@ -1112,7 +1112,7 @@ Entity: `LoloSwiftRun` (runtime)
 
 renders .lolo source as TypeScript text, so a learner who reads an exercise written in .lolo can see the same program as strict TypeScript that type-checks and gives the kernel's answers. It is std-lolo-source with the TypeScript vocabulary in config and nothing else: LOLO_TO_TYPESCRIPT { source, path } answers TYPESCRIPT_RENDERED { text, warnings }, or TYPESCRIPT_RENDER_FAILED { error } when the source cannot be read or the request carries no absolute path (the types come from the kernel checker). Each trait becomes an exported class holding state, entity, ports and config, with one on<Event> method per event: an if / else if branch per transition (the from-state and the guard), the effects, then the new state; an emit records { event, payload } in emitted with the payload checked against the shell's generated payload type. The entity and payload types are imported from ../types/entities and ../types/events, the modules of the TypeScript shell's generated @app/shared package, so the file belongs in packages/shared/src/traits/. Kernel answers that are null (a division by zero, nth past the end, a missing key) come from small helper functions written once, and only the ones the output uses. Strings are measured and sliced by Unicode code points. object/get and json/parse are cast to the checker's type of the call (typeNames). An operator with no TypeScript template is a named warning and a stub that throws when run. persist, fetch, notify, navigate and call-service go through callPort on the injected ports object and each is listed in warnings; render-ui is a comment. See std-lolo-source for the config knobs and the type placeholders.
 
-```lolo
+```clojure
 uses LoloTypescript from "std/behaviors/std-lolo-typescript"
 ```
 
@@ -1284,7 +1284,7 @@ Entity: `LoloTypescriptRun` (runtime)
 
 reads a Mermaid diagram written as text into boxes and labelled arrows. MERMAID_PARSE { key, text } answers MERMAID_GRAPH { key, kind, nodes, edges }: every box once ({ id, name }, the id made of letters, digits and underscores, the name as the diagram writes it or the id when it gives none) and every arrow in text order ({ id, source, target, name }, name being the arrow's label, empty when it has none). The first line names the kind: graph or flowchart (flow: A --> B, A -->|label| B, A -- label --> B, chains, and boxes written A[Name], A(Name), A{Name} and their variants), stateDiagram (state: A --> B : label, [*] for the start and end, state "Name" as A), sequenceDiagram (sequence: A->>B: message and the other message arrows, each label numbered in order, participant A as Name) and classDiagram (class: A <|-- B drawn from B to A, and the other relations with their : label). Lines that draw nothing (subgraph, end, direction, style, classDef, notes, comments, class members) are skipped. A kind it does not read, or a text with no box, answers MERMAID_REFUSED { key, error }, never an empty graph. The direction a diagram asks for is not carried: the drawing side lays the graph out.
 
-```lolo
+```clojure
 uses Mermaid from "std/behaviors/std-mermaid"
 ```
 
@@ -1300,7 +1300,7 @@ Entity: `MermaidRun` (runtime)
 
 reads the video track of an MP4 (ISO base media) file, in .lolo, so a program can hand its samples to a video decoder (os/video-decode, os/video-feed). MP4_DEMUX { data } walks the boxes to moov, takes the first track whose handler is vide, and answers MP4_TRACK { codec, description, width, height, timescale, samples }: codec is the WebCodecs string (avc1.PPCCLL from the avcC record), description is the avcC record itself, width and height come from the avc1 sample entry, and each sample is { offset, size, timestamp, key } with its absolute byte offset in the file (stsc, stco or co64, stsz), its presentation time in microseconds (stts plus ctts) and whether it is a sync sample (stss; every sample when there is none). A file with no moov, no video track or a video track that is not H.264 (avc1) answers MP4_FAILED { message }. Box sizes of 1 (64-bit) and 0 (to the end) are read; at most 64 boxes are read at each level.
 
-```lolo
+```clojure
 uses Mp4 from "std/behaviors/std-mp4"
 ```
 
@@ -1316,7 +1316,7 @@ Entity: `Mp4Run` (runtime)
 
 reads the text of a scanned document or an image by optical character recognition, page by page, through the poppler pdftoppm and the tesseract commands, each run by its own std-cli runner, since a runner's commands are fallbacks for one program. OCR_READ { key, path } answers OCR_TEXT { key, pages } with one { page, text } per page, numbered from 1 in document order and split at the form feed tesseract writes between pages, nothing truncated. A path whose extension (compared case-insensitively) is in the pdfExtensions knob is rendered by `pdftoppm -r <dpi> -png <path> <workDir>/<key>`; the produced <key>-<n>.png files are ordered by the page number n parsed from their names, written one per line to <workDir>/<key>.list and read by `tesseract <list> - -l <languages>`; a path whose extension is in imageExtensions is read directly by `tesseract <path> - -l <languages>` as one page. The page images and the list file are removed afterwards, on failure too. With the mode knob set to render, a PDF is only rendered: the ordered page image paths are answered as OCR_PAGES { key, pages : [{ page, name, path }] } with the files kept on disk, and OCR_RELEASE { key } removes them and answers OCR_RELEASED { key }; render failures still answer OCR_FAILED after the cleanup, and an image path is ocr_unsupported in that mode. Pages that carry no text at all answer OCR_NO_TEXT { key, pageCount }. A path that starts with a dash, a missing file or a document the commands refuse answers OCR_FAILED { key, error, code } with code ocr_unreadable; a command that could not be run or a work directory that could not be prepared answers ocr_command_failed; an extension in neither list answers ocr_unsupported; a read while another is in flight answers ocr_busy. The key must be a name the caller makes unique per document: every character outside letters, digits, underscore and dash becomes an underscore in the file names. The work directory and the pdftoppm and tesseract exec grants are this atom's own; the path is opened by the child, so the composer decides which files it can name.
 
-```lolo
+```clojure
 uses Ocr from "std/behaviors/std-ocr"
 ```
 
@@ -1359,7 +1359,7 @@ Entity: `OcrRead` (runtime)
 
 reads the text of a PDF file page by page through the poppler pdftotext command, run by std-cli as `pdftotext -layout <path> -`. PDF_READ { key, path } answers PDF_TEXT { key, pages } with one { page, text } per page, numbered from 1 in document order and split at the form feed pdftotext writes after each page, layout preserved and nothing truncated. A PDF whose pages carry no text at all answers PDF_NO_TEXT { key, pageCount } (a scanned document). A missing file, an unreadable PDF or a path that starts with a dash answers PDF_FAILED { key, error, code } with code pdf_unreadable; a command that could not be run answers pdf_command_failed; a read while another is in flight answers pdf_busy. The path is opened by the pdftotext child, so the composer decides which files it can name; the pdftotext exec grant is this atom's own.
 
-```lolo
+```clojure
 uses PdfText from "std/behaviors/std-pdf-text"
 ```
 
@@ -1388,7 +1388,7 @@ Entity: `PdfRead` (runtime)
 
 writes a PowerPoint presentation (.pptx, the file Google Slides, Keynote and PowerPoint all open) from pictures. PPTX { key, slides: [{ image, notes }] } answers PPTX_ANSWERED { key, data, slides } with the file as bytes, or PPTX_REFUSED { key, reason }. Each slide is one PNG stretched over the whole slide, in the order given, with its notes as the slide's speaker notes (one paragraph per line; the characters &, < and > are escaped), and its `links` ({ url, x, y, w, h }, the rect in fractions of the slide) as clickable areas over the picture: each is an invisible rectangle carrying a hyperlink to its URL (an external relationship, the URL escaped for XML), so a link drawn in the picture opens when it is clicked in the slideshow. The slide is `width` by `height` in EMU (914400 per inch), 16:9 by default; give pictures of that proportion. The file is the minimal Office Open XML package: one blank master and layout, a plain theme, a notes master, and per slide the slide, its picture and its notes page; the composed std-zip writes the archive, so this atom holds no archive writer of its own. Refusals: empty (no slides), and std-zip's own (busy, encoder, size, count, name).
 
-```lolo
+```clojure
 uses Pptx from "std/behaviors/std-pptx"
 ```
 
@@ -1415,7 +1415,7 @@ Entity: `PptxRun` (runtime)
 
 Semantic Versioning 2.0.0 over str/*, array/* and math/*. SEMVER_PARSE { version } answers SEMVER_PARSED { valid, major, minor, patch, prerelease, build } (valid false with zeros when the text is not strict MAJOR.MINOR.PATCH[-pre][+build]: no leading v, no leading zeros). SEMVER_COMPARE { a, b } answers SEMVER_COMPARED { value } -1, 0 or 1 by semver precedence (build ignored; a prerelease sorts below its release; prerelease identifiers compare numerically when both numeric, numeric below alphanumeric, alphanumerics by byte order, a shorter list below a longer one with equal prefix). SEMVER_BUMP { version, kind, identifier? } answers SEMVER_BUMPED { version } for kind major, minor, patch or prerelease with the node-semver inc rules (a prerelease major/minor/patch graduates to its release, prerelease increments the rightmost numeric identifier or appends 0, identifier restarts the counter at identifier.0 unless the list already starts with it followed by a number); the build is dropped. SEMVER_SATISFIES { version, range } answers SEMVER_SATISFIED { value } for the single-comparator forms exact, =, ^, ~, >=, >, <=, < and *, with the node-semver rule that a prerelease satisfies only a comparator with a prerelease on the same MAJOR.MINOR.PATCH. SEMVER_MIN { range } answers SEMVER_MINIMUM { version } (the lowest version the range admits; refused for < and <=). SEMVER_REFUSED { operation, reason }; every request takes an optional requestId that every answer and internal stage event echoes, so identical requests with different ids both complete inside one cascade with reason invalid (a version that does not parse), range (an unsupported or unparseable range: partials like ^1, x-ranges, compound ranges), workspace (a workspace:, link: or file: pin, never a version range), kind or identifier.
 
-```lolo
+```clojure
 uses Semver from "std/behaviors/std-semver"
 ```
 
@@ -1431,7 +1431,7 @@ Entity: `SemverRun` (runtime)
 
 SHA-256 as an event: a thin wrapper over the one hash/sha 256 operator. SHA256_DIGEST { data, encoding, requestId? } answers SHA256_DIGESTED { requestId, digest } (lowercase hex or standard base64) or SHA256_REFUSED { requestId, reason: encoding } for any other encoding. The input is bytes, hashed through hash/sha 256's bytes reading.
 
-```lolo
+```clojure
 uses Sha256 from "std/behaviors/std-sha256"
 ```
 
@@ -1447,7 +1447,7 @@ Entity: `Sha256Run` (runtime)
 
 round positive binary32 scales to 6 significant digits and back to binary32 exactly as Rust does it (format {:.5e}, parse as f64, cast to f32), over the whole binary32 range. SIG6 { scales } answers SIG6_DONE { bits, rounded } with, per scale, the bit pattern and value of f32(f64(round-half-even to 6 significant decimal digits of the scale)). Every decision is an exact comparison of scaled integers through std-bigcmp: the decimal exponent, the integer N nearest to scale * 10^k with ties to even, then the binary32 neighbour nearest to N * 10^-k, where the double rounding Rust's f64 step introduces is reproduced exactly (a value within half a double ulp of a binary32 midpoint takes the even neighbour). The decimal's double (nearest, ties to even) comes out too, as doubles; the last step encodes the binary32 through std-f32. SIG6_REFUSED { reason } when std-f32 refuses.
 
-```lolo
+```clojure
 uses Sig6 from "std/behaviors/std-sig6"
 ```
 
@@ -1465,7 +1465,7 @@ Entity: `Sig6Run` (runtime)
 
 whether a SQL text is a single read-only SELECT, the port of the kernel's assert_read_only_select (the postgres effect's guard, the twin of the TS assertReadOnlySelect). SQL_GUARD_CHECK { requestId, statements } answers SQL_GUARD_CHECKED { requestId, results }, one { ok, reason } per statement in order (reason is empty when ok). Comments (nested block comments included) are dropped and the contents of single-quoted, E-prefixed, double-quoted and dollar-quoted text are blanked before anything is read, so a denied word inside a literal never counts and a comment or quote can never hide a second statement. What remains is split on semicolons (JavaScript white space trims, the byte order mark included, U+0085 excluded): none is Empty statement, more than one is Only a single statement is allowed. The first word must be SELECT or WITH (Only SELECT statements are allowed), and no word may be INSERT, UPDATE, DELETE, MERGE, INTO or FOR (Keyword not allowed in a read-only query: <WORD>). Words are the ASCII runs of letters, digits and underscores that do not start with a digit.
 
-```lolo
+```clojure
 uses SqlSelectGuard from "std/behaviors/std-sql-select-guard"
 ```
 
@@ -1481,7 +1481,7 @@ Entity: `SqlSelectGuardRun` (runtime)
 
 unpack a decompressed tar archive (ustar + PAX path records) into file rows over bytes/*, array/*, object literals, math/* and str/*. TAR_UNPACK { data } answers TAR_ANSWERED { files } with { path, kind, mode, size, data } per regular file and directory (kind file or directory), and TAR_REFUSED { reason, entry } otherwise: truncated, octal, checksum, end-marker, pax, pax-key, unsafe-path, symlink, hardlink, device, gnu-long-name, pax-global, typeflag. One array/reduce over a bounded range walks the headers (each entry consumes at least one 512-byte block); the first zero block must be followed by a second. Name + prefix are joined, a PAX path and size override the next entry only; PAX keys atime mtime ctime uid gid uname gname charset hdrcharset comment linkpath are metadata and ignored, any other key is refused as pax-key (entry = the key).
 
-```lolo
+```clojure
 uses Tar from "std/behaviors/std-tar"
 ```
 
@@ -1497,7 +1497,7 @@ Entity: `TarRun` (runtime)
 
 TOML 1.0 text to a value over str/*, array/*, object/*, json/parse and math/*, no new operators. TOML_PARSE { requestId?, text } answers TOML_PARSED { requestId, value } (the document as a Map) or TOML_REFUSED { requestId, code, line, detail }, staged as lex (one array/reduce over the characters), decode (basic-string escapes through json/parse), structure (one array/reduce over the tokens into path-keyed rows that enforce duplicate-key and table-redefinition rules) and collapse (rows folded bottom-up by depth). Covers tables, dotted tables, arrays of tables, bare, quoted and dotted keys, basic, literal and multi-line strings, decimal, hex, octal and binary integers with underscores, floats, booleans, arrays and inline tables. Offset date-times, local date-times, local dates and local times are returned as the string as written, because the value type has no date and a string loses nothing; integers and floats are both numbers, so 1 and 1.0 read the same. Left out and refused by code: integers beyond 2^53-1 (integer-range), inf and nan (special-float); a date is checked for its month and for the days of that month, leap years included; a date and time separated by one space is read as one date-time. Every request takes an optional requestId that every answer and internal stage event echoes. Refusal codes are closed: unexpected-char, unterminated-string, unterminated-array, inline-newline, control-char, bad-escape, syntax, bad-value, integer-range, special-float, duplicate-key, table-conflict, reserved-key.
 
-```lolo
+```clojure
 uses Toml from "std/behaviors/std-toml"
 ```
 
@@ -1513,7 +1513,7 @@ Entity: `TomlRun` (runtime)
 
 packs raw PCM into a WAV file, in .lolo. WAV_START { rate, channels } begins a recording at that sample rate and channel count (16-bit samples), WAV_APPEND { data } adds the next frames of 16-bit signed little-endian PCM (what os/audio-in streams), and WAV_FINISH answers WAV_ENCODED { data, durationMs, bytes } with the 44-byte RIFF header (PCM format 1) in front of every frame appended since the start, in order. WAV_PEEK answers WAV_PEEKED with the same file for what was appended so far and keeps recording, so a take can be heard before it goes on, and WAV_CANCEL drops the recording without a file. A finish or a peek with nothing started answers WAV_FAILED { message }; frames are kept as a list and joined once, at the finish.
 
-```lolo
+```clojure
 uses Wav from "std/behaviors/std-wav"
 ```
 
@@ -1529,7 +1529,7 @@ Entity: `WavRecording` (runtime)
 
 the RSA public key of a PEM X.509 certificate. X509_PARSE { pem } strips the armour, decodes the DER and walks it tag by tag: Certificate, tbsCertificate, optional version, five skipped fields, subjectPublicKeyInfo (algorithm must be rsaEncryption), BIT STRING, RSAPublicKey { modulus, exponent }. Answers X509_PARSED { n, e } as big-endian bytes without the sign-padding zero, or X509_REFUSED { reason: pem | invalid | der | key-type }. Lengths are short form or long form of one or two bytes.
 
-```lolo
+```clojure
 uses X509 from "std/behaviors/std-x509"
 ```
 
@@ -1552,7 +1552,7 @@ Entity: `X509Run` (runtime)
 
 writes a zip archive. ZIP { key, entries: [{ name, data }] } answers ZIP_ANSWERED { key, data, count } with the archive as bytes, the entries in the order given, or ZIP_REFUSED { key, reason } and no archive. Every entry is deflated by the composed std-gzip, one after another: an entry's bytes are the body of its gzip member (the member without its 10-byte header and its 8-byte trailer) and its CRC32 is the one std-gzip answers, so this atom holds no compressor and no checksum of its own. Names are UTF-8 (general-purpose bit 11) and stamped 1980-01-01 00:00, so the same entries always give the same archive. One archive is written at a time: a ZIP that arrives while one is being written is refused busy. Refusals: empty (no entries), name (an empty name, or one longer than 65535 bytes), count (more than 65535 entries), encoder (std-gzip refused an entry, or answered a member whose header is not the plain 10 bytes), size (the archive is past the 4 GiB a zip without the zip64 extension holds), busy. This atom writes; reading an archive is another atom's job.
 
-```lolo
+```clojure
 uses Zip from "std/behaviors/std-zip"
 ```
 

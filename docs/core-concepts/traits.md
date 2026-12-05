@@ -10,7 +10,7 @@ A trait is a state machine bound to an entity. It lists states; each state lists
 
 ## States and transitions
 
-```lolo
+```clojure
 trait Approval -> Expense [client] {
   initial: draft
 
@@ -44,7 +44,7 @@ The same trait as a state machine: each box is a state, each arrow an event that
 
 `std-orb-docex-expense.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-expense [
   version: "1.0.0",
   description: "std-orb-docex-expense — an approval flow: four states, a guard on the amount, and a rule the shape of the program enforces."
@@ -203,7 +203,7 @@ A trait declares what it broadcasts, and another trait declares what it reacts t
 
 `std-orb-docex-thermostat.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-thermostat [
   version: "1.0.0",
   description: "std-orb-docex-thermostat — two traits in one orbital: one guards and emits, the other listens and reacts."
@@ -289,7 +289,7 @@ What happens when **UP** fires:
 
 ▶ This example runs live on the site: [try it there](https://orb.almadar.io/docs/core-concepts/traits)
 
-```lolo
+```clojure
 emits {
   TARGET_CHANGED {
     target : number!
@@ -316,7 +316,7 @@ A tick is a periodic effect. It runs only while its `when` holds, so a tick boun
 
 `std-orb-docex-stopwatch.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-stopwatch [
   version: "1.0.0",
   description: "std-orb-docex-stopwatch — a tick: a periodic effect that runs only while the trait is in the running state."
@@ -385,7 +385,7 @@ What happens when **START** fires:
 
 ▶ This example runs live on the site: [try it there](https://orb.almadar.io/docs/core-concepts/traits)
 
-```lolo
+```clojure
 ticks {
   second every 1s when (= state "running")
     (set @entity.seconds (+ @entity.seconds 1))

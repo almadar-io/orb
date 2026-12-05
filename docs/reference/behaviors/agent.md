@@ -12,7 +12,7 @@
 
 what one assistant may do, as a list read from its own tool loop and never written by hand. The trait emits ABILITIES_ASKED when it starts and whenever it hears ASK_AGAIN; the composer binds that to a std-agent-tool-loop's LIST_TOOLS and binds the loop's TOOLS_LISTED and TOOLS_LIST_FAILED back here. The loop answers with the tools a request made now by this viewer would be offered (its configured tools under a turn's role filter and scope narrowing), so the list is the assistant's real tools for the person reading it. Each line is `title · label: description` for a tool `labels` names by its address, and `title · description` for one it does not; the description is the one the program declares on the input. An empty answer shows `empty`; a failed listing shows the error.
 
-```lolo
+```clojure
 uses AgentAbilities from "std/behaviors/std-agent-abilities"
 ```
 
@@ -37,7 +37,7 @@ Entity: `AgentAbilityList` (runtime)
 
 Takes a prompt, returns generated text through std-llm (LLM_GENERATE).
 
-```lolo
+```clojure
 uses AgentCompletion from "std/behaviors/std-agent-completion"
 ```
 
@@ -131,7 +131,7 @@ Entity: `Completion` (runtime)
 
 keeps what an in-app assistant sends the model bounded. COMPACT { messages } passes a conversation of at most `keepMessages` turns straight through as COMPACTED; a longer one has its older turns summarized with std-llm (LLM_SUMMARIZE) into one leading note (sent in the user's role: a chat template may refuse a conversation whose first turn is the assistant's) and keeps the last `keepMessages` turns verbatim. If summarizing fails, the older turns are dropped and the recent ones still go through, and CONTEXT_NOTICE { message, variant } reports it — a summarizer outage never blocks the assistant. AgentContextCompactor is a headless data trait (server by default, so a boot-mounted composer runs it with no UI); AgentContextView renders CONTEXT_NOTICE as a toast, so a composer that wants the warning composes it. Headless data. Nothing is persisted: the conversation itself lives in std-agent-session.
 
-```lolo
+```clojure
 uses AgentContext from "std/behaviors/std-agent-context"
 ```
 
@@ -229,7 +229,7 @@ Entity: `AgentContextWindow` (runtime)
 
 runs a long assistant task on a model with a small context window, crash-safely. TASK_START { taskId, task } plans the task with std-llm (LLM_EXTRACT, answer { steps: [string] }, at most `maxSteps`; a longer plan is refused, never cut), persists one AgentTaskStep row per step, then runs each step as a fresh conversation through std-agent-tool-loop (quiet, ephemeral: no earlier transcript). A step sees only the task, `stepInstructions` and the stored results of the finished steps, bounded by std-agent-context (COMPACT keeps the last `keepMessages` turns and summarizes older ones) so the prompt fits `contextTokens`. Each step's reply is stored whole on its row. A last std-llm LLM_GENERATE over the task and the step results is the answer. TASK_START is idempotent: when step rows already exist for the taskId the run resumes at the first step that is not done (a crashed job resumes this way after its runner retries it); finished steps are never run again. Outputs: TASK_PROGRESS { taskId, index, total, status }, TASK_DONE { taskId, answer, steps }, TASK_FAILED { taskId, index, error }; index is -1 when the failure is not a step (planning, storage, the final answer). A failed step marks its row failed and fails the task; a retry resumes at that step. One task at a time: a TASK_START while another runs is answered with TASK_FAILED for the new taskId. A caller may declare the plan: TASK_START { taskId, task, steps } with steps [{ instruction, hold, limited, tools }] stores exactly those steps for a new task and asks no model to plan (the same checks apply: no empty step, at most maxSteps). A step marked `hold` stops the run before it: TASK_HELD { taskId, index, total, result } carries the result of the step before, the coordinator returns to idle, and TASK_RELEASE { taskId, index } clears the mark (TASK_RELEASED { stepId }) so the next TASK_START with that taskId runs it. A step marked `limited` is offered only the configured tools its `tools` names (event addresses and entity names); a step that is not limited is offered every configured tool. Headless; the rows are written as the program, so a background job needs no signed-in user.
 
-```lolo
+```clojure
 uses AgentCoordinator from "std/behaviors/std-agent-coordinator"
 ```
 
@@ -341,7 +341,7 @@ Entity: `AgentTask` (persistent)
 
 one assistant a coordinating assistant delegates to: a desk and a tool loop of its own, in one orbital. The coordinator is offered this orbital's ASK { request } as a tool that waits (declared without fireAndForget; a coordinator whose tool is { scope: declared, events: ["ASK"] } is offered every delegate the program composes, with no list of its own), so its std-agent-tool-loop announces TOOL_PENDING { callId, tool } and stops until the result arrives. The desk hands the request to its own loop as a one-turn conversation, so the delegate sees only what the coordinator wrote; the loop works under this orbital's `instructions` and `tools` (narrow a { scope: declared } tool with `traits`, `orbitals` and `entities` to offer it one module's declared inputs) and announces as a delegate, so no conversation shows or stores its answer; the desk answers the coordinator's call with ANSWERED { callId, result } or ANSWER_FAILED { callId, error }. Compose one orbital per delegate: remap its page to a route of its own, bind the coordinator loop's TOOL_PENDING to CALL_PENDING, and bind ANSWERED and ANSWER_FAILED to the coordinator loop's TOOL_RESULT and TOOL_FAILED. The page is a route, not boot, so each viewer's session has its own desk and loop and a delegate acts as the viewer who asked (a trait mounted only on boot is program-wide and has no viewer, EXEC-DIST-9). A coordinator's tool loop runs one waiting call at a time, so the desk keeps the last call id announced; a desk that was not asked stays idle and answers nothing.
 
-```lolo
+```clojure
 uses AgentDelegate from "std/behaviors/std-agent-delegate"
 ```
 
@@ -443,7 +443,7 @@ Entity: `AgentDelegateCall` (runtime)
 
 the file tools an agent loop offers over one workspace directory. Each tool is a declared input the loop dispatches; the atom hears the loop's TOOL_PENDING for the call id and answers that call with TOOL_RESULT or TOOL_FAILED. READ_FILE { path } answers the file's text; a path ending in .pdf (any case) goes through std-pdf-text and answers the pages in order, each under a `--- page N ---` marker line and joined by a blank line, and a PDF with no text answers TOOL_FAILED. A file that is not valid UTF-8 text and is not a PDF answers TOOL_FAILED `binary file`. WRITE_FILE { path, content } writes text and answers `written`. SEARCH_FILE { path, text } answers every line holding the text as `N: line` (line numbers from 1), or that no line holds it. READ_LINES { path, from, to } answers lines from..to the same way, stopping at the last line. EDIT_FILE { path, oldText, newText } replaces oldText when it is found exactly once and answers `edited <path>`; missing or found more than once answers TOOL_FAILED with the count and writes nothing, so a large file changes by one exact text instead of being rewritten whole. SCOPE_SET { paths } (from the composer, not a tool) limits WRITE_FILE and EDIT_FILE to those files: a path outside answers TOOL_FAILED before any file is touched; reads, searches and listings stay open, and an empty list lifts the limit. LIST_FILES { path } answers a JSON array of { name, kind, size } for the directory's entries. GLOB { pattern } answers a JSON array of the matching paths relative to the root. Every path is relative to the rootDir knob, a directory under the working directory ending with /; an absolute path, or one that climbs out of the root with .., answers TOOL_FAILED before any file is touched. The fs grant for the root and the exec grant for pdftotext on a PDF path are the composer's to declare; nothing is truncated.
 
-```lolo
+```clojure
 uses AgentFileTools from "std/behaviors/std-agent-file-tools"
 ```
 
@@ -474,7 +474,7 @@ Entity: `AgentFileCall` (runtime)
 
 Agent fix loop — evaluate a program and, when it does not validate, ask the model for a repair. VALIDATE_PROGRAM { program } runs `program/eval` (the 0-error / 0-warning gate, written to the workspace's orbitals/ on success): a valid program emits PROGRAM_VALID { behavior }; an invalid one hands the validator's issues to the model (std-llm LLM_GENERATE) and emits FIX_PROPOSED { issues, fix } with the model's repair instructions. Headless apart from a status line.
 
-```lolo
+```clojure
 uses AgentFixLoop from "std/behaviors/std-agent-fix-loop"
 ```
 
@@ -567,7 +567,7 @@ Entity: `FixLoop` (runtime)
 
 the Google tools an agent loop offers over a composed std-gmail and std-drive: search mail, read one mail, draft a mail or a reply, find files in Drive and read a Drive file as text. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id, asks the connector under the tag `agent:` plus that id, and ends the call with TOOL_RESULT or TOOL_FAILED when the answer with that tag arrives. The connectors never send mail, so no tool sends; a draft stays in the mailbox for the person to read and send. An answer with another tag, or one that arrives when no request is in flight, is ignored.
 
-```lolo
+```clojure
 uses AgentGoogleTools from "std/behaviors/std-agent-google-tools"
 ```
 
@@ -583,7 +583,7 @@ Entity: `AgentGoogleCall` (runtime)
 
 lets an assistant act as its own row of the app's [identity] entity instead of as the person asking. The app adds the agent to its identity entity like any other user (id `subject`, the role it should hold) and holds a P-256 private key as the credential `signingKey` names, with the matching public key in AgentSignIn's `publicKeyX` and `publicKeyY`. AGENT_IDENTITY_REQUESTED signs a short-lived ES256 token for `subject` (the kernel signs; the program never sees the key) and asks AgentSignIn, a boot trait, with one program/dispatch naming a session only this program can name (its id is a signature made with the same key). AgentSignIn runs in the program session: it hands the token to the composed std-identity-binding trait AgentBinding, the one owner of a sign-in (docs/Almadar_Orbital_Core.md §11), answers its verify ask (jws/verify against the public key and the issuer, and the subject), and the binder binds the named session with the kernel's named `identity/sign-in`; the asking session's identity never changes. The asker then reads the agent's role in the agent's session and answers AGENT_IDENTITY_READY { subject, role } or AGENT_IDENTITY_REFUSED { reason } (no-subject, signing-key, credential-dispatch, token-<kind>, subject, identity-<kind>, identity-who). AGENT_ACT { callId, address, arguments, contract, contracted } then dispatches a declared external input in the agent's session through the ordinary input channel (its guards, grants and entity policies apply to the agent's role) and answers AGENT_ACTED { callId, ok, error, content } or AGENT_ACT_FAILED { callId, error }; AGENT_LOOK { callId, entity } reads a persisted entity there with persist/read-named, so only the rows the agent's identity may read come back, and answers AGENT_LOOKED { callId, entity, count, content } or AGENT_LOOK_FAILED { callId, error, unknown }. The token and the session id are never set on an entity or carried by an emit. A tool that answers later through an event is not awaited: an act is answered with what its dispatch emitted. Compose AgentIdentity on the page the tool loop is on (std-agent-tool-loop, `caller: identity`), with ownOrbital and ownTrait naming where it is composed, and AgentSignIn and AgentBinding under those names on a boot page of the same orbital. The sign-in ask to AgentBinding is its own keyed row (bind-<requestId>, std-identity-binding), routed by the listens of AgentBinding with per.
 
-```lolo
+```clojure
 uses AgentIdentity from "std/behaviors/std-agent-identity"
 ```
 
@@ -622,7 +622,7 @@ Entity: `AgentIdentityRecord` (runtime)
 
 the knowledge-base tools an agent loop offers over a composed std-knowledge-base. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id and ends that call with TOOL_RESULT or TOOL_FAILED. Every knowledge-base and document request of a call carries the key `agent:` followed by the call id, and an answer with another key is ignored. KB_ADD_FILE { path } reads a file under the rootDir knob, hashes it with SHA-256, has std-document-text read it into pages (DOC_TEXT_READ, answered DOC_TEXT or DOC_TEXT_FAILED) and adds it to the knowledge base under the hash (KB_ADD), with the kind its reader names (the textKind, pdfKind and ocrKind knobs), answering how many chunks were added and how it was read. SEARCH_KB { query, k } forwards to KB_SEARCH and answers each passage under its source and page. ASK_KB { question } forwards to KB_ASK and answers the grounded answer followed by each citation with its source, page and quote; an answer the documents cannot give says so. The words that introduce a source and a page are the sourceWord and pageWord knobs. An empty query or question, a path outside the workspace, a file that cannot be read or hashed, or a failed request answers TOOL_FAILED with the reason. Headless: the composer wires KB_ADD, KB_SEARCH and KB_ASK to its knowledge base and the answers back (KB_ADDED, KB_HITS, KB_ANSWERED, KB_FAILED), DOC_TEXT_READ to std-document-text and DOC_TEXT, DOC_TEXT_FAILED back, and grants the fs read its rootDir names.
 
-```lolo
+```clojure
 uses AgentKbTools from "std/behaviors/std-agent-kb-tools"
 ```
 
@@ -649,7 +649,7 @@ Entity: `AgentKbCall` (runtime)
 
 what an in-app assistant remembers across conversations. Owns AgentMemory rows (content + its embedding, ownerId = the real @user). RECALL { messages } embeds the last turn with std-llm (LLM_EMBED), ranks the stored memories whose embedding is comparable (same length as the query's) by cosine similarity and emits RECALLED { messages, context } with the closest `recallLimit` memories at or above `minSimilarity` joined into one context string (empty when nothing is stored or close enough); if embedding fails it emits RECALLED with an empty context, so a memory outage never blocks the assistant. REMEMBER { reply } stores the exchange it just recalled for (asked + answered) with its embedding; AgentMemoryStore learns the turn from AgentMemoryRecall's RECALLED, so a composer that binds both wires that listen. AgentMemoryRecall (RECALL) and AgentMemoryStore (REMEMBER) are headless data traits that report failures as MEMORY_RECALL_NOTICE / MEMORY_STORE_NOTICE; AgentMemoryView renders those notices as toasts, so a composer that wants them composes it; AgentMemoryBrowse is the list view. Rows are meant to be private to their owner: the binding organism declares the @read scoping.
 
-```lolo
+```clojure
 uses AgentMemory from "std/behaviors/std-agent-memory"
 ```
 
@@ -753,7 +753,7 @@ Entity: `AgentMemory` (persistent)
 
 the Microsoft 365 tools an agent loop offers over a composed std-microsoft-graph: read and search mail, draft a mail or a reply, send a draft, read the calendar, add an event, and find files in OneDrive and SharePoint. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id, asks the connector under the tag `agent:` plus that id, and ends the call with TOOL_RESULT or TOOL_FAILED when the answer with that tag arrives. Sending is refused unless the composer turns it on.
 
-```lolo
+```clojure
 uses AgentMicrosoftTools from "std/behaviors/std-agent-microsoft-tools"
 ```
 
@@ -775,7 +775,7 @@ Entity: `AgentMicrosoftCall` (runtime)
 
 the Orb language's read-only lookups as tools an agent loop offers, for an assistant that teaches or checks the language. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id, asks std-orb-lookup under that call id (ORB_LOOKUP { key, tool, args }) and ends the call with TOOL_RESULT (the lookup's answer as JSON text) or TOOL_FAILED (its reason). ORB_REFERENCE { topic } reads the language reference; ORB_OPERATORS and ORB_PATTERNS { name, category } list the operators or UI patterns, or give one entry; ORB_BEHAVIORS { scopes } lists the installed behaviors (scopes narrow it to registry folders); ORB_DESCRIBE_BEHAVIOR { spec } gives one behavior's contract; ORB_READ_BEHAVIOR { spec } gives its source, a worked example (a documentation page is a behavior too); ORB_VALIDATE { source } checks .lolo program text and answers its errors and warnings. Nothing is written: validate reads only the text it is given. An answer under another key is ignored. Headless: the composer composes std-orb-lookup and wires ORB_LOOKUP to it and ORB_LOOKUP_FOUND, ORB_LOOKUP_FAILED back.
 
-```lolo
+```clojure
 uses AgentOrbTools from "std/behaviors/std-agent-orb-tools"
 ```
 
@@ -791,7 +791,7 @@ Entity: `AgentOrbCall` (runtime)
 
 Agent planner molecule — recall memories, then generate a plan from the prompt + recalled context through std-llm (LLM_GENERATE).
 
-```lolo
+```clojure
 uses AgentPlanner from "std/behaviors/std-agent-planner"
 ```
 
@@ -944,7 +944,7 @@ Entity: `AgentMemory` (persistent)
 
 a shared pool of generated behaviors that every user of the app draws from. WRITE { value, name, kind, topic, fields, description } takes a behavior already built and validated (a `program/eval` result), keeps its source durably (`behavior/source` → `program/print` → the `storage` service; the provider is the deployment's), embeds its description (`llm embed`) and records a PoolEntry; any failure on the way leaves no entry (WRITE_FAILED). SEARCH { vector, kinds, exclude, take } ranks the live entries of this pool by cosine similarity to the vector, nudged by their quality, and answers POOL_FOUND with the best ones, no model call. SIGNAL { id, signal } counts a play, like, hide, right or wrong answer on an entry and retires it once it has been played enough and most of its outcomes are hides or wrong answers. The pool name, kinds, bucket and key prefix and the quality knobs are config, so the same mechanism serves any app that pools generated behaviors.
 
-```lolo
+```clojure
 uses AgentPool from "std/behaviors/std-agent-pool"
 ```
 
@@ -1109,7 +1109,7 @@ Entity: `AgentPoolHost` (runtime)
 
 an agent that reads what the person hands over, works out a structured proposal, and commits nothing until they approve it. The app starts it with PROPOSAL_REQUESTED { input, context } (any trait emitting it, or the person typing into the start form when `showInputForm` is on). A second std-agent-tool-loop answers with `instructions`, `prompt` and `tools` as the signed-in person — `quiet`, its reply and failure renamed PROPOSAL_LOOP_REPLIED / PROPOSAL_LOOP_FAILED so they never reach the assistant's chat — and submits its proposal through one declared input, PROPOSE (its @description is the tool text): a summary and a list of items, each a flat map of scalar values the app names. The person reviews it (the summary, the items drawn with `itemPattern` and `itemFields`) and chooses: Approve emits PROPOSAL_APPROVED { proposal } for the app to commit (the app owns the commit; this atom writes nothing); Revise sends their written feedback back to the agent, which proposes again; Discard emits PROPOSAL_DISCARDED. Cancel while the agent works aborts its model call and emits PROPOSAL_CANCELLED. A run that fails, or ends without proposing, shows its error with Retry and Discard. The panel renders into `panelSlot`. Import the orbital once per app: `orbital Proposal = Proposal.orbitals.AgentProposalOrbital { config { instructions: "…", prompt: "…", itemFields: […] } }`, restating `tools` with PROPOSE addressed by its local orbital name (`{ event: Proposal.AgentProposalWorkflow.PROPOSE }`). Instructions, prompts, item fields and labels are the app's vocabulary, declared in config.
 
-```lolo
+```clojure
 uses AgentProposal from "std/behaviors/std-agent-proposal"
 ```
 
@@ -1228,7 +1228,7 @@ Entity: `AgentProposalRun` (runtime)
 
 the conversation with an in-app assistant. AgentThread owns the persisted AgentMessage rows (role, content, ownerId stamped with the real @user, createdAt): SEND stores the user's message, reloads the thread and emits CONVERSE with the whole conversation, oldest first, for std-agent-tool-loop to answer; REPLIED stores the reply. AgentConversation is what the user sees, in the browser: the thread as chat bubbles with every step the assistant takes interleaved live (STEP: each model call, each tool it used and what the app answered), a thinking row while it works, and a chat bar that DRAFT { message } fills for the person to edit and send. The two talk over the assistant contract, from any orbital: AgentConversation emits ASSISTANT_SEND and hears AgentMessagesLoaded, ASSISTANT_THREAD_FAILED, ASSISTANT_STEP, ASSISTANT_REPLIED and ASSISTANT_REPLY_FAILED; AgentThread hears ASSISTANT_SEND. So a conversation placed on any section's page reaches the app's one assistant (std-agent-assistant) with no wiring. Rows are meant to be private to their owner: owner-scoped access needs an [identity] roster, so the binding organism declares the @read/@create scoping on AgentMessage — this generic atom cannot.
 
-```lolo
+```clojure
 uses AgentSession from "std/behaviors/std-agent-session"
 ```
 
@@ -1400,7 +1400,7 @@ Entity: `AgentConversationView` (runtime)
 
 an agent that proactively proposes things to the signed-in person, who accepts or dismisses each one. The agent proposes through one declared input, PROPOSE_SUGGESTION (its @description is the tool text): a kind, a title, a body that gives its reasoning, an optional action (a name the app routes) with a payload, an optional href, and a subject (what it is about). A suggestion's signature is kind:action:subject; a signature that was ever proposed to this person, accepted or dismissed included, is never stored again (SUGGESTION_DUPLICATE), and no more than `maxPending` wait at once (SUGGESTION_LIMIT_REACHED). `kinds` and `actions`, when listed, are the only values accepted (SUGGESTION_REJECTED). The agent runs on its own: any trait emitting SUGGESTIONS_TRIGGERED (or an app event routed into AgentSuggestionTrigger's TRIGGERED by re-binding that trait in the import body with `omit { AgentSuggestionTrigger }` and its own `listens`) asks for a run, and once `cooldownMinutes` have passed since this person's last run a second std-agent-tool-loop answers `prompt` with `tools` as the signed-in person — `quiet`, so it streams no live steps and toasts no failure, and its reply and failure are renamed PROACTIVE_REPLIED / PROACTIVE_FAILED so they never reach the assistant's chat. AgentSuggestionInbox lists the pending suggestions with Accept and Dismiss and an empty state that offers to look again (SUGGESTIONS_ANALYZE_REQUESTED). Accept stores accepted, emits SUGGESTION_ACCEPTED { action, payload, href, … } for the app to route (and navigates to `href` when the suggestion has one); Dismiss stores dismissed and emits SUGGESTION_DISMISSED. The inbox renders into `panelSlot`: `main` inline (the content of a std-panel-launcher), or `modal`/`drawer` opened with OPEN and closed with CLOSE (set std-app-layout's notificationClickEvent, or a topBarActions event, to SUGGESTIONS_OPEN_REQUESTED). Import the orbital once per app: `orbital Suggestions = Suggest.orbitals.AgentSuggestionsOrbital { entity MySuggestion  entities { AgentSuggestionRun: MySuggestionRun } config { … } }`, retargeting the records onto owner-scoped entities (`ownerId` a relation to your [identity] roster, with @read/@create/@update); a suggestion's proposer, inbox and trigger read only the rows whose ownerId is the signed-in person. PROPOSE_SUGGESTION's refusals (SUGGESTION_DUPLICATE, SUGGESTION_LIMIT_REACHED, SUGGESTION_REJECTED) are the agent's tool response; no trait listens to them. Suggestion kinds, actions and prompts are the app's vocabulary, declared in config.
 
-```lolo
+```clojure
 uses AgentSuggestions from "std/behaviors/std-agent-suggestions"
 ```
 
@@ -1543,7 +1543,7 @@ Entity: `AgentSuggestionsHost` (runtime)
 
 answers a conversation by operating the running app as the caller, through std-llm's tool loop. Its `tools` are `{ scope: declared }` (every declared external input plus a read over every persisted entity that declares who reads it (`@read`, or an `@read none` waiver)), or named declared inputs (addressed like a listens source: `Trait.EVENT`, `Orbital.Trait.EVENT`, optionally with the `payload` the model is shown and held to) and entities to read. The program reflects its own inputs (`program/inputs`); each tool call the model makes fires as the signed-in user through the ordinary dispatch (`program/dispatch`: guards, grants and entity policies apply) and each read returns only the rows the caller may read (`persist/read-named`); a refused or unknown tool is answered to the model as an explicit refusal. Headless: the conversation UI (std-agent-session) shows the reply; a failure is emitted as ASSISTANT_REPLY_FAILED for the embedder to present (`quiet` is for a background run nobody is watching: no live steps; an ephemeral turn runs under its own instructions and tools and streams no steps unless its CONVERSE carries `live`, which decides for any turn). CONVERSE carries the conversation (and optionally what std-agent-memory recalled); ASSISTANT_STEP carries each step live while it works (a model call, a tool it used, what the app answered) to the asking tab; ASSISTANT_REPLIED carries the reply, every step and the token usage; ASSISTANT_REPLY_FAILED carries the error. These names are the assistant contract std-agent-session's conversation hears from any orbital. The model side is a std-llm LlmClient trait that listens to the loop's LLM_CALL_TOOLS and LLM_TOOLS_ANSWERED and is heard through LLM_TOOLS_REQUESTED, LLM_TOOLS_STEP, LLM_CALL_TOOLS_RESULT and LLM_FAILED; a composer wires its own. CANCEL aborts the model call at its provider (std-llm's LLM_CANCEL, under the key `agent-tool-loop`) and stops any tool call not yet started; nothing is replied and no failure is reported, and a new CONVERSE is refused until std-llm confirms the cancel (LLM_CANCELLED). While a guest session is attached (GuestAttached { guest }, wired by the composer from the stage that opened it; GuestDetached ends it) every turn also operates that guest: the turn reflects the guest (`program/inputs { guest }`) and offers every input it declares as a tool named `guest__<EVENT>_<n>`; a call to one is dispatched into the guest (`program/dispatch` with the guest option) and the tool's result is the guest's own dispatch answer, never waited for on TOOL_RESULT. Only what the guest reflected is offered or accepted, and a guest that cannot be reflected fails the turn. Compose with std-agent-session (the conversation) and std-agent-trace (the step record).
 
-```lolo
+```clojure
 uses AgentToolLoop from "std/behaviors/std-agent-tool-loop"
 ```
 
@@ -1662,7 +1662,7 @@ Entity: `AgentTurn` (runtime)
 
 the persisted record of what an in-app assistant did. Each REPLIED (from std-agent-tool-loop) stores one AgentRun row (the reply, the tokens, the model calls and how many steps it took) and one AgentRunStep row per step (each model call, each tool used with its arguments, whether it took effect and why not), written in one batch after it, so a long run never outgrows a store's row size (a step write that fails is reported as RUN_RECORD_FAILED and leaves the run row without its steps); each REPLY_FAILED stores a failed run with its error and its steps the same way. AgentRunBrowse lists the runs and loads a run's steps when it is opened. The record verification grades and later optimisation reads, in one format for tests and production. AgentTraceRecorder is headless; AgentRunBrowse is the run list. Rows carry ownerId (the real @user); the binding organism scopes @read.
 
-```lolo
+```clojure
 uses AgentTrace from "std/behaviors/std-agent-trace"
 ```
 
@@ -1685,7 +1685,7 @@ Entity: `AgentRun` (persistent)
 
 the web-browsing tools an agent loop offers over a composed std-chrome tab, read-only. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id and ends that call with TOOL_RESULT or TOOL_FAILED. Every page request of a call carries the key `agent:` followed by the call id, and an answer with another key is ignored. OPEN_PAGE { url } navigates the tab to an address whose start is one of the allowedSchemes knob, reads the page and answers its address, title, language and full text; the address is the one the page ended at, so a step can cite it. WEB_SEARCH { query } navigates to the searchUrl knob with the query as the queryParam parameter, reads the results page and answers the page address, its text and the page's links as `text → address` lines, so the model can open a result with OPEN_PAGE. An address that is not allowed, an empty query, a failed navigation or read, and an answer longer than maxToolResultChars end the call with TOOL_FAILED naming the reason; nothing is truncated. This version only reads: no tool types into a field, clicks, submits a form or downloads. A composing app wires the page events to a std-chrome instance and declares its exec, net and fs grants; this atom needs none of its own.
 
-```lolo
+```clojure
 uses AgentWebTools from "std/behaviors/std-agent-web-tools"
 ```
 
@@ -1715,7 +1715,7 @@ Entity: `AgentWebCall` (runtime)
 
 one business process as declared data, run step by step by an agent through a composed std-agent-coordinator. The knobs name the process (name, instructions), the fields a run asks for (inputFields, each with a name, a label and whether it is required) and the ordered steps: each step has a title, its instructions, the configured tools it may use (event addresses and entity names of the coordinator's tools; an empty list is a step that only reasons and writes its result), and whether a person must approve its result before the run goes on. WORKFLOW_RUN { runId, input } refuses a workflow with no steps and a run whose required field is missing (WORKFLOW_FAILED, index -1, naming the fields), otherwise stores a WorkflowRun row and emits TASK_START { taskId = runId, task, steps } for the coordinator: the task is the name, the instructions and the input, and the steps are the declared ones, each limited to its tools, the step after an approval step held. The plan is never a model's. A run may carry the workflow itself, WORKFLOW_RUN { runId, input, workflow: { id, name, instructions, steps } }: a composer that keeps workflows as rows runs the carried one in place of the configured one, under the same checks, and the run row keeps its id (workflowId). A step that runs after an approval is told so: the approvedNote knob is put before its instruction. The coordinator's TASK_PROGRESS is reported as WORKFLOW_STEP { runId, index, total, title, status started | done }. When the coordinator stops before a held step (TASK_HELD), the run waits in awaitingApproval and emits WORKFLOW_APPROVAL_NEEDED { runId, index, title, result } for the step before; WORKFLOW_APPROVED { runId } releases the held step (TASK_RELEASE, then TASK_START again once TASK_RELEASED answers) and WORKFLOW_DENIED { runId, reason } ends the run denied (WORKFLOW_FAILED with the step's index and `denied:` and the reason). A last step marked approval waits the same way on the coordinator's answer before the run is done. TASK_DONE ends the run with WORKFLOW_DONE { runId, answer }; TASK_FAILED with WORKFLOW_FAILED { runId, index, error }. WORKFLOW_CANCEL { runId } ends the run cancelled; the coordinator finishes the step it is on and its later answers are ignored. One run at a time: a WORKFLOW_RUN while another runs or waits is refused by name, never queued. The WorkflowRun row keeps the run's status, input, step, answer and error. Headless: the composer wires TASK_START and TASK_RELEASE to its coordinator and the coordinator's TASK_PROGRESS, TASK_HELD, TASK_RELEASED, TASK_DONE and TASK_FAILED back (TaskProgress, TaskHeld, TaskReleased, TaskDone, TaskFailed), gives the coordinator the tools the steps name, and decides who may approve (std-approval-gate); a workflow is composed into the program whose records it works on, so its tools are that program's own declared inputs.
 
-```lolo
+```clojure
 uses AgentWorkflow from "std/behaviors/std-agent-workflow"
 ```
 
@@ -1741,7 +1741,7 @@ Entity: `WorkflowRun` (persistent)
 
 one workflow held as declared data and told to whoever asks. The knobs name the workflow (key, name), say in one sentence what it is for (summary) and how it is done (instructions), which roles it suits (audience; empty means everyone), the fields a run asks for (inputFields, each with a name, a label and whether it is required) and the ordered steps (each with a title, its instructions, the reach words it needs, whether a person approves its result, and a kind: agent or approval). In a definition a step's `tools` holds reach words (documents, mail, files, web) that the composer maps to its own tools; the composer's std-agent-workflow runs the steps, this atom only holds them. DEFINITION_ASK { requestId } is answered with WORKFLOW_DEFINED { requestId, key, name, summary, instructions, audience, inputFields, steps }, the whole definition as one flat payload, so a catalog, a picker or a runner can list the workflows it composes and start one with WORKFLOW_RUN. Headless: no page, no store, no state beyond answering.
 
-```lolo
+```clojure
 uses WorkflowDefinition from "std/behaviors/std-workflow-definition"
 ```
 

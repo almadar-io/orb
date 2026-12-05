@@ -12,7 +12,7 @@
 
 cookieless first-party analytics for one page: on entry it reports a pageview of `path` to the collector at `endpoint`, and each TRACK it hears reports a named event (a download, a sign-up) with its properties. The page host, referrer and screen width are read in the browser and each report goes out as a browser beacon (the beacon queue, with one keepalive fetch fallback, so it survives page unload); a local host or an `endpoint` that is not an absolute http(s) URL in the egress list sends nothing or fails. Compose one per tracked page, listed in that page's traits.
 
-```lolo
+```clojure
 uses Analytics from "std/behaviors/std-analytics"
 ```
 
@@ -36,7 +36,7 @@ Entity: `AnalyticsRecord` (runtime)
 
 the Almadar sites' traffic as one board: pageviews, unique visitors, top pages and top referrers of the last windowDays days, read from the production collector's events. The stats are std-analytics-stats' AnalyticsStats, composed over an AnalyticsEvent bound to a Firestore driver (std-firestore, token auth) on the collector's database (project kflow-b3a39, database analytics, collection analyticsEvents, ts in epoch milliseconds). BOARD_OPEN first makes sure the host credential store holds a Google access token (std-gcloud-token, gcloud's Application Default Credentials), then asks for the stats; a missing token is said on the board. Refresh and Try again read the same window again.
 
-```lolo
+```clojure
 uses AnalyticsBoard from "std/behaviors/std-analytics-board"
 ```
 
@@ -327,7 +327,7 @@ Entity: `AnalyticsCollector` (runtime)
 
 the collector std-analytics reports to. A beacon (`{ n, d, u, r?, w?, p? }` JSON: event name, site, path, referrer, screen width, properties) arrives at the inbound hook analytics (/api/hooks/analytics) and is stored as an AnalyticsEvent whose visitorId is the SHA-256 of the day's salt, the client IP (the first x-forwarded-for address), the user agent and the site: stable within one UTC day, never reversible, and the IP itself is never stored. One random salt per UTC day lives in an AnalyticsSalt row created on the day's first beacon. The hook answers 202 for a stored beacon, 400 for one that is not a JSON object with a non-empty name, site and path (or whose site the domains knob does not list) and 500 when the store fails. ANALYTICS_STATS answers the pageviews, unique visitors and the top pages, countries and referrer hosts of a site and time window.
 
-```lolo
+```clojure
 uses AnalyticsCollector from "std/behaviors/std-analytics-collector"
 ```
 
@@ -499,7 +499,7 @@ Entity: `AnalyticsEvent` (persistent)
 
 the stats board of stored first-party analytics events. ANALYTICS_STATS { domain?, from?, to?, limit? } asks for a site (empty or absent: every site) between from and to (epoch milliseconds, inclusive); an ask without from covers the last windowDays days up to now, or every event when windowDays is 0. The board (AnalyticsStats, run in the browser too) draws at once: a page header with Refresh, a filter bar (std-date-range presets of 7, 30 and 90 days plus a custom range, and a site select listing the sites of the last read), and skeletons matching the final layout while the first read is in flight; a later read keeps the drawn stats and spins Refresh. AnalyticsStatsRead reads on the server only: one ranged fetch of the window and the equally long period before it (ts range and order pushed down to the store), narrowed to the site, with each page keyed by path (and site, when every site is shown) and each referrer by host. It hands the rows to composed std atoms, never to the browser: std-stats draws the KPI tiles (pageviews, unique visitors, sites, countries), each with its change against the previous period, and std-graphs draws pageviews per day, the top pages, the top referrers and the visitors' countries. ANALYTICS_STATS_RESULT { pageviews, visitors } answers each read; a window holding more than maxRows events is refused through ANALYTICS_STATS_FAILED rather than counted partially. It only reads: whoever stores the events (std-analytics-collector, or another program sharing the store) writes them.
 
-```lolo
+```clojure
 uses AnalyticsStats from "std/behaviors/std-analytics-stats"
 ```
 
@@ -661,7 +661,7 @@ Entity: `AnalyticsStatsRun` (runtime)
 
 a Firebase App Hosting project's backends at a glance, read through the App Hosting REST API (over std-http-client with the accessToken credential, GCLOUD_ACCESS_TOKEN, which std-gcloud-token makes from gcloud's stored Application Default Credentials before the status read and the store renews) and the gcloud CLI (std-cli, with the host's PATH and HOME passed through). AH_STATUS_LOAD { backendId, force? } answers AH_STATUS with the backend's latest rollout (by creation time): its state, id, time (updated, else created), and from the build behind it the commit's first line, short hash and url, the build log url, the Cloud Build id and region read from that url (the region knob when the url names none) and the error source; status UNKNOWN, with a not-configured warning naming the missing credential, when the token cannot be made, the API refuses, or there is no rollout, and a build that cannot be read leaves its fields empty. AH_LOGS_LOAD { backendId } answers AH_LOGS with the backend's last 60 Cloud Run log lines: time to the second, severity, the revision's last name segment and the message (the text payload, else the structured payload's message, else the structured payload as JSON; terminal colour codes removed; empty lines left out). AH_BUILD_LOGS_LOAD { cloudBuildId, region? } answers AH_BUILD_LOGS with the build's non-blank log lines (gcloud prints a failed build's log and exits non-zero). Requests that arrive during a read wait in a first-in-first-out queue; a status is cached statusTtlMs (force skips it), logs and build logs logsTtlMs.
 
-```lolo
+```clojure
 uses AppHostingBoard from "std/behaviors/std-app-hosting-board"
 ```
 
@@ -751,7 +751,7 @@ Entity: `AppHostingBoard` (runtime)
 
 one AWS region of an account at a glance, read through the aws CLI (std-cli, with the host's PATH and HOME passed through so the CLI finds its credentials). AWS_LOAD answers AWS_BOARD from the cache within cacheTtlMs; AWS_REFRESH reads afresh; a load during a read is answered by that read. A read, in order: EC2 instances (each priced and specified from the catalog knob, null when its type is not in it; daily and monthly price at 24 and hoursPerMonth hours), EBS volumes (priced at ebsPerGbMonth, one rate for every volume type), the account's own images (snapshot rate), the S3 buckets whose name contains a bucketNameContains entry (object count and size from the CLI's summary), the security groups matching securityGroupFilter, key pairs, the roles whose name contains roleNameContains, the quotas knob's service quotas (a quota that counts running instances sums the catalog vCPUs of running instances of the gvtFamilies families, usedComplete false when one of them is not in the catalog), this month's cost per service (Cost Explorer, cents, highest first) and the EC2 instance types billed over the last historyDays days (hours and cost summed per type, types below minHistoryCost left out, highest first). runningHourlyCost sums the running instances' prices; estimatedMonthlyCost adds volumes, images, buckets and the running instances for hoursPerMonth. A part the CLI cannot read is empty.
 
-```lolo
+```clojure
 uses AwsBoard from "std/behaviors/std-aws-board"
 ```
 
@@ -809,7 +809,7 @@ Entity: `AwsBoard` (runtime)
 
 what keeps a deployment's declared environment from working in production, one line per problem. ENV_CHECK { requestId?, env, production, mock, missingCredentials?, catalogError? } answers ENV_CHECKED { requestId, problems, ok }. Auth problems first (unknown provider alone; auth emulator host set; firebase needs a project or service account path; demo- project; oidc needs issuer and audience), then under production a Firestore emulator host, then unless mocked each missing integration credential and an unreadable catalog. The host computes missingCredentials from the credential catalog.
 
-```lolo
+```clojure
 uses BootEnvCheck from "std/behaviors/std-boot-env-check"
 ```
 
@@ -825,7 +825,7 @@ Entity: `EnvCheck` (runtime)
 
 the log of one GitHub Actions run, read through the gh CLI (std-cli, command gh, with the host's PATH and HOME passed through so gh finds its login). CI_LOGS_LOAD { owner, repo, runId } lists the run's jobs; for each job whose conclusion is failure, in order, it reads the job's log and answers its lines, each trimmed, with the leading timestamp removed and blank lines left out: a line that starts with GitHub's ##[error] or ##[warning] workflow marker is level error or warning with the marker removed, every other line is level info. A job whose log cannot be read is left out. When no job failed, or the job list cannot be read or is not JSON, it answers the lines of the run summary (gh run view; its stderr when stdout is empty), all info. CI_LOGS answers { repo, runId, lines }; CI_LOGS_FAILED answers a read asked for while another is in flight (ci_logs_busy).
 
-```lolo
+```clojure
 uses CiRunLogs from "std/behaviors/std-ci-run-logs"
 ```
 
@@ -857,7 +857,7 @@ Entity: `CiRunLogsRead` (runtime)
 
 the latest GitHub Actions state of the repositories the repos knob lists, as one status board (std-status-board). All repositories are read in ONE GraphQL request built from the list with one alias per repository, each asking for the default branch's head commit and its checkSuiteDepth GitHub Actions check suites (the appId knob). A repository's status is the worst of the head commit's suites that have a workflow run: a failure, timed_out, startup_failure or action_required conclusion is Failing (danger); else any suite not completed is Running (info); else a cancelled one is Cancelled (warning); else Passing (success); a repository with no such suite is No runs (neutral), and one GitHub did not answer (no access, renamed) is Unavailable (neutral). Rows are grouped Failing, Running, Passing, Other, with tiles for the three counts and the total. CI_STATUS_LOAD answers within the cacheTtlMs window from the cached board without asking GitHub, otherwise reads afresh; CI_STATUS_REFRESH always reads afresh; a load or refresh asked for while a read is in flight is answered by that read. A request that meets a gateway error (502, 503, 504) or no answer is retried by std-retry (maxAttempts, from baseDelayMs doubling); a read that still fails answers the last board again with the error (stale), or BOARD_FAILED when there was none. Opening a row asks GitHub for the jobs of its worst run (newest attempt) and shows them; when a job failed, the failing log is read through std-ci-run-logs (CI_LOGS_LOAD answers CI_LOGS) and shown with its error lines. Detail requests are served one after another, never dropped. fetchedAt is the ISO time of the read the board came from.
 
-```lolo
+```clojure
 uses CiStatus from "std/behaviors/std-ci-status"
 ```
 
@@ -953,7 +953,7 @@ Entity: `CiStatusBoard` (runtime)
 
 runs one command-line program as a child process through os/spawn, os/read and os/wait. CLI_RUN carries the arguments and a stage name the caller uses to tell its runs apart; the atom pipes stdout and stderr, reads both to the end, waits for the exit and answers CLI_DONE with the stage, the exit code (-1 when a signal ended it), the signal and both streams as text. What a non-zero exit means is the caller's to decide. CLI_FAILED answers a run that could not be made: the child did not start (cli_spawn_failed), a read, close or wait failed (cli_host_failed), or another run is in flight (cli_busy); a cancel with nothing running answers cli_idle. CLI_CANCEL sends TERM to the running child; a cancel that arrives before the child has started is applied as soon as it starts. The command knob names the executable, matched exactly against the exec grant the composing program declares; the child runs with exactly the environment the run's env or else the env knob names, with the passEnv knob's host variables added (read with os/getenv; the explicit env wins on a clash), in the cwd knob's directory (the host's working directory when it is empty). The priority knob sets the child's CPU scheduling priority (normal, or low to run it below the program). A run may feed the child stdin bytes, which are written whole and closed before the output is read. With the binaryOutput knob on, stdout is answered as bytes only. With the stdio knob set to inherit the child runs on this process's terminal instead: nothing is piped or read, the atom waits for the exit and CLI_DONE carries the exit code with empty streams. When a run ends (answered or failed) every field of its row returns to its default, so a row std-cli-keyed made for one key is dropped once its run is over (EXEC-STEP-1b).
 
-```lolo
+```clojure
 uses Cli from "std/behaviors/std-cli"
 ```
 
@@ -981,7 +981,7 @@ Entity: `CliCall` (runtime)
 
 concurrent command-line runs by key (spec/ops/cli-keyed.lolo), the std-cli counterpart of std-http-keyed: one std-cli trait (KeyedCli) whose rows are addressed by the run's stage. A caller routes its CLI_RUN { stage, argv, env?, stdin? } and CLI_CANCEL { stage } to CliKeyed, which re-emits them and KeyedCli hears each with `per @payload.stage`; the kernel gives each stage its own row of the runner, so its own child process, descriptors and output (EXEC-STEP-1a), created on first use, and each run's os/* completions return to the row that asked. Runs on different stages proceed at once, each its own child (EXEC-CONC-6); a second CLI_RUN on a stage whose run is in flight answers CLI_FAILED code cli_busy from that row. The answers are std-cli's, unchanged and carrying the stage: CLI_DONE { stage, exitCode, signal, stdout, stdoutBytes, stderr } and CLI_FAILED { stage, error, code }. A stage that is not a non-empty string is refused by the `per` clause as DELIVERY_REJECTED (reason key-invalid) from CliKeyed, which hears it and answers CLI_FAILED { stage: "", code: cli_refused } for a run (a refused cancel has no answer). std-cli returns a row to its defaults when its run ends, so the row is dropped (EXEC-STEP-1b). No slot count or queue: how many stages run at once is the caller's. The command, passEnv, env, cwd, priority, stdio and binaryOutput knobs are set once on KeyedCli and the composing program's exec grant names the command; a call site that restates KeyedCli's listens restates every `per` clause with it.
 
-```lolo
+```clojure
 uses CliKeyed from "std/behaviors/std-cli-keyed"
 ```
 
@@ -1010,7 +1010,7 @@ Entity: `KeyedRun` (runtime)
 
 a Google Cloud project's Cloud Run services and this month's cost, read through the gcloud and bq CLIs (std-cli, with the host's PATH and HOME passed through so they find their login) and Cloud Monitoring. CLOUD_RUN_LOAD answers CLOUD_RUN_BOARD from the cache within cacheTtlMs; CLOUD_RUN_REFRESH reads afresh; a load during a read is answered by that read. A read, in order: sums each service's billable instance seconds and request count for the UTC month to date from Cloud Monitoring (Monitoring is read over std-http-client with the accessToken credential held by the host, GCLOUD_ACCESS_TOKEN, which std-gcloud-token makes from gcloud's stored Application Default Credentials before the first read and the store renews; usage unavailable, with a not-configured warning naming the missing credential, when the token cannot be made, or when Monitoring is unreachable; a refused metric reads as none); when resourceLevelExport is on, reads each Cloud Run service's gross and net (credits included) cost from the billingExportTable billing export; lists the project's Cloud Run services with each one's template from the same list read (cpu, memory, min and max instances, concurrency, GPU; an unset value is Cloud Run's documented default from the default knobs; a service whose template does not parse has hasResourceData false and zero resources and price); lists the enabled Google Cloud APIs the trackedServices knob names, then replaces them with the month's cost per service from the billing export when it answers rows (each rounded to cents, sorted by cost, highest first, then by name). Per service: hourlyIfUp is one instance's list price for an hour at the rate knobs, activeInstanceHours the billed hours, avgInstances those over the hours elapsed, projectedMonthlyUsd the net cost scaled to hoursPerMonth. actualBilledUsd is the Cloud Run row of the rollup.
 
-```lolo
+```clojure
 uses CloudRunBoard from "std/behaviors/std-cloud-run-board"
 ```
 
@@ -1115,7 +1115,7 @@ Entity: `CloudRunBoard` (runtime)
 
 keeps one long-running child process (a browser, an emulator suite, a local server) alive for the program. DAEMON_START carries the arguments and an optional environment: the atom first connects to the readyHost and readyPort knobs, and a port that already accepts a connection answers DAEMON_READY { pid: 0, reused: true } without starting anything. Otherwise it spawns the first of the commands knob that exists, detached (its own session, no piped stream, so it outlives the program), and probes the ready port every pollMs milliseconds until it accepts a connection (DAEMON_READY { pid, reused: false }) or readyTimeoutMs has passed (DAEMON_FAILED daemon_timeout; the child is left running). The child runs in the cwd knob's directory (the host's working directory when it is empty) with exactly the environment the run's env names, with the inheritEnv knob's host variables passed through. The priority knob sets the child's CPU scheduling priority (normal, or low to run it below the program). DAEMON_STOP sends TERM to the process this atom started and answers DAEMON_STOPPED; a reused process is never stopped, and a stop with nothing started answers daemon_idle. DAEMON_FAILED codes: daemon_busy (a start while one is starting or running), daemon_spawn_failed (no command could start), daemon_timeout, daemon_host_failed (a connect, close or kill failed) and daemon_idle. The commands knob is matched exactly against the exec grant, and the ready host and port against the net grant, of the program that composes this atom.
 
-```lolo
+```clojure
 uses Daemon from "std/behaviors/std-daemon"
 ```
 
@@ -1144,7 +1144,7 @@ Entity: `DaemonProcess` (runtime)
 
 audits the dependencies of one or more projects under the root knob's directory. AUDIT names the projects (paths relative to root); each one is a Node project when it has a package.json and a Python project when it has a requirements.txt, pyproject.toml or setup.py. A Node project runs its package manager's audit and outdated checks (pnpm when a pnpm-lock.yaml or pnpm-workspace.yaml is present, npm otherwise) and checks its .npmrc, lock file, audit script and the node version; a Python project runs safety over its requirements file, pip's outdated list, and checks pinning, a virtual environment, Bandit config, pyproject security tools and the python3 version. Every command runs through std-cli under the exec grant. AUDIT_DONE answers once with the run's progress lines (the scanned, skipped and failed projects) and the report as console text (ANSI colours), compact JSON and SARIF 2.1.0, the counts, and the exit code a CI step would use for the failOn level; AUDIT_FAILED answers a run asked for while another is in flight. A missing path or an unrecognised project is logged and skipped.
 
-```lolo
+```clojure
 uses DependencyAudit from "std/behaviors/std-dependency-audit"
 ```
 
@@ -1216,7 +1216,7 @@ Entity: `AuditRun` (runtime)
 
 deploys resolved apps and the orb runtime to one server over ssh and rsync, or to this machine when the host knob is local. The knobs are host (the ssh target, e.g. deploy@box, or local to run every server command here through sh -c), root (default /srv/orb), runtime (docker or systemd), service (the systemd unit), image (the docker image name), healthUrl, keep (releases kept per app and docker images kept, default 3) and systemctlArgs. Apps deploy concurrently, one row of AppRelease per app (`per @payload.app`, EXEC-STEP-1a): DEPLOY_APP { app, localDir } asks the server for the highest number under <root>/apps/<app>/releases (the release folders are the app's history) and takes the next one, n, rsyncs localDir/ to <root>/apps/<app>/releases/<n>/, then on the server moves a plain current directory left by an older deploy to releases/0, points current at releases/<n> with a relative link swapped in by one rename (so a reader sees the old release or the new one, never neither), removes releases beyond keep, and answers APP_DEPLOYED { app, version }, or DEPLOY_FAILED { app, step, error } naming the failed step (config, busy, number, rsync, link); a failed rsync or link leaves current where it was, and an app deploy restarts nothing: the central host serves the new release when it sees the link change. A second DEPLOY_APP for an app in flight answers DEPLOY_FAILED step busy; other apps are not held. The exclusive calls run only while no app deploy is in flight and refuse as busy otherwise: DEPLOY_RUNTIME { contextDir, stackDir, tag } (runtime docker) rsyncs the build context to <root>/build/ and the stack files to <root>/stack/ (its .env is never touched), builds <image>:<tag> on the server, puts the context's central/ folder (the host program the image serves), when it has one, in place of <root>/central (the one before is kept as central.prev), reads the ORB_IMAGE the stack ran, writes the call's env (each key one KEY=value line, the .env before kept as .env.prev; nothing when env is empty) and ORB_IMAGE=<image>:<tag> into <root>/stack/.env, links <root>/stack/srv to .. (the root, so a relative local root works too), makes each ownedDirs folder under root and hands it to the owner knob's uid:gid when both are set (a folder another user made since is writable again), runs docker compose up -d and checks healthUrl with curl; a failed health check or start puts central.prev, .env.prev (when env was written) and the previous ORB_IMAGE back, starts it again and answers RUNTIME_ROLLED_BACK { error }, success removes the image's tags beyond keep and answers RUNTIME_DEPLOYED { image }. DEPLOY_BINARY { localPath } (runtime systemd) rsyncs the binary to <root>/bin/orb.new, keeps orb.prev, moves orb.new over orb, restarts the unit and checks healthUrl, rolling back to orb.prev on failure (BINARY_DEPLOYED, BINARY_ROLLED_BACK). ROLLBACK_APP { app, version } points current at that release folder (APP_ROLLED_BACK). SET_STACK_ENV { name, value, apply } replaces the name's line in <root>/stack/.env and, when apply, runs docker compose up -d so the container takes it (STACK_ENV_SET). Every command is an argument array built from knobs and payload fields; paths and values inside a server command are single-quoted, an app name is letters, digits, dot, dash and underscore (not starting with a dot) so no name reaches a server shell or path as syntax, and every run is its own child on its own std-cli-keyed row, named by stage <app>|<step> or #<op>|<step>.
 
-```lolo
+```clojure
 uses DeployHost from "std/behaviors/std-deploy-host"
 ```
 
@@ -1302,7 +1302,7 @@ Entity: `DeployHostRun` (runtime)
 
 the versioned deployments of named artifacts (an app, a package, a site). DEPLOY { artifact, activates, details } records the artifact's next deployment, numbered from 1 per artifact, with its details (the caller's own fields: a commit, a target, who published it); one that activates (it may serve) becomes the artifact's active deployment, one that does not (an export run elsewhere) is only kept in the history. The counter, the deployment row and the active pointer are written as one atomic batch, and two deploys racing for one number retry on the next one (up to the maxRetries knob). ROLLBACK { artifact, version } re-activates an earlier deployment that may serve; WITHDRAW { artifact } leaves nothing active and keeps the history; RESOLVE { artifact } answers the active deployment or that there is none; HISTORY { artifact } answers every deployment, oldest first. Denied or unavailable resolve/history reads answer RESOLVE_FAILED/HISTORY_FAILED with the original storage code and message; only genuine absence answers an empty success.
 
-```lolo
+```clojure
 uses DeploymentRegistry from "std/behaviors/std-deployment-registry"
 ```
 
@@ -1325,7 +1325,7 @@ Entity: `Deployment` (persistent)
 
 drives the real docker CLI through std-cli. BUILD, RUN, STOP, REMOVE, LOGS, STATUS and LIST each run one or two docker commands (std-cli pipes stdout and stderr, reads both to the end and waits for the exit), parse the --format '{{json .}}' output with json/parse into typed records, and answer BUILD_DONE, RUN_DONE, STOP_DONE, REMOVE_DONE, LOGS_DONE, STATUS_DONE or LIST_DONE. A non-zero exit answers DOCKER_FAILED with the stderr text. One call at a time: a call made while another runs answers DOCKER_FAILED code docker_busy. Needs the exec grant for docker The child runs with exactly the environment the env knob names; it should carry PATH (an empty one does not find a docker outside the host's default search path) and DOCKER_HOST when the daemon is not on the default socket.
 
-```lolo
+```clojure
 uses Docker from "std/behaviors/std-docker"
 ```
 
@@ -1355,7 +1355,7 @@ Entity: `DockerCall` (runtime)
 
 fuzzy file finding over a directory. FINDER_OPEN { root } lists the root once with ripgrep through std-cli (rg --files --hidden --glob !.git <root>, so .gitignore is honoured) and answers FINDER_READY { root, count } with the paths kept relative to the root. FINDER_QUERY { query } ranks every listed path whose lowercase text holds the query's characters in order (a subsequence; regex characters in the query are literal), and answers FINDER_RESULTS { query, paths }, best first, at most maxResults: a match inside the file name beats one that needs the directories, then the tighter match (its span in characters), then the shorter path, then path order. An empty query answers the paths in path order. FINDER_PICK { path } answers FILE_PICKED with the absolute path. FINDER_GREP { query } searches the files for the literal query (rg --vimgrep, smart case) and answers GREP_RESULTS { query, hits: [{ path, row, col, text }] } with paths relative to the root and zero-based rows and columns; an empty query answers no hits. A listing or grep that cannot run answers FINDER_FAILED { root, error }. FINDER_READY also carries every listed path. The ranking is declared and deterministic: no learned or guessed relevance.
 
-```lolo
+```clojure
 uses FileFinder from "std/behaviors/std-file-finder"
 ```
 
@@ -1387,7 +1387,7 @@ Entity: `FinderRun` (runtime)
 
 publishes compiled web clients to Firebase Hosting and store indexes to Firestore through the firebase CLI (std-cli-keyed, with the host's PATH and HOME passed through so the CLI finds its login), one row per app for each, so many apps publish at once. The project knob names the Firebase project. CLIENT_PUBLISH { app, site, dir } (the answer std-deploy-host's fleet waits for) asks `firebase hosting:sites:get <site>` and creates the site with `hosting:sites:create` only when that exits non-zero, writes <dir>/../firebase.hosting.json naming the site, dir (by its folder name, beside the file) as its public folder and a rewrite of every path to /index.html, runs `firebase deploy --only hosting:<site> --config <that file> --non-interactive` and answers CLIENT_PUBLISHED { app }, or CLIENT_PUBLISH_FAILED { app, error } naming the step (site, config, deploy) with the CLI's stderr. INDEXES_PUBLISH { app, database, file } writes <file>.firebase.json naming the database and the indexes file, runs `firebase deploy --only firestore:indexes --config <that file> --non-interactive` and answers INDEXES_PUBLISHED { app } or INDEXES_PUBLISH_FAILED { app, error }. A second publish of the same kind for an app in flight is refused with step busy. Every path and value is passed as an argument, never parsed by a shell; the files are written with printf through sh.
 
-```lolo
+```clojure
 uses FirebaseDeploy from "std/behaviors/std-firebase-deploy"
 ```
 
@@ -1428,7 +1428,7 @@ Entity: `FirebaseDeployRun` (runtime)
 
 starts the local Firebase emulator suite (Firestore on 127.0.0.1:8080, Auth on 127.0.0.1:9099) a development host stores rows and signs personas in against. EMULATORS_START reuses a suite already listening on both ports, refuses when only one of them is taken (emulators_port_split), refuses under NODE_ENV=production (emulators_production) and a project that does not start with demo- (emulators_not_demo). Otherwise it finds Java 21 (JAVA21_HOME, else the first of the usual install locations that has bin/java; emulators_no_java when none), writes firebase.json and open Firestore rules under ~/.almadar/emulator-data/, starts `firebase emulators:start` detached through std-daemon (so the suite outlives the program and every host on the machine reuses it; its data is exported there on exit and imported on the next start; the daemon waits for the Firestore port), then polls both ports until they listen (emulators_timeout after 120 seconds). The answer is EMULATORS_READY { projectId, firestoreHost, authHost, reused }, or EMULATORS_FAILED { code, message }.
 
-```lolo
+```clojure
 uses FirebaseEmulators from "std/behaviors/std-firebase-emulators"
 ```
 
@@ -1459,7 +1459,7 @@ Entity: `EmulatorSuite` (runtime)
 
 the fleet of central orbs at a glance: for the local box and, when its host is set, the remote box, each box's memory, cpu, load and disk as figures, its hosted apps (release, current or retired, memory held, live instances and cached entities, release disk, last use; a preview app links to its page), its processes by resident memory and its log files by level and day, read from each box's std-host-report hook (POST /api/hooks/fleet-report) by one std-http-client per box, the boxes read one after another (local, then remote) because std-http-client carries one call per frame and every client of a composing program shares the HttpFlight frame, and whose credential knob puts the box's fleet key in the x-fleet-key header, so the program never holds it. Opening a log row reads that whole file through the same hook, asking again at once while the box answers 202 (reading), up to 30 times; a load while a read is in flight (younger than 30 seconds) is ignored, and a log asked for during a read is asked again when the read ends; the trait runs on the server only, so the browser never starts a call of its own on the clients' frame; FB_PREVIEW_ASKED { behavior, value } finds the behavior's file (behavior/resolve path) and runs `<orb> fleet preview <file> --name <name> --target local`, answering FB_PREVIEW_ANSWERED with the page from previewOrigin or the error, one deploy at a time; opening a local preview app row offers Stop preview, which runs `<orb> fleet stop <name>` (the orb ORB_BIN names, else orb on PATH) and reads the board again. A box that cannot be reached or refuses the key is named in the board's note and its figures are left out. Drawn by its own client view as a dashboard: per box a status line, figure cards (memory, cpu, running apps, each disk), an apps table (release, state Running/Idle/Loading/Draining, memory, instances, disk, last use), an Orb kernel card (the host program's own instances and held bytes), a processes table (each process the box measured, largest first: name, pid, resident memory, command, with the count and total) and a log files table, with a side panel for the picked app (its instances by trait with their sessions; Open and Stop preview for a local preview) or log file; the composer sends VIEW_OPEN when it brings the board into view.
 
-```lolo
+```clojure
 uses FleetBoard from "std/behaviors/std-fleet-board"
 ```
 
@@ -1566,7 +1566,7 @@ Entity: `FleetBoardRun` (runtime)
 
 a deploy command over std-deploy-host fleets: `orb <command> deploy [--target <name>] [--only <app>[,<app>…]] [--runtime]`. The apps knob lists every app the command deploys ({ name, program, site, staticDir, env, firestoreDatabase, origins, secrets }; an app's secrets map env names to files under secretDir, read at deploy time and laid into that app's env only, so its app.env holds them and no program does, std-deploy-host's FleetAppSpec), and the targets knob the places it deploys to ({ name, env, indexes, stackEnv }): a target's env is laid over each app's env (a target name wins), and a target with indexes false deploys no store indexes (an emulator needs none). FLEET_CALLED { rawBody } (the cli hook, `{ argv, cwd }`) parses the words with std-args; a first word other than deploy, an unknown flag, an unknown target or an --only name the apps knob does not list answers the usage or the error (status 400). Otherwise it emits FLEET_DEPLOY { target, apps, only } once, which the composer routes to the std-deploy-host of that target as DEPLOY_FLEET, and answers when that host's FLEET_DONE arrives: one line per app (`ok <app> release <n>` or `failed <app>: <step error>; …`), status 200 when every app is ok, else 500. With --runtime the target's runtime record ({ steps, context, stack }) is built first: FLEET_RUNTIME_BUILD runs its steps as sh -c through std-step-runner (the first step prints the image tag), FLEET_RUNTIME_DEPLOY then starts that image on the target (std-deploy-host DEPLOY_RUNTIME from context, stack and env: CORS_ORIGIN, every app's origins in apps order without duplicates joined with a comma, under the target's stackEnv, which wins on a shared key), and the apps deploy only once FLEET_RUNTIME_UP arrives; a failed step or a runtime that did not come up answers status 500 and deploys no app. A target's secrets ({ NAME: file }) are read from secretDir under HOME after the build and written with the stack env (a file that cannot be read fails the runtime, status 500); no secret is kept in the manifest. A target without a runtime record refuses --runtime (400). The target defaults to the defaultTarget knob. Two more words run previews on a target whose record declares preview ({ orb, stage, origin, server, env, stopSteps }): `preview <file> [--name <name>]` names the preview (--name, else the file name before its first dot; lower-case letters, digits and dashes, else 400), resolves the file and, when an orbital of it declares an http page, deploys the file itself (so the deploy resolves and compiles it with its lazy behaviors, as any app); otherwise runs `<orb> compose --app-name preview-<name> --resolve <file> <server> -o <stage>/preview-<name>.orb` (an atom is wrapped into an app with the preview record's server program, a std-http-server whose originFromEnv gives the web client its API origin; file and name reach the shell only as arguments) and deploys that program; either way as the app preview-<name> with its web client on the hosting site of the same name and the env of the target, then of the preview record, then FIRESTORE_DATABASE_ID preview-<name> (each preview its own database), and answers the deploy lines plus `preview <origin with {name} replaced>`; `stop <name>` runs the preview record's stopSteps as sh -c with preview-<name> as $1 and answers `stopped preview-<name>`. A target with no preview record refuses both (400). One call at a time: a call while one runs answers status 409.
 
-```lolo
+```clojure
 uses FleetCli from "std/behaviors/std-fleet-cli"
 ```
 
@@ -1592,7 +1592,7 @@ Entity: `FleetCliRun` (runtime)
 
 makes sure the host credential store holds a Google access token for the REST reads of the Google Cloud boards. GCLOUD_TOKEN_ENSURE asks credential-status whether the token credential is held (the store renews an expired one on its own from its refresh token); when it is, GCLOUD_TOKEN_READY answers. When it is not, a refresh_token credential-connect makes the token from gcloud's Application Default Credentials, held as three credentials the store keeps: the OAuth client id, the client secret and the refresh token (the client_id, client_secret and refresh_token of ~/.config/gcloud/application_default_credentials.json). The program never holds a value; a credential the store lacks is named in the answer. GCLOUD_TOKEN_MISSING { message } answers when the token cannot be made: not configured (the store holds no such credential, or no credential store can connect) or failed (Google refused or could not be reached).
 
-```lolo
+```clojure
 uses GcloudToken from "std/behaviors/std-gcloud-token"
 ```
 
@@ -1618,7 +1618,7 @@ Entity: `GcloudTokenRun` (runtime)
 
 runs one git step in a repository directory through std-cli (command git; every call is git -C <cwd> ..., run through std-step-runner with LC_ALL=C and GIT_TERMINAL_PROMPT=0 so a missing credential fails instead of prompting, and the host's PATH, HOME and SSH_AUTH_SOCK passed through). GIT_STEP { requestId, cwd, op, args } runs one named op: fetch [remote], status (porcelain), branch (the current branch, blank when detached), head (rev-parse HEAD), ahead [upstream] and behind [upstream] (commit counts against the upstream ref), add [paths] (all when none), commit [message] (--no-verify), tag [name], tagDelete [name], remoteTag [remote, name] (ls-remote of one tag; empty stdout means absent), deleteRemoteTag [remote, name], pushBranch [remote, branch] (HEAD:<branch>), pushTag [remote, name], submoduleStatus (git submodule status), blame [path, contents?] (blame --porcelain of the path; with contents, of that text read from stdin, so unsaved lines answer as not committed), diffNames [from, to] (diff --name-only; the working tree against HEAD when none) and revCount [from, to, paths...] (rev-list --count from..to, to defaulting to HEAD, optionally limited to paths). The authorName and authorEmail knobs, when set, add -c user.name=... and -c user.email=... to every call. GIT_DONE answers { requestId, op, exitCode, stdout, stderr } when git exited 0; ahead, behind and tagDelete also answer GIT_DONE on a non-zero exit, because the caller treats a missing upstream or tag as zero. Any other non-zero exit answers GIT_FAILED { requestId, op, code, stderr } with a code read from git's own message: git_auth (authentication failed, no credential, permission denied, 403), git_tag_exists (already exists), git_behind_remote (non-fast-forward, fetch first, rejected), git_locked (an index.lock held), git_nothing_to_commit, else git_failed. git_spawn_failed is a run that could not be made, git_unknown_op an op outside the list, git_busy a step asked for while one is in flight.
 
-```lolo
+```clojure
 uses Git from "std/behaviors/std-git"
 ```
 
@@ -1650,7 +1650,7 @@ Entity: `GitRun` (runtime)
 
 what a central host reports about itself to its operator, sampled on an interval and answered at once over the inbound hook fleet-report (POST /api/hooks/fleet-report), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (an unset credential answers 401 and runs nothing, EXEC-INBOUND-1). Each sample takes the machine's memory, cpu, load and uptime through the composed std-system-stats, then os/disk-usage of every path the diskPaths knob lists, then os/process-list for every process the host lets this program see, keeping each one it measures as { pid, name, command, rssBytes } in descending resident memory (inside a container that is the container's own processes, the orb among them; the machine figures stay host-wide), then reads this program's own kernel with program/inputs { stats: true } as host { heldBytes, instances, cachedEntities, traits } (a refusal named in problems), then asks the composer for the hosted apps (APPS_LIST { key }, which std-program-host's ProgramApps answers as APPS_LISTED { key, apps }), reads each open guest's held bytes with program/inputs { stats: true, guest } (EXEC-COST-2, rows + frames + guests + arenas) its live trait instances and cached entity rows (instances, cachedEntities) and the instances of each trait that holds one (traits: { trait, instances, sessions, entities, states: [{ state, instances }] }, most instances first), then globs <appsDir>/*/releases/*/* and <logDir>/*/*.jsonl and stats each file: a release file's size counts toward its app's diskBytes (every release of the app), an app deployed there but not loaded is listed too (loaded false, its highest release, no guest or memory), and a log file is one row { level, day, bytes } (the layout the orb's log file writer keeps: <logDir>/<level>/<YYYY-MM-DD>.jsonl). An app the program host holds down after repeated crashes is named in problems (<app>: down after repeated crashes) and listed with loaded false. A read the host refuses is named in problems (what: why) and the rest of the sample is still taken; the previous sample's values stay until a new one replaces them. The hook's body is {} for the report or { log: { level, day } } for one log file: the report answers 200 with { sampledAt, machine, disks, processes, host, apps, logs, problems } as JSON; a log file already read since its size last changed answers 200 { level, day, bytes, text } with the whole file, one not yet read answers 202 { pending: true } and is read now, so the caller asks again; a log the last sample does not list answers 404; an unverified request answers 401. Subject-agnostic: it knows nothing of which apps or what box.
 
-```lolo
+```clojure
 uses HostReport from "std/behaviors/std-host-report"
 ```
 
@@ -1676,7 +1676,7 @@ Entity: `HostReportRun` (runtime)
 
 projects a program onto cloud infrastructure. INFRA_PROJECT hands it a resolved program (the .orb JSON `orb resolve` prints) with the credentials each external service declares; it counts the program's orbitals, traits, pages, transitions, entities by persistence, effects by kind, ticks, cross-orbital events and external services, weights them into a complexity score whose tier (1 single instance, 2 multi-instance with a Redis event bus, 3 distributed with Postgres) sizes the infrastructure, and answers INFRA_PROJECTED once with the Terraform main and variables text (GCP; another provider answers a placeholder), the resources, the score and its breakdown, the tier and a monthly cost estimate per resource. A tier, database or instance-count override replaces the computed choice. Nothing is deployed and nothing is written; INFRA_PROJECT_FAILED answers a program that is not JSON.
 
-```lolo
+```clojure
 uses InfraProjection from "std/behaviors/std-infra-projection"
 ```
 
@@ -1692,7 +1692,7 @@ Entity: `InfraProjection` (runtime)
 
 what LLM providers cost: the OpenRouter key's usage and limit, the DeepSeek and Moonshot (Kimi) account balances, the spend those balances show between the first and latest kept snapshot, and the token usage a kernel server's dispatch trace reports (its usageEvent emits, as std-llm reports them), priced from LlmPrice rows (listed by provider, then model). LLM_SPEND_LOAD answers LLM_SPEND from the cache within cacheTtlMs; LLM_SPEND_REFRESH reads afresh; a load during a read is answered by that read. A provider whose key credential is not configured is absent; one that refuses or cannot be reached is unavailable with the reason. Each DeepSeek and Moonshot balance read keeps a LlmBalanceSnapshot row (the newest snapshotsKept per provider). The usage read needs traceOrigin (a program lists it in its egress; a loopback origin must be an IP literal); without one the usage says so. LLM_PRICE_SET sets a model's price per 1K prompt and completion tokens.
 
-```lolo
+```clojure
 uses LlmSpendBoard from "std/behaviors/std-llm-spend-board"
 ```
 
@@ -1875,7 +1875,7 @@ Entity: `LlmBalanceSnapshot` (persistent)
 
 a stepped load test of one HTTP server by closed-loop virtual users (spec/ops/load-ramp.lolo). LOAD_START { key, steps, stepMs, thinkMs, journey, prefix, stream, identities? } runs one step per entry of steps, the number of virtual users that step holds: users are added, never removed, between steps, so step n runs steps[n] users at once (a ramp, as k6 stages or Gatling's incrementUsersPerSec ramp it). Each user is one keyed row of std-load-user's LoadVu (composed here, on its own entity, so the ramp's own step clock, a deadline at the step's start plus stepMs (EXEC-TICK-9), is due on the ramp's row alone, EXEC-TICK-5), named vu<i>, with its own client id (<key>-vu<i>): with stream on it first mints a stream ticket (POST <prefix>/api/events/ticket?clientId=<id>) and opens the live stream (GET <prefix>/api/events?ticket=<t>, kept open for the user's life on its own key <vu>/s), then sends the journey's requests in order, forever, each after the one before has answered and thinkMs has passed (std-delay); {client} in a request's path or body is the user's client id. identities lists the headers users send: user i sends entry i modulo the count on every request and its stream; a credential is not one of them (std-http-client refuses it), it is the credential knob, one host credential every user carries. Every answer is one sample: its latency in ms (the dispatch clock from send to answer, measured at the client, so it includes the client's own queueing), its HTTP status (0 for a transport failure) and its label. A step lasts stepMs from the moment its last user was started; only samples answered while it runs count. At its end the step's result is LOAD_STEP_DONE { key, result }, result { step, vus, requests, ok, http4xx, http5xx, transport, rps, p50, p90, p95, p99, max } (ms, nearest-rank percentiles over that step's samples), and the ramp waits for LOAD_CONTINUE { key } so the caller can read the server between steps; after the last step LOAD_CONTINUE stops every user (each closes its stream and returns to its defaults once its call in flight answers) and answers LOAD_DONE { key, results }. LOAD_STOP { key } ends the run at once the same way. The HTTP client is std-http-keyed on host and port (plain HTTP/1.1, no keep-alive: every call its own connection). Subject-agnostic: it knows no app; the journey is the caller's.
 
-```lolo
+```clojure
 uses LoadRamp from "std/behaviors/std-load-ramp"
 ```
 
@@ -1935,7 +1935,7 @@ Entity: `LoadRun` (runtime)
 
 closed-loop virtual users of one HTTP server, one keyed row each (spec/ops/load-user.lolo), the user half of std-load-ramp. VU_START { vu, clientId, headers, journey, prefix, stream, thinkMs } to LoadUsers starts the row of vu (headers go on every request it sends and on its stream; a credential is not a header: std-http-client refuses one, so it is the credential knob, one host credential for every user): with stream on it first mints a stream ticket (POST <prefix>/api/events/ticket?clientId=<clientId>) and opens the live stream (GET <prefix>/api/events?ticket=<t>) on its own key <vu>/s for the user's life; then it sends the journey's requests in order, forever (when its stream ends, as a server restart ends it, the user mints a new ticket and opens it again before its next request, as a page reconnects), each once the one before has answered and thinkMs has passed (std-delay; at once when thinkMs is 0). {client} in a request's path or body is the user's client id. Every answer is LOAD_SAMPLE { label, ms, status }: the latency in ms on the dispatch clock from send to answer (measured at the client, so it includes the client's own queueing) and the HTTP status, 0 for a transport failure; a ticket that does not parse counts as a failure and stops the user. VU_STOP { vu } stops it once its call in flight answers: it closes its stream and its row returns to its defaults, so the kernel drops it. The HTTP client is std-http-keyed on host and port (plain HTTP/1.1, no keep-alive: every call its own connection). Subject-agnostic: the journey is the caller's.
 
-```lolo
+```clojure
 uses LoadUser from "std/behaviors/std-load-user"
 ```
 
@@ -1994,7 +1994,7 @@ Entity: `LoadUser` (runtime)
 
 Discover over the logs of several boxes, each answering std-log-search's log-search hook: the local box (127.0.0.1:8088), this Mac's launchpad (127.0.0.1:4790) and, when its host is set, the remote box, each read by its own std-http-client whose credential knob puts the box's fleet key in the x-fleet-key header (the program never holds it). A search is a lolo predicate over @line (time, level, namespace, message, app, release, box, data), a time window (a preset of the last 15 minutes, hour, day or week, or the range a histogram bar narrows it to) and the levels to read. Run starts a job on every box, one after another (the boxes' clients share one call frame), then polls them, waiting pollMs between rounds on the composed std-delay, until each is done or failed; the board then shows each box's status, the total, a histogram whose bars sum every box's counts over the window (a click on a bar narrows the window to it and runs again), the top values of level, namespace, app, release and box with their counts (a click adds `(= @line.<field> "<value>")` to the query with and, and runs), and the newest hitsShown kept lines of all boxes, newest first, each opening to its whole JSON; Load older runs the same search for the window up to the oldest line shown and appends what it finds. Live tail runs the search again tailMs after each run ends, over the preset window ending now, until it is turned off. Saves keep a search (name, query, preset, levels) as a LogSavedSearch row in the LogSavedRows store, a std-row-store-file under $HOME/.almadar/rows/, so they survive a restart; a saved search opens and runs by name (LD_OPEN_SAVED, which a composer's route can send for a link) and can be deleted.
 
-```lolo
+```clojure
 uses LogDiscover from "std/behaviors/std-log-discover"
 ```
 
@@ -2140,7 +2140,7 @@ Entity: `LogDiscoverRun` (runtime)
 
 keeps a folder of daily log files to a retention per level. The folder (the dir knob, ending in /) holds one subfolder per level with one <YYYY-MM-DD>.jsonl per UTC day, the layout the orb's ALMADAR_LOG_DIR writer keeps. At INIT and then every hour it globs <dir>*/*.jsonl and removes each file whose level has a rule in the keep knob ({ level, days }) and whose day is days or more days before today, so a level keeps exactly its last days day files, today included; a level with no rule and a file whose name is not a day are left alone. The files removed by the last sweep are its entity's removed field, and a file that could not be removed is named in problems. Subject-agnostic: it knows nothing of what writes the files.
 
-```lolo
+```clojure
 uses LogRetention from "std/behaviors/std-log-retention"
 ```
 
@@ -2163,7 +2163,7 @@ Entity: `LogRetentionRun` (runtime)
 
 searches a host's log files with a lolo predicate, as jobs an operator starts and polls over the inbound hook log-search (POST /api/hooks/log-search), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (unset answers 401 and runs nothing). The files are the orb's ALMADAR_LOG_DIR layout: <logDir><level>/<YYYY-MM-DD>.jsonl, one JSON line per log line { severity, time, namespace, message, data }. `{ op: "start", query, from, to, levels }` queues a job and answers 202 { job }: query is a lolo expression over @line, each line read as { time, level (the file's folder), namespace, message, app and release (from data, empty when the line has none), box (the ORB_BOX environment variable, else the box knob), data }; from and to are ISO instants; levels the level folders read (empty reads all). `{ op: "poll", job }` answers 200 with the job: status queued, running, done or failed, the error of a failed one, scanned (lines read in the range), total (lines the predicate kept), hits (the newest sampleSize kept lines, newest first), histogram (buckets counts of kept lines over from..to, equal widths), fields (one { field, value, count } per value of each tracked field among kept lines) and the files read so far of all; an unknown job answers 404. One job runs at a time, the rest wait in order. A job compiles the query with program/read into a program whose one trait keeps `(array/filter @payload.lines (fn line <query>))`, opens it with program/open and no grants (so a query can read nothing and reach nothing), reads the day files in range (levels as asked, days from from to to) in chunks of chunkBytes with os/open and os/read (chunksPerStep chunks per dispatch, a 100 ms tick carrying the scan on, since the kernel caps one cascade), parses each line, keeps the ones whose time lies in range and hands them to the guest one chunk at a time with program/dispatch; a query that does not read or open fails the job with the reason, and a line that is not the declared shape is skipped and counted in skipped. A finished job is kept for jobTtlMs after it ends. Subject-agnostic: it knows nothing of the apps whose lines it reads.
 
-```lolo
+```clojure
 uses LogSearch from "std/behaviors/std-log-search"
 ```
 
@@ -2192,7 +2192,7 @@ Entity: `LogSearchRun` (runtime)
 
 copies a folder of daily log files to S3-compatible storage through std-storage, piece by piece, and keeps the copies to a number of days. The folder (the dir knob, ending in /) holds one subfolder per level with one <YYYY-MM-DD>.jsonl per UTC day, the layout the orb's ALMADAR_LOG_DIR writer keeps. At INIT, then every ten minutes, it globs <dir>*/*.jsonl and, for each file, reads what was written since its last piece (at most pieceBytes at a time), gzips it and uploads it as <prefix><box>/<level>/<day>/<offset, 15 digits>.jsonl.gz, so the pieces of a day concatenated in key order are its file byte for byte. How far each file was shipped is kept in <dir><stateFile> as { <level>/<day>.jsonl: bytes shipped }, written after every piece, so a restart resumes where it stopped; a failed upload ends the pass and the next pass retries from there. Once a UTC day, after a pass, it lists <prefix><box>/ and deletes every piece whose day is keepDays or more days before today. The box name is the ORB_BOX environment variable. The bucket is StorageClient's bucket knob, which the composer sets; the store's host, region and access key id are the LOGS_S3_HOST, LOGS_S3_REGION and LOGS_S3_ACCESS_KEY_ID environment variables and its secret the LOGS_S3_SECRET_ACCESS_KEY credential, names of its own so no hosted app shares them. Subject-agnostic: it knows nothing of what writes the files. A composer keeps each local file until it is shipped (std-log-retention keeping at least two days).
 
-```lolo
+```clojure
 uses LogShip from "std/behaviors/std-log-ship"
 ```
 
@@ -2277,7 +2277,7 @@ Entity: `LogShipRun` (runtime)
 
 decides which model this machine runs, from a declared table and what the host measures; it holds no model knowledge. The options knob is an ordered list ({ id, provider, model, placement: local | remote, memoryGb, diskGb }). MODEL_FIT { requestId, allowRemote } reads the machine's total memory once through std-system-stats (STATS_START, the first STATS_READ, STATS_STOP) and the space free at the modelsPath knob (os/disk-usage), and answers MODEL_FIT_DECIDED { requestId, fits, option, memoryTotalGb, diskFreeGb, refused } with the first option in declared order that fits: a local option fits when memoryGb plus the reserveGb knob is at most the total memory and diskGb is at most the free space; a remote option fits only when allowRemote is true. Every option passed over is in refused with its reason (memory or disk and the gigabytes missing, or remote-not-allowed). When nothing fits, fits is false, option is absent and every option is in refused: nothing is chosen for the person. MODEL_PROBE { requestId, option } times one fixed prompt (the probePrompt and probeMaxTokens knobs) on the chosen option: it emits LLM_GENERATE for the composer's std-llm client and hears that client's result as ProbeAnswered and its failure as ProbeFailed (the composer wires both; this atom carries no model endpoint), then answers MODEL_PROBED { requestId, tokensPerSecond, ok }, ok being tokensPerSecond >= the minTokensPerSecond knob. A stat the host cannot read is MODEL_FIT_FAILED stats_unavailable, a failed probe probe_failed, a request while another is running busy. Gigabytes are 1024^3 bytes. Headless. A mount of the page (INIT) while a fit is being decided or a model timed keeps the request in flight; it used to drop it without an answer.
 
-```lolo
+```clojure
 uses ModelFit from "std/behaviors/std-model-fit"
 ```
 
@@ -2306,7 +2306,7 @@ Entity: `ModelFitRun` (runtime)
 
 unique names that holders claim (a handle, a slug, a namespace). CLAIM_NAME { name, holder, keepHeld? } claims a name for a holder: a name is held by at most one holder and a holder holds one name, so claiming another releases the one it held; the first claim wins and a holder may claim its own name again. A name that does not match the namePattern knob is refused invalid, one the reserved knob lists reserved, one another holder holds taken, and moving off the held name when the caller says it must be kept (keepHeld) kept; NAME_CLAIM_FAILED carries the code, the name it concerns and a message using the label knob. The claim, the release of the old name and the holder's record are one atomic batch, and a name is claimed by creating its lock row under the name as id, so two holders racing for one name cannot both win. NAME_OF { holder } and HOLDER_OF { name } answer who holds what (empty when nobody).
 
-```lolo
+```clojure
 uses NameClaim from "std/behaviors/std-name-claim"
 ```
 
@@ -2331,7 +2331,7 @@ Entity: `NameLock` (persistent)
 
 OpenTelemetry export over OTLP/HTTP JSON. START_SPAN mints W3C trace and span ids from journaled random bytes and keeps the span in flight in the OtelSpan store; ADD_EVENT attaches a timed event; END_SPAN stamps the end and POSTs every ended, unexported span with its events to <endpoint>/v1/traces; RECORD_METRIC stores one sample and POSTs it to <endpoint>/v1/metrics as a sum, gauge or histogram data point. GET_SPAN and GET_METRICS read the local store. A rejected or unreachable collector answers OTEL_EXPORT_FAILED and leaves the data unexported.
 
-```lolo
+```clojure
 uses Otel from "std/behaviors/std-otel"
 ```
 
@@ -2421,7 +2421,7 @@ Entity: `OtelSpan` (persistent)
 
 the package registry server as one atom, following spec/ops/package-registry.lolo (not bound with uses: its PackageRegistry @ensures obligations are stated on PackageVersion as the trait's own entity, which this atom keeps separate from its request state). It listens to REQUEST_RECEIVED from std-http1 for paths under apiPrefix/packages/ and answers RESPOND { requestId, status, headers, body }, one request at a time with later ones queued: PUT /packages/:name/:version publishes (the bearer must be a live std-api-keys key, verified by std-api-key-verifier: a missing, unknown, revoked or expired key answers 401 UNAUTHORIZED, a verifier that cannot decide 503 STORE_UNAVAILABLE; empty body 400 EMPTY_TARBALL; a stored name+version 409 VERSION_EXISTS), GET /packages/:name/:version answers the version row (404 NOT_FOUND), GET /packages/:name/:version/tarball streams the stored bytes as application/gzip (410 YANKED when yanked), GET /packages/:name lists versions newest publish first, POST /packages/:name/:version/yank (bearer key, verified as for publish) marks the version yanked and is idempotent; every error answers { error, code }, and an unmatched path under the prefix answers 404 NOT_FOUND. PackageVersion rows live in the row store seam (persistent: package_versions); a deployment binds the store. A publish that passes auth, the empty check and the duplicate check is hashed by std-sha256 (sha256 over the tarball bytes, hex), stored as a PackageVersion with that integrity, and answered 201 { name, version, url, integrity } with PACKAGE_PUBLISHED; a tarball std-sha256 cannot hash answers 501 INTEGRITY_UNAVAILABLE and stores nothing. Answers carry no CORS headers (the router owns the policy headers). A server composing it sets std-http-router's `externalPrefix` to apiPrefix/packages/ so the router leaves those paths to this atom (composition pending G-STD-086).
 
-```lolo
+```clojure
 uses PackageRegistry from "std/behaviors/std-package-registry"
 ```
 
@@ -2452,7 +2452,7 @@ Entity: `RegistryState` (runtime)
 
 one reading of named processes, through os/process-list. PROCESS_SAMPLE { key, pids } asks for the processes whose ids are listed and answers PROCESS_SAMPLED { key, at, processes, missing, unmeasured }: each listed process the host measures as { pid, rssBytes, cpuSeconds, startedAt } (resident memory in bytes, CPU seconds used since it started, its start time in seconds since 1970), in the order the pids were asked; missing names each pid the host lists no process for (it ended, or never ran), and unmeasured each one it lists without memory, CPU time or start time (a process of another user), never read as zero; at is the reading's time in seconds since 1970. Several readings may be in flight, each under its own key; a key already in flight answers PROCESS_SAMPLE_FAILED { key, code: busy, error } and asks nothing. A refused or failed list answers PROCESS_SAMPLE_FAILED { key, code, error } with the host's failure kind as code. Subject-agnostic: it knows nothing of what the pids are.
 
-```lolo
+```clojure
 uses ProcessSample from "std/behaviors/std-process-sample"
 ```
 
@@ -2468,7 +2468,7 @@ Entity: `ProcessSampleRun` (runtime)
 
 watches the machine's processes and flags the ones that match a declared pattern; it holds no knowledge of any program. PROCESS_WATCH_START begins (asked again while running, it answers the last reading at once, so a page that opens late is not empty) and PROCESS_WATCH_STOP ends; the first reading is taken as soon as the expected commands have been read from the rows, and each later one as soon as intervalMs has passed since the last one ended (checked once a second), so two readings never overlap. A reading asks os/process-list for every process and keeps, for each process the host measures for this user (memory, CPU time and start time not null), its last keepReadings readings under the key pid:startedAt (a pid is reused, a start time is not). The CPU share of an interval is the CPU seconds used between two readings over the seconds between them, as a percent of one core. Each kept process is tested against the patterns knob, a list of { id, kind, names, minAgeSeconds, minRssBytes, cpuPercent, growthBytes, readings }: names is the exact process names the pattern applies to (empty applies to every process); orphaned matches a process the watch first saw under another parent and now sees under process 1 (its parent ended while it was watched; a process that always ran under process 1, as every desktop application and service does, is not orphaned, and neither is one orphaned before the watch began), at least minAgeSeconds old and holding at least minRssBytes; growing matches one whose memory rose in each of its last `readings` intervals, by at least growthBytes in all; busy matches one whose CPU share was at or above cpuPercent in each of its last `readings` intervals; idle matches one at least minAgeSeconds old, holding at least minRssBytes, whose CPU share was at or below cpuPercent in each of its last `readings` intervals. A pattern that needs intervals does not match before the process has that many. Every reading answers PROCESSES_SAMPLED { count, measured, rssBytes, flags, at } with every current match; a match not announced before (the same process and pattern) is also announced once as PROCESS_FLAGGED { flag }, the flag carrying the pid, name, executable, arguments, the exact command line as signature, the pattern id and kind, the age in seconds, the memory in bytes, the CPU share of the last interval and the memory growth over the pattern's readings. Each announced flag is also kept as a ProcessFlagRecord row (id the pid, start time and pattern; the evidence; raisedAt), and the row gets clearedAt when the process no longer matches, so what was flagged and when can be read later by any signed-in person and by an assistant acting for one. PROCESS_VERDICT { signature, verdict } (expected or unwanted) keeps the person's answer as a row whose id is the signature; a process whose signature is expected is never flagged. A host that refuses the table, or a store that cannot be read or written, answers PROCESS_WATCH_FAILED { code, error } (denied, unsupported, io, store) and the watch keeps running. PROCESS_STOP { key } is the person's confirmed answer to stop one process: the watch reads the table again, and only when a process with that pid and that start time is still there (a pid is reused) does it send it TERM with os/kill, which the host allows for a process of the user the program runs as and refuses for any other; it answers PROCESS_STOPPED { key, pid }, or PROCESS_STOP_FAILED { key, code, error } with code gone (no such process any more), busy (another stop is running) or the host's failure kind. The watch never stops a process on its own. ProcessFlags is the page trait for it: it starts the watch when it opens, lists every flagged process with its evidence (the pattern, how long it has run, the memory it holds, its CPU share, its command line), and offers two answers per process, This is expected (the verdict) and Stop it, which asks once more before the stop is sent; a stop's outcome and a failed reading are shown on the page.
 
-```lolo
+```clojure
 uses ProcessWatch from "std/behaviors/std-process-watch"
 ```
 
@@ -2494,7 +2494,7 @@ Entity: `ProcessVerdict` (persistent)
 
 turns a program file into a runnable project for one target shell, the same generation `orb compile` performs, so an app can offer "export as a TypeScript, Rust, Android or iOS project". EXPORT_PROGRAM { path, output, shell } asks program/eval to generate the project: path is the .lolo or .orb file, output the directory the project is written to, shell one of config.shells. It answers PROGRAM_EXPORTED { shell, output, lines, files, warnings, nextSteps } with the report the generator printed, or PROGRAM_EXPORT_FAILED { shell, error } when the shell is not offered, a path is empty, or generation refuses (for example a program that fails validation). One export runs at a time; a request while one runs is refused, never queued silently. Paths are taken as given and resolved by the host against the directory the app runs in.
 
-```lolo
+```clojure
 uses ProgramExport from "std/behaviors/std-program-export"
 ```
 
@@ -2516,7 +2516,7 @@ Entity: `ProgramExportRun` (runtime)
 
 samples where a process spends its CPU time with samply, through the composed std-cli, and answers its hottest functions. SAMPLY_START { key, pid, rateHz } attaches samply to a running process (os/spawn, its own child) and answers SAMPLY_STARTED; SAMPLY_STOP { key } sends it INT, the signal samply saves on (its --duration does not end an attached recording). SAMPLY_RECORD { key, argv, rateHz } instead runs a command under samply to its end, through std-cli. Either way it samples at rateHz a second, writing <key>.json and its symbol sidecar into the outputDir knob (a directory under HOME, created if missing), then reads both and answers SAMPLY_HOT { key, startTime, samples, cpuUs, functions, output }: output the recorded command's standard output (empty for an attached recording), startTime the recording's start in milliseconds since 1970, samples the weighted sample count over every thread, cpuUs the CPU microseconds those samples cover, and functions each function a sample was in, as { name, lib, selfSamples, totalSamples, selfCpuUs, totalCpuUs } (self: the sample was in the function itself; total: the function was anywhere on the sampled stack, counted once per sample), by self CPU time, highest first, so a thread waiting in the kernel ranks by the CPU it used, not by how often it was seen. A thread's first sample carries the CPU it used before the recording began (samply's delta starts from the thread's start when it attaches), so that sample's CPU is not counted. A frame the symbol sidecar names is reported by that name; one it does not name keeps samply's own label (its address in hex), never a guess. One recording at a time: a second start while one runs answers SAMPLY_FAILED { key, code: busy, error }; a stop with nothing attached answers code idle. A samply run that exits non-zero (on macOS, attaching to a running process needs `samply setup` once), a file that cannot be read or a profile that is not samply's format answers SAMPLY_FAILED { key, code, error }.  Subject-agnostic: it knows nothing of what the process is.
 
-```lolo
+```clojure
 uses Samply from "std/behaviors/std-samply"
 ```
 
@@ -2546,7 +2546,7 @@ Entity: `SamplyRun` (runtime)
 
 the one step sequencer over std-cli. STEPS_RUN carries a request name, a base argv prefix, an env, the directories the steps run in and an ordered list of steps (args, stdin text, feed, raw stdin bytes by step index, tolerate, and a scope that picks the working directory: root or repo). Each step runs as the command's arguments dirFlag dir, then prefix, then the step's args, through the CLI runner, one at a time. A step that exits non-zero stops the run unless it is tolerated. STEPS_DONE answers every step's text output, bytes output, exit code and stderr in order; STEPS_FAILED answers the step that stopped the run (its index, code step_failed, stderr and stdout) or a run the CLI could not make (cli_spawn_failed). One run at a time: a run asked for while one is in flight is refused with steps_busy, never queued. The caller owns the prefix and env (for git: -c core.hooksPath=/dev/null -c core.fsmonitor=false -c protocol.allow=never and GIT_CEILING_DIRECTORIES) and what the outputs mean. Needs the exec grant for the command and a CLI runner config naming it.
 
-```lolo
+```clojure
 uses StepRunner from "std/behaviors/std-step-runner"
 ```
 
@@ -2575,7 +2575,7 @@ Entity: `StepRun` (runtime)
 
 the load of the machine the program runs on, sampled on an interval. STATS_START begins sampling and STATS_STOP ends it; a sample is taken as soon as the interval knob's time (intervalMs, kept to the second by the one-second tick that checks it) has passed since the last one ended, so two samples never overlap. A sample reads os/memory-info (total, available, used and used percent), os/cpu-usage (the percent between this ask and the previous one: the host samples across two asks, so the first sample of a run has nothing to compare with), os/load-avg (one, five and fifteen minutes) and os/uptime, one after the other, then the resident memory of the processes STATS_WATCH { pids } names, read by the composed std-process-sample (os/process-list; resident memory in bytes; a pid the host lists no process for is answered in missing and one it will not measure in unmeasured, never as zero memory; an empty pid list reads nothing). Each sample ends with STATS_READ { memoryTotal, memoryUsed, memoryAvailable, memoryPercent, cpuPercent, load1, load5, load15, uptimeSeconds, processes, missing, unmeasured, unavailable, at }; a stat the host cannot answer (the grant is denied, the platform does not support it) is named in STATS_FAILED { stat, code, error } with the host's failure kind as code, listed in unavailable, and left at zero, and the rest of the sample is still taken. STATS_WATCH while sampling takes a sample at once so a new process shows its memory without waiting for the interval. Memory is in bytes. Subject-agnostic: it knows nothing of what the pids are.
 
-```lolo
+```clojure
 uses SystemStats from "std/behaviors/std-system-stats"
 ```
 
@@ -2598,7 +2598,7 @@ Entity: `SystemStatsRun` (runtime)
 
 the model-training instances of one AWS region, read through the aws and ssh CLIs (std-cli, with the host's PATH and HOME passed through). TRAINING_LOAD answers TRAINING_BOARD from the cache within cacheTtlMs; TRAINING_REFRESH reads afresh; a load during a read is answered by that read. A read lists the region's running instances of the instanceTypes families, then, for each one with a public address, runs one ssh command as sshUser with the sshKey identity that prints four sections: the GPU (nvidia-smi: name, temperature, memory used and total, utilization; each number is the value's leading token), the first process matching processPattern (pid, cpu, memory in MiB, elapsed time, command), the uptime, and the last logLines lines of the first readable logPaths file. From the log it keeps the last tailLines lines and the epochs in the trainer's declared formats: an `Epoch N | key=value … (Ts)` line (best when it carries *BEST*), and a Hugging Face Trainer metrics dict (its epoch times 1000, rounded). An instance ssh cannot reach, or without a public address, keeps its listing with every other part absent.
 
-```lolo
+```clojure
 uses TrainingBoard from "std/behaviors/std-training-board"
 ```
 
@@ -2657,7 +2657,7 @@ Entity: `TrainingBoard` (runtime)
 
 a viewer's project workspace as a git repository, run entirely by the kernel's os/ effects (no host provider). Requests are queued and run one at a time: tree, read, write and remove a file, snapshot (a commit), history with undo/redo flags, the file changes of one snapshot, and restore, undo and redo (each a new commit carrying its own trailer). A workspace lives at <root>/<owner>/<workspace>, where owner and workspace are reversible one-segment encodings, and is found again by the appId in its .almadar/app-marker.json. Which workspaces a viewer may open is declared: scope own opens any id inside the viewer's own owner directory, scope listed also requires the viewer and workspace in the access knob. Every git call is os/spawn git with -C naming the workspace directory. Store disk keeps the workspaces only under root. Store bucket treats root as a cache: a cold workspace is restored from workspaces/<owner>/<workspace>/files/ and its git history from the base and incremental bundles under .../history/, and every write, remove, snapshot, restore, undo and redo is mirrored back through the StorageClient trait (std-storage over SigV4: Google Cloud Storage's S3 interoperability endpoint with HMAC keys, or any S3-compatible service). A file that is not valid UTF-8 text answers WORKSPACE_READ_FAILED with code not-text. Needs fs read and create on the root, the exec grant for git and, in bucket mode, the storage origin in egress. Residual authority: the exec grant is for the git executable, and the grant checks only git's working directory, so git itself can reach any path through its arguments; the atom's own owner/workspace/path/oid checks, not a grant, confine them to the workspace.
 
-```lolo
+```clojure
 uses Workspace from "std/behaviors/std-workspace"
 ```
 

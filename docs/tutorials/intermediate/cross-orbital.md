@@ -12,7 +12,7 @@ Orbitals never call each other or share state machines. One emits an event; anot
 
 An event that leaves its orbital is `external`, and must declare its payload:
 
-```lolo
+```clojure
 emits {
   ORDER_SHIPPED -> external {
     orderId : string!
@@ -20,7 +20,7 @@ emits {
 }
 ```
 
-```lolo
+```clojure
 SHIP -> shipped
   (set @entity.status shipped)
   (emit ORDER_SHIPPED { orderId: "A-1042" })
@@ -32,7 +32,7 @@ SHIP -> shipped
 
 Inside its own orbital a trait writes `Trait.EVENT`. Across orbitals, the source is qualified with the orbital's name:
 
-```lolo
+```clojure
 listens {
   OrderOrbital.OrderLifecycle.ORDER_SHIPPED -> SHOW
   SHOW {
@@ -67,7 +67,7 @@ sequenceDiagram
 
 `std-orb-docex-relay.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-relay [
   version: "1.0.0",
   description: "std-orb-docex-relay — two orbitals: one emits an external event, the other listens with the qualified three-part source."

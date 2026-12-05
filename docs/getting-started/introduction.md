@@ -14,7 +14,7 @@ The program above as state machines, one per trait: each box is a state, each ar
 
 `std-orb-docex-counter.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-counter [
   version: "1.0.0",
   description: "std-orb-docex-counter — the smallest complete orbital: one entity, one trait with one state, three buttons and a closed circuit."

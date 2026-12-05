@@ -10,7 +10,7 @@ This tutorial builds a task manager with two traits on one page: a list and a fo
 
 ## 1. A stored entity
 
-```lolo
+```clojure
 entity Task [persistent: tasks, browser] {
   id : string!
   title : string!
@@ -30,7 +30,7 @@ entity Task [persistent: tasks, browser] {
 
 The list starts in `loading`, fetches on `INIT`, and moves to `ready` when the rows arrive. The fetch reports through two events, which the trait declares in `emits`:
 
-```lolo
+```clojure
 state loading {
   INIT -> loading
     (fetch Task { emit: { success: TasksLoaded, failure: TasksFailed } })
@@ -48,14 +48,14 @@ state loading {
 
 `itemActions` put buttons on each row. A row action sends its event with `{ id, row }`, and `when` decides per row whether the button shows:
 
-```lolo
+```clojure
 itemActions: [
   { label: "Complete", event: COMPLETE, variant: ghost, when: (fn row (not (object/get @row done false))) },
   { label: "Delete", event: DELETE, variant: danger }
 ]
 ```
 
-```lolo
+```clojure
 COMPLETE -> loading
   (persist update Task (object/merge ?row { done: true }))
   (fetch Task { emit: { success: TasksLoaded, failure: TasksFailed } })
@@ -70,7 +70,7 @@ DELETE -> loading
 
 A second trait shows a `form-section`. Submitting sends `SAVE` with the form's values as `?data`; the trait stores the row and emits `TASK_ADDED`:
 
-```lolo
+```clojure
 SAVE -> editing
   (persist create Task ?data)
   (emit TASK_ADDED)
@@ -78,7 +78,7 @@ SAVE -> editing
 
 The list listens and reloads:
 
-```lolo
+```clojure
 listens {
   TaskForm.TASK_ADDED -> RELOAD
 }
@@ -94,7 +94,7 @@ The program above as state machines, one per trait: each box is a state, each ar
 
 `std-orb-docex-tasks.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-tasks [
   version: "1.0.0",
   description: "std-orb-docex-tasks — a task manager: stored tasks, a form that adds one, row actions that complete or delete, and a list that reloads after every write."

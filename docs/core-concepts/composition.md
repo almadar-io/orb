@@ -10,7 +10,7 @@ Most of an Orb program is composed, not written. A behavior from the standard li
 
 ## Referencing a trait
 
-```lolo
+```clojure
 uses Browse from "std/behaviors/std-browse"
 
 trait BookShelf = Browse.traits.BrowseItemBrowse -> Book {
@@ -41,7 +41,7 @@ The program above as state machines, one per trait: each box is a state, each ar
 
 `std-orb-docex-library.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-library [
   version: "1.0.0",
   description: "std-orb-docex-library — composition: two standard behaviors bound to a local entity and configured at the call site, with no state machine written by hand."
@@ -98,7 +98,7 @@ orbital LibraryOrbital {
 
 ## Importing a whole orbital
 
-```lolo
+```clojure
 uses Board from "std/behaviors/std-board"
 
 orbital Hiring = Board.orbitals.BoardOrbital {
@@ -121,7 +121,7 @@ Knobs live on a trait (`trait.config`), on an orbital (the knobs it publishes ac
 
 ## Loading behaviors lazily
 
-```lolo
+```clojure
 uses lazy Guide from "./guide"
 
 orbital GuideIntro = Guide.orbitals.GuidePage {

@@ -35,7 +35,7 @@ The [behavior reference](../reference/behaviors.md) lists every behavior with it
 
 ## Using one
 
-```lolo
+```clojure
 uses Wizard from "std/behaviors/std-wizard"
 
 trait Onboarding = Wizard.traits.WizardForm -> Applicant {

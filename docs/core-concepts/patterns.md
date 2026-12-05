@@ -6,7 +6,7 @@ What render-ui can draw: a tree of registered patterns, bound to the entity.
 
 `render-ui` draws a tree of patterns into a slot. Each node is an object whose `type` names a registered pattern, with the pattern's props beside it. The registry is closed: an unknown `type` or prop is a validation error, so the program and the screen cannot disagree.
 
-```lolo
+```clojure
 (render-ui main { type: stack, direction: vertical, gap: md, children: [
   { type: typography, content: "Orders", variant: h2 },
   { type: data-list, entity: ?data, fields: [{ name: "title", label: "Order", variant: h4 }] },
@@ -43,7 +43,7 @@ A trait shows different screens by rendering again in each transition. Here the 
 
 `std-orb-docex-dashboard.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-dashboard [
   version: "1.0.0",
   description: "std-orb-docex-dashboard — UI patterns: a render-ui tree of layout, display and action patterns, with tabs that switch what the main slot shows."

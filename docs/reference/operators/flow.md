@@ -14,7 +14,7 @@ Namespaces on this page: `behavior/`, `compose/`, `trace/`.
 
 Call a behavior service action. Returns the ServiceCallResult union — resolves to the specific member when the (behavior, action) pair is a literal.
 
-```lolo
+```clojure
 (behavior/call behavior action)
 ```
 
@@ -29,7 +29,7 @@ Returns: `ServiceCallResult` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (behavior/call "user-service" "login")
 ```
 
@@ -37,7 +37,7 @@ Returns: `ServiceCallResult` · Runs on: `any`
 
 Compose N orbitals into one application schema. Wires events, picks layout, generates pages.
 
-```lolo
+```clojure
 (behavior/compose orbitals)
 ```
 
@@ -51,7 +51,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (behavior/compose [{"name": "home"} {"name": "settings"}])
 ```
 
@@ -59,7 +59,7 @@ Returns: `object`
 
 Auto-detect layout from orbital count and wiring topology. Returns single, tabs, sidebar, dashboard, or wizard-flow.
 
-```lolo
+```clojure
 (behavior/detect-layout orbitals)
 ```
 
@@ -73,7 +73,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (behavior/detect-layout [{"name": "a"} {"name": "b"}]) // => "tabs"
 ```
 
@@ -81,7 +81,7 @@ Returns: `string`
 
 Instantiate a behavior from the registry at runtime (meta-programming). Equivalent to compile-time `uses` but dynamic — the behavior name is a runtime value. Applies the same override surface (linkedEntity, events, config, fields).
 
-```lolo
+```clojure
 (behavior/instantiate behavior config)
 ```
 
@@ -96,7 +96,7 @@ Returns: `BuilderResult` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (behavior/instantiate "my-behavior" {})
 ```
 
@@ -104,7 +104,7 @@ Returns: `BuilderResult` · Runs on: `any`
 
 Left-to-right composition. Each step receives the previous result as its first arg.
 
-```lolo
+```clojure
 (behavior/pipe value fn)
 ```
 
@@ -119,7 +119,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (behavior/pipe 5 (fn x (+ "x" 1))) // => 6
 ```
 
@@ -127,7 +127,7 @@ Returns: `any`
 
 Apply cross-orbital event wiring. Adds external emits/listens to inline traits.
 
-```lolo
+```clojure
 (behavior/wire traits routes)
 ```
 
@@ -142,7 +142,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (behavior/wire [{"name": "t1"} {"name": "t2"}] [])
 ```
 
@@ -154,7 +154,7 @@ Returns: `array`
 
 Compose all orbitals in the workspace into a single schema. Backed by composeBehaviors.
 
-```lolo
+```clojure
 (compose/compose-all)
 ```
 
@@ -162,7 +162,7 @@ Returns: `ComposeAllResult` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (compose/compose-all) // => {}
 ```
 
@@ -170,7 +170,7 @@ Returns: `ComposeAllResult` · Runs on: `any`
 
 Compose child orbitals under a parent for recursive builds.
 
-```lolo
+```clojure
 (compose/compose-children parent)
 ```
 
@@ -184,7 +184,7 @@ Returns: `ComposeChildrenResult` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (compose/compose-children "GameScreenOrbital") // => {}
 ```
 
@@ -196,7 +196,7 @@ Returns: `ComposeChildrenResult` · Runs on: `any`
 
 Emit a structured trace event for observability (115 call sites in rabit today).
 
-```lolo
+```clojure
 (trace/emit event)
 ```
 
@@ -210,7 +210,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (trace/emit "cache-hit")
 ```
 
@@ -218,7 +218,7 @@ Returns: `void` · Runs on: `any`
 
 Log a message at the given level.
 
-```lolo
+```clojure
 (trace/log level msg)
 ```
 
@@ -233,7 +233,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (trace/log "info" "Processing started")
 ```
 

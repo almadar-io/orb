@@ -12,7 +12,7 @@ This walkthrough builds a counter: one orbital with one trait. It is small, but 
 
 Create `counter.lolo`:
 
-```lolo
+```clojure
 app counter [
   version: "1.0.0",
   description: "A counter with increment, decrement and reset."
@@ -83,7 +83,7 @@ orb serve counter.lolo --open
 
 `std-orb-docex-counter.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-counter [
   version: "1.0.0",
   description: "std-orb-docex-counter — the smallest complete orbital: one entity, one trait with one state, three buttons and a closed circuit."

@@ -14,7 +14,7 @@ Namespaces on this page: `array/`, `json/`, `math/`, `object/`, `path/`, `str/`.
 
 Add item to end (returns new array)
 
-```lolo
+```clojure
 (array/append arr item)
 ```
 
@@ -29,7 +29,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/append [1 2] 3) // => [1, 2, 3]
 ```
 
@@ -37,7 +37,7 @@ Returns: `array`
 
 Average of values (optionally by field)
 
-```lolo
+```clojure
 (array/avg arr key)
 ```
 
@@ -52,7 +52,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (array/avg [{"score":80},{"score":90}] "score")
 ```
 
@@ -60,7 +60,7 @@ Returns: `number`
 
 Concatenate arrays
 
-```lolo
+```clojure
 (array/concat ...arrs)
 ```
 
@@ -74,7 +74,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/concat [1 2] [3 4]) // => [1, 2, 3, 4]
 ```
 
@@ -82,7 +82,7 @@ Returns: `array`
 
 Cosine similarity between two numeric vectors, in [-1, 1] (1 = identical direction). The building block for "is this answer semantically the reference answer" checks over embeddings. Pure math — usable in guards and value position, unlike the async llm/* substrate operators.
 
-```lolo
+```clojure
 (array/cosine v1 v2)
 ```
 
@@ -97,7 +97,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (array/cosine [1 0] [1 0]) // => 1
 ```
 
@@ -105,7 +105,7 @@ Returns: `number`
 
 Count elements (optionally matching predicate)
 
-```lolo
+```clojure
 (array/count arr pred)
 ```
 
@@ -120,7 +120,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (array/count [{"status":"done"},{"status":"todo"}] ["fn","t",["=","@t.status","done"]])
 ```
 
@@ -128,7 +128,7 @@ Returns: `number`
 
 Skip first n elements
 
-```lolo
+```clojure
 (array/drop arr n)
 ```
 
@@ -143,7 +143,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/drop [1,2,3,4,5,6,7] 5)
 ```
 
@@ -151,7 +151,7 @@ Returns: `array`
 
 Skip last n elements
 
-```lolo
+```clojure
 (array/dropLast arr n)
 ```
 
@@ -166,7 +166,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/dropLast [1,2,3,4,5] 2)
 ```
 
@@ -174,7 +174,7 @@ Returns: `array`
 
 Check if all elements match predicate
 
-```lolo
+```clojure
 (array/every arr pred)
 ```
 
@@ -189,7 +189,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (array/every [{"price":5},{"price":10}] ["fn","x",[">","@x.price",0]])
 ```
 
@@ -197,7 +197,7 @@ Returns: `boolean`
 
 Keep elements matching predicate (returns same array element type as input)
 
-```lolo
+```clojure
 (array/filter arr pred)
 ```
 
@@ -212,7 +212,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/filter [{"price":50},{"price":150}] ["fn","x",[">","@x.price",100]])
 ```
 
@@ -220,7 +220,7 @@ Returns: `array`
 
 Find first element matching predicate (element type of input array, undefined when no match)
 
-```lolo
+```clojure
 (array/find arr pred)
 ```
 
@@ -235,7 +235,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (array/find [{"status":"active"},{"status":"archived"}] ["fn","x",["=","@x.status","active"]])
 ```
 
@@ -243,7 +243,7 @@ Returns: `any`
 
 Find index of first element matching predicate (-1 if none)
 
-```lolo
+```clojure
 (array/findIndex arr pred)
 ```
 
@@ -258,7 +258,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (array/findIndex [{"status":"active"},{"status":"archived"}] ["fn","x",["=","@x.status","active"]])
 ```
 
@@ -266,7 +266,7 @@ Returns: `number`
 
 Get first element (element type of input array, may be undefined when empty)
 
-```lolo
+```clojure
 (array/first arr)
 ```
 
@@ -280,7 +280,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (array/first [1 2 3]) // => 1
 ```
 
@@ -288,7 +288,7 @@ Returns: `any`
 
 Flatten nested arrays one level
 
-```lolo
+```clojure
 (array/flatten arr)
 ```
 
@@ -302,7 +302,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/flatten [[1 2] [3 4]]) // => [1, 2, 3, 4]
 ```
 
@@ -310,7 +310,7 @@ Returns: `array`
 
 Group elements by field value
 
-```lolo
+```clojure
 (array/groupBy arr key)
 ```
 
@@ -325,7 +325,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (array/groupBy [{"status":"new"},{"status":"done"}] "status")
 ```
 
@@ -333,7 +333,7 @@ Returns: `any`
 
 Check if array contains item
 
-```lolo
+```clojure
 (array/includes arr item)
 ```
 
@@ -348,7 +348,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (array/includes [1 2 3] 2) // => true
 ```
 
@@ -356,7 +356,7 @@ Returns: `boolean`
 
 Find index of item (-1 if not found)
 
-```lolo
+```clojure
 (array/indexOf arr item)
 ```
 
@@ -371,7 +371,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (array/indexOf [1 2 3] 2) // => 1
 ```
 
@@ -379,7 +379,7 @@ Returns: `number`
 
 Insert item at index (returns new array)
 
-```lolo
+```clojure
 (array/insert arr index item)
 ```
 
@@ -395,7 +395,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/insert [1 3] 1 2) // => [1, 2, 3]
 ```
 
@@ -403,7 +403,7 @@ Returns: `array`
 
 Get last element (element type of input array, may be undefined when empty)
 
-```lolo
+```clojure
 (array/last arr)
 ```
 
@@ -417,7 +417,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (array/last [1 2 3]) // => 3
 ```
 
@@ -425,7 +425,7 @@ Returns: `any`
 
 Array length
 
-```lolo
+```clojure
 (array/len arr)
 ```
 
@@ -439,7 +439,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (array/len [1 2 3]) // => 3
 ```
 
@@ -447,7 +447,7 @@ Returns: `number`
 
 Transform each element (return type wraps the lambda result in an array)
 
-```lolo
+```clojure
 (array/map arr fn)
 ```
 
@@ -462,7 +462,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/map [{"price":100},{"price":200}] ["fn","x",["*","@x.price",1.1]])
 ```
 
@@ -470,7 +470,7 @@ Returns: `array`
 
 Maximum value (optionally by field)
 
-```lolo
+```clojure
 (array/max arr key)
 ```
 
@@ -485,7 +485,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (array/max [{"price":3},{"price":9}] "price")
 ```
 
@@ -493,7 +493,7 @@ Returns: `number`
 
 Minimum value (optionally by field)
 
-```lolo
+```clojure
 (array/min arr key)
 ```
 
@@ -508,7 +508,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (array/min [{"price":3},{"price":9}] "price")
 ```
 
@@ -516,7 +516,7 @@ Returns: `number`
 
 Find the candidate vector nearest a query vector by cosine similarity. Returns { index, score, margin } — index/score of the best match, and margin (best score minus second-best), which is what makes an abstaining gate possible: a small margin means the top match is not confidently distinguished from the runner-up.
 
-```lolo
+```clojure
 (array/nearest query candidates)
 ```
 
@@ -531,7 +531,7 @@ Returns: `object`
 
 **Example**
 
-```lolo
+```clojure
 (array/nearest [1 0] [[1 0] [0 1]]) // => {"index": 0, "score": 1, "margin": 1}
 ```
 
@@ -539,7 +539,7 @@ Returns: `object`
 
 Get element at index (element type of input array, may be undefined out-of-bounds)
 
-```lolo
+```clojure
 (array/nth arr index)
 ```
 
@@ -554,7 +554,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (array/nth [1 2 3] 1) // => 2
 ```
 
@@ -562,7 +562,7 @@ Returns: `any`
 
 Split array by predicate into [matches, nonMatches]
 
-```lolo
+```clojure
 (array/partition arr pred)
 ```
 
@@ -577,7 +577,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/partition [{"price":30},{"price":80}] ["fn","x",[">","@x.price",50]])
 ```
 
@@ -585,7 +585,7 @@ Returns: `array`
 
 Add item to start (returns new array)
 
-```lolo
+```clojure
 (array/prepend arr item)
 ```
 
@@ -600,7 +600,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/prepend [2 3] 1) // => [1, 2, 3]
 ```
 
@@ -608,7 +608,7 @@ Returns: `array`
 
 Generate numbers: (range n) => [0,n); (range start end) => [start,end); optional step
 
-```lolo
+```clojure
 (array/range n)
 ```
 
@@ -622,7 +622,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/range 3) // => [0 1 2]
 ```
 
@@ -630,7 +630,7 @@ Returns: `array`
 
 Reduce array to single value (return type matches the lambda result / init type)
 
-```lolo
+```clojure
 (array/reduce arr fn init)
 ```
 
@@ -646,7 +646,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (array/reduce [{"price":10},{"price":25}] 0 ["fn",["acc","x"],["+","@acc","@x.price"]])
 ```
 
@@ -654,7 +654,7 @@ Returns: `any`
 
 Remove elements matching predicate (returns same array element type as input)
 
-```lolo
+```clojure
 (array/reject arr pred)
 ```
 
@@ -669,7 +669,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/reject [{"status":"active"},{"status":"deleted"}] ["fn","x",["=","@x.status","deleted"]])
 ```
 
@@ -677,7 +677,7 @@ Returns: `array`
 
 Remove item at index (returns new array)
 
-```lolo
+```clojure
 (array/remove arr index)
 ```
 
@@ -692,7 +692,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/remove [1 2 3] 1) // => [1, 3]
 ```
 
@@ -700,7 +700,7 @@ Returns: `array`
 
 Remove first matching item (returns new array)
 
-```lolo
+```clojure
 (array/removeItem arr item)
 ```
 
@@ -715,7 +715,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/removeItem [1 2 3 2] 2) // => [1, 3, 2]
 ```
 
@@ -723,7 +723,7 @@ Returns: `array`
 
 Reverse array order (returns new array)
 
-```lolo
+```clojure
 (array/reverse arr)
 ```
 
@@ -737,7 +737,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/reverse [1 2 3]) // => [3, 2, 1]
 ```
 
@@ -745,7 +745,7 @@ Returns: `array`
 
 Randomly shuffle array (returns new array)
 
-```lolo
+```clojure
 (array/shuffle arr)
 ```
 
@@ -759,7 +759,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/shuffle [1 2 3 4 5])
 ```
 
@@ -767,7 +767,7 @@ Returns: `array`
 
 Extract subarray
 
-```lolo
+```clojure
 (array/slice arr start end)
 ```
 
@@ -783,7 +783,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/slice [1 2 3 4] 1 3) // => [2, 3]
 ```
 
@@ -791,7 +791,7 @@ Returns: `array`
 
 Check if any element matches predicate
 
-```lolo
+```clojure
 (array/some arr pred)
 ```
 
@@ -806,7 +806,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (array/some [{"status":"archived"},{"status":"active"}] ["fn","x",["=","@x.status","active"]])
 ```
 
@@ -814,7 +814,7 @@ Returns: `boolean`
 
 Sort array (returns new array)
 
-```lolo
+```clojure
 (array/sort arr key dir)
 ```
 
@@ -830,7 +830,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/sort [{"price":3},{"price":9},{"price":5}] "price" "desc")
 ```
 
@@ -838,7 +838,7 @@ Returns: `array`
 
 Sum values (optionally by field)
 
-```lolo
+```clojure
 (array/sum arr key)
 ```
 
@@ -853,7 +853,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (array/sum [{"price":10},{"price":25}] "price")
 ```
 
@@ -861,7 +861,7 @@ Returns: `number`
 
 Take first n elements
 
-```lolo
+```clojure
 (array/take arr n)
 ```
 
@@ -876,7 +876,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/take [1,2,3,4,5,6,7] 5)
 ```
 
@@ -884,7 +884,7 @@ Returns: `array`
 
 Take last n elements
 
-```lolo
+```clojure
 (array/takeLast arr n)
 ```
 
@@ -899,7 +899,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/takeLast [1,2,3,4,5] 3)
 ```
 
@@ -907,7 +907,7 @@ Returns: `array`
 
 Remove duplicates (returns new array)
 
-```lolo
+```clojure
 (array/unique arr)
 ```
 
@@ -921,7 +921,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/unique [1 2 2 3 1]) // => [1, 2, 3]
 ```
 
@@ -929,7 +929,7 @@ Returns: `array`
 
 Pair elements from two arrays
 
-```lolo
+```clojure
 (array/zip arr1 arr2)
 ```
 
@@ -944,7 +944,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (array/zip [1 2] (a "b")) // => [[1, "a"], [2, "b"]]
 ```
 
@@ -956,7 +956,7 @@ Returns: `array`
 
 Parse a JSON string into a value; invalid JSON or non-string input returns null (never throws)
 
-```lolo
+```clojure
 (json/parse s)
 ```
 
@@ -970,7 +970,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (json/parse "{\"a\": 1}") // => {a: 1}
 ```
 
@@ -978,7 +978,7 @@ Returns: `any`
 
 Serialize any value to a JSON string
 
-```lolo
+```clojure
 (json/stringify v)
 ```
 
@@ -992,7 +992,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 ["json/stringify", {a: 1}] // => "{\"a\":1}"
 ```
 
@@ -1004,7 +1004,7 @@ Returns: `string`
 
 Absolute value
 
-```lolo
+```clojure
 (math/abs n)
 ```
 
@@ -1018,7 +1018,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/abs -5) // => 5
 ```
 
@@ -1026,7 +1026,7 @@ Returns: `number`
 
 Arccosine (inverse cosine) in radians
 
-```lolo
+```clojure
 (math/acos x)
 ```
 
@@ -1040,7 +1040,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/acos 0.5) // => 1.0472
 ```
 
@@ -1048,7 +1048,7 @@ Returns: `number`
 
 Move cur toward target by at most maxDelta
 
-```lolo
+```clojure
 (math/approach cur target max)
 ```
 
@@ -1064,7 +1064,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/approach 10 20 3) // => 13
 ```
 
@@ -1072,7 +1072,7 @@ Returns: `number`
 
 Arcsine (inverse sine) in radians
 
-```lolo
+```clojure
 (math/asin x)
 ```
 
@@ -1086,7 +1086,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/asin 0.5) // => 0.5236
 ```
 
@@ -1094,7 +1094,7 @@ Returns: `number`
 
 Arctangent (inverse tangent) in radians
 
-```lolo
+```clojure
 (math/atan x)
 ```
 
@@ -1108,7 +1108,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/atan 1) // => 0.7854
 ```
 
@@ -1116,7 +1116,7 @@ Returns: `number`
 
 Angle in radians from the positive x-axis to point (x, y)
 
-```lolo
+```clojure
 (math/atan2 y x)
 ```
 
@@ -1131,7 +1131,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/atan2 1 1) // => 0.7854
 ```
 
@@ -1139,7 +1139,7 @@ Returns: `number`
 
 Round up to integer
 
-```lolo
+```clojure
 (math/ceil n)
 ```
 
@@ -1153,7 +1153,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/ceil 3.2) // => 4
 ```
 
@@ -1161,7 +1161,7 @@ Returns: `number`
 
 Constrain value to range [min, max]
 
-```lolo
+```clojure
 (math/clamp n min max)
 ```
 
@@ -1177,7 +1177,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/clamp 150 0 100) // => 100
 ```
 
@@ -1185,7 +1185,7 @@ Returns: `number`
 
 Cosine of an angle in radians
 
-```lolo
+```clojure
 (math/cos radians)
 ```
 
@@ -1199,7 +1199,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/cos 0) // => 1
 ```
 
@@ -1207,7 +1207,7 @@ Returns: `number`
 
 Return default if value is null, undefined, or NaN
 
-```lolo
+```clojure
 (default default)
 ```
 
@@ -1221,7 +1221,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (default null 0) // => 0
 ```
 
@@ -1229,7 +1229,7 @@ Returns: `number`
 
 Convert degrees to radians
 
-```lolo
+```clojure
 (math/deg-rad degrees)
 ```
 
@@ -1243,7 +1243,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/deg-rad 180) // => 3.1416
 ```
 
@@ -1251,7 +1251,7 @@ Returns: `number`
 
 Round down to integer
 
-```lolo
+```clojure
 (math/floor n)
 ```
 
@@ -1265,7 +1265,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/floor 3.7) // => 3
 ```
 
@@ -1273,7 +1273,7 @@ Returns: `number`
 
 Euclidean length sqrt(a²+b²)
 
-```lolo
+```clojure
 (math/hypot a b)
 ```
 
@@ -1288,7 +1288,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/hypot 3 4) // => 5
 ```
 
@@ -1296,7 +1296,7 @@ Returns: `number`
 
 Linear interpolation between a and b by factor t
 
-```lolo
+```clojure
 (math/lerp a b t)
 ```
 
@@ -1312,7 +1312,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/lerp 0 100 0.5) // => 50
 ```
 
@@ -1320,7 +1320,7 @@ Returns: `number`
 
 Natural logarithm (base e)
 
-```lolo
+```clojure
 (math/ln n)
 ```
 
@@ -1334,7 +1334,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/ln 2.718281828) // => 1
 ```
 
@@ -1342,7 +1342,7 @@ Returns: `number`
 
 Base-10 logarithm
 
-```lolo
+```clojure
 (math/log10 n)
 ```
 
@@ -1356,7 +1356,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/log10 100) // => 2
 ```
 
@@ -1364,7 +1364,7 @@ Returns: `number`
 
 Map value from one range to another
 
-```lolo
+```clojure
 (math/map n inMin inMax outMin outMax)
 ```
 
@@ -1382,7 +1382,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/map 5 0 10 0 100) // => 50
 ```
 
@@ -1390,7 +1390,7 @@ Returns: `number`
 
 Maximum of values
 
-```lolo
+```clojure
 (math/max ...nums)
 ```
 
@@ -1404,7 +1404,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/max 3 1 4) // => 4
 ```
 
@@ -1412,7 +1412,7 @@ Returns: `number`
 
 Minimum of values
 
-```lolo
+```clojure
 (math/min ...nums)
 ```
 
@@ -1426,7 +1426,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/min 3 1 4) // => 1
 ```
 
@@ -1434,7 +1434,7 @@ Returns: `number`
 
 Modulo (remainder)
 
-```lolo
+```clojure
 (math/mod a b)
 ```
 
@@ -1449,7 +1449,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/mod 7 3) // => 1
 ```
 
@@ -1457,7 +1457,7 @@ Returns: `number`
 
 Exponentiation (base^exp)
 
-```lolo
+```clojure
 (math/pow base exp)
 ```
 
@@ -1472,7 +1472,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/pow 2 8) // => 256
 ```
 
@@ -1480,7 +1480,7 @@ Returns: `number`
 
 Convert radians to degrees
 
-```lolo
+```clojure
 (math/rad-deg radians)
 ```
 
@@ -1494,7 +1494,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/rad-deg 3.1416) // => 180
 ```
 
@@ -1502,7 +1502,7 @@ Returns: `number`
 
 Random number between 0 (inclusive) and 1 (exclusive)
 
-```lolo
+```clojure
 (math/random)
 ```
 
@@ -1510,7 +1510,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/random) // => 0.7234...
 ```
 
@@ -1518,7 +1518,7 @@ Returns: `number`
 
 Random integer in range [min, max] (inclusive)
 
-```lolo
+```clojure
 (math/randomInt min max)
 ```
 
@@ -1533,7 +1533,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/randomInt 1 6) // => 4
 ```
 
@@ -1541,7 +1541,7 @@ Returns: `number`
 
 Round to nearest integer or specified decimals
 
-```lolo
+```clojure
 (math/round n decimals)
 ```
 
@@ -1556,7 +1556,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/round 3.456 2) // => 3.46
 ```
 
@@ -1564,7 +1564,7 @@ Returns: `number`
 
 Returns -1, 0, or 1 indicating sign
 
-```lolo
+```clojure
 (math/sign n)
 ```
 
@@ -1578,7 +1578,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/sign -42) // => -1
 ```
 
@@ -1586,7 +1586,7 @@ Returns: `number`
 
 Sine of an angle in radians
 
-```lolo
+```clojure
 (math/sin radians)
 ```
 
@@ -1600,7 +1600,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/sin 1.5708) // => 1
 ```
 
@@ -1608,7 +1608,7 @@ Returns: `number`
 
 Square root
 
-```lolo
+```clojure
 (math/sqrt n)
 ```
 
@@ -1622,7 +1622,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/sqrt 16) // => 4
 ```
 
@@ -1630,7 +1630,7 @@ Returns: `number`
 
 Tangent of an angle in radians
 
-```lolo
+```clojure
 (math/tan radians)
 ```
 
@@ -1644,7 +1644,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/tan 0.7854) // => 1
 ```
 
@@ -1652,7 +1652,7 @@ Returns: `number`
 
 Wrap a value into the half-open range [min, max)
 
-```lolo
+```clojure
 (math/wrap value min max)
 ```
 
@@ -1668,7 +1668,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (math/wrap 15 0 10) // => 5
 ```
 
@@ -1680,7 +1680,7 @@ Returns: `number`
 
 Shallow clone object
 
-```lolo
+```clojure
 (object/clone obj)
 ```
 
@@ -1694,7 +1694,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/clone {"a":1,"b":2})
 ```
 
@@ -1702,7 +1702,7 @@ Returns: `any`
 
 Deep clone object
 
-```lolo
+```clojure
 (object/deepClone obj)
 ```
 
@@ -1716,7 +1716,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/deepClone {"a":{"b":2}})
 ```
 
@@ -1724,7 +1724,7 @@ Returns: `any`
 
 Deep merge objects (later wins)
 
-```lolo
+```clojure
 (object/deepMerge ...objs)
 ```
 
@@ -1738,7 +1738,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/deepMerge {"a": {"b": 1}} {"a": {"c": 2}})
 ```
 
@@ -1746,7 +1746,7 @@ Returns: `any`
 
 Get [key, value] pairs as array
 
-```lolo
+```clojure
 (object/entries obj)
 ```
 
@@ -1760,7 +1760,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (object/entries {"a": 1}) // => [["a", 1]]
 ```
 
@@ -1768,7 +1768,7 @@ Returns: `array`
 
 Deep equality check
 
-```lolo
+```clojure
 (object/equals a b)
 ```
 
@@ -1783,7 +1783,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (object/equals {"a": 1} {"a": 1}) // => true
 ```
 
@@ -1791,7 +1791,7 @@ Returns: `boolean`
 
 Filter entries by predicate
 
-```lolo
+```clojure
 (object/filter obj pred)
 ```
 
@@ -1806,7 +1806,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/filter {"a":1,"b":null} ["fn",["k","v"],["!=","@v",null]])
 ```
 
@@ -1814,7 +1814,7 @@ Returns: `any`
 
 Create object from [key, value] pairs
 
-```lolo
+```clojure
 (object/fromEntries entries)
 ```
 
@@ -1828,7 +1828,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/fromEntries [["a" 1] ["b" 2]]) // => {"a": 1, "b": 2}
 ```
 
@@ -1836,7 +1836,7 @@ Returns: `any`
 
 Get nested value by path (return type derived from input object shape and key)
 
-```lolo
+```clojure
 (object/get obj path default)
 ```
 
@@ -1852,7 +1852,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/get {"profile":{"name":"Ann"}} "profile.name" "Anonymous")
 ```
 
@@ -1860,7 +1860,7 @@ Returns: `any`
 
 Check if path exists
 
-```lolo
+```clojure
 (object/has obj path)
 ```
 
@@ -1875,7 +1875,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (object/has {"profile":{"name":"Ann"}} "profile.name")
 ```
 
@@ -1883,7 +1883,7 @@ Returns: `boolean`
 
 Get object keys as array
 
-```lolo
+```clojure
 (object/keys obj)
 ```
 
@@ -1897,7 +1897,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (object/keys {"a":1,"b":2}) // => ["a", "b"]
 ```
 
@@ -1905,7 +1905,7 @@ Returns: `array`
 
 Transform all keys
 
-```lolo
+```clojure
 (object/mapKeys obj fn)
 ```
 
@@ -1920,7 +1920,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/mapKeys {"a":1,"b":2} ["fn","k",["str/upper","@k"]])
 ```
 
@@ -1928,7 +1928,7 @@ Returns: `any`
 
 Transform all values
 
-```lolo
+```clojure
 (object/mapValues obj fn)
 ```
 
@@ -1943,7 +1943,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/mapValues {"a":0.5,"b":0.25} ["fn","v",["*","@v",100]])
 ```
 
@@ -1951,7 +1951,7 @@ Returns: `any`
 
 Shallow merge objects (later wins)
 
-```lolo
+```clojure
 (object/merge ...objs)
 ```
 
@@ -1965,7 +1965,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/merge {"a": 1} {"b": 2}) // => {"a": 1, "b": 2}
 ```
 
@@ -1973,7 +1973,7 @@ Returns: `any`
 
 Exclude specified keys
 
-```lolo
+```clojure
 (object/omit obj keys)
 ```
 
@@ -1988,7 +1988,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/omit {"name":"Ann","password":"x"} ["password"])
 ```
 
@@ -1996,7 +1996,7 @@ Returns: `any`
 
 Select only specified keys (return type is subset of input object shape)
 
-```lolo
+```clojure
 (object/pick obj keys)
 ```
 
@@ -2011,7 +2011,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/pick {"name":"Ann","email":"ann@example.com","age":30} ["name","email"])
 ```
 
@@ -2019,7 +2019,7 @@ Returns: `any`
 
 Set nested value by path (returns new object)
 
-```lolo
+```clojure
 (object/set obj path value)
 ```
 
@@ -2035,7 +2035,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (object/set {"profile":{"name":"Ann"}} "profile.name" "John")
 ```
 
@@ -2043,7 +2043,7 @@ Returns: `any`
 
 Get object values as array
 
-```lolo
+```clojure
 (object/values obj)
 ```
 
@@ -2057,7 +2057,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (object/values {"a":1,"b":2}) // => [1, 2]
 ```
 
@@ -2069,7 +2069,7 @@ Returns: `array`
 
 A* shortest path on a w×h grid; returns cells start→goal (incl. both) or [] if none
 
-```lolo
+```clojure
 (path/astar width height grid start goal)
 ```
 
@@ -2087,7 +2087,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (path/astar {"x":0,"y":0} {"x":2,"y":0} [] 3 1)
 ```
 
@@ -2095,7 +2095,7 @@ Returns: `array`
 
 BFS cells reachable within N moves from start (incl. start); sorted row-major
 
-```lolo
+```clojure
 (path/reachable width height grid start moves)
 ```
 
@@ -2113,7 +2113,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (path/reachable {"x":1,"y":1} 1 [] 3 3 false)
 ```
 
@@ -2125,7 +2125,7 @@ Returns: `array`
 
 Convert to camelCase
 
-```lolo
+```clojure
 (str/camelCase s)
 ```
 
@@ -2139,7 +2139,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/camelCase "hello world") // => "helloWorld"
 ```
 
@@ -2147,7 +2147,7 @@ Returns: `string`
 
 Capitalize first character
 
-```lolo
+```clojure
 (str/capitalize s)
 ```
 
@@ -2161,7 +2161,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/capitalize "hello") // => "Hello"
 ```
 
@@ -2169,7 +2169,7 @@ Returns: `string`
 
 Concatenate strings together
 
-```lolo
+```clojure
 (str/concat str)
 ```
 
@@ -2183,7 +2183,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/concat "Hello" " " "World") // => "Hello World"
 ```
 
@@ -2191,7 +2191,7 @@ Returns: `string`
 
 Return default if value is null/undefined/empty
 
-```lolo
+```clojure
 (default default)
 ```
 
@@ -2205,7 +2205,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (default null "N/A") // => "N/A"
 ```
 
@@ -2213,7 +2213,7 @@ Returns: `string`
 
 Check if string ends with suffix
 
-```lolo
+```clojure
 (str/endsWith s suffix)
 ```
 
@@ -2228,7 +2228,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (str/endsWith "hello" "lo") // => true
 ```
 
@@ -2236,7 +2236,7 @@ Returns: `boolean`
 
 Check if string contains substring
 
-```lolo
+```clojure
 (str/includes s search)
 ```
 
@@ -2251,7 +2251,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (str/includes "hello world" "world") // => true
 ```
 
@@ -2259,7 +2259,7 @@ Returns: `boolean`
 
 Join array elements into string
 
-```lolo
+```clojure
 (str/join arr delim)
 ```
 
@@ -2274,7 +2274,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/join (a "b" "c") ", ") // => "a, b, c"
 ```
 
@@ -2282,7 +2282,7 @@ Returns: `string`
 
 Convert to kebab-case
 
-```lolo
+```clojure
 (str/kebabCase s)
 ```
 
@@ -2296,7 +2296,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/kebabCase "Hello World") // => "hello-world"
 ```
 
@@ -2304,7 +2304,7 @@ Returns: `string`
 
 String length
 
-```lolo
+```clojure
 (str/len s)
 ```
 
@@ -2318,7 +2318,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (str/len "hello") // => 5
 ```
 
@@ -2326,7 +2326,7 @@ Returns: `number`
 
 Convert to lowercase
 
-```lolo
+```clojure
 (str/lower s)
 ```
 
@@ -2340,7 +2340,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/lower "HELLO") // => "hello"
 ```
 
@@ -2348,7 +2348,7 @@ Returns: `string`
 
 Pad string from end to target length
 
-```lolo
+```clojure
 (str/padEnd s len char)
 ```
 
@@ -2364,7 +2364,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/padEnd "5" 3 "0") // => "500"
 ```
 
@@ -2372,7 +2372,7 @@ Returns: `string`
 
 Pad string from start to target length
 
-```lolo
+```clojure
 (str/padStart s len char)
 ```
 
@@ -2388,7 +2388,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/padStart "5" 3 "0") // => "005"
 ```
 
@@ -2396,7 +2396,7 @@ Returns: `string`
 
 Repeat string n times
 
-```lolo
+```clojure
 (str/repeat s count)
 ```
 
@@ -2411,7 +2411,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/repeat "ab" 3) // => "ababab"
 ```
 
@@ -2419,7 +2419,7 @@ Returns: `string`
 
 Replace first occurrence
 
-```lolo
+```clojure
 (str/replace s find replace)
 ```
 
@@ -2435,7 +2435,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/replace "hello world" "world" "there") // => "hello there"
 ```
 
@@ -2443,7 +2443,7 @@ Returns: `string`
 
 Replace all occurrences
 
-```lolo
+```clojure
 (str/replaceAll s find replace)
 ```
 
@@ -2459,7 +2459,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/replaceAll "a-b-c" "-" "_") // => "a_b_c"
 ```
 
@@ -2467,7 +2467,7 @@ Returns: `string`
 
 Reverse string
 
-```lolo
+```clojure
 (str/reverse s)
 ```
 
@@ -2481,7 +2481,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/reverse "hello") // => "olleh"
 ```
 
@@ -2489,7 +2489,7 @@ Returns: `string`
 
 Extract substring
 
-```lolo
+```clojure
 (str/slice s start end)
 ```
 
@@ -2505,7 +2505,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/slice "hello" 1 4) // => "ell"
 ```
 
@@ -2513,7 +2513,7 @@ Returns: `string`
 
 Convert to snake_case
 
-```lolo
+```clojure
 (str/snakeCase s)
 ```
 
@@ -2527,7 +2527,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/snakeCase "Hello World") // => "hello_world"
 ```
 
@@ -2535,7 +2535,7 @@ Returns: `string`
 
 Split string into array by delimiter
 
-```lolo
+```clojure
 (str/split s delim)
 ```
 
@@ -2550,7 +2550,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (str/split "a,b,c" ",") // => ["a", "b", "c"]
 ```
 
@@ -2558,7 +2558,7 @@ Returns: `array`
 
 Check if string starts with prefix
 
-```lolo
+```clojure
 (str/startsWith s prefix)
 ```
 
@@ -2573,7 +2573,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (str/startsWith "hello" "hel") // => true
 ```
 
@@ -2581,7 +2581,7 @@ Returns: `boolean`
 
 Substitute each &#123;&#123;key&#125;&#125; in the template with the text of that key in vars; a placeholder with no key stays as written
 
-```lolo
+```clojure
 (str/template template vars)
 ```
 
@@ -2596,7 +2596,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/template "Hello, {{name}}!" {"name":"World"}) // => "Hello, World!"
 ```
 
@@ -2604,7 +2604,7 @@ Returns: `string`
 
 Convert to Title Case
 
-```lolo
+```clojure
 (str/titleCase s)
 ```
 
@@ -2618,7 +2618,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/titleCase "hello world") // => "Hello World"
 ```
 
@@ -2626,7 +2626,7 @@ Returns: `string`
 
 Remove leading and trailing whitespace
 
-```lolo
+```clojure
 (str/trim s)
 ```
 
@@ -2640,7 +2640,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/trim " hello ") // => "hello"
 ```
 
@@ -2648,7 +2648,7 @@ Returns: `string`
 
 Remove trailing whitespace
 
-```lolo
+```clojure
 (str/trimEnd s)
 ```
 
@@ -2662,7 +2662,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/trimEnd "hello ") // => "hello"
 ```
 
@@ -2670,7 +2670,7 @@ Returns: `string`
 
 Remove leading whitespace
 
-```lolo
+```clojure
 (str/trimStart s)
 ```
 
@@ -2684,7 +2684,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/trimStart " hello") // => "hello"
 ```
 
@@ -2692,7 +2692,7 @@ Returns: `string`
 
 Keep the first len characters and append the suffix when anything was cut; a string of len characters or fewer is returned whole (the suffix is added after len, not inside it)
 
-```lolo
+```clojure
 (str/truncate s len suffix)
 ```
 
@@ -2708,7 +2708,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/truncate "Hello World" 8 "...") // => "Hello Wo..."
 ```
 
@@ -2716,7 +2716,7 @@ Returns: `string`
 
 Convert to uppercase
 
-```lolo
+```clojure
 (str/upper s)
 ```
 
@@ -2730,7 +2730,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (str/upper "hello") // => "HELLO"
 ```
 

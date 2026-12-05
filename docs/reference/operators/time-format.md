@@ -14,7 +14,7 @@ Namespaces on this page: `format/`, `time/`.
 
 Format bytes as human-readable size
 
-```lolo
+```clojure
 (format/bytes n)
 ```
 
@@ -28,7 +28,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (format/bytes 2500000) // => "2.4 MB"
 ```
 
@@ -36,7 +36,7 @@ Returns: `string`
 
 Format credit card with masked digits
 
-```lolo
+```clojure
 (format/creditCard str)
 ```
 
@@ -50,7 +50,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (format/creditCard "4111111111111234") // => "•••• •••• •••• 1234"
 ```
 
@@ -58,7 +58,7 @@ Returns: `string`
 
 Format as currency
 
-```lolo
+```clojure
 (format/currency n currency locale)
 ```
 
@@ -74,7 +74,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (format/currency 1234.56 "USD") // => "$1,234.56"
 ```
 
@@ -82,7 +82,7 @@ Returns: `string`
 
 Format array as natural language list
 
-```lolo
+```clojure
 (format/list arr style)
 ```
 
@@ -97,7 +97,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (format/list (Alice "Bob" "Charlie") "and") // => "Alice, Bob, and Charlie"
 ```
 
@@ -105,7 +105,7 @@ Returns: `string`
 
 Format number with locale-aware separators
 
-```lolo
+```clojure
 (format/number n opts)
 ```
 
@@ -120,7 +120,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (format/number 1234567.89) // => "1,234,567.89"
 ```
 
@@ -128,7 +128,7 @@ Returns: `string`
 
 Format number as ordinal (1st, 2nd, 3rd)
 
-```lolo
+```clojure
 (format/ordinal n)
 ```
 
@@ -142,7 +142,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (format/ordinal 42) // => "42nd"
 ```
 
@@ -150,7 +150,7 @@ Returns: `string`
 
 Format as percentage
 
-```lolo
+```clojure
 (format/percent n decimals)
 ```
 
@@ -165,7 +165,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (format/percent 0.856 1) // => "85.6%"
 ```
 
@@ -173,7 +173,7 @@ Returns: `string`
 
 Format phone number
 
-```lolo
+```clojure
 (format/phone str format)
 ```
 
@@ -188,7 +188,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (format/phone "5551234567") // => "(555) 123-4567"
 ```
 
@@ -196,7 +196,7 @@ Returns: `string`
 
 Format count with singular/plural word
 
-```lolo
+```clojure
 (format/plural n singular plural)
 ```
 
@@ -212,7 +212,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (format/plural 5 "item" "items") // => "5 items"
 ```
 
@@ -224,7 +224,7 @@ Returns: `string`
 
 Add time to timestamp (calendar units in UTC)
 
-```lolo
+```clojure
 (time/add date amount unit)
 ```
 
@@ -240,7 +240,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/add (time/now) 7 "day")
 ```
 
@@ -248,7 +248,7 @@ Returns: `number`
 
 Get day of month from timestamp (UTC, 1-31)
 
-```lolo
+```clojure
 (time/day date)
 ```
 
@@ -262,7 +262,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/day 1700000000000) // => 14
 ```
 
@@ -270,7 +270,7 @@ Returns: `number`
 
 Difference between timestamps
 
-```lolo
+```clojure
 (time/diff a b unit)
 ```
 
@@ -286,7 +286,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/diff 1700000000000 ["time/now"] "year")
 ```
 
@@ -294,7 +294,7 @@ Returns: `number`
 
 Format milliseconds as duration ("2h 30m")
 
-```lolo
+```clojure
 (time/duration ms)
 ```
 
@@ -308,7 +308,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (time/duration 9000000) // => "2h 30m"
 ```
 
@@ -316,7 +316,7 @@ Returns: `string`
 
 Get end of time period (UTC)
 
-```lolo
+```clojure
 (time/endOf date unit)
 ```
 
@@ -331,7 +331,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/endOf (time/now) "month")
 ```
 
@@ -339,7 +339,7 @@ Returns: `number`
 
 Format timestamp to string, in UTC
 
-```lolo
+```clojure
 (time/format date format)
 ```
 
@@ -354,7 +354,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (time/format 1700000000000 "MMM DD, YYYY")
 ```
 
@@ -362,7 +362,7 @@ Returns: `string`
 
 Get hour from timestamp (UTC, 0-23)
 
-```lolo
+```clojure
 (time/hour date)
 ```
 
@@ -376,7 +376,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/hour 1700000000000)
 ```
 
@@ -384,7 +384,7 @@ Returns: `number`
 
 Check if a is after b
 
-```lolo
+```clojure
 (time/isAfter a b)
 ```
 
@@ -399,7 +399,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (time/isAfter ["time/now"] 1700000000000)
 ```
 
@@ -407,7 +407,7 @@ Returns: `boolean`
 
 Check if a is before b
 
-```lolo
+```clojure
 (time/isBefore a b)
 ```
 
@@ -422,7 +422,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (time/isBefore 1700000000000 1700086400000)
 ```
 
@@ -430,7 +430,7 @@ Returns: `boolean`
 
 Check if date is between start and end
 
-```lolo
+```clojure
 (time/isBetween date start end)
 ```
 
@@ -446,7 +446,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (time/isBetween ["time/now"] 1700000000000 2000000000000)
 ```
 
@@ -454,7 +454,7 @@ Returns: `boolean`
 
 Check if timestamp is in the future
 
-```lolo
+```clojure
 (time/isFuture date)
 ```
 
@@ -468,7 +468,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (time/isFuture 2000000000000)
 ```
 
@@ -476,7 +476,7 @@ Returns: `boolean`
 
 Check if timestamp is in the past
 
-```lolo
+```clojure
 (time/isPast date)
 ```
 
@@ -490,7 +490,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (time/isPast 1700000000000)
 ```
 
@@ -498,7 +498,7 @@ Returns: `boolean`
 
 Check if timestamps are same (optionally by unit, compared in UTC)
 
-```lolo
+```clojure
 (time/isSame a b unit)
 ```
 
@@ -514,7 +514,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (time/isSame 1700000000000 1700001000000 "day")
 ```
 
@@ -522,7 +522,7 @@ Returns: `boolean`
 
 Check if timestamp falls on today's UTC date
 
-```lolo
+```clojure
 (time/isToday date)
 ```
 
@@ -536,7 +536,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (time/isToday ["time/now"])
 ```
 
@@ -544,7 +544,7 @@ Returns: `boolean`
 
 Get minute from timestamp (UTC, 0-59)
 
-```lolo
+```clojure
 (time/minute date)
 ```
 
@@ -558,7 +558,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/minute 1700000000000)
 ```
 
@@ -566,7 +566,7 @@ Returns: `number`
 
 Get month from timestamp (UTC, 1-12)
 
-```lolo
+```clojure
 (time/month date)
 ```
 
@@ -580,7 +580,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/month 1700000000000) // => 11
 ```
 
@@ -588,7 +588,7 @@ Returns: `number`
 
 Current timestamp
 
-```lolo
+```clojure
 (time/now)
 ```
 
@@ -596,7 +596,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/now) // => 1705593600000
 ```
 
@@ -604,7 +604,7 @@ Returns: `number`
 
 Parse string to timestamp
 
-```lolo
+```clojure
 (time/parse str format)
 ```
 
@@ -619,7 +619,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/parse "2024-01-18" "YYYY-MM-DD")
 ```
 
@@ -627,7 +627,7 @@ Returns: `number`
 
 Format as relative time ("2 hours ago", "in 3 days")
 
-```lolo
+```clojure
 (time/relative date)
 ```
 
@@ -641,7 +641,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (time/relative 1700000000000) // => "2 hours ago"
 ```
 
@@ -649,7 +649,7 @@ Returns: `string`
 
 Get second from timestamp (UTC, 0-59)
 
-```lolo
+```clojure
 (time/second date)
 ```
 
@@ -663,7 +663,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/second 1700000000000)
 ```
 
@@ -671,7 +671,7 @@ Returns: `number`
 
 Get start of time period (UTC)
 
-```lolo
+```clojure
 (time/startOf date unit)
 ```
 
@@ -686,7 +686,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/startOf (time/now) "month")
 ```
 
@@ -694,7 +694,7 @@ Returns: `number`
 
 Subtract time from timestamp (calendar units in UTC)
 
-```lolo
+```clojure
 (time/subtract date amount unit)
 ```
 
@@ -710,7 +710,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/subtract (time/now) 1 "hour")
 ```
 
@@ -718,7 +718,7 @@ Returns: `number`
 
 Today at midnight UTC (the host timezone is never read)
 
-```lolo
+```clojure
 (time/today)
 ```
 
@@ -726,7 +726,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/today)
 ```
 
@@ -734,7 +734,7 @@ Returns: `number`
 
 Get day of week (UTC, 0=Sunday, 6=Saturday)
 
-```lolo
+```clojure
 (time/weekday date)
 ```
 
@@ -748,7 +748,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/weekday 1700000000000) // => 2 (Tuesday)
 ```
 
@@ -756,7 +756,7 @@ Returns: `number`
 
 Get year from timestamp (UTC)
 
-```lolo
+```clojure
 (time/year date)
 ```
 
@@ -770,7 +770,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (time/year 1700000000000) // => 2023
 ```
 

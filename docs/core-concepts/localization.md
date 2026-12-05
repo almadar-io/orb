@@ -31,7 +31,7 @@ app greeting [
 
 ## Using the catalog
 
-```lolo
+```clojure
 (render-ui main { type: stack, direction: vertical, gap: sm, children: [
   { type: typography, content: (i18n/t "hello"), variant: h3 },
   { type: typography, content: (i18n/t "cities" { n: (array/len ?data) }), variant: small }
@@ -50,7 +50,7 @@ A browser-stored entity can seed different rows for each language:
 
 `std-orb-docex-greeting.lolo`
 
-```lolo
+```clojure
 app std-orb-docex-greeting [
   version: "1.0.0",
   description: "std-orb-docex-greeting — one program in three languages: copy from per-locale catalogs, records seeded per locale.",

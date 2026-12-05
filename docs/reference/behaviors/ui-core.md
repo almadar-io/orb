@@ -12,7 +12,7 @@
 
 dashboard-layout chrome (sidebar nav + top bar with search + topBarActions + notifications) wrapping a single contentTrait slot, with an optional headerTrait in the top bar. Use for list-style apps (CMS / helpdesk / CRM) and account/settings pages: the chrome stays stable while the consumer's content trait renders the data, and the consumer can add domain icons (cart / profile / help) via topBarActions. Bind once per orbital — the consumer rebinds linkedEntity via `XAppLayout = AppShell.traits.AppLayout -> XEntity` so multiple orbitals in one file each get their own chrome without colliding on a shared atom entity.
 
-```lolo
+```clojure
 uses AppLayout from "std/behaviors/std-app-layout"
 ```
 
@@ -70,7 +70,7 @@ Entity: `AppLayoutData` (runtime)
 
 reusable global search: wraps a host content view and, on a SEARCH trigger, fetches the linked entity filtered by @config.searchField and renders the matching results, then CLEAR_SEARCH returns to the host view. Rebind to any entity; point @config.idleContent at the normal view and wire a trigger (e.g. AppLayout SEARCH) into SEARCH.
 
-```lolo
+```clojure
 uses AppSearch from "std/behaviors/std-app-search"
 ```
 
@@ -103,7 +103,7 @@ Entity: `AppSearchTarget` (runtime)
 
 two traits: BehaviorCatalogData lists, searches, selects and emits (no UI), BehaviorCatalog is the cards view that draws from the data trait's CATALOG_SHOWN and sends the person's actions back through CATALOG_SEARCH, CATALOG_PICK, CATALOG_TOGGLE, CATALOG_DESCRIBE and CATALOG_RETRY (a page that only needs the data composes just BehaviorCatalogData). Browse the installed behaviors under the `scope` registry folders (`behavior/catalog`), search them by meaning (a plain listing carries no vectors and a host never attaches them, so a search refuses with a toast naming that unless the rows it lists carry a description vector, which only std-catalog-vectors attaches; a search lists the current topic's registry folder, or the whole scope, embeds the query with std-llm (LLM_EMBED) and ranks by cosine similarity to each behavior's description; results under `minScore` drop out), open one's knobs and events (`behavior/describe`), and pick one: PICKED { behavior, trait, value } carries the behavior name, its first trait as a value ready to bind, and the whole behavior as a value ready to embed or store. With `pick: toggle` each card carries an on/off switch instead: TOGGLED { behavior, checked, topic, value } per change, and SELECTION { behaviors } seeds which are on. After listing it emits CATALOG_TOPICS { topics } (each package and topic once, with its count), and SCOPE { paths } replaces the scope knob's registry folders at run time (the catalog lists them again; a SCOPE naming exactly the folders it already lists, in the same order, and carrying no fingerprints or the same ones, is ignored and reads nothing; fingerprints are one opaque string per folder that changes when the folder's files do), With prefetch, listing (the start, CATALOG_LOAD or a SCOPE) lists every behavior once and announces the whole tree as CATALOG_TREE, so opening a topic reads nothing. TOPIC { package, topic } narrows the rows and search results to that topic (an empty topic lists everything). Pick for block libraries, plugin pickers, plugin on/off settings and any page that lets users choose a building block.
 
-```lolo
+```clojure
 uses BehaviorCatalog from "std/behaviors/std-behavior-catalog"
 ```
 
@@ -215,7 +215,7 @@ Entity: `BehaviorCatalogView` (runtime)
 
 plays a real behavior through a scripted sequence so people can watch it work: a guided demo on a website, or a step-by-step tutorial. The composing program embeds the running behavior in the `demo` slot and lists `events` (the event each step sends) and `captions` (what is shown while it plays; only ever rendered, so they may be translated). The composed std-learn-transport owns Play / Pause / Step / Reset and the clock; on every step the tour emits TOUR_STEP { index, event } and shows that step's caption, and the program routes TOUR_STEP to the behavior's own events with a filtered listen (`Tour.TOUR_STEP -> MOVE when (= ?event "MOVE")`). Reset emits TOUR_RESET. `loop` quietly resets the demo after the last step (TOUR_RESET, intro caption) and plays again. `playWhenVisible` starts it the first time it scrolls into view (never under reduced motion), and `compact` keeps only Play / Pause and Reset, and `demoTheme` shows the demo in its own theme so it stands apart from the page. `presentation: "image"` shows a captured `poster` of the demo instead of running it (a light page stays fast on phones); `orb verify --compiled --screenshot-frames` captures that poster from the live demo before its first step. Pick to demonstrate or teach a behavior.
 
-```lolo
+```clojure
 uses BehaviorTour from "std/behaviors/std-behavior-tour"
 ```
 
@@ -286,7 +286,7 @@ Entity: `TourScene` (runtime)
 
 generic billable-hour timesheet primitive for legal, agency, and consulting domains. Lists entries in `browsing`; opens entry detail in `viewing_single` with Invoice / Write Off actions.
 
-```lolo
+```clojure
 uses BillableHour from "std/behaviors/std-billable-hour"
 ```
 
@@ -391,7 +391,7 @@ Entity: `BillableHour` (persistent)
 
 generic N-column board primitive. `config.columns` is an array of column definitions ({ key, label, icon, variant }); the trait `array/map`s them on `BoardItemsLoaded` into `@entity.boards` where each board carries its filtered items + a count. The render is a `data-grid` over `@entity.boards` (one card per column) whose `renderItem` lambda nests a `data-list` over `@col.items` (the cards in that stage). N is config-driven — pass any number of columns; the outer `data-grid`'s `cols` is bound to `@config.gridCols` so the grid wraps if you exceed it. Topology = loading / viewing_board / viewing_card / adding / error — distinct from the cookie-cutter `loading/browsing/viewing_single/error` CRUD shape. App-level atoms (e.g. std-pipeline) compose std-board via `uses` and add a sibling persistor + extended source entity. `config.boardLook` switches the board body between the default N-column grid ('columns') and a Trello-style wide-column kanban ('kanban-classic'). `viewing_board` listens for REFETCH_QUERY/REFETCH_FILTER/REFETCH_PAGE (the std-search/std-filter/std-pagination wiring targets, no render on refetch — @entity.boards is bound reactively) and can optionally render its own search box (config.bodySearch, default false) and filter bar (config.filters, default []); no pagination control is rendered — a board's columns are not a paged list.
 
-```lolo
+```clojure
 uses Board from "std/behaviors/std-board"
 ```
 
@@ -456,7 +456,7 @@ Entity: `BoardView` (persistent)
 
 reads a multi-chapter book one chapter at a time. Opens on a cover (cover image, title, subtitle, author, a start button and the table of contents); reading shows a contents rail with the current chapter marked, the chapter title and progress, the chapter text (markdown) and previous/next buttons. Supports right-to-left books. Emits CHAPTER_OPENED on every chapter change. Pick for handbooks, manifestos, course readers and long-form guides.
 
-```lolo
+```clojure
 uses BookReader from "std/behaviors/std-book-reader"
 ```
 
@@ -491,7 +491,7 @@ Entity: `BookReaderView` (runtime)
 
 std-browse as a Function — single primitive: data-grid. Owns the fetch + REFETCH (query/filter/page) state machine. Consumers configure fields/imageField/itemActions/cols/gap/variant; the atom renders the grid. Each `fields[]` entry accepts `{ name, label, variant }` plus optional `referenceEntity` + `displayField` to render a foreign-key column as the joined entity's display value (data-grid resolves @list[referenceEntity] at render time when both keys are present). `browseLook` (table default / dense / feed / gallery / master-detail / triage) selects one of six render bodies; dense/feed/gallery were folded in from std-browse-dense/-feed/-gallery (Phase 5.B); master-detail (split record view driven by the guarded VIEW/CLOSE self-transitions) and triage (inbox rows) were folded in 2026-07-26. Consumers retarget by setting browseLook.
 
-```lolo
+```clojure
 uses Browse from "std/behaviors/std-browse"
 ```
 
@@ -622,7 +622,7 @@ Entity: `BrowseItem` (runtime)
 
 std-calendar as a Function — owns the fetch + SELECT_DAY state machine; default bodyContent renders the month-grid + upcoming-events tree. `config.calendarLook` switches the body between the default month-grid ('month'), a day-grouped agenda list ('agenda-list'), and a 7-column week timeline ('week-timeline') while inheriting the same trait, state machine, emits, and listens.
 
-```lolo
+```clojure
 uses Calendar from "std/behaviors/std-calendar"
 ```
 
@@ -672,7 +672,7 @@ Entity: `CalendarEvent` (runtime)
 
 the drawing axes a native canvas paints with, resolved from the merged theme tokens (twin of orbital-core canvas_theme.rs, pinned by 124 Chromium fixtures). CANVAS_THEME_RESOLVE reads the color, typography, radii and type-scale tokens plus the diagram, geometry and surface strings (an absent token is the empty string) and emits CANVAS_THEME_RESULT: the 22 tones, the 8 series, the ground and surfaces as the rgb() or rgba() text Chromium computes, strokes, dash and dot lists, fill, marker, label, text sizes and corner. A missing series color rotates the primary hue in oklch by 45 degrees per step; hex, rgb() and rgba() tokens parse, any other form stays unresolved.
 
-```lolo
+```clojure
 uses CanvasTheme from "std/behaviors/std-canvas-theme"
 ```
 
@@ -689,7 +689,7 @@ Entity: `CanvasThemeRun` (runtime)
 
 a titled grid of content cards from a config list. Each card can carry an image (screenshots, portfolio, case studies), a portrait (team members), an icon, a badge, a title, a description and a link. `look` picks media cards, centered profile cards, or plain text cards. Pick for showcases, team pages, case studies, service catalogs and testimonials.
 
-```lolo
+```clojure
 uses CardGrid from "std/behaviors/std-card-grid"
 ```
 
@@ -722,7 +722,7 @@ Entity: `CardGridView` (runtime)
 
 a team-chat workspace laid out like Slack, for any conversation data; every trait reads only its own entity, so a consumer rebinds each one onto its own message, membership, person and channel entities (the field names here are the contract) and wires the emits to its persistor. WorkspaceShell lays out the columns: the rail (ChannelRail over PeopleRail), the open conversation (ConversationHeader, MessageFeed, MessageComposer) and the side panels (ThreadPanel, MembersPanel, PeoplePicker), which open beside the conversation and never cover it; on a phone the rail and the conversation take turns, with a back button in the header. ChannelRail lists the viewer's channel memberships under Channels with a New channel button (CHANNEL_PICKED opens one, NEW_CHANNEL_REQUESTED asks the consumer for a create form) and hands the direct messages' unread counts to PeopleRail, which lists everyone else under Direct messages; clicking a person emits PERSON_PICKED, for std-conversation's DirectMessageOpener, with no menu in between. ConversationHeader shows the name, topic, Private and Archived badges, the member count (opens the members) and Pinned. MessageFeed lists the conversation's messages (not thread replies) through the data-list feed variant: grouped per author, day dividers, hover actions (Reply in thread, Pin, plus the consumer's extraActions) and an N replies line that opens the thread. MessageComposer writes a message (Message #name) with an emoji picker and the consumer's tools as icon buttons and emits SEND_MESSAGE { data } for std-conversation's MessagePersistor. ThreadPanel shows the thread (first message, replies, a reply box that sends with threadRootId) or the pinned messages; MembersPanel the members with Add people; PeoplePicker the roster to add from (MEMBER_PICKED, for MemberAdder). REFRESH reloads after a write.
 
-```lolo
+```clojure
 uses ChatWorkspace from "std/behaviors/std-chat-workspace"
 ```
 
@@ -824,7 +824,7 @@ Entity: `WorkspaceMessage` (runtime)
 
 headless collection fetcher. On INIT it fetches every row of the linked entity and emits CollectionItemLoaded for a sibling (stats, list) to consume; a failure emits CollectionItemLoadFailed and notifies with config.failureMessage followed by the error. Renders nothing.
 
-```lolo
+```clojure
 uses CollectionFetch from "std/behaviors/std-collection-fetch"
 ```
 
@@ -847,7 +847,7 @@ Entity: `CollectionItem` (runtime)
 
 Modal-only confirmation trait: renders ONLY to the `modal` slot. Consumers configure icon/title/alertMessage/confirmLabel at the trait-ref call site via `config: { ... }`. Side effects (persist delete, notify, etc.) belong in a sibling coordinator trait that `listens { ConfirmTrait CONFIRM -> DO_DELETE }`.
 
-```lolo
+```clojure
 uses Confirmation from "std/behaviors/std-confirmation"
 ```
 
@@ -873,7 +873,7 @@ Entity: `ConfirmAction` (runtime)
 
 embeddable sibling of std-dashboard-grid-layout. Renders the same toolbar / filter / 12-tile grid contract WITHOUT wrapping it in dashboard-layout chrome (no sidebar, no appName, no nav). Use inside another app shell that already owns the surrounding chrome.
 
-```lolo
+```clojure
 uses DashboardGridEmbedded from "std/behaviors/std-dashboard-grid-embedded"
 ```
 
@@ -940,7 +940,7 @@ Entity: `DashboardGridEmbeddedData` (runtime)
 
 compact calendar button (Looker / Tableau shape) that opens a popover containing the date-range-picker, after optional preset buttons (config.presets: label + days) that pick the last N days up to today. Owns a DateRange runtime entity; DATE_RANGE_CHANGED { from, to, days? } persists the range and the preset it came from (days, 0 for custom) so cross-trait listeners can route the range into data atoms (Browse REFETCH_FILTER, Stats / Graphs requery).
 
-```lolo
+```clojure
 uses DateRange from "std/behaviors/std-date-range"
 ```
 
@@ -967,7 +967,7 @@ Entity: `DateRange` (runtime)
 
 detail-page chrome band (back button + navigation-stack breadcrumb trail) above a single contentTrait slot. Use as the contentTrait of a detail page's AppShell binding: the band renders `Contracts › Contract details` (phones: `← Back`) from the std-nav-stack trail this orbital composes (the route mounts the session walked, seeded from the declared page-path ancestors on a cold load — the trail is never empty), and the consumer's detail trait renders below it. Back pops the stack; crumb clicks navigate to their level; a list router's `(navigate path payload { crumb: ?row.title })` labels the detail crumb with the real record title. Bind once per detail page — `XDetailLayout = DetailShell.traits.DetailLayout` with `contentTrait: @trait.XDetail`.
 
-```lolo
+```clojure
 uses DetailLayout from "std/behaviors/std-detail-layout"
 ```
 
@@ -991,7 +991,7 @@ Entity: `DetailLayoutData` (runtime)
 
 one page of a documentation site: a section sidebar with the current page marked, a breadcrumb, the page title and lede, an "on this page" contents list, the page's own content (a render slot the call site fills, live behaviors included) and previous/next links. Supports right-to-left pages. Pick for docs sites, handbooks, reference manuals and knowledge bases.
 
-```lolo
+```clojure
 uses DocPage from "std/behaviors/std-doc-page"
 ```
 
@@ -1026,7 +1026,7 @@ Entity: `DocPageView` (runtime)
 
 the send-for-signature flow: list signature requests, create one (pick document + recipient), resend or cancel, track status. Composes std-file-store + std-esign-request; no document-rendering or code-preview chrome. v1.2 (W5): EnvelopeDispatcher wires sessions to the real `esign` service — SEND_ENVELOPE dispatches a DocuSign envelope (the document rides the event as an UploadDropZone-shaped file payload, since StoredFile rows are metadata-only) and stamps `envelopeId`/`sentAt`/status=sent; the browse grid's per-row "Refresh status" pulls getEnvelopeStatus and maps completed/delivered/declined onto signed/viewed/declined.
 
-```lolo
+```clojure
 uses EsignFlow from "std/behaviors/std-esign-flow"
 ```
 
@@ -1111,7 +1111,7 @@ Entity: `SignatureSession` (persistent)
 
 specialized e-signature request tracker: send a document out for signing and track its status (draft/sent/viewed/signed/declined/expired). Just the request list + send/revoke; signature capture is std-signature-capture's job.
 
-```lolo
+```clojure
 uses EsignRequest from "std/behaviors/std-esign-request"
 ```
 
@@ -1197,7 +1197,7 @@ Entity: `ESignRequest` (persistent)
 
 generic chronological event feed (Stripe activity log / GitHub PR timeline / Linear event feed style). Renders a vertical `timeline` with type-coded dots, a single horizontal chip-bar of kind filters (All + per-kind), reverse-chronological sort, and an inline form for logging events that weren't auto-captured. `config.kindOptions` maps each kind → status/icon/label so consuming molecules/organisms get type-coded visuals without re-implementing topology. Topology = loading / viewing / backfilling / error.
 
-```lolo
+```clojure
 uses EventLog from "std/behaviors/std-event-log"
 ```
 
@@ -1240,7 +1240,7 @@ Entity: `EventLogView` (runtime)
 
 a dropdown format menu (CSV/XLSX/PDF defaults; caller can override via config.formats). Picking an entry fires the internal EXPORT_PICKED (each formats[].event); the menu trait answers by emitting EXPORT_REQUESTED { itemId, label } on the bus — itemId is the picked format id; host or sibling orbital generates the file. A format entry may carry `url`: the menu then downloads that file directly on pick (gesture-driven; EXPORT_REQUESTED still emits) — used for pre-baked artifacts like sprite sheets. tileId is a static per-instance config value, not echoed in the click payload.
 
-```lolo
+```clojure
 uses Export from "std/behaviors/std-export"
 ```
 
@@ -1288,7 +1288,7 @@ Entity: `ExportPanel` (runtime)
 
 the generic file/page tree primitive. A file-tree + config-driven data table over a hierarchical collection; opens a row in `viewing_single` with config-driven detail actions. Rebindable: pass `fields`/`itemActions`/`detailActions`/`tree` to retarget it at any hierarchical entity (files, wiki pages, note trees). Folds in the former std-page-tree via `reorderable` + a page field/action set.
 
-```lolo
+```clojure
 uses FileStore from "std/behaviors/std-file-store"
 ```
 
@@ -1320,7 +1320,7 @@ Entity: `StoredFile` (persistent)
 
 single primitive: filter-group. Owns a FilterTarget runtime entity; every FILTER transition persists field/value so cross-trait listeners can route the latest selection into data atoms.
 
-```lolo
+```clojure
 uses Filter from "std/behaviors/std-filter"
 ```
 
@@ -1346,7 +1346,7 @@ Entity: `FilterTarget` (runtime)
 
 full-typed form-section primitive. Hosts the `editing` state with a configurable `fields` array (each entry mirrors @almadar/ui's `form-section` field schema: `{ name, label, type?, values?, relation?, required? }`). Agents drive shape by overriding `config.fields` per-call-site.
 
-```lolo
+```clojure
 uses FormAdvanced from "std/behaviors/std-form-advanced"
 ```
 
@@ -1377,7 +1377,7 @@ Entity: `FormEntry` (runtime)
 
 image gallery primitive. Browses GalleryItems in a media-gallery grid; opens a lightbox modal for full-size viewing.
 
-```lolo
+```clojure
 uses Gallery from "std/behaviors/std-gallery"
 ```
 
@@ -1616,7 +1616,7 @@ Entity: `GalleryItem` (runtime)
 
 GENERIC view-only Gantt/timeline atom: fetches a task collection on INIT and renders it as bars on a day-scale axis via the gantt pattern, with group headers, dependency arrows, and a today marker. Fully rebindable: a host overrides the linked entity and points the field-mapping configs (labelField/startField/endField/durationField/statusField/groupField) at its own columns; clicking a bar emits the config-named onBarClick event with the row id. No drag-edit, no zoom — schedule viewing only.
 
-```lolo
+```clojure
 uses GanttSchedule from "std/behaviors/std-gantt-schedule"
 ```
 
@@ -1658,7 +1658,7 @@ Entity: `GanttItem` (runtime)
 
 location-aware search variant: search-input + map-view + range-slider for radius. Owns a GeoSearchResult runtime entity; GEO_SEARCH persists @payload.searchTerm/lat/lng/radiusKm so cross-trait listeners can route them into geo-aware data atoms.
 
-```lolo
+```clojure
 uses Geosearch from "std/behaviors/std-geosearch"
 ```
 
@@ -1683,7 +1683,7 @@ Entity: `GeoSearchResult` (runtime)
 
 embeddable chart atom. ITEMS_LOADED keeps the rows whose @config.filterField equals @config.filterValue (blank = all), groups them by @config.categoryField, or (timeAxis=true) by the @config.period bucket of @config.timeField (ISO text, or epoch milliseconds when @config.dateEncoding is epochMs) — rows without a time value (or, by category, without a category value) are left out unless @config.nullCategoryLabel names a bucket for them — and aggregates per bucket. Multi-series rendering via @config.series (preformatted ChartSeries shape). Histograms via chartType=histogram pass pre-binned @payload.data through unchanged. Stacked / 100% stacked bars via @config.stack. Post-process sort + limit. Clicking a data point emits UI:@config.drillEvent with { label, value, seriesLabel? }. Drop into a dashboard alongside std-stats / std-browse.
 
-```lolo
+```clojure
 uses Graphs from "std/behaviors/std-graphs"
 ```
 
@@ -1731,7 +1731,7 @@ Entity: `GraphItem` (runtime)
 
 the headline block at the top of a page, or a call-to-action banner further down. Optional eyebrow badge, headline, supporting text, up to two link actions, an optional copyable command, optional media below or beside the copy, and an optional backdrop scene behind it all. `look: banner` turns it into a contained call-to-action card. Links follow `href` (in-app path, #anchor, or absolute URL); each click also emits CTA_PRIMARY / CTA_SECONDARY with the href. Pick for landing, product, pricing and campaign pages.
 
-```lolo
+```clojure
 uses Hero from "std/behaviors/std-hero"
 ```
 
@@ -1782,7 +1782,7 @@ Entity: `HeroView` (runtime)
 
 the home page of an app: a welcome header, then an actionable overview gathered from the app's other pages. `homeLook` picks one of five layouts. Every look puts the headline figures directly under the greeting. For staff running the business: command (then actions, sections and shortcut tiles), briefing (then sections in the main column with actions and shortcut links in a side rail), launchpad (then big shortcut tiles before the sections). For customers: spotlight (a photo or gradient hero with a curved edge, then actions, shortcut tiles and their own items) and concierge (a centred greeting, then a grid of shortcut tiles and their items). Everything is actionable: `shortcuts` are links to other pages, `actions` are the organism's own operation triggers (open a create form, start a flow), and `sections` are lists whose rows act. When there are no sections yet the page shows an empty state that still offers every shortcut. Pick as the first page of any back office or customer experience.
 
-```lolo
+```clojure
 uses Home from "std/behaviors/std-home"
 ```
 
@@ -1922,7 +1922,7 @@ Entity: `HomeView` (runtime)
 
 multi-image upload with drop zone, gallery preview, and per-batch progress.
 
-```lolo
+```clojure
 uses ImageUploadMulti from "std/behaviors/std-image-upload-multi"
 ```
 
@@ -2008,7 +2008,7 @@ Entity: `UploadedImage` (persistent)
 
 a dropdown source menu (Paste text / Markdown files defaults; caller can override via config.sources) plus the OS file picker for file-kind sources. Emits IMPORT_REQUESTED { source, files } on the bus — source is the picked SourceOption descriptor; files carries file metadata when the picker ran (empty otherwise). The actual import work is delegated to a sibling std-migration-job, which listens for IMPORT_REQUESTED and drives the migration service. Mirrors std-export: the menu emits each entry's own literal event field, so overriding the event alone does not retarget the click — also set sources[].event to match.
 
-```lolo
+```clojure
 uses Import from "std/behaviors/std-import"
 ```
 
@@ -2057,7 +2057,7 @@ Entity: `ImportPanel` (runtime)
 
 the language switcher of a multilingual site or app: a globe button showing the current language code that opens a menu listing every language in its own name, with the current one ticked. Each entry links to the same page in that language. Routing convention: the default language lives at the root and every other language under a `/<code>/` prefix (`/pricing`, `/ar/pricing`, `/sl/pricing`), so each language has its own stable URL that can be linked from outside and indexed by search engines. Pick for public websites and app chrome that serve more than one language; std-site-header embeds it.
 
-```lolo
+```clojure
 uses LanguagePicker from "std/behaviors/std-language-picker"
 ```
 
@@ -2081,7 +2081,7 @@ Entity: `LanguagePickerView` (runtime)
 
 content rows that pair copy with a screenshot or illustration: each row has an eyebrow, heading, body text, a short bullet list and an optional link action on one side and its media on the other, and consecutive rows alternate sides. A row without media sits alone at reading width. Stacks on small screens. Pick for 'how it works', product tours and feature-detail pages.
 
-```lolo
+```clojure
 uses MediaSection from "std/behaviors/std-media-section"
 ```
 
@@ -2110,7 +2110,7 @@ Entity: `MediaSectionView` (runtime)
 
 Modal-only trait: renders ONLY to the `modal` slot. The parent molecule's layout/browse trait is responsible for the `main` slot (the list, the trigger buttons, etc.). Consumers configure icon/title/fields/mode at the trait-ref call site via `config: { ... }`. Side effects (persist, notify) belong in a sibling coordinator trait that `listens { ModalTrait SAVE -> DO_PERSIST }`.
 
-```lolo
+```clojure
 uses Modal from "std/behaviors/std-modal"
 ```
 
@@ -2142,7 +2142,7 @@ Entity: `ModalRecord` (runtime)
 
 UI substrate: modal keyboard editing over any editable CodeBlock. The topology is fixed (NORMAL / INSERT / VISUAL / OPERATOR_PENDING / COMMAND) and every binding is config: mode-entry keys, motions, operators, ex-commands, the digit table that accumulates a repeat count, and the per-mode captured-key table the host's keyboard router reads. Vim ships as the default flavor; a Kakoune/Helix binding is the same topology with different config, never a fork. Emits are the mechanical vocabulary an editable CodeBlock listens to (SET_MODE / MOTION / OPERATE / INSERT_TEXT) plus one neutral EX_COMMAND for a buffered ':' line — std names no host command; a realization maps EX_COMMAND.name onto its own host vocabulary. A bare EDITOR_FOCUS listen lets every state re-announce its SET_MODE (block caret in NORMAL/VISUAL/OPERATOR_PENDING/COMMAND, bar in INSERT) when the host focuses a different editor surface.
 
-```lolo
+```clojure
 uses ModalEditor from "std/behaviors/std-modal-editor"
 ```
 
@@ -2208,7 +2208,7 @@ Entity: `EditorMode` (runtime)
 
 Escrow.com / DocuSign / Stripe Connect style multi-party transaction. Header + summary (subject/amount/reference) + named parties (avatar/role/actor) + stage progress + your-turn panel + activity feed + dispute/cancel escape hatches. Topology = loading / awaiting / capturing_dispute / capturing_cancel / funded / released / disputed / cancelled / error.
 
-```lolo
+```clojure
 uses MultiPartyFlow from "std/behaviors/std-multi-party-flow"
 ```
 
@@ -2243,7 +2243,7 @@ Entity: `MultiPartyView` (runtime)
 
 the navigation trail a session has walked, kept by the program. It listens for the route mount's $MOUNT (EXEC-SEED-7): on a cold load (an empty trail) it seeds the trail from the mount's declared ancestors, then a visited href already in the trail truncates the trail back to it (a revisit) and any other href is pushed. An entry's label is the crumb of the navigate that opened the route, else the page's declared label, else empty; a revisit relabels its entry only when a crumb arrived. The trail is the entity's `trail`: a breadcrumb band reads it, BACK navigates to the entry before the last, and CRUMB_NAV navigates to a picked level. Compose it in the orbital that shows the trail; each orbital composing it keeps its own trail.
 
-```lolo
+```clojure
 uses NavStack from "std/behaviors/std-nav-stack"
 ```
 
@@ -2259,7 +2259,7 @@ Entity: `NavStack` (runtime)
 
 the page an app shows when a path matches no page: a headline, a line of explanation and one link back, in the viewer's language. Declared with the `[notFound]` modifier, so the app answers an unknown address with this page instead of nothing. It adds no navigation item.
 
-```lolo
+```clojure
 uses NotFound from "std/behaviors/std-not-found"
 ```
 
@@ -2310,7 +2310,7 @@ Entity: `NotFoundView` (runtime)
 
 the bell's overlay surface. A dedicated modal-only trait that renders the notification list a consumer already passes to std-app-layout's `notifications` knob, and dismisses with a single (render-ui modal null). Mount it beside the app layout and route the layout's notificationClickEvent into OPEN; the catalog trait underneath is never repainted, so opening and closing the bell cannot strand the viewer. Owning the overlay in its own trait is what makes the shape legal — a modal rendered from the trait that also owns `main` is rejected by CIRCUIT_MODAL_EXIT_INCOMPLETE.
 
-```lolo
+```clojure
 uses NotificationPanel from "std/behaviors/std-notification-panel"
 ```
 
@@ -2337,7 +2337,7 @@ Entity: `NotificationRecord` (runtime)
 
 a first-run guided flow kept per signed-in member so a reload returns to the same step. It owns no step machine: OnboardingFlow is std-wizard's trait (the steps, the frame, the progress strip, the step kinds info, choice, multi, text and slot, the required-answer message, Back, Continue, Skip and Finish) set up for first run, and OnboardingStore is the one trait std-onboarding adds: it keeps the member's OnboardingRecord row (done, the step the person is on, the answers by step id). On mount the store reads the row and gives OnboardingFlow its position (WIZARD_POSITION): not done (or no row) resumes at the saved step and emits ONBOARDING_NEEDED, done renders nothing and emits ONBOARDING_SKIPPED, so the composer shows its normal page. Every change the wizard reports (WIZARD_COMMIT) is saved to the row; a failed save makes the wizard return to where it was with the message and emits ONBOARDING_SAVE_FAILED. The steps are the `steps` knob of OnboardingFlow (std-wizard's step list). Emitted by OnboardingStore: ONBOARDING_NEEDED { stepId }, ONBOARDING_STEP { stepId, answers } whenever a step is shown, ONBOARDING_ANSWERED { stepId, value, answers } after an answer is saved, ONBOARDING_DONE { answers } once the last step is saved as done, ONBOARDING_SLOT_CONTINUE { stepId } for a slot step's primary button, ONBOARDING_SKIPPED and ONBOARDING_SAVE_FAILED { error }. Heard by OnboardingStore and handed to the wizard: ONBOARDING_SLOT_ANSWER { stepId, value } answers a slot step, ONBOARDING_SLOT_READY { stepId, ready } enables its button, ONBOARDING_OPTIONS { stepId, options } replaces the options of a choice or multi step at run time and ONBOARDING_RESTART marks the record not done and returns to the first step, keeping the answers. Every word a person reads is a knob of OnboardingFlow. Changed in 2.0.0: the step machine, frame and progress strip are std-wizard's; the knobs finishLabel and continueLabel are std-wizard's; ONBOARDING_STEP and the other flow events are emitted by OnboardingStore, not by OnboardingFlow; a composer lists both traits on its page.
 
-```lolo
+```clojure
 uses Onboarding from "std/behaviors/std-onboarding"
 ```
 
@@ -2394,7 +2394,7 @@ Entity: `OnboardingRecord` (persistent)
 
 single primitive: pagination control. PAGE accepts the Pagination component's `{page}` emit; ITEMS_LOADED accepts an upstream `{data:[ObjectSpec], totalCount}` payload and derives totalPages = ceil(totalCount/pageSize), the size of the whole filtered result and not of the loaded slice. Molecules wire `BrowseItemLoaded -> ITEMS_LOADED` to keep it in lockstep with the data hub.
 
-```lolo
+```clojure
 uses Pagination from "std/behaviors/std-pagination"
 ```
 
@@ -2417,7 +2417,7 @@ Entity: `PagedItem` (runtime)
 
 a floating button on the page that opens a side panel holding one trait (an assistant, a help panel, a cart). Closed: the button floats bottom-right. Open: the panel shows `contentTrait` under `title` and the button steps aside; the panel's close button (or Escape on small screens) brings the button back. The panel slot defaults to `dock`, which pushes the page aside on wide screens and becomes a side sheet below 1024px. List the trait on every page that should carry the button — it never injects itself.
 
-```lolo
+```clojure
 uses PanelLauncher from "std/behaviors/std-panel-launcher"
 ```
 
@@ -2444,7 +2444,7 @@ Entity: `PanelLauncherView` (runtime)
 
 side-by-side plan cards from a config list: plan name, price and billing period, a one-line summary, the included features, and a link action per plan; one plan can be highlighted as recommended with a badge. Optional heading and footnote. Clicking a plan's action follows its href and emits PLAN_SELECTED. Pick for pricing pages, subscription tiers and service packages.
 
-```lolo
+```clojure
 uses Pricing from "std/behaviors/std-pricing"
 ```
 
@@ -2475,7 +2475,7 @@ Entity: `PricingView` (runtime)
 
 a marketing section that shows evidence: who uses it, what was made with it, who backs it. `proofLook` picks how: testimonials (portrait, quote, name and role in cards), portfolio (image-led case-study cards that link to the work), logos (a static row of client, sponsor, partner or technology logos), marquee (the same logos or wordmarks with icons gliding past in a continuous strip that pauses on hover and stands still for reduced motion) or badges (name chips, for technologies or certifications without logo images). One `entries` list feeds every look; the heading says what the items are. Carries the same band knobs as the other site sections. Pick for landing, product and campaign pages.
 
-```lolo
+```clojure
 uses Proof from "std/behaviors/std-proof"
 ```
 
@@ -2540,7 +2540,7 @@ Entity: `ProofView` (runtime)
 
 a block of long-form text at a comfortable reading width: optional eyebrow, heading and meta line (date, author), then markdown body with headings, lists, links and code blocks. Supports right-to-left text, and can set the text on a solid panel over a patterned page. Pick for articles, blog posts, about and mission pages, policy text and install notes.
 
-```lolo
+```clojure
 uses Prose from "std/behaviors/std-prose"
 ```
 
@@ -2568,7 +2568,7 @@ Entity: `ProseView` (runtime)
 
 a search box that suggests as the viewer types, for a top bar: the first suggestion opens the full results page for the typed text, the rest are records (each with a badge naming its kind, in the colour the app gives that kind) matched on the text. The records arrive from the app as QUICK_SEARCH_ROWS events, one per kind, after the box asks for them with QUICK_SEARCH_LOAD on the first text typed since it mounted (a page that is only looked at reads nothing); the box holds them, narrows them to the typed text and never reads app data itself. Typing navigates nowhere; picking a suggestion opens it, and Enter with no suggestion highlighted opens the results page for the typed text.
 
-```lolo
+```clojure
 uses QuickSearch from "std/behaviors/std-quick-search"
 ```
 
@@ -2596,7 +2596,7 @@ Entity: `QuickSearchData` (runtime)
 
 Airbnb / Amazon / Google Maps style review surface. Header with aggregate score + Write CTA, per-star distribution bars, working sort chips (recent / top rated / lowest), scrollable reviews list with author + stars + comment + helpful action. Topology = loading / viewing / composing / submitting / submitted / error.
 
-```lolo
+```clojure
 uses RatingReview from "std/behaviors/std-rating-review"
 ```
 
@@ -2635,7 +2635,7 @@ Entity: `Review` (persistent)
 
 single primitive: detail-panel. Owns the fetch-one-record state machine (loading → viewing → error, with RETRY), the record counterpart to std-browse's collection machine. Consumers configure fields/sections/actions and the title/subtitle/status bindings; the atom fetches by the id (or, for slug-routed records, the slug) carried on INIT and renders the panel. `detailLook` (panel default / slide-over / page / document) selects the render body, exactly as std-browse's browseLook selects a collection shape. The `document` look is for records whose shape IS a document (wiki page, note, article): the pure writing surface — a big inline-editable title with the rich-text body DIRECTLY beneath it, Edit/Done and the actions menu tucked into the header corner — where clicking the body drops a cursor in, every typing pause autosaves (CONTENT_SAVED, which the host persists QUIETLY — no refetch, or the editor unmounts mid-keystroke), and Done emits CONTENT_COMMITTED (the host refetches and snapshots version history on this one). Metadata never sits between the title and the words: compose the sibling RecordItemDetails trait beside the doc for a Gutenberg-style settings rail. A row minted blank by a document-first create arrives with draft=1 on INIT and opens straight in the editor. Pair with std-detail-layout for the back + breadcrumb chrome — that atom owns navigation, this one owns the record — exactly as a list page pairs std-browse with std-app-layout.
 
-```lolo
+```clojure
 uses RecordDetail from "std/behaviors/std-record-detail"
 ```
 
@@ -2706,7 +2706,7 @@ Entity: `RecordItem` (runtime)
 
 recurring-rule definition + upcoming runs (Stripe Subscriptions / Cron Hub style). The viewing state shows a plain-English rule sentence and the next N dated runs as an agenda timeline. Per-run exception modal supports skip / reschedule. Topology = loading / defining_rule / viewing / awaiting_exception_decision / cancelled / error.
 
-```lolo
+```clojure
 uses Recurrence from "std/behaviors/std-recurrence"
 ```
 
@@ -2733,7 +2733,7 @@ Entity: `RecurrenceView` (runtime)
 
 Relation-rendering atom. INIT loads the full RelatedItem collection unfiltered (unchanged default). A consumer that wants the list scoped to one parent document sets `relationField` (the RelatedItem column that holds the parent key) and redirects its own "document opened" signal to SHOW_RELATED { key } in a `listens` override — the atom then fetches only rows whose relationField equals key. Each row is clickable: it emits SELECT_RELATED { id, name } for a parent molecule (e.g. std-related-master-detail) to drive a detail panel. Paired with std-browse via @trait.X this gives a one-line master-detail layout: hstack [ @trait.ParentList, @trait.ParentRelated ].
 
-```lolo
+```clojure
 uses Related from "std/behaviors/std-related"
 ```
 
@@ -2759,7 +2759,7 @@ Entity: `RelatedItem` (persistent)
 
 explicit role gate around ONE piece of UI. Renders its `content` trait only when `roles` is empty or lists the viewer's role; any other viewer gets nothing rendered. Wrap a single button, FAB or panel in it, bind `viewerRole` at the call site (e.g. `viewerRole: @user.role`), and list the roles that may see it.
 
-```lolo
+```clojure
 uses RoleGate from "std/behaviors/std-role-gate"
 ```
 
@@ -2783,7 +2783,7 @@ Entity: `RoleGateData` (runtime)
 
 persisted query + alert subscription. Owns a SavedSearch entity (one row per saved query) and a single manage trait that lists saved searches in a data-grid, lets users toggle their alert subscription / rename the search / delete it, and persists each change.
 
-```lolo
+```clojure
 uses SavedSearch from "std/behaviors/std-saved-search"
 ```
 
@@ -2811,7 +2811,7 @@ Entity: `SavedSearch` (persistent)
 
 embeddable scatter / bubble chart atom. ITEMS_LOADED maps @payload.data into {x,y,label,size,color} points using configured fields (no aggregation step — distinct from std-graphs). Drop into a dashboard alongside std-stats / std-graphs for two-numeric correlation views.
 
-```lolo
+```clojure
 uses Scatter from "std/behaviors/std-scatter"
 ```
 
@@ -2842,7 +2842,7 @@ Entity: `ScatterRow` (runtime)
 
 the rows that belong to one parent record, scoped at runtime. SET_SCOPE { value } (forward the parent's own loaded event, e.g. a detail page's `TaskDetailLoaded -> SET_SCOPE with { value: ?data.id }`) lists only the rows whose `scopeField` equals that value; the scope is kept, so a later INIT (a reload after a row is created, edited or removed) lists the same parent's rows again. Before a scope arrives the list shows every row, or with `whenUnscoped: nothing` its empty state. Rows render through data-list (fields, row actions filtered by viewerRole, click event, sortBy). Opt in where a list must follow a parent picked elsewhere on the page: the bound entity carries the scope as an @intrinsic field — std-browse stays the general list.
 
-```lolo
+```clojure
 uses ScopedList from "std/behaviors/std-scoped-list"
 ```
 
@@ -2878,7 +2878,7 @@ Entity: `ScopedListItem` (runtime)
 
 single primitive: search-input. Owns a SearchResult runtime entity; SEARCH persists @payload.searchTerm (matching SearchInput's emit shape) so cross-trait listeners can route it into data atoms (Browse REFETCH_QUERY).
 
-```lolo
+```clojure
 uses Search from "std/behaviors/std-search"
 ```
 
@@ -2901,7 +2901,7 @@ Entity: `SearchResult` (runtime)
 
 ui/core atom — std-selection (states: error, idle, loading, selected, selecting)
 
-```lolo
+```clojure
 uses Selection from "std/behaviors/std-selection"
 ```
 
@@ -2936,7 +2936,7 @@ Entity: `SelectableItem` (runtime)
 
 a drawn-signature pad. The signer draws, clears, or submits; on submit the signature persists and the atom emits SignatureSubmitted. One job: capture a signature and report when done.
 
-```lolo
+```clojure
 uses SignatureCapture from "std/behaviors/std-signature-capture"
 ```
 
@@ -2959,7 +2959,7 @@ Entity: `Signature` (persistent)
 
 the footer at the bottom of a public site: brand name and tagline, columns of links, and a bottom row with the copyright line and legal links. Links follow `href` (in-app path, #anchor, or absolute URL) and each click emits FOOTER_LINK_CLICKED. Pick for marketing sites, docs portals and product websites.
 
-```lolo
+```clojure
 uses SiteFooter from "std/behaviors/std-site-footer"
 ```
 
@@ -2989,7 +2989,7 @@ Entity: `SiteFooterView` (runtime)
 
 the top bar of a public website, kept at the top of the window while the page scrolls unless `sticky` is off: brand (logo + name, linking home when `homeHref` is set), navigation links with the current page marked (a link with children opens a dropdown), an optional light/dark toggle, an optional language picker (std-language-picker: the same page in each language, default language at the root and the others under /<code>/), and an optional call-to-action button. On small screens the links fold into a menu opened by a toggle, with child links indented under their parent and the call-to-action button at the bottom. Links follow `href` (in-app path, #anchor, or absolute URL); the header action and the small-screen menu links also emit NAV_CLICKED { href, label }. Pick for marketing sites, docs portals and product websites; for signed-in app chrome use std-app-layout.
 
-```lolo
+```clojure
 uses SiteHeader from "std/behaviors/std-site-header"
 ```
 
@@ -3026,7 +3026,7 @@ Entity: `SiteHeaderView` (runtime)
 
 generic presentation atom. An ordered list of slide nodes (`config.slides`, any render tree or @trait) shown one at a time, with a previous/next arrow on either side, a dot strip and a k / n counter underneath, and NEXT / PREV events that step one slide through `config.slideCount` slides, for whatever the call site maps to them (a key map, a wheel or swipe gesture, a remote). A deck whose body is a canvas scene can also be driven by clicks on its drawables: the canvas sends PICK and `config.pickTargets` names the slide each drawable goes to. The cursor clamps at either end unless `loop` is on. Each visit mounts the slide fresh, so its own entry animations replay. Carries no content or visual style: a realization supplies the slides and restyles via `bodyContent`. The default body picks the slide inside a mapped-children lambda, which expands static slides only; a deck whose slides hold stateful traits (forms, live lists) overrides `bodyContent` with one `presence` per slide gated on `@entity.slideIndex`. Every move emits SLIDE_CHANGED for speaker notes, timers or analytics.
 
-```lolo
+```clojure
 uses SlideDeck from "std/behaviors/std-slide-deck"
 ```
 
@@ -3059,7 +3059,7 @@ Entity: `SlideDeck` (runtime)
 
 a band of headline figures from a config list: each item a big value (a number or short text such as '99.9%', '3x' or 'Open source') over a short label, centered in a row that wraps on small screens, under an optional heading. Display only — for figures computed from data use std-stats. Pick for 'by the numbers' strips on landing, about and product pages.
 
-```lolo
+```clojure
 uses StatBand from "std/behaviors/std-stat-band"
 ```
 
@@ -3088,7 +3088,7 @@ Entity: `StatBandView` (runtime)
 
 embeddable analytics-card atom. ITEMS_LOADED aggregates @payload.data per @config.metrics (count|sum|avg|min|max|variance|distinct — distinct counts the distinct non-empty values of the metric's distinctField — with optional where, baselineWhere (typed MetricWhere AND lists: = != < <= > >= against value/bound or another column via otherField, `in` over values, relative windows within / older-than / older-than-ms over days), format, icon, max, target, trend, trendPolarity, sparkline) and renders one stat-display per entry. Variance metrics compute actual - baseline using the `where` and `baselineWhere` row conditions and report the signed delta as trend. When ITEMS_LOADED carries baseline (the comparison period's rows), every other metric runs the same where and aggregation over them and reports value - baseline as trend, or the percent change when its trendFormat is percent (no trend over a zero baseline). clickEvent emits UI:{clickEvent} { metricLabel } when a card is clicked. Drop into a dashboard alongside std-browse / std-search / std-filter. `config.statsLook` switches the whole body between the default per-metric card grid ('cards'), a Stripe-dashboard KPI tile row ('kpi-tiles'), a single hero metric card ('hero-metric'), and a chart-first sparkline tile grid ('sparkline-row').
 
-```lolo
+```clojure
 uses Stats from "std/behaviors/std-stats"
 ```
 
@@ -3121,7 +3121,7 @@ Entity: `StatsRow` (runtime)
 
 the generic operations board: a page header with the board's title, when it was read and a Refresh action, an optional strip of summary figures, a filter bar (search plus one chip per section with its count), then the rows grouped into sections, each row an accordion item whose header shows the status (icon, color and text), title, subtitle, meta and relative time, and whose body is the row's detail, asked for when the row first opens. The owning behavior reads the data and drives the board: BOARD_LOADING paints skeleton rows (or keeps the rows while a refresh runs), BOARD_SHOW answers the figures, sections and rows, BOARD_FAILED shows the error (a warning above the last rows when there are rows, an error with Retry when there are none), BOARD_DETAIL answers one row's detail (loading, ready with status items, a log or code block with its error lines, a link and action buttons, or failed); a pressed action button asks BOARD_ROW_ACTION { rowId, action } of the owner. A composer that shows the board on demand sends BOARD_OPEN when it brings the board into view, which asks for the first read once. The board asks with BOARD_LOAD (BOARD_OPEN's first read, the empty state's Load, loadOnInit), BOARD_REFRESH (Refresh, Retry) and BOARD_ROW_OPENED (a row opened with no ready detail). Tones are neutral, success, warning, danger and info.
 
-```lolo
+```clojure
 uses StatusBoard from "std/behaviors/std-status-board"
 ```
 
@@ -3155,7 +3155,7 @@ Entity: `StatusBoardView` (runtime)
 
 generic N-step sequential decision chain (Stripe Connect / TurboTax / Vercel deploy style). `config.steps` is an array of step definitions `{ key, label, description, icon, allowedRoles?: [string] }`; the trait projects the current step into a prominent body card and a `wizard-progress` stepper bar at the top. When a step declares `allowedRoles`, only users whose `@user.role` is in that list can advance through it. One primary button ADVANCEs along the chain; at the last step the same button finalizes (label/icon/variant swap via entity binding, state routed via guard). REJECT/ESCALATE terminate. Topology = loading / running / approved / rejected / escalated / error.
 
-```lolo
+```clojure
 uses StepFlow from "std/behaviors/std-step-flow"
 ```
 
@@ -3192,7 +3192,7 @@ Entity: `StepFlowView` (runtime)
 
 a numbered 'how it works' sequence from a config list: a numbered marker (or icon), a title and a short description per step, laid out as a row of columns or a vertical list, under an optional heading. Display only — for an interactive stepper use std-step-flow or std-wizard. Pick for onboarding explainers, process overviews and learning paths.
 
-```lolo
+```clojure
 uses Steps from "std/behaviors/std-steps"
 ```
 
@@ -3224,7 +3224,7 @@ Entity: `StepsView` (runtime)
 
 syntax coloring as data. Each language in config is an ordered list of rules { tone, pattern } (a regex of the shared dialect, matched line by line with str/find-pattern). TOKENIZE { editorId, language, text } answers DECORATE { editorId, source: "syntax", ranges }: every match of every rule, the earlier rule claiming its range first, so a later rule never paints inside a range an earlier one claimed (a keyword inside a comment or string stays the comment's or string's). Ranges come back in text order, each { id: syntax-<row>-<col>, fromRow, fromCol, toRow, toCol, tone, label }. A language with no rules, or a rule whose pattern is outside the dialect, paints nothing. Tones are the editor surface's color roles (keyword, string, comment, number, type, function, operator, punctuation, variable). The default rules color .lolo.
 
-```lolo
+```clojure
 uses SyntaxTokens from "std/behaviors/std-syntax-tokens"
 ```
 
@@ -3246,7 +3246,7 @@ Entity: `SyntaxRun` (runtime)
 
 embeddable tab-navigation atom. Renders a tabs strip from @config.tabs ([{id, label, icon?, badge?, content?}]); clicking a tab updates @entity.activeTab so only the matching @trait.X content shows. Events remap at the call site for routing, persistence, analytics.
 
-```lolo
+```clojure
 uses Tabs from "std/behaviors/std-tabs"
 ```
 
@@ -3272,7 +3272,7 @@ Entity: `TabsItem` (runtime)
 
 inline tag editing ON the document surface: the record's tags render as removable chips with a type-to-add input (a typed name that matches an existing tag attaches it; an unknown name is created in the shared taxonomy first), plus one-click chips for every existing tag not yet attached. Emits TAGS_CHANGED { id, tagIds } — the host organism routes it into its persistor's update; the document's refetch re-scopes the strip. Binds any record carrying a tagIds relation array; the tag store is the shared `tags` collection (std-tag-taxonomy's).
 
-```lolo
+```clojure
 uses TagStrip from "std/behaviors/std-tag-strip"
 ```
 
@@ -3298,7 +3298,7 @@ Entity: `StripTag` (persistent)
 
 hierarchical category tag tree (parent/child). TagBrowse fetches root-level Tag rows (parentId = "") on INIT and renders the active level via data-grid; SELECT_TAG drills into the chosen tag's children by fetching rows whose parentId matches it, binding @entity.id to that parent so the level is remembered; SHOW_ROOT resets back to the root level, surfaced as a back affordance while drilled in. Flat taxonomies (all parentId "") render exactly one level, unchanged. TagSelected is emitted on selection for consumers to filter content by tag.
 
-```lolo
+```clojure
 uses TagTaxonomy from "std/behaviors/std-tag-taxonomy"
 ```
 
@@ -3325,7 +3325,7 @@ Entity: `Tag` (persistent)
 
 UI substrate: one editable text buffer run on the kernel — lines, a row/column cursor with a sticky goal column, the closed motion vocabulary (left right up down word-forward word-back word-end line-start line-end first-nonblank doc-start doc-end paragraph-forward paragraph-back match-bracket line selection), the operators (delete yank change replace toggle-case indent dedent put put-before join undo redo), registers (unnamed, 0 for yanks, 1 for deletes, a-z, A-Z appending, _ discarding), marks, regex search (the shared dialect, str/find-pattern) with wraparound, and decoration ranges painted by the renderer. It listens to the std-modal-editor vocabulary (MOTION / OPERATE / INSERT_TEXT / SET_MODE) so any modal flavor drives it, and to TYPE / BACKSPACE from the editor surface while inserting. Each normal-mode command is one undo step: an operator opens a step that the INSERT_TEXT or insert session it starts joins, and a plain motion closes it. Renderers only paint lines, the cursor, the visual anchor and decorations; no editing semantics live in a host.
 
-```lolo
+```clojure
 uses TextBuffer from "std/behaviors/std-text-buffer"
 ```
 
@@ -3355,7 +3355,7 @@ Entity: `TextBuffer` (runtime)
 
 the viewer's theme switcher: a select listing the themes the app offers, the one in effect selected. Picking one runs theme/set where the pick happens, in the viewer's browser, so @currentTheme of every orbital, an orbital's own theme included, becomes that key and the whole app repaints at once; the empty entry (the default label) runs theme/clear and the declared themes apply again. A key the program does not declare (the app's theme, an orbital's theme or the app's themes list) is refused with undeclared-theme and the reason is shown under the select. The kernel holds the pick for the viewer's session. With keep on, it is also kept in the bound ThemePick entity, one row per viewer (id the viewer's @user.id), and bound again when the picker mounts; an importing orbital that wants it kept beyond the session turns keep on and retags the entity, for example [persistent: theme_picks]. Compose ThemePicker once per page, in the slot where the select belongs.
 
-```lolo
+```clojure
 uses ThemePicker from "std/behaviors/std-theme-picker"
 ```
 
@@ -3385,7 +3385,7 @@ Entity: `ThemePick` (runtime)
 
 theme preset lookup and precedence (twin of orbital-core base theme.rs). THEME_KEYS lists the data-theme keys a preset set defines (base-light when the base tokens declare anything, base-dark when a dark variant exists; sorted in keys). THEME_RESOLVE picks the orbital theme over the app theme over the minimalist default, splits a base-light or base-dark key (a bare base is light), lets a requested mode override the key suffix, and answers the key, base, mode, whether the base preset is held and whether its dark variant merges (the merge itself is std-canvas-theme CANVAS_THEME_PRESET for the canvas axes). An unknown base keeps the key as given with no tokens; a default whose preset is missing keeps the fixed minimalist-light key. THEME_CARRY names the presets a program carries: every referenced base, every switched-to base and the default, each once, sorted, only those the preset set holds.
 
-```lolo
+```clojure
 uses ThemeResolve from "std/behaviors/std-theme-resolve"
 ```
 
@@ -3401,7 +3401,7 @@ Entity: `ThemeResolveRun` (runtime)
 
 forum-style nested replies with collapse. Owns ThreadPost (persistent). INIT fetches, scoped by @config.threadRootId when set (blank = every root, the default). The list holds top-level posts, each with its replies nested (one level). REPLY persists a child post under @payload.parentId in the same thread root, stamped with the real @user identity, and adds it to the parent's replies and replyCount. A consumer that mounts this as page comments forwards its own document-opened signal to SET_THREAD_ROOT { rootId }, which stamps @entity.replyRootId (scratch — the persisted threadRootId column is written only by the reply persist create) and refetches filtered by the payload; a plain INIT re-entry now also falls back through @entity.replyRootId before @config.threadRootId, so it stays scoped to the last SET_THREAD_ROOT instead of re-widening — only the after-create/after-select refetches still scope directly off their own event payload. Layer 3 variants override `bodyContent` to deliver chat-bubble, email-threaded, or linear-comments UX while inheriting the same trait, state machine, emits, and listens. A non-empty sectionTitle switches the default bodyContent into titled-comments mode: header + post list + a standalone composer button (without it an empty thread has no REPLY emitter at all — the affordance only existed per-row).
 
-```lolo
+```clojure
 uses Thread from "std/behaviors/std-thread"
 ```
 
@@ -3471,7 +3471,7 @@ Entity: `ThreadPost` (persistent)
 
 generic hierarchical node browser. Fetches a flat TreeNode collection and renders it through file-tree's flat `items` mode (parentId-nested at render time by the component, not the .lolo); OPEN_NODE is the external handoff for a selected node's id. Rebindable: pass `fields` at the call site to retarget it at any parent-pointer entity (categories, org units, comment threads). Search/filter are wired (REFETCH_QUERY/REFETCH_FILTER re-fetch the flat node set server-side). `look: rail` renders the compact sidebar-navigation form (slim caption, nav-styled rows) for mounting in an app layout's sidebarTrait; SET_CURRENT marks the open record so the row highlights and its ancestors auto-expand; `childAction: true` renders a hover plus-affordance per row emitting CHILD_REQUESTED { parentId } for the host's create-draft writer; pagination is deliberately NOT offered — a hierarchy is not a paged list, and paging a flat node set would sever children from parents that fell on another page.
 
-```lolo
+```clojure
 uses Tree from "std/behaviors/std-tree"
 ```
 
@@ -3506,7 +3506,7 @@ Entity: `TreeNode` (persistent)
 
 wiki/CMS revision history with diff + rollback. Browses revisions; opens detail in `viewing_single`; compares the opened revision with the newest in `comparing`; Rollback emits RevisionRolledBack { row } for the consumer to restore onto its source document. `RevisionManage` is a rebindable single-entity trait: a consumer rebinds it to its own entity via `linkedEntity`. `config.scopeField` names the Revision field holding the parent document id; a page-mounted `{id}` route param scopes INIT's own fetch, and a consumer forwards SHOW_HISTORY { key } (via a `listens` override) to rescope the feed to one document — unset scopeField (default) or no id keeps today's unfiltered global feed. Rollback and retry refetches stay scoped.
 
-```lolo
+```clojure
 uses VersionHistory from "std/behaviors/std-version-history"
 ```
 
@@ -3535,7 +3535,7 @@ Entity: `Revision` (persistent)
 
 forum-style up/down vote tally with single-vote-per-user constraint. Owns a Vote entity, rebindable so a host orbital can target its own entity in place of Vote. VOTE carries the targetId being voted on and persists it plus the new direction onto that row (toggling to none when re-clicking the active arrow), emitting VoteCasted -> external so sibling traits can react. SET_VOTE_TARGET rebinds the trait to a new targetId and refetches scoped to it, mirroring std-browse's REFETCH_FILTER.
 
-```lolo
+```clojure
 uses Vote from "std/behaviors/std-vote"
 ```
 
@@ -3557,7 +3557,7 @@ Entity: `Vote` (persistent)
 
 an up/down vote stack that stores one row per voter and target. The row id is the voter's id, a colon, then the target id, so a voter holds at most one vote per target. SET_VOTE_TARGET names the target and reads this voter's own row by id: a stored row shows its direction, and no row yet shows the neutral stack. VOTE toggles (clicking the active direction clears it to none) and writes with an update; when the update answers not-found the first vote creates the row, and any other failure shows the error and writes nothing. VoteCasted -> external fires after either write so sibling traits can react. Voters who are not signed in all share the id prefix `anonymous`, so they share one row per target; compose it behind sign-in when each visitor needs a vote of their own. For a vote kept on the voted item itself, use std-vote.
 
-```lolo
+```clojure
 uses VoterVote from "std/behaviors/std-voter-vote"
 ```
 
@@ -3579,7 +3579,7 @@ Entity: `VoterVoteRow` (persistent)
 
 the one step-by-step machine of the standard library. The `steps` knob lists the steps in order, one per screen: each has an id, a title, a description, an icon and a kind: info (text and a continue button), choice (pick one of the options; the answer is its value), multi (pick several; the answer is the chosen values joined by a comma), text (free text), slot (the composer's trait, the slotContent knob, shows inside the step frame; the primary button emits WIZARD_SLOT_CONTINUE and the composer answers with WIZARD_SLOT_ANSWER, enabling the button with WIZARD_SLOT_READY) or form (the step's `fields` are edited with a form-section over the wizard's entity). A step may be optional and skipped. Back, Continue or Finish and Skip move between steps; a required step with no answer shows requiredText and stays. The frame draws the heading, the progress strip, the step card and the buttons; every word a person reads is a knob. Topology = loading / stepping / finished. The wizard owns its state in its own runtime entity and knows nothing about members, records or persistence: it emits what happened and takes inputs. WIZARD_STEP { stepId, answers } is emitted whenever a step is shown, WIZARD_ANSWERED { stepId, value, answers } when an answer is given, WIZARD_DONE { answers } when the last step is answered, WIZARD_SLOT_CONTINUE { stepId } for a slot step's primary button, WIZARD_BACK { stepId } when the person goes back, WIZARD_RESTARTED { stepId } after a restart, WIZARD_CANCELLED { reason } when cancelled and WIZARD_EMPTY when there is no step to show. WIZARD_COMMIT { stepId, answers, done, didAnswer, answeredStep, answeredValue } is emitted with every change of position or answers, after the wizard has already moved (it is optimistic), so a composer can keep the position. Inputs: WIZARD_POSITION { stepId, answers, finished, problem } sets the position and the answers (a composer resumes the wizard with it; with awaitPosition on, the wizard shows loadingContent until the first one), WIZARD_REJECT { error } undoes the last change and shows the message, WIZARD_SLOT_ANSWER, WIZARD_SLOT_READY, WIZARD_OPTIONS { stepId, options } (replaces the options of a choice or multi step at run time) and WIZARD_RESTART (back to the first step, keeping the answers). Changed in 4.0.0: the old fetch of WizardView rows on mount and persist of them on finish are gone, replaced by WIZARD_DONE carrying the answers; steps use id and title instead of key and label; the Next and Submit knobs are continueLabel and finishLabel; completed and cancelled are one finished state. Distinct from std-step-flow (approval-decision): the wizard collects answers one step at a time. std-onboarding composes this trait for a per-member resumable first-run flow.
 
-```lolo
+```clojure
 uses Wizard from "std/behaviors/std-wizard"
 ```
 
@@ -3633,7 +3633,7 @@ Entity: `WizardView` (runtime)
 
 an IDE-style workspace frame: an optional full-width top bar over one dock-layout whose regions are filled by embedded traits. mainTrait fills the centre (required); the far-left rail (an icon activity bar), the resizable left sidebar, the bottom panel, the status strip, the right sidebar and a floating strip centred over the main area are optional, each turned on by its show knob and filled by its trait knob. On a narrow screen the right sidebar and the bottom panel collapse behind top-bar buttons labelled by their label/icon knobs. Use for editors, designers and builders: the consumer composes each region from its own traits and the frame stays the same.
 
-```lolo
+```clojure
 uses WorkspaceLayout from "std/behaviors/std-workspace-layout"
 ```
 
@@ -3680,7 +3680,7 @@ Entity: `WorkspaceLayoutData` (runtime)
 
 std-youtube-embed. YouTube iframe embed with ready and failed signals. Bind via `uses Youtube from "std/behaviors/std-youtube-embed"` and configure `videoId` / `autoplay` / `controls` / `start` at the call site. SPECIAL: the default render IS the embed itself, so passing `uiTrait: "@trait.YourPlayerSkin"` OVERRIDES the embed (e.g., a custom player skin) rather than supplements it. Leave `uiTrait` unset to render the atom's default embed. A replacement skin keeps the READY / FAILED producers by embedding `<Youtube.traits.YoutubePlayer />` (the shared YoutubeEmbed frame supplies the video) or its own video-embed with readyEvent READY and errorEvent FAILED.
 
-```lolo
+```clojure
 uses YoutubeEmbed from "std/behaviors/std-youtube-embed"
 ```
 
@@ -3769,7 +3769,7 @@ Entity: `YoutubeEmbed` (runtime)
 
 a vertical stack of stat-badge rows rendered from a config-driven list. Exemplar for dynamic collection rendering over an arbitrary container: `(array/map @entity.rows (fn item …))` sits directly in a `children:` position, so no `renderItem` pattern is needed; the map lambda binds each row's fields with `@item.<field>`.
 
-```lolo
+```clojure
 uses StatRows from "std/behaviors/std-stat-rows"
 ```
 
@@ -3797,7 +3797,7 @@ Entity: `StatRowsData` (runtime)
 
 the theme substrate program a native shell boots on its second kernel handle. THEME_BOOT { key, definitions, hasMode, mode } resolves the key against the carried preset definitions (std-theme-resolve), merges the dark variant, resolves the canvas theme (std-canvas-theme) and the motion (std-motion), and answers ONE THEME_APPLIED { theme, canvasTheme, motion } carrying the kernel snapshot fields of those names: theme is { key, base, mode, tokens } with the merged tokens, canvasTheme and motion the wire shapes the shells pass through. THEME_TOGGLE { mode } re-answers for the booted key in the requested mode. An unknown key answers its key as given with empty tokens, unresolved colours and the base motion.
 
-```lolo
+```clojure
 uses ThemeBoot from "std/behaviors/std-theme-boot"
 ```
 

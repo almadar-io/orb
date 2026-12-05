@@ -12,7 +12,7 @@
 
 an accordion gallery on the Rasm canvas: a row of panels of which exactly one is open and the rest are compressed to a rail, painted from the `panels` the call site declares (each a picture, a marker, a title and a body, the three texts message keys the surface paints in the visitor's language). The open panel shows its picture with a card-coloured plate across its foot holding the marker, the title and the body; a compressed panel shows its picture strip with a plate holding its title, set upright in a vertical accordion (axis vertical, a stack of full-width panels, for a phone) and turned a quarter turn along the rail in a horizontal one (axis horizontal, the panels side by side across the rect, mirrored under rtl). Every panel is a focusable control (plate id `<id>:panel:<index>:plate`, role and name for assistive technology): a tap, a release or RASM_ACTIVATE on it opens it, keyboard focus on it opens it, and with `hover` on a pointer over it opens it; activating the open panel emits `action` with its index. Opening a panel runs on a sibling std-rasm-tween with the accordion's id: the accordion sends RASM_TWEEN_START and moves each panel between its old and new place on every RASM_TWEEN_STEP, so under reduced motion the panels land at once; the open panel's texts fade in as it opens. With variantBy breakpoint and `variants` the axis, rail, open size and height change per breakpoint. It reports its height in RASM_EXTENT after every layout. Looks are card/surface/<state> (falling back to stack/card/idle), text/eyebrow/idle, text/card/idle and text/body/idle.
 
-```lolo
+```clojure
 uses RasmAccordion from "std/behaviors/std-rasm-accordion"
 ```
 
@@ -55,7 +55,7 @@ Entity: `RasmAccordionRun` (runtime)
 
 pure placement for popups in the Rasm kit. It keeps the rect of every control that RASM_PLACE announced and the surface size from RASM_RESIZE; RASM_ANCHOR { id, anchor, side, width, height } places the popup id on the named side of the anchor's rect (below, above, start or end), flipped to the opposite side when it would leave the surface and the opposite side fits, and clamped inside the surface, then emits RASM_PLACE for that id.
 
-```lolo
+```clojure
 uses RasmAnchor from "std/behaviors/std-rasm-anchor"
 ```
 
@@ -79,7 +79,7 @@ Entity: `RasmAnchorItem` (runtime)
 
 a photograph seen through a mask that grows with the page scroll until the photograph fills the screen (the text-mask reveal). The mask is SVG path data in a box of `boxWidth` by `boxHeight` units, centred in the placed rect at `span` of its width; the photograph is clipped to it. While the page scrolls through the `anchor` section the whole masked group scales about the focal point (a spot inside a solid part of the mask, in box units), so the mask's own strokes widen until they cover the view; the masked photo then crosses over to the plain photograph, which holds, and fades with the last of the range. The canvas plays it from the scroll offset every frame (scroll clock), backwards on the way up, with no repaint while the page moves. Pin it with the page's `fixed` list so the stage stays in view through the runway. Under reduced motion it paints the mask at rest and nothing animates. The photograph takes the `alt` key as an image announced to assistive technology.
 
-```lolo
+```clojure
 uses RasmAperture from "std/behaviors/std-rasm-aperture"
 ```
 
@@ -118,7 +118,7 @@ Entity: `RasmApertureRun` (runtime)
 
 one architecture drawing in ArchiMate notation that changes as a std-rasm-slides deck moves. The composer declares the drawing once on a grid of `cols` by `rows` cells over the placed rect: `layers` (the business, application and technology bands, each a labelled band across the rect), `elements` (each a kind, a label and a cell: component, service, interface, actor, role, process, function or data, drawn as the notation's box with its kind mark in the corner; a service is the rounded box; a block is a plain box with no mark, for a drawing that wants no notation; a state is the round-cornered box of a state chart; a guard is a box with a lock in its corner; an agent is a box with a four-point spark, the mark of an AI agent; a set is an ellipse over its cell, drawn under the boxes, so two sets overlap and a box sits in the part they share). An element that names a `sprite` (an image address) is drawn as that picture in place of its box and mark, with its label under it; `spriteStates` names another picture per state name, so a view's `states` changes the picture (a face for allowed, another for refused). An element may name a `look` family: it is then painted in archi/<look>/<state> instead of archi/element/<state>, so a system gives each concept of a drawing its own colour and a deck names the concept, never the colour; `labelAt: top` sets its label near its top edge, for a set or a frame, `groups` (dashed groupings with a label) and `relations` between two elements (serving: a line with an open head; triggering: a filled head; flow: a dashed line with a filled head; realization: a dashed line with a hollow head; composition: a filled diamond at the whole; access: a dotted line; association: a plain line). `views` are the states of the drawing: the ids each shows, the ids set in the accent and the ids dimmed, any cell an element moves to in that view, and `states`: a state name per id (allowed, refused, any name the system has a look for) that picks archi/<look>/<name> for an element, archi/relation/<name> for a relation and archi/token/<name> for the token on it; a name with no look paints as idle. `cues` say which view a slide and step of the deck named by `deck` show; RASM_SLIDE picks the cue of that slide with the greatest step not past the deck's, and a slide with no cue paints nothing. From one view to the next an element that stays glides to its new cell on the spring, an element that arrives fades in, and the accent moves with the ids the view names, so one drawing can follow one idea across a whole talk. Under reduced motion nothing fades. Looks: archi/layer/idle, archi/element/idle, accent and dim, archi/group/idle and accent, archi/relation/idle, accent and dim, and surface/ground/idle for the hollow head.
 
-```lolo
+```clojure
 uses RasmArchimate from "std/behaviors/std-rasm-archimate"
 ```
 
@@ -159,7 +159,7 @@ Entity: `RasmArchimateRun` (runtime)
 
 a speech, thought or shout balloon as a Rasm layout and ornament node (comic panels, kawaii, chat). It paints no text and no image: it paints its outline from the theme's looks and places one named slot that the composing program fills with text, image, grid or pressable atoms. The placed rect is the whole footprint: on a side with a tail the body is `tailSize` px smaller and the tail fills that strip (a shout has no tail strip and fills its rect). Looks: `balloon/body/idle` paints body and tail as ONE path (paint id `<id>`; kind speech is a rounded rectangle with a triangular tail; kind thought is a scalloped outline with two small circles as the tail, `<id>:tail:0` and `<id>:tail:1`; kind shout is a jagged burst without a tail and uses `balloon/shout/idle` when the theme announces it, else the body look). A look the theme does not announce paints nothing. Slot: `<id>:body` (or `bodySlot`) is inset from the outline by the look's strokeWidth plus 8 px plus a share of the corner radius or scallop (a shout takes the middle 56 percent of its rect). rtl mirrors left and right tails. A non-zero placed rotation turns the chrome about the rect centre and the slot with it. RASM_ENTER plays the entry choreography on the chrome.
 
-```lolo
+```clojure
 uses RasmBalloon from "std/behaviors/std-rasm-balloon"
 ```
 
@@ -190,7 +190,7 @@ Entity: `RasmBalloonRun` (runtime)
 
 a column chart painted by one trait: a baseline, one bar per value scaled to the largest (or to `max` when set), its label under it and its value above it. The composer declares the bars (a message key label, a message key for the written value, and the number) and steps that change a bar over time: each step names the id whose RASM_ENTER (from a std-rasm-stream line or a std-rasm-presence group) triggers it, the bar's index, its new number and written value. A bar a step changed is drawn in the highlight look and grows into place. Bars run from the reading start (mirrored under rtl). Looks (prefix `lookSet`, default bars): bars/bar/idle (fill, corners), bars/hot/idle (the changed bar), bars/axis/idle (baseline stroke), bars/label/idle and bars/value/idle (text colour and font).
 
-```lolo
+```clojure
 uses RasmBars from "std/behaviors/std-rasm-bars"
 ```
 
@@ -221,7 +221,7 @@ Entity: `RasmBarsRun` (runtime)
 
 a small game board on the Rasm canvas: it paints the actors a game hands it and lets one fixed control play on it. The board is `width` by `height` board units mapped onto its placed rect, y measured up from the floor, so a physics atom's units (std-platformer-body, std-patrol-hazard, std-pickup) draw as they are. RASM_BOARD { id, actors } paints each actor, centred at (x, y) with size w by h, as a rect or a pill in the `board/<tone>/idle` look with its literal label centred on it; a press released anywhere on the board emits the `pressed` event { id }. RASM_BOARD_CARRY { id, x, y, w, h } places the control `child` (an id the page keeps fixed, such as a mascot) over that spot of the board in view coordinates, from the board's page origin and the page scroll, and keeps it there as the page scrolls; RASM_BOARD_RELEASE { id } stops carrying and places the child back at the last rect its own placer gave it (a RASM_PLACE for the child heard from another trait), so a spring on the child's paint plays the leap both ways. Child placements leave as BOARD_CHILD_PLACED, shaped as RASM_PLACE, so the board never hears its own placement as the home rect. It paints nothing until placed and given actors.
 
-```lolo
+```clojure
 uses RasmBoard from "std/behaviors/std-rasm-board"
 ```
 
@@ -248,7 +248,7 @@ Entity: `RasmBoardRun` (runtime)
 
 a fly-to camera over one drawing, driven by the page scroll. It shows a window of another std-rasm-mirror's render target (`of`, the map, a floor plan, any drawing painted once) as a sprite in its placed rect, and moves that window through the declared stops as the page scrolls past its `anchor` section: progress 0 is when the anchor's top reaches the `enter` fraction of the view and 1 is when its bottom reaches the `exit` fraction. Each stop is a centre in source units and a zoom (1 shows the whole drawing); between two stops the window pans and zooms with a smooth ease, and for the `hold` share of each segment it rests on a stop so the reader can read it. The window keeps the sprite's aspect and stays inside the drawing. Under reduced motion (RASM_MOTION { reduced: true }) the window cuts from stop to stop at the middle of each segment instead of flying. It emits CAMERA_STOP { id, index } when the nearest stop changes, so a program can light the place the camera is on.
 
-```lolo
+```clojure
 uses RasmCamera from "std/behaviors/std-rasm-camera"
 ```
 
@@ -280,7 +280,7 @@ Entity: `RasmCameraRun` (runtime)
 
 a grid of cards on the Rasm canvas, painted from the records RASM_CARDS hands it: each card a title (kept to `titleLines` lines, its font size shrinking to `titleMinSize` before it would run into the body), an optional body and an optional badge (literal text, or `badgeKey`, a message key the surface paints in the visitor's language), in the card/surface/<state> (falling back to stack/card/idle), text/card/idle, text/body/idle and text/eyebrow/idle looks. With `interactive` each card is a focusable, activatable control (idle, hovered, focused and pressed surfaces, role and name for assistive technology, an `action` event carrying its index, a 24px minimum hit region); otherwise it is a named group. Optional parts: `media` (an image field, cover-cropped at the card top), `header` (the badge in a band), `divider` (a rule between title and body) and `meta` (a bottom line). It holds no rows of its own: a program reads its data and sends the records. With `turn` on each card is a pointer region: entering it turns the card over (its face fades up and away and its `back` text rises in under its title) and leaving turns it back. With variantBy breakpoint and `variants` the column count, gap and card height change per breakpoint. With `scatter` card i is tilted and shifted by scatter[i mod n]; a card shifted down makes its row that much taller, so the next row never runs into it. With `groupBy` set the cards are laid out in one column per value in `groups`, in that order, each column holding only its group's records in arrival order; a record whose value is not in `groups` is not shown. Under rtl each row starts at the right edge and the text aligns right. Once placed it fits as many rows of `cols` cards as its rect holds. On a std-rasm-surface with pageScroll on the cards arrive the first time the grid's top crosses the `viewAt` line of the view: each rises and fades in, `staggerMs` after the one before; until then they wait unseen. A record may carry `titleKey` and `bodyKey` in place of its text, painted in the visitor's language in the same boxes, an `icon` painted above the title when `iconSize` is set, and a `tone` that takes its badge from text/eyebrow-<tone>/idle and its icon from icon/<tone>/idle when the page declares them; `records` declares a static set shown from INIT.
 
-```lolo
+```clojure
 uses RasmCards from "std/behaviors/std-rasm-cards"
 ```
 
@@ -341,7 +341,7 @@ Entity: `RasmCardsRun` (runtime)
 
 a conversation panel painted by one trait: a header with the assistant's name, the conversation as bubbles (the person's on the reading end, the assistant's on the reading start), and an input box at the foot. The composer declares the messages in order, each with its side, its message key and the id whose RASM_ENTER (from a std-rasm-stream line or a std-rasm-presence group) makes it appear; a message with an empty id is there from the start. Bubble heights come from the canvas's text measurements (RASM_MEASURED, wired from the surface), and when the conversation outgrows the panel the newest bubbles stay in view, as in a chat that scrolls to the bottom; the live conversation scrolls back by the wheel over it or a press and drag on it (a hit region <id>:list over the messages), clamped to its content, and shows only the bubbles that fit whole between the header and the foot. The newest bubble fades in. A live conversation arrives as RASM_CHAT_MESSAGES { id, messages } (records of literal text, side, sender, time, ticks and an image URL, oldest first, as a program reads its rows): from then on the panel paints those records instead of the declared messages, with the sender above the other side's bubbles when `showSender` is on, the image above the text, a voice record's bubble tappable (CHAT_AUDIO { id, url } on tap, for the program to play its audio), and the time and ticks at the bubble's foot in the chat/meta/idle look; a record's status shows a clock at that foot while it is `sending`, and a round alert (chat/alert/idle) beside a `failed` bubble that emits CHAT_RETRY { id } on tap; with `skeleton` on, pulsing placeholder bubbles (chat/skeleton/idle) show until records arrive and again after RASM_CHAT_LOADING; `paintInput` off leaves the foot free for a std-rasm-textfield the program places there. Mirrored under rtl. Looks (prefix `lookSet`, default chat): chat/panel/idle, chat/header/idle (title colour and font, divider stroke), chat/user/idle and chat/agent/idle (bubble fill, corners, text colour and font), chat/input/idle (box fill, stroke, corners, placeholder colour and font).
 
-```lolo
+```clojure
 uses RasmChat from "std/behaviors/std-rasm-chat"
 ```
 
@@ -392,7 +392,7 @@ Entity: `RasmChatRun` (runtime)
 
 a Rasm single-choice list painted on the orbital canvas: a combobox that is closed (idle, hovered, focused) or open. A press, RASM_ACTIVATE for its id or Enter opens a popup of the configured options, placed below the control through std-rasm-anchor (RASM_ANCHOR in, RASM_PLACE back) and painted above the other controls; arrows, Home and End move the active option, a printable key jumps to the next option starting with that letter, Enter, Space or a press on an option selects it and closes, Escape or a press elsewhere closes. A closed focused control steps its selection with RASM_STEP. Selecting a different option emits the configured changed event with { value }. Nodes carry combobox and option semantics. Looks are keyed choice/default/<idle|hovered|focused|open|label>, choice/popup/idle and choice/option/<idle|active>.
 
-```lolo
+```clojure
 uses RasmChoice from "std/behaviors/std-rasm-choice"
 ```
 
@@ -422,7 +422,7 @@ Entity: `RasmChoiceItem` (runtime)
 
 a before and after in one placed rect, split by a draggable divider. The after picture fills the rect; the before picture is laid over it and clipped to the side of the divider that leads the reading direction, so moving the divider uncovers one and covers the other with no layout. A press anywhere in the rect puts the divider under the pointer and starts a drag, moves carry it while the press holds, and the release ends it and emits the configured changed event with { value } in percent; the focus mover's RASM_STEP for its id moves it by `step` per key, so the arrow keys work once the id is in the focus order. It paints a divider line, a handle with two chevrons and a tag for each side, and is announced as a slider named by `label` whose value is the percentage of the before side shown. Each side is a picture (`beforeUrl`, `afterUrl`) or, when `before` or `after` hold nodes, a drawing in a sourceWidth by sourceHeight box scaled to cover the rect.
 
-```lolo
+```clojure
 uses RasmCompare from "std/behaviors/std-rasm-compare"
 ```
 
@@ -459,7 +459,7 @@ Entity: `RasmCompareRun` (runtime)
 
 the time left until an instant, ticking on the Rasm canvas. RASM_COUNTDOWN { id, at } (epoch ms) starts it: once a second it paints days, hours, minutes and seconds as four cells across its placed rect, each a two-digit value in text/title/idle over its unit in text/eyebrow/idle (the units are message keys the surface paints in the visitor's language); a value that changed since the last second rolls in from above while the others stand still. When the instant passes it rests at zero and emits COUNTDOWN_REACHED { id }. Under rtl the cells run from the right.
 
-```lolo
+```clojure
 uses RasmCountdown from "std/behaviors/std-rasm-countdown"
 ```
 
@@ -488,7 +488,7 @@ Entity: `RasmCountdownRun` (runtime)
 
 a deck of cards on the Rasm canvas, painted from the records RASM_CARDS hands it: each card a media picture, a badge, a title and a body, in the card/surface/<state> (falling back to stack/card/idle), text/card/idle, text/body/idle, text/eyebrow/idle and card/media/idle looks. Folded, the cards sit as a fan: centred, overlapping, each tilted along an arc so the middle one is on top. Spread, they lie as an even grid of upright cards, as many to a row as fit. RASM_DECK_SPREAD flips between the two and RASM_DECK_SHUFFLE deals the cards one place on, so the fan and the grid both reorder. Every card is a focusable control (plate id `<id>:card:<index>:plate`, role and name for assistive technology): a pointer over it, keyboard focus on it or a tap, a release or RASM_ACTIVATE on it lifts it out of the fan to the front, upright; a second activation puts it back, and each activation emits `action` with its index. Every move between two layouts runs on a sibling std-rasm-tween with the deck's id: the deck sends RASM_TWEEN_START and moves each card between its old and new place on every RASM_TWEEN_STEP, so under reduced motion the cards land at once. With variantBy breakpoint and `variants` the card size, fan angle, arc and overlap change per breakpoint. It reports its height in RASM_EXTENT after every layout (the fan's, or the grid's rows), and holds no rows of its own: a program reads its data and sends the records.
 
-```lolo
+```clojure
 uses RasmDeck from "std/behaviors/std-rasm-deck"
 ```
 
@@ -532,7 +532,7 @@ Entity: `RasmDeckRun` (runtime)
 
 holds the latest RASM_PLACE entry for one id and forwards it on the next frame, so a section a page places lays out in its own dispatch instead of inside the one that placed every section. A placement naming `id` records that entry and moves to waiting; later placements in the same frame replace it; a 16 ms tick in waiting emits RASM_PLACE { placed: [entry] } and returns to ready. Placements that do not name `id` are ignored. Route the page's RASM_PLACE here as DEFER_PLACE (Page.RASM_PLACE -> DEFER_PLACE) and the section's own RASM_PLACE listen to this trait to use it.
 
-```lolo
+```clojure
 uses RasmDefer from "std/behaviors/std-rasm-defer"
 ```
 
@@ -554,7 +554,7 @@ Entity: `RasmDeferRun` (runtime)
 
 a stack of depth layers over one placed stage rect: a 2.5D scene the page scroll and the pointer move like a camera. It paints, clipped to the stage, each declared layer (a picture from `url`, or a plain shape filled with a palette name) at its own fraction of the stage, far layers first. A layer's `depth` runs from -1 (a far layer, which lags) through 0 (the stage itself) to 1 (a near layer, which leads). On the page scroll the canvas plays every layer on its own clock: while the stage crosses the view, a layer travels depth times `scrollTravel` px against the scroll and is scaled by one plus depth times `scrollZoom`, so far layers lag behind the page (parallax) and near layers rush past (a camera pushing through the scene). The pointer moves the camera in steps: the stage is cut into `zones` columns and rows of hit regions, entering or pressing one points the camera at its centre, and each layer settles on a spring depth times `pointerTravel` px away from it, against the pointer. Under reduced motion (RASM_MOTION) the layers rest still at the stage rect and the pointer does not move them. Layers are decoration: they announce nothing.
 
-```lolo
+```clojure
 uses RasmDepth from "std/behaviors/std-rasm-depth"
 ```
 
@@ -585,7 +585,7 @@ Entity: `RasmDepthRun` (runtime)
 
 a diagram of boxes and labelled arrows on the Rasm surface, for explaining how something works: a pipeline, a queue, a call and its answer. The composer declares the boxes (`nodes`: a catalog-keyed label, an optional note under it, an optional kind that picks its look) and the arrows (`edges`: source, target, an optional catalog-keyed label). It translates and measures every label on the canvas (RASM_MEASURED), asks a sibling std-graph-layout for the layout (LAYOUT_REQUEST, answered by LAYOUT_READY; the call site picks the layout's direction and routing), then scales the layout to fit its placed rect, centred. `steps` is the order the diagram is read in: a list of steps, each the ids of boxes and arrows that light together; when a RASM_ENTER names one of `playOn` (or the diagram's own id when `playOn` is empty) the steps light one after another `stepMs` apart, a token runs along each arrow as it lights, and everything stays lit. Before that nothing is lit; under reduced motion everything a step names is lit at once with no motion. With rtl the layout mirrors. Looks are diagram/node/<kind>, diagram/node/idle, diagram/node/lit, diagram/note/idle, diagram/edge/idle, diagram/edge/lit, diagram/label/idle, diagram/pill/idle and diagram/token/idle; each role a system leaves out reads the std-rasm-machine look of the same role (machine/state/idle, machine/state/active, machine/event/idle, machine/wire/idle, machine/wire/lit, machine/event/idle, machine/pill/idle, machine/token/idle), so every system that styles machines draws diagrams. It paints no state machine and takes no input.
 
-```lolo
+```clojure
 uses RasmDiagram from "std/behaviors/std-rasm-diagram"
 ```
 
@@ -624,7 +624,7 @@ Entity: `RasmDiagramRun` (runtime)
 
 docks one placed child to an edge of the viewport. On RASM_RESIZE it takes the canvas size and emits RASM_PLACE for `child`: along the top or bottom edge (`edge`), stretched across the width, or `width` px wide at the start, centre or end (start and end follow the reading direction), `height` px tall, `margin` px in from the edges. The rect is the one the child has at scroll offset 0, so a child listed as fixed on the surface keeps it while the page scrolls: a floating bar at the top, or a footer waiting at the bottom for the page to lift away. On the breakpoints in `idleOn` it places nothing, so the page's own layout can place the child there.
 
-```lolo
+```clojure
 uses RasmDock from "std/behaviors/std-rasm-dock"
 ```
 
@@ -652,7 +652,7 @@ Entity: `RasmDockRun` (runtime)
 
 a Rasm item the pointer can drag, with drop targets named by id. It paints its rect as a labelled button-role shape (looks drag/default/idle and drag/default/dragging); a press starts a drag, moves carry the item by the pointer's travel and emit the over event { id, target } when the target under the pointer changes (target is empty when none), and the release emits the dropped event { id, target, x, y } when the pointer is inside a target's placed rect, else the released event { id, x, y }. The item then returns to its placed rect: the program decides where it lives next. Targets are the ids in the targets knob; their rects arrive in RASM_PLACE, and the first listed target that contains the pointer wins. The dragged item paints at dragZ so it rides above the rest.
 
-```lolo
+```clojure
 uses RasmDrag from "std/behaviors/std-rasm-drag"
 ```
 
@@ -682,7 +682,7 @@ Entity: `RasmDragItem` (runtime)
 
 a grid of emoji on the Rasm canvas, painted inside the rect RASM_PLACE gives it (usually a std-rasm-overlay's content). The emoji are the declared `emojis`, laid out in rows of square cells of `cell` px from the reading start, as many rows as the rect holds. Each cell is a focusable button named by its emoji for assistive technology; a press released on a cell, or RASM_ACTIVATE for it from the keyboard, emits the configured pick event { id, emoji, target }. RASM_EMOJI_TARGET { id, target } for its id sets what the next pick is for (a message id, or empty for the composer), so one picker serves several callers. Looks are emoji/cell/idle (the cell, transparent when absent) and emoji/glyph/idle (the glyph's colour).
 
-```lolo
+```clojure
 uses RasmEmojiPicker from "std/behaviors/std-rasm-emoji-picker"
 ```
 
@@ -711,7 +711,7 @@ Entity: `RasmEmojiPickerRun` (runtime)
 
 a node canvas on the Rasm surface, read the way a flow editor is read: nodes as cards on a grid, joined by curved wires that leave a node at its end side and enter the next at its start side, or, for an edge declared `down`, leave at the foot and enter at the head, with a handle drawn where each wire meets a node, on a ground the reader pans by dragging and zooms with the wheel, a pinch or Ctrl/Command with the wheel, or the three controls (zoom in, zoom out, fit). The composer declares the nodes (a message key label, an optional note under it, a kind that picks its accent, and the grid cell it stands in: `col` and `row`) and the edges (source and target node ids, and whether the wire runs down); nothing is laid out for it. On its first placement the canvas fits the whole flow in its rect; after the reader pans or zooms it keeps their view. Every node is a control with the role button, named by its label: a press released on it, or RASM_ACTIVATE for it, selects it and emits FLOW_NODE_PICKED { flow, id }. FLOW_MARK { flow, id, mark } sets one node's mark (idle, running, waiting, done, failed), FLOW_CLEAR { flow } clears every mark and FLOW_SELECT { flow, id } selects a node from outside. FLOW_SHOW { flow, shown } hides or shows the whole canvas (the `hidden` knob says how it starts), so two canvases can share one rect and swap; hidden, it paints nothing. A mark is shown by the node's look and by a word under its label (the `markLabels` message keys), never by colour alone. A wire whose source node is running or done is drawn dashed and its dashes travel toward the target; under reduced motion (RASM_MOTION { reduced: true }) the dashes stand still. Labels are painted at the canvas zoom, built from the labelWeight, labelSize and labelFamily knobs, and shown only for nodes that lie wholly inside the canvas rect; a node outside it keeps its name for assistive technology. Not mirrored under rtl. A pressed node with a `popovers` entry opens a card beside it (title and body), which follows the pan and zoom and closes on a second press or a tap on the ground. FLOW_PLAY_BUILD plays the build from the first step to the current one, one step every buildStepMs, and FLOW_PAUSE pauses and resumes it; with `playControls` both are controls on the canvas. A story can build the flow in steps: a node, an edge or a frame may name the `step` it arrives at, FLOW_STEP { flow, step } sets the step the canvas stands at, everything whose step is at or under it is drawn, and what arrives at that very step when the story moves forward fades and settles in, one after the other; moving back removes it again, and the view always fits the whole declared flow, so nothing moves when a part arrives. With `spy` naming a std-rasm-spy that reports ranges (RASM_SPY_RANGES) and `spySteps` giving the step each of its items brings, the parts of a step are drawn on the scroll instead: over the scroll range that leads to the item first bringing that step they rise and fade in and their wires stroke on, and scrolling back plays it in reverse; a node or frame with `from` (a side) slides in from that side instead, and `scrollTravels` and `scrollMarks` stage set pieces over an item's range: a token running along named edges, nodes lighting one after the other. With `variants` the cells of nodes and frames and the sides of edges change by breakpoint (RASM_BREAKPOINT), and with `readableZoom` a canvas too small for the whole flow frames the parts FLOW_FOCUS names. A `frame` is a labelled outline drawn behind the cells it spans (an orbital around its parts). A node or a frame may carry an `icon` (a path in a 24 by 24 box, with an optional dash pattern) drawn before its label in its kind's colour, so one symbol stands for one concept everywhere. A node may carry a `name` (code, set in the code family and never translated) under its label and `lines` of code under that, which FLOW_LINES { flow, id, lines } replaces while the flow runs (a field taking a value); it may span several cells (`colSpan`, `rowSpan`) and may host another atom: a node with a `slot` emits FLOW_SLOT_PLACE (a RASM_PLACE payload) for that id, in the origin the canvas itself was placed in, with the room under its heading every time the view changes (route it to the hosted atom's and to the surface's RASM_PLACE), and FLOW_SLOT_VISIBLE (a RASM_VISIBLE payload, routed to the surface) shows that id while its node has arrived, lies wholly inside the canvas rect and no popover is open, and hides it otherwise, sent whenever that set changes. An edge may name the side it leaves and the side it enters (`sourceSide`, `targetSide`: left, right, top, bottom); the wire meets each node at the middle of the stretch the two nodes share. FLOW_TRAVEL { flow, edges, delayMs } sends a token along the named edges one after the other, starting after the delay (a disc, or the edge's own `token`, a filled path in a 24 by 24 box, so an event can travel as the event symbol); FLOW_FOCUS { flow, ids } draws a ring around the named nodes and frames, an empty list none; the ring fades in once and then holds still, and the same list again changes nothing. With `pan` off the ground takes no drag, and with `controls` off the three zoom controls are not drawn. Looks (prefix `lookSet`, default flow): flow/ground/idle, flow/node/idle|running|waiting|done|failed|selected|hovered, flow/kind-<kind>/idle (the accent strip's fill), flow/handle/idle, flow/edge/idle and flow/edge/live, flow/note/idle, flow/mark/idle, flow/control/idle and flow/control/hovered, flow/frame/idle (the outline, its fill and its label colour), flow/name/idle and flow/line/idle (code colours), flow/token/idle and flow/ring/idle.
 
-```lolo
+```clojure
 uses RasmFlow from "std/behaviors/std-rasm-flow"
 ```
 
@@ -796,7 +796,7 @@ Entity: `RasmFlowRun` (runtime)
 
 keyboard focus order for the Rasm kit over a config-declared list of control ids. RASM_KEY next and previous move the index (wrapping, starting from none, skipping ids the surface reports hidden with RASM_HIDDEN) and emit RASM_FOCUS { id }; activate emits RASM_ACTIVATE { id } for the focused id; increase and decrease emit RASM_STEP { id, delta } with 1 or -1. A pointer press on a control in the order moves the index to it and emits RASM_FOCUS { id }.
 
-```lolo
+```clojure
 uses RasmFocus from "std/behaviors/std-rasm-focus"
 ```
 
@@ -818,7 +818,7 @@ Entity: `RasmFocusItem` (runtime)
 
 an image sequence played over one placed rect, by the page scroll or by the clock. Each declared frame is a picture cropped to the rect and clipped to it. With drive scroll the canvas plays the sequence at the scroll position while the rect crosses the view (progress 0 as its top reaches the `enter` fraction of the view, 1 as its bottom reaches `exit`): frame by frame each one fades in, holds and fades into the next, turning from -swing to swing degrees as it passes, so scrolling back plays it backwards and a pinned rect (a std-rasm-surface `fixed` id) becomes a scrubbed turn-around of one subject. With drive clock the frames play on their own: each shows for `frameMs`, fades into the next over `fadeMs` and drifts sideways across its picture by `drift` of the rect's width, looping forever, as a moving full-bleed hero. A clock sequence stops, showing its first frame as a still, under reduced motion (RASM_MOTION) and while RASM_FRAMES_PAUSED says checked, so a visitor can pause it. With `alt` the sequence is announced once as one image.
 
-```lolo
+```clojure
 uses RasmFrames from "std/behaviors/std-rasm-frames"
 ```
 
@@ -852,7 +852,7 @@ Entity: `RasmFramesRun` (runtime)
 
 an intro gate over the first screen. Until it opens, it paints an opaque curtain in the `look`'s fill over the `anchor` rect (and blocks the pointer there) and shows the `contents` ids (a counter, a skip control) above it. RASM_GATE_LIFT, which a count's done event or a skip control's action can be named to, or Escape, lifts the curtain: it slides up off the anchor over `liftMs`, the contents are hidden at once, and the gate is gone. Nothing is shown until the surface has reported the viewer's motion preference: under reduced motion the gate never paints and the contents stay hidden, so the page opens straight onto its first screen.
 
-```lolo
+```clojure
 uses RasmGate from "std/behaviors/std-rasm-gate"
 ```
 
@@ -879,7 +879,7 @@ Entity: `RasmGateRun` (runtime)
 
 recognizes swipe, fling, pinch and (with `wheel` on) wheel steps over one placed rect of the Rasm surface. It paints one hit region with its id; a press on it starts tracking, the release decides, and a pointer that leaves the region while pressed (the surface took the touch over, to scroll the page) ends the tracking with no gesture. A travel of at least swipeMinPx along the dominant axis emits the swipe event { id, direction, dx, dy }; when the release speed (px per ms, over the time between the press and the release) also reaches flingMinSpeed it emits the fling event { id, direction, dx, dy, vx, vy } as well. A shorter travel emits nothing, so a tap stays the pressable's. Pinch is recognized from RASM_TOUCHES (two touches) and emits the pinch event { id, phase, scale, centerX, centerY } on start, each move and end; the floor does not deliver RASM_TOUCHES yet.
 
-```lolo
+```clojure
 uses RasmGesture from "std/behaviors/std-rasm-gesture"
 ```
 
@@ -911,7 +911,7 @@ Entity: `RasmGestureItem` (runtime)
 
 the Rasm kit's two-axis layout node. On RASM_PLACE for its own id it stores its rect and places its children in the cells of a declared grid: columns and rows are fixed px (a fixed row may add `view`, a fraction of the window's height, to its px, so a pinned column fits any window), an equal share (fill) or a weighted share (fr, weight in main, default 1) of what is left, a child names its column, row and optional spans, and RASM_PLACE carries each child's rect. A child may carry rotate (radians, forwarded in its placed entry), and offsetX and offsetY (px nudges applied after the cell is computed). Children may name overlapping cells: a collage, a headline running over a picture; each leaf's own z decides which paints on top. With direction rtl the columns run from the right edge. The knob rules paints a hairline in every gutter between tracks (look grid/rule/idle) and border paints a frame on the grid's rect (look grid/border/idle); with no such look nothing is painted. A child whose cell lies outside the declared tracks is not placed. A measure row is as tall as its tallest single-row child that reports RASM_EXTENT or is a measured text; a fill or fr row may name a min and is never shorter than it or than that child, and a row held at that floor is taken out of the room the other rows share. After each layout the grid reports RASM_EXTENT with its content height (fixed rows at main, measure rows at their child, fill and fr rows at their floor), so a measure parent sizes it. A child declared in another breakpoint shape but not in the active one is placed at zero size, so it paints nothing there. A placement at the rect it already holds changes nothing.
 
-```lolo
+```clojure
 uses RasmGrid from "std/behaviors/std-rasm-grid"
 ```
 
@@ -952,7 +952,7 @@ Entity: `RasmGridRun` (runtime)
 
 a strip of items that travels sideways while the page scrolls down, then lets go. Its anchor is a tall section placed by the page: while the anchor's top is above the view's top and its bottom below the view's bottom, the strip's paints stay in the view (the page scroll is cancelled for them) and slide along the reading direction until the last item is in view; scrolling on releases them and the section leaves. The atom places the items itself, one equal card per id in `items` along a row inside the anchor (card width a fraction of the anchor's width, centred in the view below the `lead` space kept for a heading), and sends the surface two RASM_SCRUBs, `<id>` for the paints that travel (`moves`) and `<id>:hold` for the paints that only stay (`holds`, a heading or a progress bar), with a `dwell` fraction of the scroll at each end where the strip rests. On the breakpoints in `stackOn` nothing is pinned or moved: the items are placed one under another at the anchor's width and the scrubs are neutral, so a phone reads the cards as a column. The page scroll drives everything, so the keyboard, the wheel and touch all move it, and nothing loops.
 
-```lolo
+```clojure
 uses RasmHscroll from "std/behaviors/std-rasm-hscroll"
 ```
 
@@ -988,7 +988,7 @@ Entity: `RasmHscrollRun` (runtime)
 
 one icon in its placed rect, centred or at the `align` start or end edge of the reading direction. The icon is a name `set:name` from Iconify (lucide when no set is given), fetched as the SVG https://api.iconify.design/<set>/<name>.svg and painted as a sprite recoloured to the textColor of the look icon/<intent>/idle (default, accent, inverse), so every style and theme recolours it. With a `label` key it announces that text as an image to assistive technology, through a transparent keyed text in the active locale; with no label, or `decorative` on, it is decorative and announces nothing. `mirrorRtl` flips a directional icon (an arrow, a chevron) under a right-to-left surface. An icon whose id is in a RASM_ENTER order fades and rises in with its section, like a text or a stack.
 
-```lolo
+```clojure
 uses RasmIcon from "std/behaviors/std-rasm-icon"
 ```
 
@@ -1019,7 +1019,7 @@ Entity: `RasmIconView` (runtime)
 
 one photograph or artwork filling its placed rect, treated in the announced style. The image (a URL the canvas fetches, cropped centred to the rect's aspect) is painted into a render target <id>:target, and a rect over the placed rect shows that target through the material of the look image/<treatment>/idle: the treatment is the `treatment` knob, or, when that is empty, none for a photo and the announced style's layout imageTreatment for art (the `kind` knob) (duotone, halftone, riso, engraving, glow, grain, scanline, none). RASM_IMAGE { id, url } swaps the picture, so a program that owns the rows chooses it; the `clip` knob cuts it to a rect, arch, circle, ellipse or diamond; the `alt` key (unless `decorative` is on) makes it an image announced to assistive technology, through a transparent keyed text; with no URL or an empty rect it paints nothing, clearing what it showed.
 
-```lolo
+```clojure
 uses RasmImage from "std/behaviors/std-rasm-image"
 ```
 
@@ -1048,7 +1048,7 @@ Entity: `RasmImageView` (runtime)
 
 cycles one std-rasm-image through a declared list of pictures, with a caption and a position mark that follow. Three parallel lists give the picture of each shot for a desktop, a tablet and a phone canvas; RASM_BREAKPOINT chooses the list, so a visitor gets the picture made for their width. Once a second a tick counts toward `seconds`; when it is reached the gallery steps to the next shot (wrapping) and sends RASM_IMAGE for `imageId` and RASM_TEXT_KEY for `captionId` and `markId`. RASM_GALLERY_NEXT steps at once. While the pointer is over one of the `holdOn` controls the gallery holds its shot and the count restarts when the pointer leaves.
 
-```lolo
+```clojure
 uses RasmImageCycle from "std/behaviors/std-rasm-image-cycle"
 ```
 
@@ -1080,7 +1080,7 @@ Entity: `RasmImageCycleRun` (runtime)
 
 a Rasm page's boot loader: one full-viewport loading-state (untilReady) in the center slot showing the `quotes` knob's lines one at a time in the active locale, each up for `messageMs`, over the `background` colour in the `foreground` colour, with the optional `title` above them and, under them, pulsing dots with the `label` message as its visible loading status. It paints once on INIT and is never cleared: the prerendered page carries it as static HTML, so it shows before any script runs, and it fades by CSS once every scene canvas reports it is laid out (data-orb-ready). The lines rotate by CSS alone. An empty `quotes` knob renders nothing.
 
-```lolo
+```clojure
 uses RasmLoader from "std/behaviors/std-rasm-loader"
 ```
 
@@ -1107,7 +1107,7 @@ Entity: `RasmLoaderRun` (runtime)
 
 paints a described trait's state machine on the Rasm surface the way a reader follows it: states in ranks from the initial one, one wire per pair of states carrying a label of that pair's events, each with a guard mark when one of its arms is guarded and one glyph per effect in order. It describes its subject (behavior/describe) and leaves out the transitions of the events its `omit` knob names, measures the state and event names on the canvas (RASM_MEASURED), asks a sibling std-graph-layout for the layout (LAYOUT_REQUEST, answered by LAYOUT_READY; the call site composes the layout with routing direct), then scales the layout to its placed rect and reports its height (RASM_EXTENT). MACHINE_AT { state, event } says the subject moved: the current state takes the now badge, visited states keep their order number, and the move plays five beats along the wire it took (a token leaves the source, crosses the guard, the wire draws behind it, the effect glyphs strike in order, the target blooms). MACHINE_REFUSED { event } says a guarded event was refused at the current state: the token stops at the guard, which shakes, and nothing moves. An event of a wire leaving the current state is a button that emits MACHINE_PICK { event, from, to }, except INIT, which only the kernel sends. Looks are keyed machine/<part>/<state>; an effect glyph is the operator's own glyph from the std operator table (behavior/describe answers it as machine.glyphs), colored by the look machine/effect/other, whose decor is the mark of an operator with no glyph. With rtl the layout mirrors. Reduced motion keeps the final frame with an opacity crossfade only.
 
-```lolo
+```clojure
 uses RasmMachine from "std/behaviors/std-rasm-machine"
 ```
 
@@ -1150,7 +1150,7 @@ Entity: `RasmMachineRun` (runtime)
 
 a band of one line of type in the active text look, on a std-rasm-surface with pageScroll on. It paints the `items` (catalog keys) one after another in a row, each in the look text/<intent>/idle (text/<intent>/inverse with tone inverse), over an optional full-bleed `fill` rectangle. With clock time the row loops endlessly on the paint clock, painted end to end enough times for a seamless loop, one set of items every periodMs; RASM_MARQUEE_PAUSE with checked true stops it where it is and checked false sets it going from the same place, so a std-rasm-toggle wired to it is the visitor's pause control. Under reduced motion (RASM_MOTION { reduced: true }, relayed by std-rasm-surface) a time loop stands still at its start. With clock scroll the line instead travels sideways on the page scroll while the rect crosses the view, from one side of its rest position to the other, running back when the page scrolls back; `direction` says which way it moves as the page scrolls down, so neighbouring lines can move against each other. Under rtl the row starts at the right edge and every direction is mirrored. Every text is clipped to the band's rect, standing or travelling (the surface keeps the clip still while the text moves). A text is wide as `widthRatio` of the rect (at least `minItemWidth`), left or right aligned to its slot and never wrapped.
 
-```lolo
+```clojure
 uses RasmMarquee from "std/behaviors/std-rasm-marquee"
 ```
 
@@ -1186,7 +1186,7 @@ Entity: `RasmMarqueeRun` (runtime)
 
 the Rasm kit's packing layout node. On RASM_PLACE for its own id it stores its rect and lays its children into a declared number of equal-width columns, each child taking a height of its own (ratio: the column width times main, fixed: main px, measure: the height its RASM_EXTENT or RASM_MEASURED reported) and going under the shortest column so far (assign shortest), or into column index mod columns (assign cycle), so columns of unequal-height items are packed tight with a gap between them. RASM_PLACE carries each child's rect, and RASM_EXTENT the packed height, so a measure parent sizes it. With variantBy breakpoint and variants the column count, gap and padding change per breakpoint. With hoverGrow above 0 the child under the pointer is placed that many px larger on every side while the pointer is over it, painted through an invisible pointer region (paint id <id>:hover). Under rtl column 0 is at the right edge.
 
-```lolo
+```clojure
 uses RasmMasonry from "std/behaviors/std-rasm-masonry"
 ```
 
@@ -1218,7 +1218,7 @@ Entity: `RasmMasonryRun` (runtime)
 
 one placed rect painted by a WGSL material, or by its look's plain fill when the look has no material. Once placed it paints one draw-shape rect over its rect whose fill is the material from config (wgsl, live, params, targets) or from a theme look key (its fill unless the fill knob names one): the placement instant is the material's anchor, so the canvas runs the shader on its own clock and the logic runs only at event rate. RASM_MATERIAL_SET replaces the params and RASM_MATERIAL_PARAM sets one by index, each for its id; with a spring the params animate to the new values. This is the one owner of the placed-material mechanism the themed atoms compose.
 
-```lolo
+```clojure
 uses RasmMaterial from "std/behaviors/std-rasm-material"
 ```
 
@@ -1251,7 +1251,7 @@ Entity: `RasmMaterialRun` (runtime)
 
 paints a configured subtree once into an offscreen render target and shows that target as a sprite in its placed rect, optionally flipped left to right and faded, over a card body in the mirror/<intent>/idle look. The source drawables are local to a sourceWidth by sourceHeight box; the sprite scales that box to the rect inside the inset. The target repaints when the source changes, so a thumbnail or a reflection costs one paint of the subtree however often the frame draws.
 
-```lolo
+```clojure
 uses RasmMirror from "std/behaviors/std-rasm-mirror"
 ```
 
@@ -1283,7 +1283,7 @@ Entity: `RasmMirrorView` (runtime)
 
 one outline that changes shape as the page scrolls, on a std-rasm-surface with pageScroll on. It paints a path in its placed rect whose outline passes through each stop's `d` as that stop's anchor reaches the `focus` line of the view (a stop reached before the page can scroll is reached at the top), blending between neighbours and running backwards when the page scrolls back. Every `d` is drawn in a `box`-unit square, scaled to `span` of the rect's width but never above `maxView` of the view height, and has the same number of subpaths; the canvas resamples and blends them every frame, so nothing is re-laid-out or repainted while the page moves. Its paint is listed in the surface's `fixed` paints to stay in view while the sections pass. The look is morph/<intent>/idle (fill, stroke, strokeWidth, material). A `dash` paints the stroke dashed in box units; a std-rasm-scrub moving its dashOffset from the outline length to 0 draws the outline in as the page scrolls.
 
-```lolo
+```clojure
 uses RasmMorph from "std/behaviors/std-rasm-morph"
 ```
 
@@ -1315,7 +1315,7 @@ Entity: `RasmMorphRun` (runtime)
 
 a Rasm layer above the surface for dialogs, sheets and popovers. Closed it paints nothing; RASM_OVERLAY_OPEN for its id (or `open` in config) opens it: a scrim over the whole surface, and a panel placed by the declared placement (center, top, bottom, start, end or anchor, where an anchor id sends the panel through RASM_ANCHOR) with its content rect inset by the padding. A press released on the scrim, or Escape, dismisses it when configured and emits RASM_OVERLAY_DISMISSED; RASM_OVERLAY_CLOSE closes it. It announces which content ids are shown or hidden with RASM_VISIBLE. Looks are overlay/scrim/idle and overlay/<intent>/idle.
 
-```lolo
+```clojure
 uses RasmOverlay from "std/behaviors/std-rasm-overlay"
 ```
 
@@ -1358,7 +1358,7 @@ Entity: `RasmOverlayRun` (runtime)
 
 particles on the orbital canvas clock. Once placed it paints one draw-emitter at a point of its rect, from config: rate, burst, lifetime, spread, speed, gravity, seed and a template (a plain dot in the particles/<intent>/idle look when none is given). With a rate above zero it emits from placement; with rate zero it paints nothing until RASM_PARTICLES_BURST for its id, which restarts the emitter at the dispatch time. The frame is a function of the clock, so the life is the canvas's and the logic runs only at event rate.
 
-```lolo
+```clojure
 uses RasmParticles from "std/behaviors/std-rasm-particles"
 ```
 
@@ -1396,7 +1396,7 @@ Entity: `RasmParticlesRun` (runtime)
 
 what a story page shows that arrives as data: its words and its menu. STORY_PASSAGES { eyebrow, titles, bodies, turn } hands it the chapter's eyebrow line, each passage's title and body in order and the closing card's text; it keeps them and announces PASSAGES_TEXT with the same lists, which each text slot of the page reads its own entry from (a std-rasm-text whose catalog message is one placeholder, filled through RASM_TEXT_PARAMS). A page whose words come from its catalog never sends STORY_PASSAGES. The menu is a list of rows for a std-rasm-cards grid (the `menu` knob names it): the rows the menuItems knob declares are sent once on mount, and STORY_MENU { items, links } replaces them at any time (a file tree that opens a folder sends its children). Each row is a card (a title written as given or a titleKey from the catalog, an optional body under it); a list of hrefs runs beside the rows, one per row, empty for a row that is not a link. STORY_MENU_PICK { index } is a row pressed: a row with an href is navigated to, and every pick is announced as STORY_MENU_PICKED { index, href } so a page whose rows are not links can act on it.
 
-```lolo
+```clojure
 uses RasmPassages from "std/behaviors/std-rasm-passages"
 ```
 
@@ -1422,7 +1422,7 @@ Entity: `RasmPassagesRun` (runtime)
 
 pins one placed child to the top corner at the reading end (or, with `side` start, the reading start) of a placed rect, or with `edge` bottom to the bottom corner of the view (the surface height RASM_RESIZE reports; a fixed child stays there as the page scrolls). On RASM_PLACE for `anchor` it stores that rect and, when `enabled`, emits RASM_PLACE for `child` with the declared size inside the margin, narrowed to fit the anchor; RASM_DIRECTION moves the corner (right under ltr, left under rtl) and places again.
 
-```lolo
+```clojure
 uses RasmPin from "std/behaviors/std-rasm-pin"
 ```
 
@@ -1454,7 +1454,7 @@ Entity: `RasmPinRun` (runtime)
 
 a free two-dimensional plane of content that wraps around. It places a declared list of items (id and rect in plane units) inside its placed rect with RASM_PLACE, shifted by an offset that a drag, the arrow keys on the focused plane, or the next and previous events move in any direction. The plane is a torus: an item that leaves one edge comes back at the opposite edge, with the tile at least the view plus the widest item so the jump is always off screen. A release carries the drag on with inertia that decays by friction each frame; RASM_PLANE_NEXT and RASM_PLANE_PREV glide the plane to centre the next or previous id of stops, by the shortest way round the wrap. Under reduced motion there is no inertia and the next and previous events cut straight to the item. It paints one transparent rect over its placed rect that takes the pointer and the keyboard focus, and emits RASM_PLANE_MOVED { id, x, y } with the offset every time it changes.
 
-```lolo
+```clojure
 uses RasmPlane from "std/behaviors/std-rasm-plane"
 ```
 
@@ -1485,7 +1485,7 @@ Entity: `RasmPlaneRun` (runtime)
 
 the Rasm entry choreography. On INIT it emits RASM_ENTER { order, staggerMs }: every control whose id is in the order paints with an entry animation staggered by its index. RASM_PRESENCE_PLAY { order } plays the choreography again for the ids it names, for a page that swaps one set of content for another. On a std-rasm-surface with pageScroll on, each `onView` group plays once, the first time its anchor's top crosses the `viewAt` line of the view as the page scrolls (or at once when it is already in view), so content arrives as the reader reaches it.
 
-```lolo
+```clojure
 uses RasmPresence from "std/behaviors/std-rasm-presence"
 ```
 
@@ -1511,7 +1511,7 @@ Entity: `RasmPresenceItem` (runtime)
 
 a Rasm button painted on the orbital canvas. It stores the theme looks and its placed rect, and paints a body, a centred label and the look's decor as one RASM_PAINT. States idle, hovered, pressed, focused and disabled (disabled from config); a release over the control while pressed emits the configured action, a release after the pointer left does not, and RASM_ACTIVATE for its id emits it from the keyboard. Looks are keyed pressable/<intent>/<state>.
 
-```lolo
+```clojure
 uses RasmPressable from "std/behaviors/std-rasm-pressable"
 ```
 
@@ -1551,7 +1551,7 @@ Entity: `RasmPressableItem` (runtime)
 
 a bar bound to the page scroll: the fraction the reader has scrolled through the page, painted as a track with a fill from the reading start to that fraction of the placed rect (the right end under rtl). It reads the scroll range RASM_PAGE_SCROLLED reports (so the surface needs pageScroll on). Once the surface reports motion allowed (RASM_MOTION reduced false), it paints the fill once on the page-scroll clock, sliding inside the clipped track, and repaints only when the rect, looks, direction or range change; until then, and under reduced motion, it repaints the fill at the reported offset on every report. A page that does not scroll paints an empty track. Place it in a grid or stack cell and list its id in the page's `fixed` knob to keep it in view as a reading-progress bar. Looks are range/default/track and range/default/fill unless the knobs name others.
 
-```lolo
+```clojure
 uses RasmProgress from "std/behaviors/std-rasm-progress"
 ```
 
@@ -1576,7 +1576,7 @@ Entity: `RasmProgressRun` (runtime)
 
 live marks that beat at the rate their data gives, on the Rasm canvas. It paints the marks and links RASM_PULSES hands it in its placed rect: each mark a dot at (x, y), fractions of the rect, with its label under it, and, when its periodMs is above zero, a ring that swells out of the dot and fades once every periodMs, forever, on the canvas clock; each link a dashed line between two marks whose dashes flow from the first to the second. A mark's tone picks its look, pulse/<tone>/idle (fill for the dot, stroke for the ring, textColor and font for the label), and links wear pulse/link/idle. It holds no rows: a program reads its data and sends the marks, so a faster beat or a different tone is a data change, never a repaint loop. Under rtl the marks mirror across the rect.
 
-```lolo
+```clojure
 uses RasmPulse from "std/behaviors/std-rasm-pulse"
 ```
 
@@ -1605,7 +1605,7 @@ Entity: `RasmPulseRun` (runtime)
 
 a snapping rail of cards on the Rasm canvas: one row of cards painted from the records RASM_CARDS hands it (a media picture, a badge, a title and a body each), wider than its rect, cut to the view by a clip so the next card peeks in at the edge, and always coming to rest with a card at the start of the rail. A press on the rail and a drag moves the row with the pointer, and on release it snaps to the nearest card, leaning to the next one when the drag passed a fifth of a card in that direction; a press and a release that never moved is a tap on the card under it and emits `action` with its index. RASM_RAIL_NEXT and RASM_RAIL_PREV step one card, keyboard focus on a card (plate id `<id>:card:<index>:plate`) brings it into view and RASM_ACTIVATE on it emits `action`, so a pointer, a touch swipe, buttons and the keyboard all move the same rail. Every snap runs on a sibling std-rasm-tween with the rail's id: the rail sends RASM_TWEEN_START from the offset to the card's offset and takes each RASM_TWEEN_STEP value as its offset, so under reduced motion it lands at once. With `bleed` the clip runs from the left edge of the canvas to the right so the neighbours show in the page gutters; a row of dots under the cards marks where the rail is. With variantBy breakpoint and `variants` the card size and gap change per breakpoint, so a phone shows one card with the next peeking. It reports its height in RASM_EXTENT. Looks are card/surface/<state> (falling back to stack/card/idle), text/card/idle, text/body/idle, text/eyebrow/idle, card/media/idle and pressable/primary/idle (the dot of the current card).
 
-```lolo
+```clojure
 uses RasmRail from "std/behaviors/std-rasm-rail"
 ```
 
@@ -1648,7 +1648,7 @@ Entity: `RasmRailRun` (runtime)
 
 a Rasm slider painted on the orbital canvas. States idle, hovered, dragging and focused. A press on the thumb or track starts a drag and sets the value from the pointer x, moves while dragging update it clamped and stepped, and the release ends the drag and emits the configured changed event with { value }; RASM_STEP for its id changes the value by step times delta. Paints a label, track, fill to the value and a thumb (an eight-point star when the look's decor is star8, else a circle). A read-only range is a meter. Looks are range/default/track, fill and thumb-<state>.
 
-```lolo
+```clojure
 uses RasmRange from "std/behaviors/std-rasm-range"
 ```
 
@@ -1679,7 +1679,7 @@ Entity: `RasmRangeItem` (runtime)
 
 a cover laid over one placed rect that the pointer lifts. The cover is one material rect in the `fill` colour (a redaction, a curtain, a dark ground); the canvas shader cuts a soft-edged hole in it where the pointer is, on the canvas's own clock, so the spotlight follows the pointer at frame rate with no logic in the loop. Two ways in that need no pointer: the focus mover's RASM_FOCUS for an id in `lift` opens the same kind of hole around the placed region that control belongs to (keyboard focus reveals the content it lands on), and RASM_REVEAL_ALL { checked } from a toggle lifts the whole cover and puts it back. It takes no hits, so the controls under it stay clickable.
 
-```lolo
+```clojure
 uses RasmReveal from "std/behaviors/std-rasm-reveal"
 ```
 
@@ -1707,7 +1707,7 @@ Entity: `RasmRevealRun` (runtime)
 
 a row of marks on a line that the page's scroll pulls sideways, on a std-rasm-surface with pageScroll on. It paints the marks RASM_RIBBON hands it along a line through the middle of its placed rect, `spacing` apart: each a dot on the line with its label above (text/eyebrow/idle) and its caption below (text/body/idle), the line in ribbon/line/idle. It travels sideways on the scroll clock while the rect crosses the view: it starts `drift` beyond its rest position as the rect's top enters the view and, as the rect's bottom leaves it, has travelled past its rest position by however much it is wider than the rect, so its last mark has come into view, running back when the page scrolls back; only what is inside the rect shows. It holds no rows: a program reads its data and sends the marks (literal data values), and `keyedMarks` adds fixed marks whose label and caption are message keys the surface translates. Under rtl the row starts at the right edge and travels the other way. With clock time it is a ticker: the row loops on the paint clock instead of the scroll, and marks none drops the line and dots.
 
-```lolo
+```clojure
 uses RasmRibbon from "std/behaviors/std-rasm-ribbon"
 ```
 
@@ -1739,7 +1739,7 @@ Entity: `RasmRibbonRun` (runtime)
 
 a Rasm scrolling region that virtualizes. It holds a declared list of items sized along one axis, or, with extentOf, one long thing whose reported height is the content length and which paints its own part from RASM_SCROLLED; on RASM_PLACE for its own id it measures the content and places only the items inside the viewport (with edge whole, only items that fit entirely) and emits RASM_VISIBLE for the shown and the hidden ones. A press on the region and a drag moves the content, a drag on the thumb moves it in proportion, RASM_STEP for its id moves it by the step, Page Up, Page Down, Home and End on its id jump, and RASM_SCROLL_BY moves it by a delta. It paints the region, a track and a thumb when the content overflows, and emits RASM_SCROLLED. With direction rtl the scrollbar sits on the left and a horizontal region starts at the right edge. Looks are scroll/<intent>/body, track, thumb and thumb-dragging.
 
-```lolo
+```clojure
 uses RasmScroll from "std/behaviors/std-rasm-scroll"
 ```
 
@@ -1775,7 +1775,7 @@ Entity: `RasmScrollRun` (runtime)
 
 motion that follows the page scroll on a std-rasm-surface with pageScroll on. It reads where its anchor is placed and how tall the canvas is, and sends the surface RASM_SCRUB with the paints it moves, the scroll range and the keyframes: progress is 0 when the anchor's top reaches the `enter` fraction of the view (1 is the bottom edge) and 1 when its bottom reaches the `exit` fraction (0 is the top edge). The canvas plays the keyframes at the scroll position every frame, so scrolling back plays them backwards and nothing is re-laid-out or repainted while the page moves. Keyframes carry at, opacity, offsetX, offsetY, scale, rotate and dashOffset (the stroke dash moved along a dashed path, so a route draws itself in). With `relativeTo` naming a placed id, offsetX and offsetY are fractions of that rect's width and height, so a walk across a drawing keeps its course at every size.
 
-```lolo
+```clojure
 uses RasmScrub from "std/behaviors/std-rasm-scrub"
 ```
 
@@ -1806,7 +1806,7 @@ Entity: `RasmScrubRun` (runtime)
 
 gathers the RASM_EXTENT reports of a page's sections and hands them to the page stack as one RASM_MEASURED on the next frame, so the page lays out once per wave instead of once per section, and that layout runs in its own dispatch rather than inside the one that changed the sections. The first extent of a wave records it and moves to waiting; later extents only record (the latest per section). A 16 ms tick in waiting emits RASM_MEASURED { items } with the latest extent of each section, in the order they first arrived, and returns to ready. Route sections' RASM_EXTENT here (Section.RASM_EXTENT -> Settle.SETTLE_EXTENT) instead of to the page stack to use it; a page that routes them to the page stack is unchanged.
 
-```lolo
+```clojure
 uses RasmSettle from "std/behaviors/std-rasm-settle"
 ```
 
@@ -1822,7 +1822,7 @@ Entity: `RasmSettleRun` (runtime)
 
 a freehand drawing pad painted by one trait on the Rasm canvas. Once placed (RASM_PLACE for its id) it paints a pad in the sketch/pad/idle look and every stroke as a path in the sketch/stroke/idle look (its stroke colour and width). With `editable` on, a press on the pad starts a stroke, each move while pressed adds a point and the release ends it; every ended stroke announces the whole drawing as the configured `changed` event { id, strokes }, so a program saves it as rows. Points are kept as fractions of the pad (0 to 1 across and down), so a drawing replays at any size: RASM_SKETCH_SET { id, strokes } shows a saved drawing, and RASM_SKETCH_CLEAR { id } empties the pad. With `editable` off the pad only shows what it was set to. A move closer than `minStep` px to the stroke's last point is not kept, so a stroke stays small. Under rtl nothing mirrors: a drawing is a picture.
 
-```lolo
+```clojure
 uses RasmSketch from "std/behaviors/std-rasm-sketch"
 ```
 
@@ -1850,7 +1850,7 @@ Entity: `RasmSketchRun` (runtime)
 
 paints the slide a std-rasm-slides deck is on, from data. The `slides` knob lists each slide's layout (title, statement, points, figure or evidence), its eyebrow, title and lines as message keys, how many lines show before the first build (`shown`; each step of the deck reveals one more), and the speaker's notes. RASM_SLIDE { id, index, step } from the deck named by `deck` moves it: the slide's texts rise in one after another, a line revealed by a step rises in alone, and earlier lines of a slide that builds dim so the newest holds the eye. An evidence slide sets its four lines in two columns under the `forLabel` and `againstLabel` headings: a claim and its source for, then (one step later) a claim and its source against. A figure slide sets its first line, or its first two when it has two, as captions at its foot, and keeps the rect under its title for other painters and announces it with RASM_PLACE under the `figure` id (a zero rect on any other slide). A slide may name `places` ({ id, x, y, w, h } in fractions of the stage): every place id any slide names is announced in the same RASM_PLACE as the figure, with its rect on a slide that names it and an empty rect on the others and while the screen is blanked, in the overview or on the speaker side, so a control another atom paints (a link button) appears only on its slide. A slide may list `pictures` (an image address and a rect in fractions of the stage, optionally only from one build until another, optionally bobbing), each painted in the largest centred square of its rect. A system that names the looks may give the stage a game-window dress: slides/ground/idle (and slides/ground/idle:<tone> for a slide with a tone) fills the stage behind the slide, slides/panel/idle frames the figure and its captions, slides/dialog/idle is a box behind the revealed lines of a points, statement or evidence slide, and slides/advance/idle is a mark that blinks at the foot of that box or panel while the slide has builds left; a system that names none of them is painted as before. It also paints the deck's own marks: a progress line and a k / n counter along the foot, a blank screen (the `blankKey` key), a pointer dot that follows the mouse (`pointerKey`), and an overview grid of every slide's number and title (`overviewKey`) where a press on a tile sends RASM_SLIDE_TO. With view presenter, at a breakpoint named in `presenterOn`, or after the `notesKey` key turns the window, it paints the speaker's side instead: the counter with one dot per build of the slide (filled once revealed), the slide's title, the sentence to say exactly (`say`), the notes, what the next press shows (the slide's next line, its next build, or the next slide's title) and a clock of the time since the talk started (the first move off the first slide, or `clockKey`; `pauseKey` pauses it and lets it go on), which turns to the late look once the next slide's `minute` mark has passed; with `tapNav` a tap on the speaker's side's trailing half asks to advance (RASM_STAGE_ADVANCE) and on the leading half to go back (RASM_STAGE_BACK), for a phone. RASM_STAGE { id, blank, startedMs, pausedMs } announces the blank screen, the clock's start and its pause, and RASM_STAGE_SET puts them from outside, so several windows can follow one talk. Under reduced motion nothing rises. Looks: text/eyebrow/idle, text/display/idle, text/statement/idle and accent, text/title/idle, text/body/idle and strong, text/caption/idle, text/note/idle and cue, text/clock/idle and late, slides/progress, track, counter, blank, pointer and tile (idle, current).
 
-```lolo
+```clojure
 uses RasmSlideStage from "std/behaviors/std-rasm-slide-stage"
 ```
 
@@ -1901,7 +1901,7 @@ Entity: `RasmSlideStageRun` (runtime)
 
 keeps every window that shows one talk on the same slide. It holds one row per deck and signed-in person (the slide, the step, whether the screen is blanked, when the talk's clock started and whether it is paused) in the bound SlideCursor entity, its id the deck's id and the person's joined by a colon and `owner` the person; bind a persistent entity whose policies give each person their own row, so the row reaches that person's other windows and devices and nobody else's. An anonymous viewer saves and reads nothing: each visitor of a public talk moves alone. When the deck named by `deck` moves here (RASM_SLIDE) or the stage named by `stage` blanks or starts its clock (RASM_STAGE), the row is saved. Each save announces CURSOR_KEPT, which the composing page routes back to CURSOR_MOVED; a save made in another window arrives through that route, the row is read again and, when another window wrote it and it differs from what this window shows, RASM_SLIDE_TO and RASM_STAGE_SET put the deck and the stage on it. Each window stamps its saves with an id of its own, so its own saves are never applied back to it. A window that opens late reads the row once on mount and joins the talk where it is. A save or a read that fails is announced as RASM_SLIDE_SYNC_FAILED and changes nothing here. It paints nothing.
 
-```lolo
+```clojure
 uses RasmSlideSync from "std/behaviors/std-rasm-slide-sync"
 ```
 
@@ -1924,7 +1924,7 @@ Entity: `SlideCursor` (runtime)
 
 a full-screen slide deck. The `slides` knob lists, per slide, the paint ids that make it up; one slide is shown at a time and the rest are hidden with RASM_VISIBLE. A slide may declare `steps`, the number of builds it reveals after it appears: an advance key steps through them before the deck moves on, a back key steps back through them before it moves back (arriving backwards lands on the slide's last step), and RASM_SLIDE carries the step so the slide's painters reveal their parts. `advanceKeys` and `backKeys` name the RASM_KEY keys that advance and go back (PageDown and PageUp by default, which a presentation clicker sends); RASM_SLIDE_TO { id, index, step } puts the deck on a slide and step from outside (a remote, an overview, another window following the same talk). `wheel`, `swipe` and `wipe` turn the wheel, the swipe and the wipe panel off for a deck that is presented, not scrolled. A wheel turn on the canvas, PageDown, PageUp, Home, End, a vertical swipe, a press on one of the `dots` controls (or its keyboard activation) moves to another slide: the shown and hidden ids are announced (owner = id, so the surface can transition them), RASM_SLIDE { id, index } tells the rest of the page, and a wipe panel in the theme's primary colour sweeps over the `anchor` rect while the swap happens, forwards or backwards. A ring is drawn round the dot of the current slide, from the dot rects RASM_PLACE gives. A wheel burst is ignored for `lockMs` after a move, so one flick is one slide. Under reduced motion the swap is announced with another owner (`<id>:still`, which the surface does not transition) and no wipe is drawn.
 
-```lolo
+```clojure
 uses RasmSlides from "std/behaviors/std-rasm-slides"
 ```
 
@@ -1961,7 +1961,7 @@ Entity: `RasmSlidesRun` (runtime)
 
 a Rasm card that turns over to show a described trait's own .lolo source. With given on it shows any text SOURCE_SET hands it instead of a described trait, and with window on it paints only the lines that fit its height from a scroll offset (SOURCE_SCROLL). Otherwise it describes its subject trait once (behavior/describe, the build answers it on a page with no host), then SOURCE_AT { state, from, event } names where the machine rests and how it got there: in the moves scope the card shows the lines of the transition that arrived (from `from` by `event` to `state`, highlighted) and every transition that leaves `state`, cut from the source by the line ranges describe reports, never retyped. SOURCE_TOGGLE turns the card over or back, SOURCE_HIDE turns it back. Placed at zero width or height (a grid shape that leaves it out), it paints nothing. The code is set in one size that fits the card's width and height between minFont and maxFont, every line is painted, and RASM_EXTENT reports the height the lines need. SOURCE_SHOWN { shown } announces each turn so the page can hide the face underneath. With `pick` on, each line of a leaving transition is a button and pressing it emits SOURCE_PICK { from, event, to }. In the whole scope it shows every line of the trait, the arrived transition highlighted and no captions. Looks are the card's `look` (default stack/source/idle; empty for no panel), text/code/idle and text/code/active.
 
-```lolo
+```clojure
 uses RasmSource from "std/behaviors/std-rasm-source"
 ```
 
@@ -2002,7 +2002,7 @@ Entity: `RasmSourceRun` (runtime)
 
 scroll-driven selection of one item among declared items, in one of two modes. Mode toc (the default) is a scroll-spy table of contents. It lists declared items, each a placed anchor id (a section) and the text key that names it, as rows in its own placed rect beside a thin rail, and as the page scrolls it marks the row of the section the reader is in: the last item whose anchor's top has passed the `line` fraction of the view (the first item before any has). The marked row is set in the active text intent and carries a bar on the rail; the others are set in the quiet intent. A row press does not scroll; the table follows the reader, it does not steer. It emits RASM_SPY_ACTIVE { id, index } when the marked row changes; with `headless` it paints nothing and needs no rect, and only reports the section the reader is in; with `rangeLead` it also reports, as RASM_SPY_RANGES, the scroll range leading to each section, for a diagram that draws on the scroll. Under reduced motion nothing animates in any case: the mark moves with the scroll. Mode tabs is a pinned feature tour: over the scroll range of its `anchor` (a tall placed track) the items take turns, item i active for the i-th share of the range, and each item paints a progress bar along its reading-start edge in its own placed rect (full for the items already read, partly filled for the active one, empty after). The active item's `shows` paint ids are revealed with RASM_VISIBLE and the other items' are hidden, so a surface transition on this owner cross-fades the visuals, and RASM_SPY_ACTIVE { id, index } says which item became active. From its first moment only the first item's paints are shown, so the items never appear together while the page lays out. Each item also paints one transparent hit region with the tab role over its placed rect: a press, RASM_FOCUS or RASM_ACTIVATE for the region (`<item id>:tab`) picks that item at once, and the pick holds until the page scrolls more than `releasePx` away from where it was made. Outside the breakpoints named in `activeOn` it shows every item's paints and paints nothing of its own.
 
-```lolo
+```clojure
 uses RasmSpy from "std/behaviors/std-rasm-spy"
 ```
 
@@ -2046,7 +2046,7 @@ Entity: `RasmSpyRun` (runtime)
 
 the Rasm kit's layout node. On RASM_PLACE for its own id it stores its rect and places its children along one axis (fixed px, measured text size, or an equal share of what is left), emitting RASM_PLACE for them and RASM_EXTENT with its content size; RASM_MEASURED updates the measured children and re-places. A non-empty `look` also paints the stack's body (a card) with that look's decor, and RASM_ENTER plays its entry choreography.
 
-```lolo
+```clojure
 uses RasmStack from "std/behaviors/std-rasm-stack"
 ```
 
@@ -2084,7 +2084,7 @@ Entity: `RasmStackRun` (runtime)
 
 a horizontal progress stepper painted by one trait: a row of numbered circles joined by lines, each with its label, where the steps before the current one are done (filled, with a check mark), the current one is filled with its number, and the rest are outlined. The composer declares the steps, each with a message key label and the id whose RASM_ENTER (from a std-rasm-stream line or a std-rasm-presence group) makes it the current step, and the step current from the start. A step that becomes current fades in. Mirrored under rtl. Looks (prefix `lookSet`, default stepper): stepper/done/idle and stepper/current/idle (circle fill, mark and number colour, font), stepper/todo/idle (circle stroke, number colour, font), stepper/line/idle (stroke of the joining line before the current step) and stepper/line-todo/idle, and stepper/label/idle (label colour and font).
 
-```lolo
+```clojure
 uses RasmStepper from "std/behaviors/std-rasm-stepper"
 ```
 
@@ -2113,7 +2113,7 @@ Entity: `RasmStepperRun` (runtime)
 
 a line feed that arrives over time, for a terminal pane or a conversation. The composer declares the lines in order, each with the paint ids it shows, the paint ids of a typing indicator shown while that line is pending, the text ids that type themselves in (RASM_ENTER, so a std-rasm-text with reveal type writes out glyph by glyph from that instant), and the milliseconds to wait after the line before it, and optionally the paint ids the line replaces (`hides`, hidden as it shows, so a card can leave one place as it lands in another). On boot, one 100 ms tick later (so it follows anything else that shows paints at boot, such as a wizard's first step), every line and indicator is hidden (RASM_VISIBLE) and the first line's wait starts; a 100 ms tick counts the wait, and when it is reached the line is shown, its typing indicator is hidden, its text ids type in and the next line's indicator appears. The last line sends STREAM_DONE (or, with `loop` on, the feed hides its lines and starts again); with a `cursor` paint id the cursor then blinks `blinks` times (a toggle every 500 ms, a finite run, never longer than five seconds at the default) and stays on. RASM_STREAM_SKIP shows every line at once; RASM_STREAM_REPLAY hides them all and plays the feed again. With `startOn` set the lines stay hidden after boot until a std-rasm-presence RASM_ENTER whose order names that id, so a feed below the fold plays as its section scrolls into view. Under reduced motion (RASM_MOTION) the whole feed shows at once with no typing and no blink. Hidden paints are not measured, so a stack that sizes its rows from them grows as each line arrives.
 
-```lolo
+```clojure
 uses RasmStream from "std/behaviors/std-rasm-stream"
 ```
 
@@ -2140,7 +2140,7 @@ Entity: `RasmStreamRun` (runtime)
 
 the Rasm kit's one canvas. It paints the ground look, then every control's RASM_PAINT nodes ordered by z, on an orbital-painter canvas, and turns the canvas's pointer, measure and key events into the kit's RASM_POINTER, RASM_MEASURED and RASM_KEY. It emits the root RASM_PLACE so layout can start.
 
-```lolo
+```clojure
 uses RasmSurface from "std/behaviors/std-rasm-surface"
 ```
 
@@ -2178,7 +2178,7 @@ Entity: `RasmSurfaceRun` (runtime)
 
 one design system's layers, held once and handed over on request. Its knobs are the layers a std ui/rasm/systems file sets on its page (looks, breakpoint looks, palette, fonts, layout, motion, sounds, sound base). RASM_SYSTEM_ASK { name } naming this system answers RASM_SYSTEM_SET with every layer, for std-rasm-theme (surface, palette, fonts) and std-rasm-trend (layout, motion); a name that is not this system answers nothing. std-rasm-page composes it as its Layers trait, so a page that switches systems at run time imports another system file's Layers alone with `uses lazy` and `only { Layers }`, and that file loads the first time the viewer asks for it.
 
-```lolo
+```clojure
 uses RasmSystemLayers from "std/behaviors/std-rasm-system-layers"
 ```
 
@@ -2210,7 +2210,7 @@ Entity: `RasmSystemLayersRun` (runtime)
 
 a data table painted by one trait: a frame, a header band with each column's label, and one row per record with a divider, its cells written as text or as a pill (a rounded badge whose look follows the cell's tone, such as pending or approved). The composer declares the columns (a key, a message key label, a share of the width, a kind, and whether it is a wide column shown only from `wideAt`) and the rows (an id and its cells, each a column key, a message key and a pill tone). Steps change it over time: each step names the id whose RASM_ENTER (from a std-rasm-stream line or a std-rasm-presence group) triggers it and sets one cell of one row, optionally with a new tone; the row that changed is washed in the table/changed/idle look as it fades in, so a running system can be seen updating a record. Columns lay out from the reading start (mirrored under rtl). Looks (prefix `lookSet`, default table): table/frame/idle, table/header/idle (fill, text colour and font of the labels), table/row/idle (divider stroke, text colour and font of the cells), table/pill-<tone>/idle (pill fill, text colour and font) and table/changed/idle.
 
-```lolo
+```clojure
 uses RasmTable from "std/behaviors/std-rasm-table"
 ```
 
@@ -2245,7 +2245,7 @@ Entity: `RasmTableRun` (runtime)
 
 the Rasm kit's paragraph. Once it has a rect wider than zero and looks it paints one measured, wrapping draw-text in the text/<intent>/idle look (text/<intent>/inverse with tone inverse), so its parent stack can size it from RASM_MEASURED. RASM_ENTER plays its entry choreography. A title, display or poster paragraph is a heading node (level 1 for display and poster, 2 for title, or `headingLevel`). With `maxChars` the paragraph is capped at that many average characters wide. A look whose `backing` is `plate` paints a rounded rect of its fill, padded 8px, behind the paragraph. A numeral stays on one line. With fit shrink the paragraph steps its font size down until it fits its placed rect; with reveal type it types out glyph by glyph. A zero-width rect (a child the active shape leaves out) paints an empty layer, so what it painted before is cleared.
 
-```lolo
+```clojure
 uses RasmText from "std/behaviors/std-rasm-text"
 ```
 
@@ -2283,7 +2283,7 @@ Entity: `RasmTextRun` (runtime)
 
 a Rasm text field painted on the orbital canvas, editing through a std-text-buffer orbital wired to it by editor id (the field's id). States idle, hovered, focused (editing) and disabled. A press moves the caret to the index the canvas reports, RASM_TEXT inserts committed text or shows the input method's preedit, RASM_KEYPRESS maps Backspace, Delete, the arrows, Home, End and Enter to buffer motions and operators (shift+arrows select on a single-line field), and every committed edit emits the configured changed event with { value }. Enter on a single-line field emits the configured submitted event. The painted nodes carry a textbox semantic with value, caret, selection, focus and order. Looks are keyed textfield/default/<idle|hovered|focused|disabled|label|placeholder|selection|caret>.
 
-```lolo
+```clojure
 uses RasmTextfield from "std/behaviors/std-rasm-textfield"
 ```
 
@@ -2314,7 +2314,7 @@ Entity: `RasmTextFieldItem` (runtime)
 
 the Rasm kit's look tables. Nineteen presets (naqsh, glass, sand, instrument, terminal, paper, taif-day, taif-night, jazari, jazari-night, observatory, print, pulse, astrolabe, prism, prism-ink, dawn, ink-gold, aurora), one table in `presets`, hold every look the kit paints, keyed component/intent/state, including the orbit/*, machine/*, stack/source and text/code keys the state-machine ring and its source card read. RASM_THEME { name, looks } is emitted on INIT, on RASM_THEME_SET { name } and on RASM_THEME_TOGGLE (the other preset of the declared toggleA/toggleB pair, naqsh and glass by default), so every control repaints from the other preset's looks.
 
-```lolo
+```clojure
 uses RasmTheme from "std/behaviors/std-rasm-theme"
 ```
 
@@ -2356,7 +2356,7 @@ Entity: `RasmThemeRun` (runtime)
 
 steps a Rasm landing through a declared list of art directions. Three parallel lists give each art direction its program theme key (palette and fonts), its std-rasm-theme style name and its catalog label. RASM_THEME_NEXT, RASM_THEME_PREV and RASM_THEME_SELECT { index } pick an entry (wrapping), run theme/set for its theme in the viewer's browser and, once that is bound, emit RASM_THEME_SET { name: style } and RASM_TEXT_KEY with the entry's label for the label text. A refused theme leaves the index and the style where they were and shows `refused` in the label.
 
-```lolo
+```clojure
 uses RasmThemeCycle from "std/behaviors/std-rasm-theme-cycle"
 ```
 
@@ -2385,7 +2385,7 @@ Entity: `RasmThemeCycleRun` (runtime)
 
 an admission ticket or stub as a Rasm layout and ornament node (event nights, travel, cinema, subscriptions). It paints no text and no image: it paints its chrome from the theme's looks and places two named slots that the composing program fills with text, image, grid or pressable atoms. The ticket splits at a perforation `stub` of its width from one side (axis horizontal: the stub is the right part, the left part under rtl; axis vertical: the stub is the bottom part). Looks: `ticket/body/idle` paints the whole ticket as ONE path (paint id `<id>`) with a half-circle bite of radius `notch` cut out of both edges at the perforation; `ticket/perforation/idle` paints the perforation line between the bites (`<id>:perforation`, strokeDash dashed or dots); `ticket/stub/idle`, when present, tints the stub part over the body (`<id>:stub:tint`, following the bites). A look the theme does not announce paints nothing for that part; the body path ignores corner radii. Slots: `<id>:stub` (or `stubSlot`) is the stub part and `<id>:body` (or `bodySlot`) the rest, each inset by `padding`. A non-zero placed rotation turns the chrome about the rect centre and the slots with it. RASM_ENTER plays the entry choreography on the chrome.
 
-```lolo
+```clojure
 uses RasmTicket from "std/behaviors/std-rasm-ticket"
 ```
 
@@ -2417,7 +2417,7 @@ Entity: `RasmTicketRun` (runtime)
 
 a guide's running commentary: picks which line a mascot's speech balloon says. It paints nothing; it sends RASM_TEXT_KEY to one std-rasm-text (usually inside a std-rasm-balloon) and RASM_PRESENCE_PLAY for the ids in `play`, so each new line enters again. Lines are grouped in declared topics, each named by `on`: a section, which `sections` names for each row std-rasm-spy reports as the one the reader is in (RASM_SPY_ACTIVE { index }), or a reaction name the composing program sends with TIPS_REACT when the reader does something. A section topic that becomes active says its first line; scrolling back to it says it again. A reaction says its first line, and the same reaction again says its next one. A press on one of the `tapOn` ids says the next line of the topic shown, wrapping. When the reader stays `idleSeconds` in a section without a reaction or a tap, its `idle` line is said once. A line stays until the next one replaces it.
 
-```lolo
+```clojure
 uses RasmTips from "std/behaviors/std-rasm-tips"
 ```
 
@@ -2445,7 +2445,7 @@ Entity: `RasmTipsRun` (runtime)
 
 a Rasm check box or switch painted on the orbital canvas. States off and on, each idle, hovered or focused. A press and release over it, or RASM_ACTIVATE for its id, flips it and emits the configured changed event with { checked }; a release after the pointer left does not flip. The switch knob's position springs. Looks are keyed toggle/<kind>/<on|off>-<idle|hovered|focused>.
 
-```lolo
+```clojure
 uses RasmToggle from "std/behaviors/std-rasm-toggle"
 ```
 
@@ -2473,7 +2473,7 @@ Entity: `RasmToggleItem` (runtime)
 
 the tokenizer a Rasm code card asks for its colours. It answers SOURCE_TEXT { id, text } (the lines a std-rasm-source card paints) with SOURCE_TONES { id, ranges }: one range per match of each declared rule on each line, in the order of the rules, so where two rules match the same characters the earlier rule keeps them (the card drops a range that overlaps an earlier one). A rule is a regex pattern of the shared dialect, the tone its matches take (the card paints a tone in the text/code-<tone>/idle look) and how many leading characters of a match stay uncoloured (an operator is matched with its opening parenthesis and skips it). SOURCE_LANGUAGE { language } names the language of the texts that follow: the languages knob holds rules for rust, swift, kotlin, typescript and python, and a language it does not list colours nothing. With no language named the rules knob is used, and its default rules read .lolo: comments, strings, bindings, the block and clause keywords, events, operators, type names and numbers. A rule whose pattern is outside the dialect matches nothing.
 
-```lolo
+```clojure
 uses RasmTones from "std/behaviors/std-rasm-tones"
 ```
 
@@ -2496,7 +2496,7 @@ Entity: `RasmTonesRun` (runtime)
 
 the layout and motion half of a Rasm page, separate from its theme (std-rasm-theme is surface only: colours, borders, shadows, corners, type, materials). A trend is a named layout grammar (hero arrangement, columns, asymmetry, ornament, alignment, image treatment, section gap, gutter) and motion signature (entry keyframes, spring, stagger). On RASM_BOOT it announces the configured trend as RASM_TREND { name, layout, motion }, with the motion's entry keyframes and duration taken from its signature; the stack, text, image and presence atoms arrange and move by it, and the theme takes its gutter and section gap for the spacing scale. Any trend can wear any theme. The trend's own mechanisms (a horizontal strip, a marquee, a deck, …) are separate atoms the landing composes.
 
-```lolo
+```clojure
 uses RasmTrend from "std/behaviors/std-rasm-trend"
 ```
 
@@ -2523,7 +2523,7 @@ Entity: `RasmTrendRun` (runtime)
 
 drives a number from one value to another over a duration with an easing, for choreography beyond springs. RASM_TWEEN_START for its id begins a run { from, to, durationMs }; a 16 ms tick advances it, and each step emits the configured step event with { id, value, t } where t is the eased progress; the last step lands exactly on the target and emits the done event with { id, value }. RASM_TWEEN_CANCEL stops a run where it is. Easings are linear, ease-in, ease-out and ease-in-out. A new start while running restarts from the new values. With `startOn` set, a std-rasm-presence RASM_ENTER whose order names that id starts a run from the configured startFrom, startTo and startMs, so a number counts up as its section arrives. Under reduced motion (RASM_MOTION { reduced: true }, relayed by std-rasm-surface) every start lands on its target at once.
 
-```lolo
+```clojure
 uses RasmTween from "std/behaviors/std-rasm-tween"
 ```
 
@@ -2552,7 +2552,7 @@ Entity: `RasmTweenItem` (runtime)
 
 a photo viewer on the Rasm canvas: one picture at a time from a list, shown whole (scaled to fit its placed rect, centred, never cropped), with a counter ("2 / 5"), a previous and a next button at the sides and a close button in the top corner. RASM_VIEWER_OPEN { id, urls, index } for its id hands it the pictures and the one to show. A press on next or previous, the arrow keys (RASM_KEYPRESS ArrowRight and ArrowLeft) and a horizontal swipe over the picture (a press released more than `swipe` px to the side) step one picture, stopping at the first and the last; under rtl the buttons, the keys and the swipe are mirrored, so next is always toward the reading end. A press on close emits the configured `closeAction`, for the program to close what holds the viewer (a std-rasm-overlay). The buttons are focusable controls with role and name for assistive technology, and the picture is announced by `alt`. It paints nothing until it has a rect and pictures. Looks are viewer/control/idle (the round buttons, falling back to pressable/secondary/idle) and viewer/count/idle (the counter, falling back to text/body/idle).
 
-```lolo
+```clojure
 uses RasmViewer from "std/behaviors/std-rasm-viewer"
 ```
 
@@ -2583,7 +2583,7 @@ Entity: `RasmViewerRun` (runtime)
 
 one area of a Rasm page that shows one of several named views at a time (a code block or a diagram, a list or a map). Each view names the paint ids it is made of and, when the area has a large copy inside an overlay, the ids of its large copy. RASM_VIEW_SHOW { view } shows that view's ids and hides the ids of the others (RASM_VIEWS_VISIBLE, to route to the surface's RASM_VISIBLE); on mount the view knob is shown. RASM_VIEW_REVIEW, routed from the overlay's visibility, hides the large copies of the views that are not current, so the overlay shows the large copy of the view the reader is on. A control named by hoverShow is hidden on mount and shown only while the pointer is over a region whose hit id starts with one of hoverOf (route the surface's RASM_POINTER to RASM_VIEW_HOVER): a control on a picture that appears on hover, not a button in a row.
 
-```lolo
+```clojure
 uses RasmViews from "std/behaviors/std-rasm-views"
 ```
 
@@ -2608,7 +2608,7 @@ Entity: `RasmViewsRun` (runtime)
 
 a strip that shows a signal's envelope on the Rasm canvas, painted by one trait. RASM_WAVE_SET { id, samples, marks, ticks } gives it the envelope (each sample 0 to 1, spread evenly across the strip), marks (a position 0 to 1 across the strip and a tone that picks its look) and ticks (positions 0 to 1 drawn as thin lines, bar lines for audio); RASM_WAVE_AT { id, at } moves the playhead (0 to 1 across the strip; below 0 or above 1 hides it). Once placed (RASM_PLACE for its id) it paints a pad (waveform/pad/idle), the envelope as one filled path mirrored about the strip's middle (waveform/wave/idle), the ticks as one path (waveform/tick/idle), each mark as a line the height of the strip (waveform/mark-<tone>/idle, falling back to waveform/mark/idle) and the playhead (waveform/head/idle); a look the theme does not declare falls back to the palette (card and foreground for the pad, primary for the envelope, muted-foreground for the ticks, series-2 for a mark, foreground for the playhead). With `pressable` on, a press on the strip announces where across it the press landed as the `pressed` event { id, at } (0 to 1), so a program can seek. It holds no audio and decides nothing: a program hands it numbers. Under rtl nothing mirrors: time runs left to right.
 
-```lolo
+```clojure
 uses RasmWaveform from "std/behaviors/std-rasm-waveform"
 ```
 
@@ -2638,7 +2638,7 @@ Entity: `RasmWaveformRun` (runtime)
 
 an operating-system window as a Rasm layout and ornament node (Win95, Mac classic, Aqua, Vaporwave, Frutiger Aero, a pixel RPG dialog). It paints no text and no image: it paints the chrome from the theme's looks and places two named slots that the composing program fills with text, image, grid or pressable atoms. Looks: `window/frame/idle` paints the frame over the whole rect (paint id `<id>`), `window/titlebar/idle` the title bar across the top (`<id>:titlebar`), `window/control/idle` each control (`<id>:control:<i>`, a square of titleBar minus 8 px inset 4 px, `controlCount` of them from the `controls` side inward); with `stripes` on, horizontal pinstripes in the title bar look's stroke run across the title area (`<id>:stripes`). A look the theme does not announce paints nothing for that part. Slots: `<id>:title` (or `titleSlot`) is the title bar's text area between the controls, `<id>:body` (or `bodySlot`) is the rect under the bar inset by the frame look's strokeWidth plus 6 px. The controls sit on the `controls` side, mirrored under rtl. A non-zero placed rotation turns the chrome about the rect centre and the slots with it. RASM_ENTER plays the entry choreography on the chrome.
 
-```lolo
+```clojure
 uses RasmWindow from "std/behaviors/std-rasm-window"
 ```
 
@@ -2669,7 +2669,7 @@ Entity: `RasmWindowRun` (runtime)
 
 one step at a time: a list of steps, each the paint ids it shows, swapped with RASM_VISIBLE (so a std-rasm-surface whose `transition` names this wizard's id as an owner slides one step out and the next in, toward the reading start going forward and away from it going back). RASM_WIZARD_NEXT, RASM_WIZARD_BACK and RASM_WIZARD_RESET move the step; a press and release on one of the `picks` controls (or RASM_ACTIVATE for it from the keyboard) jumps to that pick's step, which makes the same atom a tab strip. On every step it sends the step counter's catalog key to `markId`, asks std-rasm-focus to trap keyboard focus on that step's controls plus `focusRest` (RASM_FOCUS_TRAP, so a hidden step's controls cannot be reached), and starts a std-rasm-tween named `tween` toward the share of steps reached (RASM_TWEEN_START); each step of that tween (RASM_WIZARD_FILL) repaints the progress bar this atom draws in its own placed rect from the looks `range/default/track` and `range/default/fill`. Under reduced motion the tween lands at once and the bar jumps.
 
-```lolo
+```clojure
 uses RasmWizard from "std/behaviors/std-rasm-wizard"
 ```
 
@@ -2701,7 +2701,7 @@ Entity: `RasmWizardRun` (runtime)
 
 zig-zag feature rows on the Rasm canvas, painted from the records RASM_CARDS hands it: one row per record, a picture on one half and its text on the other, the picture swapping sides every row (the first on the reading-start side, mirrored under rtl). A row's text is an optional numeral (the record's position as two digits, with `numbered`), the badge, the title and the body, in the text/numeral/idle, text/eyebrow/idle, text/title/idle (falling back to text/card/idle) and text/body/idle looks, centred against the picture; the picture is cover-cropped into the card/media/idle corners (falling back to card/surface/idle) over its slot fill. On a std-rasm-surface with pageScroll on each row arrives the first time its top crosses the `viewAt` line of the view: its picture slides in from the side it sits on and its text from the other side while both fade in, `staggerMs` after the row before it, once, and a row already above the line when the page loads arrives at once. Under reduced motion (RASM_MOTION { reduced: true }) every row is simply shown. With variantBy breakpoint and `variants` a row's height, picture height, gap and whether the picture stacks above the text (stacked, the shape for a phone) change per breakpoint. It reports its height in RASM_EXTENT after every layout and holds no rows of its own: a program reads its data and sends the records.
 
-```lolo
+```clojure
 uses RasmZigzag from "std/behaviors/std-rasm-zigzag"
 ```
 
@@ -2745,7 +2745,7 @@ Entity: `RasmZigzagRun` (runtime)
 
 a camera that flies through nested layers as the page scrolls: layer 0 is the whole scene, every next layer is a detail of one point of the layer before it, and scrolling zooms into that point until the detail takes over the view, again and again. Each layer is a drawing (nodes in a width by height box) with the box point to dive into (focusX, focusY). Layer i is drawn at scale zoom^(u - i) about its focus, u being the camera depth from 0 to the last layer along the scroll range; it fades in as the layer before it nears its own focus and out once the next one is in, so the layers cross over at matching scale. Each layer's caption (when it has one) rides the same fade as scroll-clock text motion. The canvas plays everything from the scroll offset every frame, backwards on the way up, with no repaint while the page moves. While the camera settles the focus moves from centerX of the stage to its middle, which makes room for copy beside the first drawing. Pin the stage with the page's `fixed` list; on the breakpoints in `quietOn` it paints nothing, for a composer that lays the layers out as plain pictures there. Under reduced motion only layer 0 is painted at rest.
 
-```lolo
+```clojure
 uses RasmZoomthrough from "std/behaviors/std-rasm-zoomthrough"
 ```
 
@@ -2786,7 +2786,7 @@ Entity: `RasmZoomthroughRun` (runtime)
 
 every Rasm atom on one orbital canvas, switchable across sixteen look presets (naqsh, glass, sand, instrument, terminal, paper, taif-day, taif-night). Controls: a pressable, a disabled pressable, a switch, a range, a text field and a choice. Layout: a stack and a grid. Containers: an overlay opened by a button and a scroll over twelve items. Motion: the staggered entry, a tween-driven bar, a gesture area reporting swipe and fling, and a drag chip with two drop targets. Life: a button that bursts sparks from its edge and a mirrored card painted through a render target. Variants: every option of the controls (secondary and disabled buttons, check boxes and switches on and off, a stepped and a read-only range, prefilled, disabled and multiline text fields, a horizontal stack, a horizontal scroll with a partial edge, end and start side panels and an anchored popover, a secondary particle stream and an unflipped mirror). The gallery trait Readout turns the choice, button and motion events into the commands the atoms listen to and paints the readout.
 
-```lolo
+```clojure
 uses RasmGallery from "std/behaviors/std-rasm-gallery"
 ```
 
@@ -4723,7 +4723,7 @@ Entity: `RasmGalleryView` (runtime)
 
 the page shell for a composed Rasm page and nothing else: a Theme (std-rasm-theme, knobs preset and style), a Surface that scrolls inside itself (pageScroll on), a Focus, and a root Page stack whose children are the `sections` knob. It has no bar, hero, cards, emblem or text. A program extends the orbital RasmPage (`orbital MyPage = Shell.orbitals.RasmPage { ... }`), sets `sections`, and adds its own traits from the kit (grids, texts, images, materials, pressables, presence, scrub, ribbon, window, ticket, balloon), each wiring its `listens` to Theme.RASM_THEME, Theme.RASM_STYLE, Surface.RASM_DIRECTION, Surface.RASM_RESIZE as it needs and to its parent's RASM_PLACE, and wires every grid, stack and section atom it adds with `Surface.RASM_BREAKPOINT -> RASM_BREAKPOINT` when it declares breakpoint variants (variantBy breakpoint) (the Theme and the root Page stack here already do), and adds orbital-level routes `X.RASM_PAINT -> Surface.RASM_PAINT` for every painting trait and `X.RASM_EXTENT -> Page.RASM_EXTENT` for every stack whose height the page measures; pressables join focus through `Focus` config order.
 
-```lolo
+```clojure
 uses RasmPage from "std/behaviors/std-rasm-page"
 ```
 
@@ -4997,7 +4997,7 @@ Entity: `RasmPageView` (runtime)
 
 the Rasm kit composed into a panel centred on a single orbital canvas that fills its container: a framed card holding a title, a paragraph, a Your name text field, a Season choice, Begin / Theme / Later buttons, a Sound switch and a Warmth range, with keyboard focus, assistive-technology actions and a staggered entry. Theme flips between the naqsh and glass presets. RASM_BEGIN, RASM_SOUND_CHANGED { checked }, RASM_WARMTH_CHANGED { value }, RASM_NAME_CHANGED { value }, RASM_NAME_SUBMITTED { value } and RASM_SEASON_CHANGED { value } leave the panel.
 
-```lolo
+```clojure
 uses RasmPanel from "std/behaviors/std-rasm-panel"
 ```
 
@@ -5258,7 +5258,7 @@ Entity: `RasmPanelView` (runtime)
 
 the page of a scroll story on the Orbit Night system: an article column that scrolls beside a part that stays in view (beside it on a desktop, above it on a tablet or phone). The column holds a head line (an eyebrow, the three language links, previous and next), up to fourteen passages (a title and a body each, sec1 to sec14), a closing card in the last passage and a next link at the foot. The part that stays is a grid with three placed ids the composing chapter fills: stage (the picture the passages build), ctl (a row of controls) and code. A headless std-rasm-spy reports the passage the reader is in (RASM_SPY_ACTIVE) and the scroll range leading to each (RASM_SPY_RANGES); std-rasm-presence brings each passage's text in as it enters the view. The words come from the chapter's catalog (ch.eyebrow, b1.t, b1.p to b14.t, b14.p, turn.c, nav.prev, nav.next), or from data: a chapter whose catalog messages are one placeholder ({{t}}) routes its lesson rows to Passages.STORY_PASSAGES and every slot shows its entry. A chapter with fewer passages lists only its own in the Lead, Spy and Enter knobs and on its page. A chapter extends this orbital under the same name, RasmPage, as the design systems do, so every trait here keeps its name.
 
-```lolo
+```clojure
 uses RasmStory from "std/behaviors/std-rasm-story"
 ```
 
@@ -6936,7 +6936,7 @@ Entity: `RasmPageView` (runtime)
 
 the Agitprop design system for a Rasm page, anchored on El Lissitzky, Beat the Whites with the Red Wedge (1919) and Rodchenko's LENGIZ poster (https://en.wikipedia.org/wiki/Beat_the_Whites_with_the_Red_Wedge). Colour: #EFE6D8 ground, #111111 ink, #D7261E accent. Type: Unbounded over Golos Text. Grid: diagonal grid at 22 degrees. Motion: the wedge-strike easing (cubic-bezier 0.90,0.00,0.10,1.00); entrance: type slams in on the diagonal, red wedge first. Interaction: element skews 4 degrees toward the pointer. Imagery: photomontage halves in red and black. Voice: slogans, exclamations, collective 'we'. Components: buttons are wedges; cards are tilted slabs with hard offset. Data: angled bar charts on the diagonal. Sound: rubber stamp thump on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemAgitprop from "std/behaviors/std-rasm-system-agitprop"
 ```
 
@@ -7210,7 +7210,7 @@ Entity: `RasmPageView` (runtime)
 
 the Arabesque design system for a Rasm page, in two modes, night (the default) and day, anchored on Islamic geometric pattern: the eight-point khatam star of zellige tilework and the Alhambra's dados (https://en.wikipedia.org/wiki/Islamic_geometric_patterns). Colour: night is lapis-indigo #0E1330 with gold #E9B949 and turquoise #5FD3C6; day is sand #F4EAD5 with lapis #1F4F9A and teal #17807A. Type: Reem Kufi (a geometric Kufic) over Cairo, both drawing Arabic and Latin. Grid: a 16-column centred field, symmetric about its axis like a tiled panel. Shape: notched corners and a double gold inlay line on every card, bevelled glazed-tile buttons. Imagery: the khatam lattice ground, a star divider. Motion: khatam-unfold, a slight turn and swell into place, staggered outward. Interaction: a gold glint follows the pointer across a tile. Voice: measured, generous, plain. Sound: a soft plucked note on press.
 
-```lolo
+```clojure
 uses RasmSystemArabesque from "std/behaviors/std-rasm-system-arabesque"
 ```
 
@@ -7484,7 +7484,7 @@ Entity: `RasmPageView` (runtime)
 
 the Arts and Crafts design system for a Rasm page, anchored on William Morris and the Kelmscott Press (https://en.wikipedia.org/wiki/Kelmscott_Press). Colour: #F3ECE0 ground, #2F2A24 ink, #7A3E2B accent. Type: Gilda Display over Alegreya Sans. Grid: masonry 4 lanes with woven border. Motion: the loom easing (cubic-bezier 0.40,0.20,0.20,1.00); entrance: tiles weave in alternating lanes. Interaction: vine border grows around the tile. Imagery: botanical patterns and craft photos. Voice: maker's voice, material and hand. Components: buttons are woven labels; cards are tiles with patterned borders. Data: stitched bar charts. Sound: loom shuttle clack on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemArtsAndCrafts from "std/behaviors/std-rasm-system-arts-and-crafts"
 ```
 
@@ -7758,7 +7758,7 @@ Entity: `RasmPageView` (runtime)
 
 the Bauhaus Course design system for a Rasm page, anchored on Herbert Bayer's Universal alphabet and Bauhaus Dessau course charts (https://en.wikipedia.org/wiki/Herbert_Bayer). Colour: #F1EDE4 ground, #1A1A1A ink, #1F4E9E accent. Type: Jost over Outfit. Grid: strict 6-column constructive grid with circle/square/triangle modules. Motion: the constructive easing (cubic-bezier 0.60,0.00,0.40,1.00); entrance: primary shapes assemble, then text. Interaction: shape rotates 90 degrees. Imagery: primary geometric figures. Voice: instructive, step by step. Components: buttons are circle and square tokens; cards are colour-blocked panels. Data: geometric pie and square-area charts. Sound: wood block tap on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemBauhausCourse from "std/behaviors/std-rasm-system-bauhaus-course"
 ```
 
@@ -8032,7 +8032,7 @@ Entity: `RasmPageView` (runtime)
 
 the Blueprint design system for a Rasm page, anchored on Architectural cyanotype blueprints and ISO 3098 technical lettering (https://en.wikipedia.org/wiki/Blueprint). Colour: #0E3A6E ground, #EAF2FF ink, #FFD23F accent. Type: Architects Daughter over Barlow. Grid: modular drafting grid, 10mm squares with dimension lines. Motion: the draft-pen easing (cubic-bezier 0.25,0.10,0.25,1.00); entrance: linework draws itself then labels appear. Interaction: dimension lines extend to the hovered element. Imagery: white linework drawings, no photos. Voice: technical, specific, metric units. Components: buttons are dimensioned boxes; cards are title blocks. Data: section-cut bar charts with hatching. Sound: drafting compass scratch on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemBlueprint from "std/behaviors/std-rasm-system-blueprint"
 ```
 
@@ -8306,7 +8306,7 @@ Entity: `RasmPageView` (runtime)
 
 the Bogolan Cloth design system for a Rasm page, anchored on Bògòlanfini mudcloth of Mali (https://en.wikipedia.org/wiki/B%C3%B2g%C3%B2lanfini). Colour: #E6D3B3 ground, #2B1D14 ink, #7F3B1C accent. Type: Yeseva One over Mukta. Grid: woven cloth grid of pattern rows. Motion: the hand-dye easing (cubic-bezier 0.33,0.00,0.20,1.00); entrance: pattern rows print one by one like dye. Interaction: pattern row shifts by one motif. Imagery: mudcloth motifs and textile photos. Voice: storyteller, maker names, provenance. Components: buttons are cloth tabs with stitched edge; cards are cloth swatches. Data: dotted progress rows. Sound: djembe tap on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemBogolanCloth from "std/behaviors/std-rasm-system-bogolan-cloth"
 ```
 
@@ -8580,7 +8580,7 @@ Entity: `RasmPageView` (runtime)
 
 the Brass Instrument design system for a Rasm page, anchored on Victorian brass scientific instruments (Science Museum collection) (https://collection.sciencemuseumgroup.org.uk). Colour: #1B1512 ground, #E9D8B4 ink, #C08B3A accent. Type: Rye over Merriweather. Grid: circular dial grid with bezel rings. Motion: the gear easing (cubic-bezier 0.60,0.04,0.98,0.34); entrance: a curtain lifts, dials spin up to value. Interaction: gear rotates 15 degrees. Imagery: engraved brass and gauges. Voice: confident, period, measured. Components: buttons are riveted brass plates; cards are gauge faces. Data: dial gauges and ticker tape. Sound: gear ratchet on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemBrassInstrument from "std/behaviors/std-rasm-system-brass-instrument"
 ```
 
@@ -8854,7 +8854,7 @@ Entity: `RasmPageView` (runtime)
 
 the Brutal Relay design system for a Rasm page, anchored on Gumroad 2021 neo-brutalist redesign (https://gumroad.com). Colour: #FFE45E ground, #000000 ink, #FF5C8A accent. Type: Archivo Black over Space Grotesk. Grid: visible 12-column grid with exposed gutters drawn. Motion: the hard-cut easing (cubic-bezier 1.00,0.00,0.00,1.00); entrance: blocks appear with no tween, one per beat. Interaction: block shifts 4px down-right onto its shadow. Imagery: flat screenshots in thick black frames. Voice: blunt, funny, developer slang. Components: buttons are thick-outlined blocks with offset shadow; cards are raw boxes. Data: chunky bar charts with black outlines. Sound: keyboard clack on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemBrutalRelay from "std/behaviors/std-rasm-system-brutal-relay"
 ```
 
@@ -9128,7 +9128,7 @@ Entity: `RasmPageView` (runtime)
 
 the Clay Desk design system for a Rasm page, anchored on Claymorphism and Aardman stop-motion (https://en.wikipedia.org/wiki/Aardman_Animations). Colour: #EEF1FA ground, #2C2F48 ink, #7B61FF accent. Type: Fredoka over Quicksand. Grid: soft 3-column grid with generous 32px gaps. Motion: the squish easing (cubic-bezier 0.30,1.30,0.60,1.00); entrance: cards squish down onto the desk. Interaction: card puffs and lifts. Imagery: soft clay 3D objects. Voice: friendly, patient, plain help. Components: buttons are puffy pills; cards are clay pillows with inner highlights. Data: rounded bar charts. Sound: soft squeak on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemClayDesk from "std/behaviors/std-rasm-system-clay-desk"
 ```
 
@@ -9402,7 +9402,7 @@ Entity: `RasmPageView` (runtime)
 
 the Clay Print design system for a Rasm page: soft clay forms printed in two riso inks on warm newsprint, anchored on Risograph children's picture books and the clay figures of stop-motion (https://en.wikipedia.org/wiki/Risograph). Colour: #F7F0E3 paper ground, #1F1D2B ink, #FF5B3A riso tomato with #2F5BEA riso blue. Type: Unbounded over Varela Round. Grid: a centred 7-column page whose blocks sit slightly off register. Motion: the orbit-plop easing (cubic-bezier 0.34,1.56,0.64,1.00); entrance: shapes plop down like wet clay, squash and settle with a small turn. Interaction: a card lifts off its printed shadow; a press stamps it flat. Imagery: halftone dots. Voice: warm, curious, a friend explaining a toy. Components: buttons are inked clay pills on a hard offset shadow; cards are clay tiles outlined in ink. Data: chunky ink bars. Sound: a soft clay pop on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemClayPrint from "std/behaviors/std-rasm-system-clay-print"
 ```
 
@@ -9676,7 +9676,7 @@ Entity: `RasmPageView` (runtime)
 
 the Container Stencil design system for a Rasm page, anchored on Maersk containers and freight stencil marking (https://en.wikipedia.org/wiki/Intermodal_container). Colour: #1F3A4D ground, #F0F0EB ink, #F28C28 accent. Type: Saira Stencil One over Chivo. Grid: corrugated vertical timeline with container slots. Motion: the freight easing (cubic-bezier 0.40,0.00,0.90,1.00); entrance: containers stack along the timeline. Interaction: stencil paint brightens. Imagery: corrugated steel and stencils. Voice: logistical, timestamped, status words. Components: buttons are stencilled plates; cards are container doors. Data: timeline with milestone markers. Sound: container clang on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemContainerStencil from "std/behaviors/std-rasm-system-container-stencil"
 ```
 
@@ -9950,7 +9950,7 @@ Entity: `RasmPageView` (runtime)
 
 the Dada Cutout design system for a Rasm page, anchored on Hannah Hoch photomontage (Cut with the Kitchen Knife, 1919) (https://en.wikipedia.org/wiki/Hannah_H%C3%B6ch). Colour: #F1E7D0 ground, #1C1C1C ink, #3D5AFE accent. Type: Permanent Marker over Anybody. Grid: broken collage grid, no shared baselines. Motion: the scissor easing (cubic-bezier 0.30,-0.40,0.70,1.40); entrance: cutouts fly in from off-board and stick. Interaction: cutout peels at the corner. Imagery: cut photographs and type fragments. Voice: playful, irreverent, mixed type sizes. Components: buttons are cut paper labels; cards are scissored photos. Data: collage stickers counts. Sound: scissor snip on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemDadaCutout from "std/behaviors/std-rasm-system-dada-cutout"
 ```
 
@@ -10224,7 +10224,7 @@ Entity: `RasmPageView` (runtime)
 
 the Deco Appointment design system for a Rasm page, anchored on Chrysler Building lobby and A. M. Cassandre's Normandie poster (1935) (https://en.wikipedia.org/wiki/Art_Deco). Colour: #0F1B33 ground, #F3E9D2 ink, #C9A227 accent. Type: Poiret One over Josefin Sans. Grid: symmetric axial grid with stepped (ziggurat) frames. Motion: the deco-glide easing (cubic-bezier 0.65,0.00,0.35,1.00); entrance: panels rise symmetrically from the centre line, sunburst order. Interaction: gold hairline frame draws around the card. Imagery: sunburst line work, geometric fans. Voice: formal, gracious, second person ('Your table awaits'). Components: buttons are stepped-corner plaques; cards are framed with double gold rules. Data: radial sunburst gauges. Sound: lift bell ding on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemDecoAppointment from "std/behaviors/std-rasm-system-deco-appointment"
 ```
 
@@ -10498,7 +10498,7 @@ Entity: `RasmPageView` (runtime)
 
 the Field Notes design system for a Rasm page, anchored on Field Notes memo books and architects' sketchbooks (https://fieldnotesbrand.com). Colour: #F7F3E8 ground, #2B2B2B ink, #E2725B accent. Type: Caveat over Red Hat Text. Grid: dot grid notebook 5mm. Motion: the sketch easing (cubic-bezier 0.45,0.25,0.25,1.00); entrance: the line draws itself, notes appear along it. Interaction: scribble circle draws around the item. Imagery: hand sketches and taped photos. Voice: collaborative, informal, first names. Components: buttons are scribbled boxes; cards are notebook pages. Data: hand-drawn bar sketches. Sound: pencil scribble on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemFieldNotes from "std/behaviors/std-rasm-system-field-notes"
 ```
 
@@ -10772,7 +10772,7 @@ Entity: `RasmPageView` (runtime)
 
 the Gazette Feature design system for a Rasm page, anchored on The New Yorker magazine layout and the Caslon headline tradition (https://www.newyorker.com). Colour: #FBF8F1 newsprint ground, #141414 ink, #8E1B1B oxblood accent. Type: Playfair Display over Source Serif 4. Grid: three-column magazine grid with a two-column feature span and drop caps. Motion: the page-turn easing (cubic-bezier 0.45,0.05,0.25,1.00); entrance: columns fade in left to right. Interaction: the headline gains a hairline underline. Imagery: engravings and spot illustration. Voice: literate, measured, third person. Components: buttons are small-caps text links with a rule; cards are bylined article blocks. Data: small multiples in black ink. Sound: a page-turn rustle on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemGazetteFeature from "std/behaviors/std-rasm-system-gazette-feature"
 ```
 
@@ -11046,7 +11046,7 @@ Entity: `RasmPageView` (runtime)
 
 the Ghost HUD design system for a Rasm page, anchored on Territory Studio UI for Blade Runner 2049 and Ghost in the Shell HUDs (https://territorystudio.com). Colour: #05080F ground, #A8F3FF ink, #FF3D71 accent. Type: Orbitron over Share Tech Mono. Grid: radial HUD grid around a central reticle. Motion: the scan-lock easing (cubic-bezier 0.70,0.00,0.30,1.00); entrance: panels lock on with a bracket snap. Interaction: reticle brackets close on the hovered item. Imagery: wireframe 3D and data overlays. Voice: telemetric, clipped, values with units. Components: buttons are bracketed HUD cells; cards are angled glass panels. Data: radial gauges and live ticks. Sound: sonar ping on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemGhostHud from "std/behaviors/std-rasm-system-ghost-hud"
 ```
 
@@ -11320,7 +11320,7 @@ Entity: `RasmPageView` (runtime)
 
 the Girih design system for a Rasm page: the Blueprint system's construction-drawing language worn in an Arabesque layer, anchored on girih, the strapwork of Islamic architecture drawn with compass and straightedge from circles and squares (https://en.wikipedia.org/wiki/Girih). Colour: lapis night #0E1330 with gold construction ink #E9B949 and turquoise #5FD3C6. Type: IBM Plex Sans Arabic, SemiBold for display over Regular for text, one highly legible family drawing both Arabic and Latin. Grid: a drafting grid of 16 and 80 pixel squares, with one compass construction (a circle, two crossed squares and the eight-point star they make) drifting with the scroll and a dimension line along the foot. Shape: title-block panels and dimensioned buttons with notched corners and a gold inlay rule inside the edge. Motion: the pen-stroke easing; entrance: each piece is drawn in from its leading side, no turning. Interaction: dimension lines extend to the hovered element. Imagery: gold linework construction drawings, no photos. Voice: measured, specific, plain. Sound: a compass scratch on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemGirih from "std/behaviors/std-rasm-system-girih"
 ```
 
@@ -11594,7 +11594,7 @@ Entity: `RasmPageView` (runtime)
 
 the Green Phosphor design system for a Rasm page, anchored on DEC VT100 terminal and IBM 3270 green screen (https://vt100.net/docs/vt100-ug/). Colour: #06140A ground, #33FF66 ink, #B6FF3B accent. Type: VT323 over IBM Plex Mono. Grid: monospace character cell grid, 80 columns. Motion: the cursor-step easing (cubic-bezier 0.00,0.00,1.00,1.00); entrance: lines type out character by character, cursor blink. Interaction: inverse video block. Imagery: scanlines and phosphor glow, no photos. Voice: command voice, lower case, exit codes. Components: buttons are [ bracketed ] commands; cards are framed with box-drawing characters. Data: ASCII sparklines. Sound: relay click on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemGreenPhosphor from "std/behaviors/std-rasm-system-green-phosphor"
 ```
 
@@ -11868,7 +11868,7 @@ Entity: `RasmPageView` (runtime)
 
 the Harbour Ledger design system for a Rasm page, anchored on Lloyd's of London marine policies and Admiralty harbour charts (https://en.wikipedia.org/wiki/Lloyd%27s_of_London). Colour: #E9EEF0 ground, #0C2D48 ink, #C8102E accent. Type: Old Standard TT over Libre Franklin. Grid: chart grid with compass rose and soundings. Motion: the tide easing (cubic-bezier 0.45,0.00,0.55,1.00); entrance: sections wash in like a tide line. Interaction: card rises like a buoy. Imagery: chart soundings and rhumb lines. Voice: steady, reassuring, plain facts. Components: buttons are signal flags; cards are policy slips with a wax seal. Data: tide-line area charts. Sound: ship bell on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemHarbourLedger from "std/behaviors/std-rasm-system-harbour-ledger"
 ```
 
@@ -12142,7 +12142,7 @@ Entity: `RasmPageView` (runtime)
 
 the Haven Care design system for a Rasm page, anchored on NHS digital service manual and Headspace illustration (https://service-manual.nhs.uk). Colour: #F3F7F5 ground, #1F3B36 ink, #2E8B6E accent. Type: Lora over Atkinson Hyperlegible. Grid: single-column care grid with a side rail, generous 1.6 line height. Motion: the calm easing (cubic-bezier 0.45,0.00,0.40,1.00); entrance: layers drift in slowly at different depths. Interaction: card warms with a soft glow. Imagery: soft layered illustration, no clinical photos. Voice: reassuring, plain, short sentences. Components: buttons are large 52px targets; cards are rounded with a calm tint. Data: simple progress rings. Sound: soft chime on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemHavenCare from "std/behaviors/std-rasm-system-haven-care"
 ```
 
@@ -12416,7 +12416,7 @@ Entity: `RasmPageView` (runtime)
 
 the Highway Wayfinding design system for a Rasm page, anchored on FHWA Standard Highway Signs (Series E Modified) and the Interstate shield system (https://mutcd.fhwa.dot.gov/ser-shs_millennium.htm). Colour: #0B5E3B ground, #FFFFFF ink, #FFC72C accent. Type: Overpass over Public Sans. Grid: axial grid along one route line with exits. Motion: the merge-lane easing (cubic-bezier 0.20,0.70,0.30,1.00); entrance: signs slide in from the reading end like approaching overhead gantries. Interaction: sign plate brightens like retroreflective sheeting. Imagery: pictograms on reflective plates. Voice: imperative, terse, distance first ('Aisle 4, 30 m'). Components: buttons are sign plates with a thin inset border; cards are exit panels with arrows. Data: distance bars like exit countdown ticks. Sound: turn-signal click on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemHighwayWayfinding from "std/behaviors/std-rasm-system-highway-wayfinding"
 ```
 
@@ -12690,7 +12690,7 @@ Entity: `RasmPageView` (runtime)
 
 the Keynote Bento design system for a Rasm page, anchored on Apple WWDC keynote bento slides (https://www.apple.com/apple-events/). Colour: #F5F5F7 ground, #1D1D1F ink, #0071E3 accent. Type: Plus Jakarta Sans over DM Sans. Grid: bento modular grid 4x3 with spans. Motion: the keynote easing (cubic-bezier 0.32,0.72,0.00,1.00); entrance: tiles scale up from 92% in a reading wave. Interaction: tile zooms 2% with a glossy sheen. Imagery: product renders on soft gradients. Voice: polished, benefit-first, short. Components: buttons are rounded 22px pills; cards are large-radius tiles. Data: big single numbers per tile. Sound: glass tap on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemKeynoteBento from "std/behaviors/std-rasm-system-keynote-bento"
 ```
 
@@ -12964,7 +12964,7 @@ Entity: `RasmPageView` (runtime)
 
 the Ledger Ruled design system for a Rasm page, anchored on Double-entry ledger paper (Pacioli, Summa 1494) and Boorum & Pease account books (https://en.wikipedia.org/wiki/Double-entry_bookkeeping). Colour: #F4F1E4 ground, #1E2A3A ink, #B3261E accent. Type: Spectral over IBM Plex Sans Condensed. Grid: baseline grid, 24px ruled lines, 4 money columns. Motion: the ledger-settle easing (cubic-bezier 0.30,0.00,0.20,1.00); entrance: rows ink in top to bottom along the ruling, left column first. Interaction: double underline appears under the row. Imagery: none: ruled columns only. Voice: dry, exact, numbers first, short declaratives. Components: buttons are ruled boxes with a stamped corner; cards are ledger pages with a red margin rule. Data: tabular figures, double-ruled totals. Sound: pencil tick on paper on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemLedgerRuled from "std/behaviors/std-rasm-system-ledger-ruled"
 ```
 
@@ -13238,7 +13238,7 @@ Entity: `RasmPageView` (runtime)
 
 the Linear Clean design system for a Rasm page, anchored on Linear.app product design and its changelog (https://linear.app). Colour: #0D0E12 ground, #E6E7EB ink, #5E6AD2 accent. Type: Geist over Geist Mono. Grid: dense 8px app grid, sidebar plus content. Motion: the snappy easing (cubic-bezier 0.25,1.00,0.50,1.00); entrance: panels fade and scale from 98%. Interaction: subtle border lightens, no motion. Imagery: product screenshots only. Voice: confident, precise, product nouns. Components: buttons are compact 28px chips; cards are hairline panels. Data: thin line charts with muted area. Sound: soft UI tap on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemLinearClean from "std/behaviors/std-rasm-system-linear-clean"
 ```
 
@@ -13512,7 +13512,7 @@ Entity: `RasmPageView` (runtime)
 
 the Lustig Modern design system for a Rasm page, anchored on Alvin Lustig's New Directions book covers (1940s) (https://en.wikipedia.org/wiki/Alvin_Lustig). Colour: #F2E8D5 ground, #2B2118 ink, #E2572B accent. Type: Bricolage Grotesque over Karla. Grid: asymmetric 5-column grid with free floating shapes. Motion: the mid-hop easing (cubic-bezier 0.34,1.56,0.64,1.00); entrance: flat shapes drop then letters, a small overshoot. Interaction: shape behind the card shifts colour. Imagery: flat cut-paper shapes, no photographs. Voice: warm, curious, plainspoken. Components: buttons are pill + circle pairs; cards have one abstract shape corner. Data: dot plots in flat colour. Sound: wooden block knock on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemLustigModern from "std/behaviors/std-rasm-system-lustig-modern"
 ```
 
@@ -13786,7 +13786,7 @@ Entity: `RasmPageView` (runtime)
 
 the Maison Luxe design system for a Rasm page, anchored on Aesop store design and Hermes catalogues (https://www.aesop.com). Colour: #F4EFE7 ground, #2A2622 ink, #B08D57 gold accent. Type: Italiana over Raleway. Grid: a wide horizontal strip grid with golden-ratio frames. Motion: the silk-slow easing (cubic-bezier 0.22,0.61,0.36,1.00); entrance: rooms reveal sideways with long fades. Interaction: the image slowly zooms 3%. Imagery: full-bleed architectural photography. Voice: understated, refined, few adjectives. Components: buttons are hairline text with a gold underline; cards are framed photographs. Data: none, no charts. Sound: a soft key turn on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemMaisonLuxe from "std/behaviors/std-rasm-system-maison-luxe"
 ```
 
@@ -14060,7 +14060,7 @@ Entity: `RasmPageView` (runtime)
 
 the Manuscript design system for a Rasm page, anchored on Book of Kells and Gothic textura manuscripts (https://en.wikipedia.org/wiki/Book_of_Kells). Colour: #EFE3C2 ground, #2A1A0E ink, #9B1C1C accent. Type: UnifrakturMaguntia over EB Garamond. Grid: Van de Graaf canon manuscript page grid. Motion: the quill easing (cubic-bezier 0.70,0.10,0.30,0.90); entrance: illuminated initial first, then text bleeds in. Interaction: gold leaf glints on the hovered initial. Imagery: illuminated initials and vellum texture. Voice: archival, solemn, old register. Components: buttons are rubricated red labels; cards are folios with margins. Data: marginal tick counts. Sound: vellum page whisper on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemManuscript from "std/behaviors/std-rasm-system-manuscript"
 ```
 
@@ -14334,7 +14334,7 @@ Entity: `RasmPageView` (runtime)
 
 the Memphis Pulse design system for a Rasm page, anchored on Memphis Group (Ettore Sottsass, 1981) (https://en.wikipedia.org/wiki/Memphis_Group). Colour: #FFF6E9 ground, #1B1B1B ink, #00B8A9 accent. Type: Bungee over Poppins. Grid: tilted collage grid, 15 degree offsets. Motion: the jump easing (cubic-bezier 0.50,-0.60,0.50,1.60); entrance: shapes jump in with anticipation. Interaction: squiggle wiggles. Imagery: squiggles, confetti, terrazzo. Voice: energetic, coach voice, imperative. Components: buttons are bold pills with offset patterns; cards are tilted panels. Data: chunky pie charts. Sound: gym whistle chirp on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemMemphisPulse from "std/behaviors/std-rasm-system-memphis-pulse"
 ```
 
@@ -14608,7 +14608,7 @@ Entity: `RasmPageView` (runtime)
 
 the Neon Strip design system for a Rasm page, anchored on Las Vegas Strip neon signs (Young Electric Sign Company) and Tokyo Shibuya at night (https://en.wikipedia.org/wiki/Neon_Museum). Colour: #0A0614 ground, #F8E9FF ink, #FF2BD6 accent. Type: Monoton over Chakra Petch. Grid: overlapping layered grid, 3 depth planes. Motion: the neon-flicker easing (cubic-bezier 0.10,0.90,0.20,1.00); entrance: signs flicker on with two failed sparks. Interaction: glow intensifies and buzzes. Imagery: neon tube glow on night photos. Voice: loud, nightlife, short bursts. Components: buttons are tube outlines; cards are light boxes. Data: glowing line charts. Sound: neon buzz on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemNeonStrip from "std/behaviors/std-rasm-system-neon-strip"
 ```
 
@@ -14882,7 +14882,7 @@ Entity: `RasmPageView` (runtime)
 
 the New Alphabet design system for a Rasm page, anchored on Wim Crouwel's New Alphabet (1967) and Vormgevers poster (https://en.wikipedia.org/wiki/New_Alphabet). Colour: #EDEDED ground, #0D0D0D ink, #FF5500 accent. Type: Syncopate over Space Mono. Grid: strict square module grid 1:1. Motion: the modular-step easing (cubic-bezier 0.85,0.00,0.15,1.00); entrance: type builds stroke by stroke on the module. Interaction: module fills solid. Imagery: grid-built letterforms only. Voice: functional, numbered, impersonal. Components: buttons are square modules; cards are module-aligned blocks. Data: square unit charts. Sound: digital blip on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemNewAlphabet from "std/behaviors/std-rasm-system-new-alphabet"
 ```
 
@@ -15156,7 +15156,7 @@ Entity: `RasmPageView` (runtime)
 
 the Notion Reader design system for a Rasm page, anchored on Notion's page editor and Medium's reading column (https://www.notion.so). Colour: #FFFFFF ground, #37352F ink, #2383E2 accent. Type: Newsreader over Source Sans 3. Grid: a single 680px reading measure. Motion: the read-ease easing (cubic-bezier 0.20,0.00,0.00,1.00); entrance: blocks appear one by one as you read. Interaction: a block handle appears at the margin. Imagery: emoji page icons and covers. Voice: calm, explanatory, second person. Components: buttons are text-weight; cards are toggle blocks. Data: inline callout counts. Sound: a soft page flip on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemNotionReader from "std/behaviors/std-rasm-system-notion-reader"
 ```
 
@@ -15430,7 +15430,7 @@ Entity: `RasmPageView` (runtime)
 
 the Nouveau Table design system for a Rasm page, anchored on Hector Guimard's Paris Metro entrances and Alphonse Mucha posters (https://en.wikipedia.org/wiki/Hector_Guimard). Colour: #16302B ground, #F2E6CF ink, #D98E04 accent. Type: Federo over Crimson Pro. Grid: arched window grid with whiplash curves. Motion: the whiplash easing (cubic-bezier 0.68,-0.30,0.32,1.30); entrance: slides unveil through arched masks. Interaction: vine curl frames the item. Imagery: ornamental plant forms and food photography. Voice: sensual, seasonal, ingredient-led. Components: buttons are arch-topped; cards are scooped frames. Data: none: menu prices only. Sound: glass clink on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemNouveauTable from "std/behaviors/std-rasm-system-nouveau-table"
 ```
 
@@ -15704,7 +15704,7 @@ Entity: `RasmPageView` (runtime)
 
 the Olympic Signal design system for a Rasm page, anchored on Otl Aicher's Munich 1972 Olympics design system (https://en.wikipedia.org/wiki/Otl_Aicher). Colour: #E8F1F2 ground, #1B2F3A ink, #38A169 accent. Type: Archivo Narrow over Overpass Mono. Grid: pictogram 45/90 degree grid. Motion: the signal easing (cubic-bezier 0.15,0.00,0.05,1.00); entrance: numbers count up on their grid cells. Interaction: colour band slides under the stat. Imagery: pictograms on 45/90 degree grid. Voice: neutral, operational, uptime numbers. Components: buttons are colour band tabs; cards are stat tiles with a band. Data: stat bands and uptime bars. Sound: stopwatch tick on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemOlympicSignal from "std/behaviors/std-rasm-system-olympic-signal"
 ```
 
@@ -15978,7 +15978,7 @@ Entity: `RasmPageView` (runtime)
 
 the Orbit Night design system for a Rasm page that teaches with moving diagrams: a deep night ground on which every concept glows in its own colour, anchored on planetarium dome shows and the night-sky charts of an observatory (https://en.wikipedia.org/wiki/Planetarium), the Braille Institute's Atkinson Hyperlegible typeface for long reading (https://www.brailleinstitute.org/freefont/), and built to WCAG 2.2 AA (https://www.w3.org/TR/WCAG22/). Colour: #0F1426 night ground, #EEF1FA starlight text, #FF8A4C signal for the primary action and the current thing, and one luminous colour per concept (entity #9BE37A, trait #FF8A4C, page #66B8FF, event #F07BFF, guard #FFD166, effect #FFB86B, state #5ED0E8); done #6FE3A1, waiting #FFD166, failed #FF6B6B; every text pair reaches 4.5:1 on its ground and every control edge 3:1. Type: Bricolage Grotesque over Atkinson Hyperlegible, Geist Mono for code, body 18px or more. Grid: 10 columns, an editorial hero, generous section breaks, a faint star-dot ground. Motion: the glide easing; parts rise into place on a soft spring, wires draw themselves, tokens leave a short glow; reduced motion keeps the final frame. Interaction: a card or node lifts on a soft glow on hover; focus is a bright two-ring outline. Imagery: the diagrams are the pictures, lit like constellations. Voice: plain and warm, one idea at a time. Components: buttons are rounded luminous edges on the night ground; cards are raised night panels. Data: glowing bars. Sound: none. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemOrbitNight from "std/behaviors/std-rasm-system-orbit-night"
 ```
 
@@ -16252,7 +16252,7 @@ Entity: `RasmPageView` (runtime)
 
 the Photocopy Zine design system for a Rasm page, anchored on 1990s riot grrrl photocopied zines (Bikini Kill zine) (https://en.wikipedia.org/wiki/Riot_grrrl). Colour: #EDEDE8 ground, #141414 ink, #FF2E88 accent. Type: Special Elite over Courier Prime. Grid: free pasteboard grid with 8px snap. Motion: the paste-slap easing (cubic-bezier 0.20,1.40,0.50,1.00); entrance: scraps drop and land with a slight rotation. Interaction: scrap lifts and casts a toner shadow. Imagery: high-contrast photocopy halftone. Voice: DIY, loud lower-case, personal 'I'. Components: buttons are taped labels; cards are torn-edge paper scraps. Data: hand-counted tally marks. Sound: photocopier whirr on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemPhotocopyZine from "std/behaviors/std-rasm-system-photocopy-zine"
 ```
 
@@ -16526,7 +16526,7 @@ Entity: `RasmPageView` (runtime)
 
 the Pocket Pet design system for a Rasm page, anchored on Tamagotchi and Nintendo DS menu UI (https://en.wikipedia.org/wiki/Tamagotchi). Colour: #FFF3FA ground, #3A2350 ink, #FF6FB5 accent. Type: Press Start 2P over Nunito. Grid: 8px pixel grid with chunky 3-column cards. Motion: the bounce-pop easing (cubic-bezier 0.18,1.80,0.40,1.00); entrance: tiles pop in with a squash and stretch. Interaction: tile bobs up 4px. Imagery: pixel sprites and pastel stickers. Voice: cheerful, encouraging, levels and streaks. Components: buttons are pixel pills with a 2px drop; cards are bubbly frames. Data: progress hearts and XP bars. Sound: 8-bit coin blip on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemPocketPet from "std/behaviors/std-rasm-system-pocket-pet"
 ```
 
@@ -16800,7 +16800,7 @@ Entity: `RasmPageView` (runtime)
 
 the Pocket Synth design system for a Rasm page, anchored on Teenage Engineering OP-1 interface (https://teenage.engineering). Colour: #ECECEC ground, #141414 ink, #00B2FF accent. Type: Gabarito over Be Vietnam Pro. Grid: conversation column with a control strip. Motion: the synth-blip easing (cubic-bezier 0.20,1.20,0.40,1.00); entrance: messages bubble in with a tiny bounce. Interaction: key lights in its colour. Imagery: tiny pixel icons and colour keys. Voice: casual, quick replies, emoji ok. Components: buttons are colour-coded round keys; cards are chat bubbles. Data: waveform meters. Modes: day (the light ground above) and night (#141414 ground, #ECECEC ink, the same accent), stepped by the page's mode toggle. Sound: synth blip on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemPocketSynth from "std/behaviors/std-rasm-system-pocket-synth"
 ```
 
@@ -17074,7 +17074,7 @@ Entity: `RasmPageView` (runtime)
 
 the Punch Clock design system for a Rasm page, anchored on Simplex time recorders and paper time cards (https://en.wikipedia.org/wiki/Time_clock). Colour: #EFE9DA ground, #2A2A2A ink, #C1272D accent. Type: Cutive Mono over Instrument Sans. Grid: time card grid of day rows and IN/OUT columns. Motion: the punch easing (cubic-bezier 0.95,0.05,0.80,0.04); entrance: rows punch in one per beat. Interaction: row gets a punched stamp. Imagery: time cards and clock faces. Voice: matter-of-fact, hours and days. Components: buttons are punch card slots; cards are time cards. Data: hours stamped in rows. Sound: time clock punch on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemPunchClock from "std/behaviors/std-rasm-system-punch-clock"
 ```
 
@@ -17348,7 +17348,7 @@ Entity: `RasmPageView` (runtime)
 
 the Rams Device design system for a Rasm page, anchored on Dieter Rams for Braun (ET66 calculator, SK4) (https://en.wikipedia.org/wiki/Dieter_Rams). Colour: #E9E8E4 ground, #222222 ink, #E85D1A accent. Type: Albert Sans over Onest. Grid: instrument grid of round controls on a plate. Motion: the detent easing (cubic-bezier 0.50,0.00,0.10,1.00); entrance: sections slide up like a tray with a detent. Interaction: control depresses 1px. Imagery: product-like objects, no photos. Voice: less but better, short honest claims. Components: buttons are round keys with a coloured function key; cards are plates. Data: segmented meter bars. Sound: switch detent on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemRamsDevice from "std/behaviors/std-rasm-system-rams-device"
 ```
 
@@ -17622,7 +17622,7 @@ Entity: `RasmPageView` (runtime)
 
 the Redline Docs design system for a Rasm page, anchored on Stripe API docs and MDN Web Docs (https://docs.stripe.com). Colour: #F3F0E8 ground, #16181D ink, #BE1E2D accent. Type: Literata over Fira Sans. Grid: three-pane docs grid 1:3:1. Motion: the doc-slide easing (cubic-bezier 0.20,0.00,0.10,1.00); entrance: panes slide in from their edges. Interaction: link gains a redline underline. Imagery: code blocks and diagrams. Voice: instructional, reference, second person. Components: buttons are text links; cards are callout boxes. Data: inline tables. Sound: soft page tick on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemRedlineDocs from "std/behaviors/std-rasm-system-redline-docs"
 ```
 
@@ -17896,7 +17896,7 @@ Entity: `RasmPageView` (runtime)
 
 the Riso Two Ink design system for a Rasm page, anchored on Risograph print culture (Hato Press, Colorama) (https://hatopress.org). Colour: #F6F0E6 ground, #2A3F7A ink, #FF4F79 accent. Type: Bagel Fat One over Rethink Sans. Grid: misregistered 2-layer grid, 3px offset. Motion: the riso-pass easing (cubic-bezier 0.40,0.00,0.20,1.00); entrance: two ink layers pass in, slightly off register. Interaction: ink layers re-register. Imagery: two-colour grain prints. Voice: friendly, customer stories in quotes. Components: buttons are two-ink pills; cards are print sheets with grain. Data: overprinted bar charts. Sound: drum printer roll on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemRisoTwoInk from "std/behaviors/std-rasm-system-riso-two-ink"
 ```
 
@@ -18170,7 +18170,7 @@ Entity: `RasmPageView` (runtime)
 
 the Run Sheet design system for a Rasm page, anchored on the stage manager's run sheet and prompt book (https://en.wikipedia.org/wiki/Prompt_book), the cockpit checklist (https://en.wikipedia.org/wiki/Checklist) and the Braille Institute's Atkinson Hyperlegible typeface (https://www.brailleinstitute.org/freefont/), and built to WCAG 2.2 AA (https://www.w3.org/TR/WCAG22/). Colour: #F4EDDF warm paper ground, #1A1713 ink, one #B23A0A signal for the primary action and the selected or current thing, #1B6B34 check green for done, #8A5A00 hold amber for waiting on a person, #A8201A red for failed; every text pair reaches 4.5:1 and every control edge 3:1. Type: Big Shoulders Display over Atkinson Hyperlegible, IBM Plex Mono for code, body 17px or more. Grid: 10 columns, an editorial hero, a ruled section break, no texture. Motion: the tick-off easing; items settle in sequence like lines being checked off, a short run from the left, a slight overshoot, then rest. Interaction: a card or node takes the signal edge on hover; focus is a two-ring outline. Imagery: diagrams are the pictures: a flow canvas of paper nodes on a dotted ground with an accent strip per kind, a state machine of ruled pills, a stepper of checked circles, and a ruled source listing. Voice: plain, imperative, one step at a time. Components: buttons are square-cornered ink-edged blocks; cards are run-sheet cues. Data: ruled rows. Sound: none. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemRunSheet from "std/behaviors/std-rasm-system-run-sheet"
 ```
 
@@ -18444,7 +18444,7 @@ Entity: `RasmPageView` (runtime)
 
 the Signing Desk design system for a Rasm page, anchored on Legal pleading paper and the fountain pen signature line (https://en.wikipedia.org/wiki/Pleading). Colour: #E7E1D3 ground, #14213D ink, #1F4FD8 accent. Type: Cormorant over Hanken Grotesk. Grid: single sheet grid with numbered line margin (28 lines). Motion: the pen-stroke easing (cubic-bezier 0.55,0.00,0.15,1.00); entrance: the sheet slides up, then lines number in. Interaction: signature line inks in. Imagery: paper sheet on linen, no photos. Voice: formal plain English, defined terms in capitals. Components: buttons are sign-here tabs; cards are clauses with numbered margins. Data: clause count tallies. Sound: nib scratch on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemSigningDesk from "std/behaviors/std-rasm-system-signing-desk"
 ```
 
@@ -18718,7 +18718,7 @@ Entity: `RasmPageView` (runtime)
 
 the Slides design system for a Rasm page shown on a projector, anchored on the dark stage of a conference keynote. Colour: #0D0E11 ground, #F1EEE7 ink, one accent #FFB000 that a deck keeps for the one thing its story follows, green #3DDC84 for what is allowed and red #FF5A4F for what is refused, and nothing else coloured: the chapter looks `<look>:q1` to `<look>:q5` a slide's `tone` picks are ink, so the chapter rail marks the place without a hue. Drawings: one look family per concept under archi/<family>/<state> (module, agent, action, state, guard, user, step, note, value, bar, set, set-agent), so a shape and a colour mean one thing across a deck. Type: Bricolage Grotesque over Geist, Geist Mono for markers; sizes are set for a desktop projector and step up at wide and down at tablet and phone. Grid: one centred stage, wide margins, one idea per slide. Motion: a slow settle (cubic-bezier 0.22,1.00,0.36,1.00); entrance: content rises 16px and fades in, one part at a time. Interaction: quiet, a key or a clicker moves it. Imagery: line diagrams in ink on the ground, the accent filled. Voice: short declarative sentences. Components: plates are hairline-stroked panels with 10px corners. Data: one figure per slide. Looks beyond the base set: text/statement, text/note, archi/<part>/<state> for architecture views and slides/<part>/idle for the deck's own marks. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemSlides from "std/behaviors/std-rasm-system-slides"
 ```
 
@@ -18992,7 +18992,7 @@ Entity: `RasmPageView` (runtime)
 
 the Solar Commons design system for a Rasm page, anchored on Solarpunk movement and Studio Ghibli's Nausicaa landscapes (https://en.wikipedia.org/wiki/Solarpunk). Colour: #F6F1DE ground, #183A2B ink, #F2A541 accent. Type: Young Serif over Lexend. Grid: organic rows of rounded plots (community garden beds). Motion: the sprout easing (cubic-bezier 0.20,0.80,0.20,1.00); entrance: content grows upward from the baseline like shoots. Interaction: leaf tint deepens and card rounds more. Imagery: sunlit illustrations, greenery. Voice: hopeful, communal, concrete impact. Components: buttons are seed-shaped pills; cards are garden beds with soft soil edge. Data: growth bars rising like plants. Sound: wind chime on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemSolarCommons from "std/behaviors/std-rasm-system-solar-commons"
 ```
 
@@ -19266,7 +19266,7 @@ Entity: `RasmPageView` (runtime)
 
 the Spectrum Flow design system for a Rasm page, anchored on Stripe.com gradient mesh header (2020) (https://stripe.com). Colour: #F6F9FC ground, #0A2540 ink, #635BFF accent. Type: Sora over Figtree. Grid: 12-column grid with a sticky 5-column chart rail. Motion: the silk easing (cubic-bezier 0.16,1.00,0.30,1.00); entrance: gradients flow in, then text rises softly. Interaction: gradient shifts hue under the pointer. Imagery: gradient mesh fields. Voice: ambitious, growth numbers, crisp. Components: buttons are gradient pills; cards are white glass with violet shadow. Data: smooth spline charts. Sound: silk swish on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemSpectrumFlow from "std/behaviors/std-rasm-system-spectrum-flow"
 ```
 
@@ -19540,7 +19540,7 @@ Entity: `RasmPageView` (runtime)
 
 the Supermarket Signs design system for a Rasm page, anchored on Supermarket price cards and Figma Config 2024 vibrant brand (https://config.figma.com). Colour: #FFFFFF ground, #1A1A1A ink, #FF3B30 accent. Type: Bowlby One SC over Rubik. Grid: stacked full-width bands with ticker rows. Motion: the ticker easing (cubic-bezier 0.00,0.00,0.58,1.00); entrance: bands scroll in like price tickers. Interaction: price tag swings. Imagery: cut-out product photos on flat colour. Voice: cheap and cheerful, prices, offers. Components: buttons are price-tag shapes; cards are shelf talkers. Data: big price numbers. Sound: scanner beep on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemSupermarketSigns from "std/behaviors/std-rasm-system-supermarket-signs"
 ```
 
@@ -19814,7 +19814,7 @@ Entity: `RasmPageView` (runtime)
 
 the Swiss Poster design system for a Rasm page, anchored on Josef Muller-Brockmann concert posters (Tonhalle Zurich) (https://en.wikipedia.org/wiki/Josef_M%C3%BCller-Brockmann). Colour: #FFFFFF ground, #000000 ink, #E30613 accent. Type: Schibsted Grotesk over Inter. Grid: asymmetric 8-column Swiss grid with flush-left ragged-right. Motion: the swiss-slide easing (cubic-bezier 0.77,0.00,0.18,1.00); entrance: big type slides in on the column lines. Interaction: column rule lights. Imagery: pure typography and abstract arcs. Voice: objective, factual, few words. Components: buttons are text with an arrow on the grid line; cards are flush-left blocks. Data: pure typographic numbers. Sound: metronome tick on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemSwissPoster from "std/behaviors/std-rasm-system-swiss-poster"
 ```
 
@@ -20088,7 +20088,7 @@ Entity: `RasmPageView` (runtime)
 
 the Taif design system for a Rasm page, in two modes, day (the default) and desert night: anchored on the colours of Taif: its rose fields, the Hejaz mountains and the turquoise and lapis of zellige tilework (https://en.wikipedia.org/wiki/Zellige). Colour: #F0E5CF sand ground, #2C2518 ink, #17807A turquoise with #2B4AA0 lapis, #E0A21B saffron and a #C8456A Taif rose accent; night is #12131F with turquoise and saffron. Type: Reem Kufi over Cairo, Arabic-first. Grid: 12 columns on a plain ground with no repeating pattern; a page lays its own scenes and colours over it. Motion: shapes plop down like wet clay, squash and settle (the taif-plop easing); scenes scrub with the scroll. Interaction: a card lifts off its printed shadow; a press stamps it flat. Imagery: the page's own scenes and illustrations; the system adds no texture. Voice: blunt, first person, plain facts. Components: buttons are inked pills on a hard offset shadow; cards are map callouts with one square corner. Data: contour bands. Sound: an oud pluck on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemTaif from "std/behaviors/std-rasm-system-taif"
 ```
 
@@ -20362,7 +20362,7 @@ Entity: `RasmPageView` (runtime)
 
 the Topo Map design system for a Rasm page, anchored on swisstopo national maps (Eduard Imhof relief shading) (https://www.swisstopo.admin.ch). Colour: #F1EEE3 ground, #2E2A24 ink, #E4572E accent. Type: Big Shoulders Display over Mulish. Grid: map coordinate grid (graticule) with pins. Motion: the pan easing (cubic-bezier 0.25,0.46,0.45,0.94); entrance: map pans into place, then pins drop. Interaction: pin grows and shows its label. Imagery: relief shading and contour lines. Voice: local, specific places, neighbourly. Components: buttons are map pins and legend chips; cards are map callouts. Data: contour heat maps. Sound: map pin drop on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemTopoMap from "std/behaviors/std-rasm-system-topo-map"
 ```
 
@@ -20636,7 +20636,7 @@ Entity: `RasmPageView` (runtime)
 
 the Transit Report design system for a Rasm page, anchored on Massimo Vignelli's NYC Transit Graphic Standards Manual (1970) (https://standardsmanual.com). Colour: #F2F2F2 ground, #121212 ink, #EE352E accent. Type: Familjen Grotesk over IBM Plex Sans. Grid: modular grid of black bands with white type (Vignelli). Motion: the line-run easing (cubic-bezier 0.50,0.00,0.50,1.00); entrance: chapters advance like a train arriving on a band. Interaction: route bullet fills. Imagery: route bullets and line diagrams. Voice: civic, factual, accountable. Components: buttons are route bullets; cards are signage bands. Data: line route charts. Sound: subway chime on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemTransitReport from "std/behaviors/std-rasm-system-transit-report"
 ```
 
@@ -20910,7 +20910,7 @@ Entity: `RasmPageView` (runtime)
 
 the Typeform Flow design system for a Rasm page, anchored on Typeform's conversational form design (https://www.typeform.com). Colour: #FAF6F0 ground, #262627 ink, #0445AF accent. Type: Bitter over Nunito Sans. Grid: one centred question grid, one thing at a time. Motion: the question easing (cubic-bezier 0.33,0.00,0.00,1.00); entrance: each question slides up as the last leaves. Interaction: an option shows a keyboard letter key. Imagery: none, type only. Voice: conversational, one question at a time. Components: buttons are lettered options (A, B, C); cards are question screens. Data: a single progress line. Sound: a soft pop on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemTypeformFlow from "std/behaviors/std-rasm-system-typeform-flow"
 ```
 
@@ -21184,7 +21184,7 @@ Entity: `RasmPageView` (runtime)
 
 the Vapor Plaza design system for a Rasm page, anchored on Vaporwave aesthetic and Windows 95 UI (https://en.wikipedia.org/wiki/Vaporwave). Colour: #2B1055 ground, #FCE4FF ink, #00F0FF accent. Type: Audiowide over Varela Round. Grid: perspective floor grid with vanishing point. Motion: the vhs-drift easing (cubic-bezier 0.40,0.00,0.60,1.00); entrance: columns drift in opposite directions. Interaction: chromatic aberration on the card. Imagery: sunset gradients, marble busts, grid floors. Voice: ironic, dreamy, lower-case. Components: buttons are beveled 95-style; cards are windows with title bars. Data: gradient area charts. Sound: dial-up chirp on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemVaporPlaza from "std/behaviors/std-rasm-system-vapor-plaza"
 ```
 
@@ -21458,7 +21458,7 @@ Entity: `RasmPageView` (runtime)
 
 the Wabi Garden design system for a Rasm page, anchored on Muji retail graphics and Japanese wabi-sabi (https://en.wikipedia.org/wiki/Wabi-sabi). Colour: #F7F4EC ground, #2F2D2A ink, #8C6A43 accent. Type: Shippori Mincho over Zen Kaku Gothic New. Grid: asymmetric ma (empty space) grid, rule of thirds. Motion: the breath easing (cubic-bezier 0.37,0.00,0.63,1.00); entrance: content appears slowly with long pauses. Interaction: ink wash appears under the item. Imagery: ink wash and natural paper. Voice: quiet, few words, unhurried. Components: buttons are thin outlined tags; cards are unbordered paper. Data: single ink dots. Sound: singing bowl on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemWabiGarden from "std/behaviors/std-rasm-system-wabi-garden"
 ```
 
@@ -21732,7 +21732,7 @@ Entity: `RasmPageView` (runtime)
 
 the Wireframe Board design system for a Rasm page, anchored on Balsamiq wireframes and paper Kanban boards (https://balsamiq.com). Colour: #FCFCF7 ground, #333333 ink, #FFCE3A accent. Type: Patrick Hand over Comic Neue. Grid: kanban lane grid with sticky notes. Motion: the sticky easing (cubic-bezier 0.30,1.10,0.60,1.00); entrance: notes slap onto the board and stack. Interaction: note lifts with a pin shadow. Imagery: sketchy wireframe drawings. Voice: team voice, casual, verbs. Components: buttons are sketched boxes; cards are sticky notes. Data: tally burndown sketch. Sound: sticky note slap on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
 
-```lolo
+```clojure
 uses RasmSystemWireframeBoard from "std/behaviors/std-rasm-system-wireframe-board"
 ```
 

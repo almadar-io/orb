@@ -14,7 +14,7 @@ Namespaces on this page: `/`.
 
 Not equal to
 
-```lolo
+```clojure
 (!= a b)
 ```
 
@@ -29,7 +29,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (!= 5 3) // => true
 ```
 
@@ -37,7 +37,7 @@ Returns: `boolean`
 
 Modulo (remainder)
 
-```lolo
+```clojure
 (% a b)
 ```
 
@@ -52,7 +52,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (% 10 3) // => 1
 ```
 
@@ -60,7 +60,7 @@ Returns: `number`
 
 Multiply numbers
 
-```lolo
+```clojure
 (* a b)
 ```
 
@@ -75,7 +75,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (* 3 4) // => 12
 ```
 
@@ -83,7 +83,7 @@ Returns: `number`
 
 Add numbers
 
-```lolo
+```clojure
 (+ a b)
 ```
 
@@ -98,7 +98,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (+ 2 3) // => 5
 ```
 
@@ -106,7 +106,7 @@ Returns: `number`
 
 Subtract or negate
 
-```lolo
+```clojure
 (- a)
 ```
 
@@ -120,7 +120,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (- 5) // => -5
 ```
 
@@ -128,7 +128,7 @@ Returns: `number`
 
 Divide numbers
 
-```lolo
+```clojure
 (/ a b)
 ```
 
@@ -143,7 +143,7 @@ Returns: `number`
 
 **Example**
 
-```lolo
+```clojure
 (/ 10 2) // => 5
 ```
 
@@ -151,7 +151,7 @@ Returns: `number`
 
 Less than
 
-```lolo
+```clojure
 (< a b)
 ```
 
@@ -166,7 +166,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (< 3 5) // => true
 ```
 
@@ -174,7 +174,7 @@ Returns: `boolean`
 
 Less than or equal
 
-```lolo
+```clojure
 (<= a b)
 ```
 
@@ -189,7 +189,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (<= 5 5) // => true
 ```
 
@@ -197,7 +197,7 @@ Returns: `boolean`
 
 Equal to
 
-```lolo
+```clojure
 (= a b)
 ```
 
@@ -212,7 +212,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (= 5 5) // => true
 ```
 
@@ -220,7 +220,7 @@ Returns: `boolean`
 
 Equal to (canonical .lolo spelling)
 
-```lolo
+```clojure
 (== a b)
 ```
 
@@ -235,7 +235,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (== 5 5) // => true
 ```
 
@@ -243,7 +243,7 @@ Returns: `boolean`
 
 Greater than
 
-```lolo
+```clojure
 (> a b)
 ```
 
@@ -258,7 +258,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (> 5 3) // => true
 ```
 
@@ -266,7 +266,7 @@ Returns: `boolean`
 
 Greater than or equal
 
-```lolo
+```clojure
 (>= a b)
 ```
 
@@ -281,7 +281,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (>= 5 5) // => true
 ```
 
@@ -289,7 +289,7 @@ Returns: `boolean`
 
 Logical AND (returns the last truthy value, NOT a boolean — short-circuit)
 
-```lolo
+```clojure
 (and a b)
 ```
 
@@ -304,7 +304,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (and true true) // => true
 ```
 
@@ -312,7 +312,7 @@ Returns: `boolean`
 
 Invoke an external service action. Optional trailing { emit: { success, failure } } options object attaches closed-circuit emit routing (V2 frame contract).
 
-```lolo
+```clojure
 (call-service service action)
 ```
 
@@ -327,7 +327,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (call-service "email" "send")
 ```
 
@@ -335,7 +335,7 @@ Returns: `void` · Runs on: `server`
 
 Despawn an entity instance (games)
 
-```lolo
+```clojure
 (despawn entityId)
 ```
 
@@ -349,7 +349,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (despawn)
 ```
 
@@ -357,7 +357,7 @@ Returns: `void` · Runs on: `any`
 
 Sequential execution of multiple effects/expressions
 
-```lolo
+```clojure
 (do expr)
 ```
 
@@ -371,7 +371,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (do (emit "DO_A") (emit "DO_B"))
 ```
 
@@ -379,7 +379,7 @@ Returns: `any`
 
 Emit an event onto the bus
 
-```lolo
+```clojure
 (emit event)
 ```
 
@@ -393,7 +393,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (emit "DO_UPDATE")
 ```
 
@@ -401,7 +401,7 @@ Returns: `void` · Runs on: `any`
 
 Fetch an entity (by id) or a collection (by filter) from persistence
 
-```lolo
+```clojure
 (fetch query)
 ```
 
@@ -415,7 +415,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (fetch "Task" {"id":"t1","emit":{"success":"TASK_LOADED"}})
 ```
 
@@ -423,7 +423,7 @@ Returns: `void` · Runs on: `server`
 
 Stream an LLM or HTTP response, emitting on_message per chunk, success on completion, failure on error
 
-```lolo
+```clojure
 (fetch-stream url)
 ```
 
@@ -437,7 +437,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (fetch-stream "https://api.example.com/stream")
 ```
 
@@ -445,7 +445,7 @@ Returns: `void` · Runs on: `server`
 
 Lambda expression (used for per-item renders and transforms)
 
-```lolo
+```clojure
 (fn param body)
 ```
 
@@ -460,7 +460,7 @@ Returns: `function`
 
 **Example**
 
-```lolo
+```clojure
 (fn x (> @x.price 100))
 ```
 
@@ -468,7 +468,7 @@ Returns: `function`
 
 Conditional expression (ternary). Return type is union of branch types.
 
-```lolo
+```clojure
 (if cond a b)
 ```
 
@@ -484,7 +484,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (if true 42 0) // => 42
 ```
 
@@ -492,7 +492,7 @@ Returns: `any`
 
 Bind local variables for a body expression
 
-```lolo
+```clojure
 (let bindings body)
 ```
 
@@ -507,7 +507,7 @@ Returns: `any`
 
 **Example**
 
-```lolo
+```clojure
 (let [["x",10]] ["+","x",1]) // => 15
 ```
 
@@ -515,7 +515,7 @@ Returns: `any`
 
 Literal array constructor — evaluates each argument and returns them as an array. Lowering wraps a literal list bound for a literal-array slot in `list` so it is unambiguously data, never a call (disambiguates a list whose first element collides with an operator name, e.g. [path method …]).
 
-```lolo
+```clojure
 (list ...items)
 ```
 
@@ -529,7 +529,7 @@ Returns: `array`
 
 **Example**
 
-```lolo
+```clojure
 (list 1 2 3) // => [1 2 3]
 ```
 
@@ -537,7 +537,7 @@ Returns: `array`
 
 Emit a structured info log line (compiled + runtime)
 
-```lolo
+```clojure
 (log value)
 ```
 
@@ -551,7 +551,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (log "User signed in")
 ```
 
@@ -559,7 +559,7 @@ Returns: `void` · Runs on: `any`
 
 Navigate to a route: (navigate path payload? options?) — options carries { crumb } labelling the navigation-stack entry for the target page
 
-```lolo
+```clojure
 (navigate path)
 ```
 
@@ -573,7 +573,7 @@ Returns: `void` · Runs on: `client`
 
 **Example**
 
-```lolo
+```clojure
 (navigate "/dashboard")
 ```
 
@@ -581,7 +581,7 @@ Returns: `void` · Runs on: `client`
 
 Pop the orbital-scoped navigation stack and return to the previous entry
 
-```lolo
+```clojure
 (navigate-back)
 ```
 
@@ -589,7 +589,7 @@ Returns: `void` · Runs on: `client`
 
 **Example**
 
-```lolo
+```clojure
 (navigate-back)
 ```
 
@@ -597,7 +597,7 @@ Returns: `void` · Runs on: `client`
 
 Logical NOT
 
-```lolo
+```clojure
 (not value)
 ```
 
@@ -611,7 +611,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (not true) // => false
 ```
 
@@ -619,7 +619,7 @@ Returns: `boolean`
 
 Show a notification (in-app, email, push, sms)
 
-```lolo
+```clojure
 (notify message)
 ```
 
@@ -633,7 +633,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (notify "Hello!")
 ```
 
@@ -641,7 +641,7 @@ Returns: `void` · Runs on: `any`
 
 Logical OR (returns the first truthy value, NOT a boolean — short-circuit)
 
-```lolo
+```clojure
 (or a b)
 ```
 
@@ -656,7 +656,7 @@ Returns: `boolean`
 
 **Example**
 
-```lolo
+```clojure
 (or false true) // => true
 ```
 
@@ -664,7 +664,7 @@ Returns: `boolean`
 
 Build a dot-separated path string from segments. Used with set effect for dynamic field paths.
 
-```lolo
+```clojure
 (path segment)
 ```
 
@@ -678,7 +678,7 @@ Returns: `string`
 
 **Example**
 
-```lolo
+```clojure
 (path "user" "id" "name") // => "user.id.name"
 ```
 
@@ -686,7 +686,7 @@ Returns: `string`
 
 Create, update, delete, clear, or batch entity records. Optional trailing { emit: { success, failure } } options object attaches closed-circuit emit routing.
 
-```lolo
+```clojure
 (persist operation entity)
 ```
 
@@ -701,7 +701,7 @@ Returns: `void` · Runs on: `server`
 
 **Example**
 
-```lolo
+```clojure
 (persist "create" "Task" {"title":"Buy milk"} {"emit":{"success":"TASK_CREATED"}})
 ```
 
@@ -709,7 +709,7 @@ Returns: `void` · Runs on: `server`
 
 Render a pattern into a UI slot
 
-```lolo
+```clojure
 (render-ui pattern slot)
 ```
 
@@ -724,7 +724,7 @@ Returns: `void` · Runs on: `client`
 
 **Example**
 
-```lolo
+```clojure
 (render-ui "button" "primary-slot")
 ```
 
@@ -732,7 +732,7 @@ Returns: `void` · Runs on: `client`
 
 Send an orbital event to the server over WebSocket (client-side; chat/real-time trigger)
 
-```lolo
+```clojure
 (send-server event)
 ```
 
@@ -746,7 +746,7 @@ Returns: `void` · Runs on: `client`
 
 **Example**
 
-```lolo
+```clojure
 (send-server "CHAT_MESSAGE")
 ```
 
@@ -754,7 +754,7 @@ Returns: `void` · Runs on: `client`
 
 Set a binding to a value
 
-```lolo
+```clojure
 (set binding value)
 ```
 
@@ -769,7 +769,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (set "count" 42)
 ```
 
@@ -777,7 +777,7 @@ Returns: `void` · Runs on: `any`
 
 Spawn a new entity instance (games)
 
-```lolo
+```clojure
 (spawn entity)
 ```
 
@@ -791,7 +791,7 @@ Returns: `void` · Runs on: `any`
 
 **Example**
 
-```lolo
+```clojure
 (spawn "Bullet" {"x":10,"y":20})
 ```
 
@@ -799,7 +799,7 @@ Returns: `void` · Runs on: `any`
 
 Conditional effect without an else branch
 
-```lolo
+```clojure
 (when condition effect)
 ```
 
@@ -814,7 +814,7 @@ Returns: `void`
 
 **Example**
 
-```lolo
+```clojure
 (when true (fn x (log "fired")))
 ```
 
