@@ -12,10 +12,9 @@
 Orb is a programming language in which every program is a composition of finite-state behaviors represented as data.
 The compiler checks every path, and one source compiles to five platforms.
 
-[Docs](docs/README.md) · [Playground](https://orb.almadar.io/playground) · [Standard library](https://orb.almadar.io/stdlib) · [Blog](https://orb.almadar.io/blog)
+[Docs](docs/README.md) · [Standard library](docs/core-concepts/standard-library.md) · [Blog](https://almadar.io/blog)
 
 [![npm](https://img.shields.io/npm/v/@almadar/orb?label=%40almadar%2Forb)](https://www.npmjs.com/package/@almadar/orb)
-[![CI](https://github.com/almadar-io/orb/actions/workflows/ci.yml/badge.svg)](https://github.com/almadar-io/orb/actions/workflows/ci.yml)
 
 </div>
 
@@ -108,7 +107,7 @@ trait DemoStockPageList = Browse.traits.BrowseItemBrowse -> DemoStockItem {
 }
 ```
 
-The [standard library](https://orb.almadar.io/stdlib) covers lists, forms, wizards, dashboards, data tables, games and learning instruments, each one a `.lolo` file.
+The [standard library](docs/core-concepts/standard-library.md) covers lists, forms, wizards, dashboards, data tables, games and learning instruments, each one a `.lolo` file.
 
 ## Agents as behaviors
 
