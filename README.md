@@ -12,7 +12,7 @@
 Orb is a programming language in which every program is a composition of finite-state behaviors represented as data.
 The compiler checks every path, and one source compiles to five platforms.
 
-[Docs](docs/README.md) · [Standard library](docs/core-concepts/standard-library.md) · [Blog](https://almadar.io/blog)
+[Docs](docs/README.md) · [Standard library](docs/core-concepts/standard-library.md)
 
 [![npm](https://img.shields.io/npm/v/@almadar/orb?label=%40almadar%2Forb)](https://www.npmjs.com/package/@almadar/orb)
 
