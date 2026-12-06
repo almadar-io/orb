@@ -4,6 +4,7 @@
  * preload hints so the engine, the program and the language pack download beside the script instead of after it.
  *
  * Usage: node site-posters.mjs --dist <built site> --routes <routes.json> --client <dir whose node_modules has playwright>
+ *          [--shell-origin <url> --shell-dir <dir>]: a site loading the shared shell, served from <dir> while the pictures are taken
  * Writes posters/<route>-phone.jpg and posters/<route>-desktop.jpg and edits every route document in place.
  * The picture shows only at the widths it was taken for (phones, and windows at least 1360 px wide) and is removed
  * once every scene canvas says its program laid it out (data-orb-ready), or the visitor touches the page. A canvas route also
@@ -18,7 +19,7 @@ import { parseArgs } from 'node:util';
 // poster, the poster's removal and the loader's removal wait on.
 const READY = `(function(){var s=document.querySelectorAll('.orbital-scene-canvas');if(!s.length)return false;for(var i=0;i<s.length;i++){if(s[i].getAttribute('data-orb-ready')!=='true')return false;}return true;})()`;
 
-const { values } = parseArgs({ options: { dist: { type: 'string' }, routes: { type: 'string' }, client: { type: 'string' } } });
+const { values } = parseArgs({ options: { dist: { type: 'string' }, routes: { type: 'string' }, client: { type: 'string' }, 'shell-origin': { type: 'string' }, 'shell-dir': { type: 'string' } } });
 if (!values.dist || !values.routes || !values.client) {
   console.error('usage: site-posters.mjs --dist <dir> --routes <routes.json> --client <dir>');
   process.exit(2);
@@ -27,6 +28,8 @@ const dist = path.resolve(values.dist);
 const { chromium } = createRequire(path.join(path.resolve(values.client), 'package.json'))('playwright');
 const listed = JSON.parse(fs.readFileSync(values.routes, 'utf8'));
 const routes = (Array.isArray(listed) ? listed : listed.routes).filter((r) => r.notFound !== true && r.access !== 'authenticated');
+const shellOrigin = values['shell-origin'] && values['shell-dir'] ? values['shell-origin'].replace(/\/+$/, '') : '';
+const { shellFile } = await import(path.join(path.resolve(values.client), 'scripts', 'prerender-lib.mjs'));
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.orb': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
@@ -59,6 +62,15 @@ const scenes = new Set();
 const jobs = SIZES.flatMap((size) => routes.filter((route) => fs.existsSync(documentOf(route))).map((route) => ({ size, route })));
 const contexts = new Map();
 for (const size of SIZES) contexts.set(size.name, await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: size.scale }));
+if (shellOrigin) {
+  for (const context of contexts.values()) {
+    await context.route(`${shellOrigin}/**`, (r) => {
+      const file = shellFile(r.request().url(), shellOrigin, values['shell-dir']);
+      if (file === null || !fs.existsSync(file)) return r.fulfill({ status: 404 });
+      return r.fulfill({ status: 200, path: file, headers: { 'access-control-allow-origin': '*' } });
+    });
+  }
+}
 const work = async () => {
   for (let job = jobs.shift(); job !== undefined; job = jobs.shift()) {
     const { size, route } = job;
@@ -83,10 +95,13 @@ await Promise.all(Array.from({ length: 6 }, work));
 await browser.close();
 server.close();
 
-const assets = fs.existsSync(path.join(dist, 'assets')) ? fs.readdirSync(path.join(dist, 'assets')) : [];
+const shellBuild = shellOrigin ? fs.readdirSync(values['shell-dir']).find((d) => fs.existsSync(path.join(values['shell-dir'], d, 'assets'))) : undefined;
+const assetsDir = shellBuild ? path.join(values['shell-dir'], shellBuild, 'assets') : path.join(dist, 'assets');
+const assetsHref = shellBuild ? `${shellOrigin}/${shellBuild}/assets` : '/assets';
+const assets = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir) : [];
 const engine = assets.find((f) => f.endsWith('.wasm'));
 const preloads = [
-  engine ? `<link rel="preload" as="fetch" crossorigin href="/assets/${engine}" type="application/wasm">` : '',
+  engine ? `<link rel="preload" as="fetch" crossorigin href="${assetsHref}/${engine}" type="application/wasm">` : '',
   fs.existsSync(path.join(dist, 'program.client.orb')) ? '<link rel="preload" as="fetch" crossorigin href="/program.client.orb">' : '',
   fs.existsSync(path.join(dist, 'language.json')) ? '<link rel="preload" as="fetch" crossorigin href="/language.json">' : '',
 ].join('');

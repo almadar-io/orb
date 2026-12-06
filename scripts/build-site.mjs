@@ -6,7 +6,7 @@
  *
  * Usage: node scripts/build-site.mjs --organism <name> --origin <https://site>
  *          [--static static] [--out build] [--recapture-posters] [--web-client]
- *          [--dev-packages <monorepo root>] [--docs-markdown]
+ *          [--dev-packages <monorepo root>] [--docs-markdown] [--shell-origin <url>]
  * Demos shown as images (`presentation: "image"`) get their posters captured from their demo
  * behavior into the static dir when missing (or always, with --recapture-posters).
  * The compiler is the installed @almadar/orb (node_modules/.bin/orb), or ORB_BIN.
@@ -14,6 +14,9 @@
  * --web-client ships the compiler's own prebuilt client instead of vite-building the generated app against the
  * installed packages: under a development ORB_BIN that is the local build of the shell and the kernel, for a site
  * that needs language work no release carries yet.
+ *
+ * --shell-origin <url> ships the prebuilt client compiled to load the shared shell from <url>/<build>/ (implies --web-client)
+ * and writes <out>/web-client (the site) beside <out>/web-shell (the shell build to publish at that origin).
  *
  * --dev-packages builds the generated app against a monorepo checkout's own builds of the kernel, the shells, core and
  * std instead of the published packages: the in-browser path for a site deployed before a release carries its runtime.
@@ -34,6 +37,7 @@ const { values } = parseArgs({
     'recapture-posters': { type: 'boolean', default: false },
     'dev-packages': { type: 'string' },
     'docs-markdown': { type: 'boolean', default: false },
+    'shell-origin': { type: 'string' },
   },
 });
 if (!values.organism || !values.origin) {
@@ -85,8 +89,9 @@ for (const from of posterSources(resolved, onDisk)) {
 
 // orb.almadar.io is static hosting: no server, so the client runs the program in the browser.
 // The site's program is validated as it is authored; the build keeps the core checks and skips the policy lints.
-const prebuilt = values['web-client'];
-run(orb, ['compile', programFile, '--mode', 'client', '--backend-url', 'none', '--skip-lint', ...(prebuilt ? ['--web-client'] : []), '-o', app], root);
+const shellOrigin = values['shell-origin'];
+const prebuilt = values['web-client'] || shellOrigin !== undefined;
+run(orb, ['compile', programFile, '--mode', 'client', '--backend-url', 'none', '--skip-lint', ...(prebuilt ? ['--web-client'] : []), ...(shellOrigin ? ['--shell-origin', shellOrigin] : []), '-o', app], root);
 // the files the site serves as they are: vite copies `public` into its build, the prebuilt client takes them directly
 const dist = prebuilt ? path.join(app, 'web-client') : path.join(client, 'dist');
 const served = prebuilt ? dist : path.join(client, 'public');
@@ -118,10 +123,16 @@ run('pnpm', ['exec', 'playwright', 'install', 'chromium'], client);
 if (!prebuilt) run('pnpm', ['exec', 'vite', 'build', '--logLevel', 'warn'], client, { ...process.env, NODE_OPTIONS: '--max-old-space-size=6144' });
 const distArg = path.relative(client, dist);
 run('node', ['scripts/route-documents.mjs', '--manifest', path.join(app, 'routes.json'), '--dist', distArg], client);
-run('node', ['scripts/prerender.mjs', '--routes', path.join(app, 'routes.json'), '--origin', values.origin, '--dist', distArg], client);
+const shellArgs = shellOrigin ? ['--shell-origin', shellOrigin, '--shell-dir', path.join(app, 'web-shell')] : [];
+run('node', ['scripts/prerender.mjs', '--routes', path.join(app, 'routes.json'), '--origin', values.origin, '--dist', distArg, ...shellArgs], client);
 
 // a picture of each route for the first paint, and preload hints for the engine and the program
-run('node', [path.join(import.meta.dirname, 'site-posters.mjs'), '--dist', dist, '--routes', path.join(app, 'routes.json'), '--client', client], root);
+run('node', [path.join(import.meta.dirname, 'site-posters.mjs'), '--dist', dist, '--routes', path.join(app, 'routes.json'), '--client', client, ...shellArgs], root);
 fs.rmSync(out, { recursive: true, force: true });
-fs.cpSync(dist, out, { recursive: true });
+if (shellOrigin) {
+  fs.cpSync(dist, path.join(out, 'web-client'), { recursive: true });
+  fs.cpSync(path.join(app, 'web-shell'), path.join(out, 'web-shell'), { recursive: true });
+} else {
+  fs.cpSync(dist, out, { recursive: true });
+}
 console.log(`[build-site] ${values.organism} → ${path.relative(root, out)}`);
