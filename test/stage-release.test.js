@@ -28,7 +28,7 @@ test('a platform package declares its os, cpu and the range its orb reads', () =
     name: '@almadar/orb-linux-arm64',
     version: '19.2.0',
     description: 'Orb CLI binary for linux-arm64',
-    license: 'BSL-1.1',
+    license: 'FSL-1.1-ALv2',
     repository: { type: 'git', url: 'https://github.com/almadar-io/orb.git' },
     os: ['linux'],
     cpu: ['arm64'],

@@ -51,7 +51,7 @@ export function platformManifest(platform, version, reads, ir) {
     name: `@almadar/orb-${platform.name}`,
     version,
     description: `Orb CLI binary for ${platform.name}`,
-    license: 'BSL-1.1',
+    license: 'FSL-1.1-ALv2',
     repository: { type: 'git', url: 'https://github.com/almadar-io/orb.git' },
     os: [platform.os],
     cpu: [platform.cpu],
