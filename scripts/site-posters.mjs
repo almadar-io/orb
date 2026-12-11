@@ -57,7 +57,9 @@ const documentOf = (route) => path.join(dist, route.path === '/' ? 'index.html' 
 fs.mkdirSync(path.join(dist, 'posters'), { recursive: true });
 // the installed Chrome paints the canvas as a visitor's browser does; the bundled build draws it paler
 const browser = await chromium.launch({ channel: 'chrome', args: ['--headless=new'] });
+const scratch = await browser.newPage();
 const taken = [];
+const refused = [];
 const scenes = new Set();
 const jobs = SIZES.flatMap((size) => routes.filter((route) => fs.existsSync(documentOf(route))).map((route) => ({ size, route })));
 const contexts = new Map();
@@ -71,6 +73,45 @@ if (shellOrigin) {
     });
   }
 }
+// The shell paints Rasm text into the canvas; the DOM holds only its accessibility mirror (opacity 0 elements carrying each
+// text's name and rect). A program that names text but whose canvas shows nothing at those rects drew its shapes without its glyphs
+// (G-CROSS-787), so the check reads the pixels under the mirror's text rects, as a visitor sees them.
+const MIRROR_TEXT = '.orbital-scene-canvas p, .orbital-scene-canvas h1, .orbital-scene-canvas h2, .orbital-scene-canvas h3, .orbital-scene-canvas h4, .orbital-scene-canvas h5, .orbital-scene-canvas h6';
+const inkedFraction = (b64) => new Promise((resolve, reject) => {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let inked = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (Math.abs(d[i] - d[0]) + Math.abs(d[i + 1] - d[1]) + Math.abs(d[i + 2] - d[2]) > 48) inked += 1;
+    }
+    resolve(inked / (d.length / 4));
+  };
+  img.onerror = () => reject(new Error('the screenshot did not decode'));
+  img.src = `data:image/png;base64,${b64}`;
+});
+async function blankText(page) {
+  const view = page.viewportSize();
+  const rects = await page.evaluate(({ selector, width, height }) => [...document.querySelectorAll(selector)]
+    .filter((el) => (el.textContent ?? '').trim() !== '')
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width >= 8 && r.height >= 8 && r.left >= 0 && r.top >= 0 && r.right <= width && r.bottom <= height)
+    .slice(0, 8)
+    .map((r) => ({ x: r.left, y: r.top, width: r.width, height: r.height })), { selector: MIRROR_TEXT, width: view.width, height: view.height });
+  if (rects.length === 0) return null;
+  let drawn = 0;
+  for (const clip of rects) {
+    const png = await page.screenshot({ clip, type: 'png' });
+    if ((await scratch.evaluate(inkedFraction, png.toString('base64'))) > 0.002) drawn += 1;
+  }
+  return drawn === 0 ? `the canvas shows no ink under any of ${rects.length} text(s) the program names` : null;
+}
+
 const work = async () => {
   for (let job = jobs.shift(); job !== undefined; job = jobs.shift()) {
     const { size, route } = job;
@@ -82,8 +123,11 @@ const work = async () => {
     const drawn = scene && (await page
       .waitForFunction(READY, null, { timeout: 30000 })
       .then(() => true, () => false));
+    if (scene && !drawn) refused.push(`${route.path} (${size.name}): the canvas never said its program laid it out`);
     if (drawn) {
       await page.waitForTimeout(2500);
+      const blank = await blankText(page);
+      if (blank !== null) refused.push(`${route.path} (${size.name}): ${blank}`);
       const file = `posters/${slug(route)}-${size.name}.jpg`;
       await page.screenshot({ path: path.join(dist, file), type: 'jpeg', quality: 72 });
       taken.push(file);
@@ -92,8 +136,13 @@ const work = async () => {
   }
 };
 await Promise.all(Array.from({ length: 6 }, work));
+await scratch.close();
 await browser.close();
 server.close();
+if (refused.length > 0) {
+  console.error(`site-posters: ${refused.length} route(s) did not draw as a visitor needs (G-CROSS-787):\n${refused.join('\n')}`);
+  process.exit(1);
+}
 
 const shellBuild = shellOrigin ? fs.readdirSync(values['shell-dir']).find((d) => fs.existsSync(path.join(values['shell-dir'], d, 'assets'))) : undefined;
 const assetsDir = shellBuild ? path.join(values['shell-dir'], shellBuild, 'assets') : path.join(dist, 'assets');

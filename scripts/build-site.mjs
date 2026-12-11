@@ -25,7 +25,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { posterSources } from './site-lib.mjs';
+import { posterSources, releaseOverrides } from './site-lib.mjs';
 
 const { values } = parseArgs({
   options: {
@@ -115,6 +115,19 @@ if (values['dev-packages']) {
     '@almadar/syntax': `link:${path.join(shell, 'tooling', 'syntax')}`,
     '@almadar/std': `link:${path.join(repo, 'packages', 'almadar-std')}`,
   } };
+  fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
+}
+if (!values['dev-packages']) {
+  const installed = {};
+  for (const name of ['core', 'std', 'logger', 'syntax', 'kernel', 'shell-browser', 'shell-runtime', 'shell-web']) {
+    const file = path.join(root, 'node_modules', '@almadar', name, 'package.json');
+    if (fs.existsSync(file)) installed[`@almadar/${name}`] = JSON.parse(fs.readFileSync(file, 'utf8')).version;
+  }
+  const manifestFile = path.join(app, 'package.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  const generated = fs.readdirSync(path.join(app, 'packages')).map((p) => path.join(app, 'packages', p, 'package.json')).filter((f) => fs.existsSync(f)).map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
+  const overrides = releaseOverrides(installed, [manifest, ...generated]);
+  manifest.pnpm = { ...manifest.pnpm, overrides: { ...manifest.pnpm?.overrides, ...overrides } };
   fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 2));
 }
 run('pnpm', ['install', '--no-frozen-lockfile'], app);
