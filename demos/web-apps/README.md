@@ -1,10 +1,12 @@
 # Orb Web Apps
 
+![The six web apps one after another: tasks, CRM, notes, booking, shop and help desk.](preview.gif)
+
 Six everyday web apps in one program: a task board, a CRM, notes, bookings, a coffee-gear shop and a help desk. Each one opens with sample rows. Add a card, a contact, a note, an appointment, a product or a ticket, delete one, search, and switch apps from the sidebar. Everything you change stays in your own browser, so a reload keeps it.
 
 The apps are one `.lolo` program run by [Orb](https://orb.almadar.io), entirely in the browser.
 
-Try it live on [orb.almadar.io](https://orb.almadar.io).
+Try it live at [orb.almadar.io/apps/tasks](https://orb.almadar.io/apps/tasks).
 
 ## What it shows about Orb
 

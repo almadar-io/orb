@@ -12,21 +12,21 @@ A standard behavior is an orbital you import with `uses Alias from "std/behavior
 
 | Behaviors | behaviors |
 |---|---|
-| [UI core](../reference/behaviors/ui-core.md) | 291 |
-| [Rasm](../reference/behaviors/ui-rasm.md) | 141 |
-| [Games](../reference/behaviors/ui-game.md) | 82 |
-| [Learning](../reference/behaviors/ui-learning.md) | 40 |
-| [AVL](../reference/behaviors/ui-avl.md) | 12 |
-| [Agents](../reference/behaviors/agent.md) | 23 |
-| [Networking](../reference/behaviors/net.md) | 26 |
-| [Authentication](../reference/behaviors/auth.md) | 13 |
+| [UI core](../reference/behaviors/ui-core.md) | 294 |
+| [Rasm](../reference/behaviors/ui-rasm.md) | 156 |
+| [Games](../reference/behaviors/ui-game.md) | 80 |
+| [Learning](../reference/behaviors/ui-learning.md) | 43 |
+| [AVL](../reference/behaviors/ui-avl.md) | 14 |
+| [Agents](../reference/behaviors/agent.md) | 27 |
+| [Networking](../reference/behaviors/net.md) | 28 |
+| [Authentication](../reference/behaviors/auth.md) | 14 |
 | [Codecs](../reference/behaviors/codec.md) | 25 |
-| [Storage](../reference/behaviors/store.md) | 39 |
+| [Storage](../reference/behaviors/store.md) | 41 |
 | [Flow](../reference/behaviors/flow.md) | 26 |
-| [Connectors](../reference/behaviors/connect.md) | 44 |
-| [Operations](../reference/behaviors/ops.md) | 45 |
-| [Developer tools](../reference/behaviors/dev.md) | 32 |
-| [Machine learning](../reference/behaviors/ml.md) | 26 |
+| [Connectors](../reference/behaviors/connect.md) | 49 |
+| [Operations](../reference/behaviors/ops.md) | 50 |
+| [Developer tools](../reference/behaviors/dev.md) | 34 |
+| [Machine learning](../reference/behaviors/ml.md) | 27 |
 
 ---
 

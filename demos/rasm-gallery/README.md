@@ -1,10 +1,12 @@
 # Orb Rasm Gallery
 
+![The Rasm gallery, its controls pressed and the page scrolling.](preview.gif)
+
 Every Rasm atom on one canvas. Controls (buttons, a switch, a range, text fields, a choice), layout (stacks and a grid), containers (an overlay and a scroll), motion (a staggered entry, a tween, swipes and flings, drag and drop), life (sparks, a mirrored card drawn through a render target) and every variant of each. One menu switches the look preset for all of them at once.
 
 Rasm is Orb's drawing layer, and the gallery is a `.lolo` program run by [Orb](https://orb.almadar.io) in your browser.
 
-Play it live on [orb.almadar.io](https://orb.almadar.io).
+Play it live at [orb.almadar.io/demos/rasm-gallery](https://orb.almadar.io/demos/rasm-gallery).
 
 ## What it shows about Orb
 

@@ -2,7 +2,7 @@
 
 # Visual language (AVL)
 
-12 behaviors · std/behaviors
+14 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -37,6 +37,38 @@ Entity: `CosmicZoomView` (runtime)
 | `CosmicZoom` | `stepFailedTitle` | `string` | Step failure title |
 | `CosmicZoom` | `stopLabel` | `string` | Clear steps label |
 
+### `std-graph-force-layout`
+
+Deterministic seeded force layout for a grouped graph. LAYOUT_FORCE_REQUEST { key, nodes, edges, expanded, pinned, seed } answers LAYOUT_FORCE_READY { key, positions, regions, width, height }. A node's group names another node of the request; an expanded group becomes a region holding its members, a collapsed group is one node and its members are absent from the answer. The atom only translates: nodes become bodies sized from their measured boxes, edges become de-duplicated springs (the lighter end moving further), the nodes of one scope (the top level, or one expanded group) become one charge scope with collision, every top-level node gets a weak well at the origin, every member a well that follows its group's node plus a bounds rect around that node, and pinned nodes become fixed bodies. It asks a sibling std-force-sim for the physics (FORCE_SIM_REQUEST, answered by FORCE_SIM_DONE) and turns the settled bodies back into positions, regions and the extent they span, centring the free top-level nodes on the origin unless something is pinned. Positions are node centres; a region is a top-left rect. Edges that reach a hidden member join its group. With previous (positions from an earlier answer) nodes found there start there, a new node starts near its group node or near the centroid of its linked neighbours (else where a first load would put it), and only a short low-energy settle runs (settleAlpha, settleIterations) with no re-centring, so the map keeps its shape (the mean drift of the nodes that kept their place is taken off every free node); without previous the full run happens. Same request, same answer.
+
+```clojure
+uses GraphForceLayout from "std/behaviors/std-graph-force-layout"
+```
+
+Entity: `ForceRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `GraphForceLayout` | `LAYOUT_FORCE_REQUEST`, `FORCE_SIM_DONE` | `FORCE_SIM_REQUEST`, `LAYOUT_FORCE_READY` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `GraphForceLayout` | `centerGravity` | `number` |  |
+| `GraphForceLayout` | `groupGravity` | `number` |  |
+| `GraphForceLayout` | `iterations` | `number` |  |
+| `GraphForceLayout` | `linkDistance` | `number` |  |
+| `GraphForceLayout` | `linkStrength` | `number` |  |
+| `GraphForceLayout` | `memberPad` | `number` |  |
+| `GraphForceLayout` | `repulsion` | `number` |  |
+| `GraphForceLayout` | `settleAlpha` | `number` |  |
+| `GraphForceLayout` | `settleIterations` | `number` |  |
+| `GraphForceLayout` | `spacing` | `number` |  |
+| `GraphForceLayout` | `velocityDecay` | `number` |  |
+
 ### `std-graph-layout`
 
 Generic measured directed graph layout. Stable input ids are preserved, including parallel edges and self loops. Reachability identifies strongly connected groups; declaration order breaks cycles inside a group. Rank relaxation, barycenter ordering, measured placement and exterior orthogonal channels produce renderer-independent coordinates. Measurements use the renderer's units.
@@ -62,6 +94,7 @@ Entity: `LayoutRun` (runtime)
 | `GraphLayout` | `directionIn` | `Map<string,LayoutDirection>` |  |
 | `GraphLayout` | `edgeGap` | `number` |  |
 | `GraphLayout` | `laneSpacing` | `string` | Lane spacing |
+| `GraphLayout` | `narrowIn` | `[string]` | Narrow in |
 | `GraphLayout` | `nodeGap` | `number` |  |
 | `GraphLayout` | `padding` | `number` |  |
 | `GraphLayout` | `portGap` | `number` |  |
@@ -102,6 +135,49 @@ Entity: `LiveMachineView` (runtime)
 | `LiveMachineOrbit` | `expandDepth` | `number` | Expand depth |
 | `LiveMachineOrbit` | `view` | `render-ui` | Whole-page view |
 | `LiveMachinePageTrace` | `cost` | `boolean` | Measure each traced dispatch |
+| `LiveMachinePageTrace` | `steps` | `boolean` | Record each traced dispatch as replay steps |
+
+### `std-map-interaction`
+
+The whole behaviour of an interactive node map, with no drawing: selection, focus, hover, dragging with drop-onto detection, threads pulled from a node's handle, lasso, a radial menu, a peek card, expanded groups, viewport pan, zoom and fit, pinned positions and keyboard navigation. It knows no domain: nodes, edges and badges come from MAP_DATA and pass through untouched, the radial menu's items come from the menuItems knob, and every outcome leaves as a generic intent (MAP_SELECTION, MAP_MERGE_ASKED, MAP_LINK_ASKED, MAP_UNLINK_ASKED, MAP_OPEN, MAP_EXPANDED, MAP_ACTION, MAP_PINNED) for the app to map to real actions. It asks a layout atom for positions with MAP_LAYOUT_ASK (the fields of LAYOUT_FORCE_REQUEST) and takes the answer as MAP_POSITIONS (the fields of LAYOUT_FORCE_READY); it asks again when the data changes, a group opens or closes and a node is pinned. A view sends MAP_POINTER, MAP_KEY, MAP_ZOOM, MAP_PAN and MAP_RESIZE in world units (a pointer's x and y are the world point under it by the last announced viewport, whose x and y are the world point at the screen's top left) and draws the one MAP_SCENE the model announces after every change. MAP_CHANGES cues ride with the next scene once as motions and are then cleared. Dropping a node on a node of the same kind and the same group level asks to merge (mergeSameKindOnly), a drop anywhere else just moves and pins the node. Releasing a thread on a concept asks to link it, releasing elsewhere cancels. Delete and Backspace never delete: they open the radial menu with the archive action active.
+
+```clojure
+uses MapInteraction from "std/behaviors/std-map-interaction"
+```
+
+Entity: `MapState` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `MapInteraction` | `MAP_DATA`, `MAP_CHANGES`, `MAP_POSITIONS`, `MAP_MENU_ITEMS`, `MAP_RESIZE`, `MAP_RELAYOUT`, `MAP_SWEEP`, `MAP_DIRTY`, `MAP_POINTER`, `MAP_TOGGLE`, `MAP_ZOOM`, `MAP_PAN`, `MAP_KEY`, `MAP_FIT` | `MAP_SCENE`, `MAP_LAYOUT_ASK`, `MAP_SELECTION`, `MAP_MERGE_ASKED`, `MAP_LINK_ASKED`, `MAP_UNLINK_ASKED`, `MAP_OPEN`, `MAP_EXPANDED`, `MAP_ACTION`, `MAP_PINNED`, `MAP_SWEEP`, `MAP_DIRTY`, `MAP_RELAYOUT`, `MAP_TOGGLE`, `MAP_FIT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `MapInteraction` | `archiveAction` | `string` | Archive action |
+| `MapInteraction` | `cueMs` | `number` | Cue time |
+| `MapInteraction` | `dragSlop` | `number` | Drag slop |
+| `MapInteraction` | `edgeBend` | `number` | Edge bend |
+| `MapInteraction` | `edgeSamples` | `number` | Edge samples |
+| `MapInteraction` | `fitPadding` | `number` | Fit padding |
+| `MapInteraction` | `fitZoomMax` | `number` | Fit zoom maximum |
+| `MapInteraction` | `glideMin` | `number` | Glide minimum |
+| `MapInteraction` | `glideMs` | `number` | Glide time |
+| `MapInteraction` | `groupRadius` | `number` | Group radius |
+| `MapInteraction` | `hitSlop` | `number` | Hit slop |
+| `MapInteraction` | `leaveMs` | `number` | Leave time |
+| `MapInteraction` | `linkByDrag` | `boolean` | Link by drag |
+| `MapInteraction` | `menuItems` | `[MapMenuItem]` | Menu items |
+| `MapInteraction` | `mergeSameKindOnly` | `boolean` | Merge same kind only |
+| `MapInteraction` | `nodeRadius` | `number` | Node radius |
+| `MapInteraction` | `radiusPerWeight` | `number` | Radius per weight |
+| `MapInteraction` | `seed` | `number` | Layout seed |
+| `MapInteraction` | `zoomMax` | `number` | Zoom maximum |
+| `MapInteraction` | `zoomMin` | `number` | Zoom minimum |
+| `MapInteraction` | `zoomStep` | `number` | Zoom step |
 
 <a id="factories"></a>
 

@@ -2,7 +2,7 @@
 
 # Developer tools
 
-32 behaviors · std/behaviors
+34 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -102,6 +102,107 @@ Entity: `CargoWalkRun` (runtime)
 | `CargoHttp` | `tokenPattern` | `string` | Token |
 | `CargoHttp` | `valuePattern` | `string` | Header value |
 
+### `std-film`
+
+replays a film std-film-recorder recorded, on the running product opened as a guest. FILM_PLAY { film, behavior?, route, env? } (from any trait on the page, so a composer starts the film from its own trait with a literal behavior/ref) reads the film's FilmDispatch rows in seq order (more than maxDispatches is refused, never truncated), opens the behavior as a live guest through std-guest-session's GuestOpener with route as its first page and env as its env (the composer's own sign-in values); with no behavior, FilmSelf (server) reads the running program itself (program/self) and opens it, less the orbitals its omit knob names, with START_ROUTE and STAGE_SHOW from one transition, so the film plays on the app it was recorded on, with that app's own knobs, and the program never travels to the browser; and plays each dispatch's steps with STAGE_SEND at the address Orbital.Trait.EVENT and the recorded payload. A dispatch is sent once the trait its first step names is on the guest's page (GUEST_PAINTS page) and, after the first, once the recorded gap since the previous dispatch (the difference of their at stamps, EXEC-SEED-1) has passed on a std-delay timer, so a step that waits for a page the previous step opened is held until that page paints. The last dispatch sent answers FILM_PLAYED { film, dispatches }. A film with no rows, a read that fails, a guest that cannot open (GUEST_ERROR) or a step the guest refuses (GUEST_NOTICE) answers FILM_PLAY_FAILED { film, error } and stops; FILM_STOP stops and answers FILM_STOPPED { film, played }. The guest acts as the viewer: a live guest is signed in with the viewer's own session. FilmStage paints the guest full screen, with the scenes knob drawn over it: cards (title, body, image) that cover the screen and hold the film before a dispatch, captions over the bottom of the screen across a range of dispatches, and zooms that scale the product toward a point across a range, each coming in with its enter motion; a card placed at the dispatch count is the end card. Subject-agnostic: it knows nothing of the product it replays. The atom states no access policy: the composing program declares who may read FilmDispatch rows.
+
+```clojure
+uses Film from "std/behaviors/std-film"
+```
+
+Entity: `FilmPlay` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `FilmPlayer` | `FILM_STAGE_ASK`, `FILM_PLAY`, `FILM_LOADED`, `FILM_LOAD_FAILED`, `FILM_STOP`, `FILM_GUEST_READY`, `FILM_GUEST_PAINTS`, `FILM_GUEST_ERROR`, `FILM_CUE_CHECK`, `FILM_GUEST_NOTICE`, `FILM_WAITED`, `FILM_CUE_GO` | `GUEST_THEME_OVERRIDE`, `FILM_PLAYED`, `FILM_PLAY_FAILED`, `FILM_STOPPED`, `FILM_STAGE_OPEN`, `FILM_STAGE_ROUTE`, `FILM_SELF_OPEN`, `FILM_STAGE_CLOSE`, `FILM_STEPS_SEND`, `FILM_WAIT`, `FILM_WAIT_CANCEL`, `FILM_READ`, `FILM_CUE_CHECK`, `FILM_CUE_GO`, `FILM_SCENES_CHANGED` |
+| `FilmReader` | `FILM_READ`, `FILM_ROWS`, `FILM_ROWS_FAILED` | `FILM_READ_DONE`, `FILM_READ_FAILED` |
+| `FilmSelf` | `FILM_SELF_OPEN`, `FILM_SELF_READ`, `FILM_SELF_FAILED` | `FILM_STAGE_ROUTE`, `FILM_STAGE_SHOW`, `FILM_SELF_REFUSED` |
+| `FilmStepper` | `FILM_STEPS` | `FILM_SEND`, `FILM_STEPS` |
+| `FilmStage` | `SCENES_CHANGED` | `FILM_STAGE_ASK` |
+| `FilmDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
+| `FilmGuestOpener` | `STAGE_OPEN`, `START_ROUTE`, `STAGE_SHOW`, `STAGE_CLOSE`, `STAGE_SEND`, `STAGE_RESOLVED`, `STAGE_RESOLVE_FAILED` | `GUEST_OPEN`, `GUEST_FAIL`, `GUEST_RESET`, `GUEST_SEND`, `GUEST_REACH`, `STAGE_RESOLVED`, `STAGE_RESOLVE_FAILED` |
+| `FilmGuestSession` | `GUEST_OPEN`, `GUEST_FAIL`, `GUEST_RESET`, `GUEST_REACH`, `GUEST_OPENED`, `GUEST_FAILED`, `GUEST_TICKED`, `GUEST_TICKS_FAILED`, `GUEST_CLOSED`, `GUEST_CLOSE_FAILED`, `GUEST_PREPARE`, `GUEST_SEED_RESOLVED`, `GUEST_SEED_MARKED`, `GUEST_IDENTITY_SEEDED`, `GUEST_IDENTITY_SEED_FAILED`, `GUEST_PERSONAS_RESOLVED`, `GUEST_COMPOSED`, `GUEST_LIVE_DIR_READY`, `GUEST_LIVE_CHECKED`, `GUEST_LIVE_TARGET`, `GUEST_LIVE_LINKED`, `GUEST_PERSONAS_ASK`, `GUEST_NAVIGATE`, `GUEST_SEND`, `GUEST_LEG`, `GUEST_LAZY`, `GUEST_INPUT_SEND`, `GUEST_PERSONA_PICK`, `GUEST_NAVIGATED`, `GUEST_FOLLOWED`, `GUEST_NAVIGATE_FAILED`, `GUEST_STEPPED`, `GUEST_STEP_FAILED`, `GUEST_KERNEL_PICK`, `GUEST_INTEGRATIONS_PICK`, `GUEST_PICK_READ`, `GUEST_PICK_FAILED`, `GUEST_TRACE_ASK`, `GUEST_TRACE_READ`, `GUEST_TRACE_FAILED`, `GUEST_TRACE_REVEAL`, `GUEST_REVEAL_READ`, `GUEST_REVEAL_FAILED`, `GUEST_REVEAL_ANSWERED`, `GUEST_REVEAL_DENIED`, `GUEST_KERNEL_CLIENT_READ`, `GUEST_PERSONAS_STEPPED`, `GUEST_PERSONAS_FAILED`, `GUEST_PERSONA_ACTED`, `GUEST_LEG_AGAIN`, `GUEST_VIEWER_SIGNED`, `GUEST_LEG_ANSWERED`, `GUEST_KERNEL_WORK`, `GUEST_KERNEL_NEXT`, `GUEST_KERNEL_BEGUN`, `GUEST_KERNEL_PROGRAM_READ`, `GUEST_KERNEL_PROGRAM_UNREAD`, `GUEST_KERNEL_ABANDONED`, `GUEST_KERNEL_ABANDON_FAILED`, `GUEST_KERNEL_OPENED`, `GUEST_KERNEL_RAN`, `GUEST_KERNEL_BOOTED`, `GUEST_LEG_FINISHED`, `GUEST_KERNEL_FAILURE`, `GUEST_LEG_FAILED`, `GUEST_LAZY_ANSWERED`, `GUEST_LAZY_FAILED`, `GUEST_ASK_RETURN`, `GUEST_ASK_REFUSE`, `GUEST_CREDENTIAL`, `GUEST_VIEWER_CREDENTIAL_ANSWERED`, `GUEST_VIEWER_SETTLE`, `GUEST_CREDENTIAL_ANSWERED`, `GUEST_CREDENTIAL_FAILED` | `GUEST_KERNEL_ATTACH`, `GUEST_KERNEL_WORK`, `GUEST_KERNEL_NEXT`, `GUEST_KERNEL_FAILURE`, `GUEST_KERNEL_BEGUN`, `GUEST_KERNEL_BOOTED`, `GUEST_LEG_FINISHED`, `GUEST_STEPPED`, `GUEST_PERSONAS_STEPPED`, `GUEST_IDENTITY_SEEDED`, `GUEST_PERSONA_ACTED`, `GUEST_VIEWER_CREDENTIAL_ANSWERED`, `GUEST_CREDENTIAL_ANSWERED`, `GUEST_VIEWER_SIGNED`, `GUEST_STEP_FAILED`, `GUEST_PERSONAS_FAILED`, `GUEST_IDENTITY_SEED_FAILED`, `GUEST_CREDENTIAL_FAILED`, `GUEST_KERNEL_LEG`, `GUEST_KERNEL_MOUNT_SEEDS`, `GUEST_LOCAL_OP`, `GUEST_CLIENT`, `GUEST_LEG_DONE`, `GUEST_LAZY_DONE`, `GUEST_DISPATCHED`, `GUEST_VIEW_RESET`, `GUEST_VIEWER`, `GUEST_VIEWER_SETTLE`, `GUEST_LEG_AGAIN`, `GUEST_PAINTS`, `GUEST_HOST_ASKS`, `GUEST_ERROR`, `GUEST_READY`, `GUEST_MOVED`, `GUEST_ROUTED`, `GUEST_LOST`, `GUEST_SIGN_IN`, `GUEST_NOTICE`, `GUEST_CLEARED`, `GUEST_THEME`, `GUEST_PERSONAS`, `GUEST_INTEGRATIONS`, `GUEST_TRACE`, `GUEST_TRACE_REVEALED`, `GUEST_REOPEN`, `GUEST_OPENED`, `GUEST_FAILED`, `GUEST_TICKED`, `GUEST_TICKS_FAILED`, `GUEST_CREDENTIAL`, `GUEST_NAVIGATED`, `GUEST_FOLLOWED`, `GUEST_NAVIGATE_FAILED`, `GUEST_CLOSED`, `GUEST_CLOSE_FAILED`, `GUEST_PREPARE`, `GUEST_SEED_ASK`, `GUEST_PERSONAS_ASK`, `GUEST_PERSONAS_RESOLVED`, `GUEST_SEED_RESOLVED`, `GUEST_LIVE_DIR_READY`, `GUEST_LIVE_CHECKED`, `GUEST_LIVE_TARGET`, `GUEST_LIVE_LINKED`, `GUEST_PICK_READ`, `GUEST_PICK_FAILED`, `GUEST_KERNEL_CLIENT_READ`, `GUEST_COMPOSED`, `GUEST_TRACE_READ`, `GUEST_TRACE_FAILED`, `GUEST_REVEAL_READ`, `GUEST_REVEAL_FAILED`, `GUEST_REVEAL_ANSWERED`, `GUEST_REVEAL_DENIED` |
+| `FilmGuestMarks` | `MARKS_CHECK` | `MARKS_CHECKED` |
+| `FilmGuestStage` | `GUEST_PAINTS`, `GUEST_ERROR`, `GUEST_SIGN_IN`, `GUEST_SESSION_MISSING`, `GUEST_SIGN_IN_CHOSEN`, `GUEST_GOOGLE_IN`, `GUEST_GOOGLE_FAILED`, `GUEST_NOTICE`, `GUEST_PERSONAS`, `GUEST_INTEGRATIONS`, `GUEST_INTEGRATIONS_CHOSEN`, `GUEST_KERNEL_CHOSEN`, `GUEST_DEPLOY_CHOSEN`, `GUEST_DEPLOY_ANSWERED`, `GUEST_PERSONA_CHOSEN`, `GUEST_TRACE_TOGGLED`, `GUEST_TRACE_CLOSED`, `GUEST_TRACE`, `GUEST_TRACE_REVEAL_CHOSEN`, `GUEST_TRACE_REVEALED`, `GUEST_THEME`, `GUEST_THEME_OVERRIDE`, `GUEST_CLEARED`, `GUEST_INPUT_PICKED`, `GUEST_INPUT_TYPED`, `GUEST_INPUT_SENT`, `GUEST_HOST_ASKS`, `GUEST_ASK_ANSWERED`, `GUEST_ASK_FAILED`, `GUEST_CLIENT`, `GUEST_LEG_SENT`, `GUEST_LEG_DONE`, `GUEST_LAZY_SENT`, `GUEST_LAZY_DONE`, `GUEST_LAZY_TAKEN`, `GUEST_DISPATCHED`, `GUEST_VIEW_RESET`, `GUEST_VIEWER`, `GUEST_VIEW_SIGN_IN`, `GUEST_VIEW_MOVED`, `GUEST_LEG_TAKEN`, `GUEST_DISPATCHES_TAKEN`, `GUEST_CONTROL`, `GUEST_ROUTE`, `GUEST_SHOWN` | `GUEST_SHOWN`, `GUEST_SEND`, `GUEST_ASK_RETURN`, `GUEST_ASK_REFUSE`, `GUEST_NAVIGATE`, `GUEST_LEG`, `GUEST_LAZY`, `GUEST_VIEW_MOVES`, `GUEST_PERSONA_PICK`, `GUEST_INTEGRATIONS_PICK`, `GUEST_DEPLOY`, `GUEST_KERNEL_PICK`, `GUEST_TRACE_ASK`, `GUEST_CREDENTIAL`, `GUEST_INPUT_SEND`, `GUEST_TRACE_REVEAL` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `FilmPlayer` | `maxDispatches` | `number` | Most dispatches |
+| `FilmPlayer` | `maxGapMs` | `number` | Longest pause |
+| `FilmPlayer` | `scenes` | `[FilmScene]` | Scenes |
+| `FilmSelf` | `omit` | `[string]` | Orbitals left out of the guest |
+| `FilmDelay` | `delayMs` | `number` | Delay (ms) |
+| `FilmGuestSession` | `followNavigations` | `boolean` | Follow the guest's own navigation |
+| `FilmGuestSession` | `guestEnv` | `[string]` | Guest environment |
+| `FilmGuestSession` | `integrationsRefused` | `string` | Real integrations refused |
+| `FilmGuestSession` | `liveAudience` | `string` | Audience a live guest accepts sign-ins for (OIDC_AUDIENCE) |
+| `FilmGuestSession` | `liveAuthProvider` | `string` | Sign-in provider a live guest verifies its viewers against (AUTH_PROVIDER) |
+| `FilmGuestSession` | `liveRoot` | `string` | Live guest folders |
+| `FilmGuestSession` | `liveSeed` | `string` | Live seed writer |
+| `FilmGuestSession` | `mockDevIssuer` | `string` | Development issuer a mocked guest signs its personas in through |
+| `FilmGuestSession` | `mockSignIn` | `string` | How a mocked guest denied a page signs in |
+| `FilmGuestSession` | `program` | `boolean` | Program port |
+| `FilmGuestSession` | `revealRefused` | `string` | Reveal refused |
+| `FilmGuestSession` | `runs` | `string` | Where a mock guest runs |
+| `FilmGuestSession` | `seedTrait` | `string` | Seeder trait |
+| `FilmGuestSession` | `signInNeeded` | `string` | Notice when a mocked guest is denied a page |
+| `FilmGuestSession` | `signInReason` | `string` | Prefix of the reason a guest gives for refusing a credential |
+| `FilmGuestSession` | `signInRefused` | `string` | Notice when a guest refuses a signed-in credential |
+| `FilmGuestSession` | `split` | `boolean` | Run client traits in the viewer |
+| `FilmGuestStage` | `className` | `string` | Class name |
+| `FilmGuestStage` | `deployButton` | `boolean` | Deploy button |
+| `FilmGuestStage` | `deployLabel` | `string` | Deploy label |
+| `FilmGuestStage` | `deployedLabel` | `string` | Deployed link label |
+| `FilmGuestStage` | `errorTitle` | `string` | Error title |
+| `FilmGuestStage` | `integrationsLabel` | `string` | Integrations label |
+| `FilmGuestStage` | `integrationsSwitch` | `boolean` | Integrations switch |
+| `FilmGuestStage` | `kernelLabel` | `string` | Kernel label |
+| `FilmGuestStage` | `kernelSwitch` | `boolean` | Kernel switch |
+| `FilmGuestStage` | `pending` | `string` | Placeholder |
+| `FilmGuestStage` | `pendingRows` | `number` | Placeholder rows |
+| `FilmGuestStage` | `personasLabel` | `string` | Personas label |
+| `FilmGuestStage` | `reportMoves` | `boolean` | Report moves |
+| `FilmGuestStage` | `signInLabel` | `string` | Sign-in button |
+| `FilmGuestStage` | `signInMessage` | `string` | Sign-in message |
+| `FilmGuestStage` | `signInTitle` | `string` | Sign-in title |
+| `FilmGuestStage` | `slot` | `string` | Guest slot |
+| `FilmGuestStage` | `traceButton` | `boolean` | Trace button |
+| `FilmGuestStage` | `traceLabel` | `string` | Trace label |
+| `FilmGuestStage` | `traceOwnMemory` | `string` | Own memory |
+| `FilmGuestStage` | `traceTitle` | `string` | Trace title |
+| `FilmGuestStage` | `unpaintedNothing` | `string` | Nothing painted |
+| `FilmGuestStage` | `unpaintedOthers` | `string` | Other slots painted |
+| `FilmGuestStage` | `unpaintedTitle` | `string` | Unpainted title |
+
+### `std-film-recorder`
+
+records a person's click-through of the running page as replay steps. FILM_RECORD { film } follows the page with std-page-trace under the steps knob (EXEC-DIST-14) and writes each traced dispatch that began a seed as one FilmDispatch row { film, seq, at, steps } (the recorder runs in the browser beside the tracer and hands each dispatch to FilmDispatchWriter, which writes the row on the server), each step { entityId?, request } being the program/step request that replays it { orbital, trait, from, event, payload, now }; a dispatch that began no seed (a tick) writes nothing. FILM_STOP closes the trace and answers FILM_RECORDED { film, dispatches }. A trace that cannot open or a row that cannot be written answers FILM_RECORD_FAILED { film, error } and stops. The recorder listens to the tracer, so the kernel marks it an observer and its own work is never recorded. A small floating bar shows Record or Stop with the count of dispatches written. Subject-agnostic: it knows nothing of the page it records. The atom states no access policy of its own: the composing program declares who may read and write FilmDispatch rows.
+
+```clojure
+uses FilmRecorder from "std/behaviors/std-film-recorder"
+```
+
+Entity: `FilmDispatch` (persistent)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `FilmRecorder` | `FILM_RECORD_CLICKED`, `FILM_RECORD`, `FILM_TRACED`, `FILM_DISPATCH_WRITTEN`, `FILM_STOP`, `FILM_TRACE_FAILED`, `FILM_DISPATCH_FAILED` | `FILM_TRACE_OPEN`, `FILM_TRACE_CLOSE`, `FILM_RECORDED`, `FILM_RECORD_FAILED`, `FILM_DISPATCH` |
+| `FilmDispatchWriter` | `FILM_WRITE`, `FILM_ROW_WRITTEN`, `FILM_ROW_FAILED` | `FILM_DISPATCH_WRITTEN`, `FILM_DISPATCH_FAILED` |
+| `FilmRecorderPageTrace` | `PAGE_TRACE_OPEN`, `PAGE_TRACE_CLOSE`, `PAGE_MOUNTED`, `PAGE_MOUNT_FAILED`, `PAGE_TRACE_ITEM`, `PAGE_TRACE_STREAM_FAILED` | `PAGE_TRACE_READY`, `PAGE_TRACED`, `PAGE_TRACE_FAILED`, `PAGE_MOUNTED`, `PAGE_MOUNT_FAILED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `FilmRecorderPageTrace` | `cost` | `boolean` | Measure each traced dispatch |
+| `FilmRecorderPageTrace` | `steps` | `boolean` | Record each traced dispatch as replay steps |
+
 ### `std-fork-env`
 
 the hermetic environment of a forked server as data. FORK_ENV strips the declared credential variables from the inherited environment (unless real integrations are allowed), applies the mock flags, lets the caller's environment win over those, and pins mock mode and a development NODE_ENV last so no caller can omit or override a sandbox back to a live mode. FORK_ROOT picks the fork's one project root. The credential variable list is the caller's payload; spawning the process is the host's.
@@ -120,7 +221,7 @@ Entity: `ForkEnvRun` (runtime)
 
 ### `std-github-repo`
 
-reads a public repository: one folder's listing and one file's text. With the local knob on, each read is tried first on the folder the ALMADAR_REPOS_DIR environment variable names, which holds a checkout of each repository under its own name, and GitHub is asked only when the checkout cannot answer (the variable unset, the folder or file absent, a path that climbs with ..); every answer says where it was read in source (local or github). A local read is the files as they are on disk, committed or not, minus the names localSkip lists; a GitHub read is always the branch the knob names. GITHUB_DIR { key, repo, dir } answers GITHUB_DIR_READ { key, repo, dir, sha, entries }: the folders and then the files directly inside dir (empty for the root), each with its name, its path from the root, its kind (dir or file) and, for a file, its size in bytes; sha is the tree the listing was read from. What is read from GitHub is kept in the cache folder (the cacheDir knob, under the working directory, granted in fs by the program) so every visitor of the program shares it: per repository a commit file (the branch's commit, its ETag and when it was last checked), a tree file (the whole tree at that commit, read once from the API with git/trees recursive; a tree GitHub cut short is reported by truncated on the answer) and one file per file text, named by the file's content hash from the tree. A kept tree answers for refreshMinutes with no call to GitHub; after that the next ask asks GitHub for the branch's commit with the kept ETag, and the tree is read again only when the commit moved. A check GitHub refuses or that cannot be sent answers from the kept tree. GITHUB_FILE { key, repo, path } answers GITHUB_FILE_READ { key, repo, path, text }: the tree says the file's content hash, text kept under that hash answers with no call, and otherwise the file is read from the raw file host at the commit the tree was read at and kept, so kept text can never differ from its listing; a file the tree does not list is read and not kept. When a tree is read anew, the kept texts of that repository whose hash it no longer holds are removed. Every cache file is written under a temporary name and renamed, so a reader never sees half a file; a cache folder that cannot be read or written is a miss, never a failure of the ask. The API calls carry the GITHUB_TOKEN credential as a bearer when the host holds one (5,000 calls an hour instead of the 60 a caller with none gets) and are sent without it when it does not. A listing or a file that could not be read answers GITHUB_DIR_FAILED or GITHUB_FILE_FAILED { key, repo, error }, never an empty listing or empty text. key comes back on every answer. The owner knob holds the account every repository is read under; the agent knob is the name sent to the API, which refuses a caller that gives none.
+reads a public repository: one folder's listing and one file's text. With the local knob on, each read is tried first on the folder the ALMADAR_REPOS_DIR environment variable names, which holds a checkout of each repository under its own name, and GitHub is asked only when the checkout cannot answer (the variable unset, the folder or file absent, a path that climbs with ..); every answer says where it was read in source (local or github). A local read is the files as they are on disk, committed or not, minus the names localSkip lists; a GitHub read is always the branch the knob names. GITHUB_DIR { key, repo, dir } answers GITHUB_DIR_READ { key, repo, dir, sha, entries }: the folders and then the files directly inside dir (empty for the root), each with its name, its path from the root, its kind (dir or file) and, for a file, its size in bytes; sha is the tree the listing was read from. GITHUB_TREE { key, repo } answers GITHUB_TREE_READ { key, repo, commit, sha, truncated, files } from GitHub's tree at the branch's commit (never the local checkout): every file with its path, size and content hash, in one answer, so a caller that needs the whole repository asks once instead of once per folder; a tree that could not be read answers GITHUB_TREE_FAILED { key, repo, error }. What is read from GitHub is kept in the cache folder (the cacheDir knob, under the working directory, granted in fs by the program) so every visitor of the program shares it: per repository a commit file (the branch's commit, its ETag and when it was last checked), a tree file (the whole tree at that commit, read once from the API with git/trees recursive; a tree GitHub cut short is reported by truncated on the answer) and one file per file text, named by the file's content hash from the tree. A kept tree answers for refreshMinutes with no call to GitHub; after that the next ask asks GitHub for the branch's commit with the kept ETag, and the tree is read again only when the commit moved. A check GitHub refuses or that cannot be sent answers from the kept tree. GITHUB_FILE { key, repo, path } answers GITHUB_FILE_READ { key, repo, path, text }: the tree says the file's content hash, text kept under that hash answers with no call, and otherwise the file is read from the raw file host at the commit the tree was read at and kept, so kept text can never differ from its listing; a file the tree does not list is read and not kept. When a tree is read anew, the kept texts of that repository whose hash it no longer holds are removed. Every cache file is written under a temporary name and renamed, so a reader never sees half a file; a cache folder that cannot be read or written is a miss, never a failure of the ask. The API calls carry the GITHUB_TOKEN credential as a bearer when the host holds one (5,000 calls an hour instead of the 60 a caller with none gets) and are sent without it when it does not. A listing or a file that could not be read answers GITHUB_DIR_FAILED or GITHUB_FILE_FAILED { key, repo, error }, never an empty listing or empty text. key comes back on every answer. The owner knob holds the account every repository is read under; the agent knob is the name sent to the API, which refuses a caller that gives none.
 
 ```clojure
 uses GithubRepo from "std/behaviors/std-github-repo"
@@ -132,7 +233,7 @@ Entity: `GithubRepoRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RepoTree` | `GITHUB_DIR`, `GITHUB_PIN`, `LOCAL_MISSED`, `LOCAL_LISTED`, `LOCAL_NEXT`, `LOCAL_SIZED`, `GITHUB_TREE_ASK`, `HEAD_FILE`, `HEAD_CACHED`, `HEAD_FILE_MISSED`, `TREE_CACHED`, `TREE_FILE`, `TREE_FILE_MISSED`, `TREE_FETCH`, `TREE_REPLIED`, `TREE_NOT_SENT`, `TREE_FALLBACK`, `STALE_CACHED`, `STALE_FILE`, `STALE_FILE_MISSED`, `TREE_FAILED`, `TEXTS_LISTED`, `CACHE_DROP`, `CACHE_DROPPED`, `CACHE_WRITE`, `CACHE_WRITTEN`, `CACHE_DONE`, `CACHE_FAILED`, `GITHUB_TREE_KEPT` | `GITHUB_DIR_READ`, `GITHUB_DIR_FAILED`, `GITHUB_PINNED`, `GITHUB_PIN_FAILED`, `GITHUB_TREE_KEPT`, `GITHUB_TREE_ASK`, `TREE_FETCH`, `HEAD_CACHED`, `TREE_CACHED`, `STALE_CACHED`, `CACHE_WRITE`, `CACHE_DROP`, `TREE_FALLBACK`, `TREE_FAILED`, `LOCAL_NEXT`, `TREE_REQUEST` |
+| `RepoTree` | `GITHUB_DIR`, `GITHUB_PIN`, `GITHUB_TREE`, `LOCAL_MISSED`, `LOCAL_LISTED`, `LOCAL_NEXT`, `LOCAL_SIZED`, `GITHUB_TREE_ASK`, `HEAD_FILE`, `HEAD_CACHED`, `HEAD_FILE_MISSED`, `TREE_CACHED`, `TREE_FILE`, `TREE_FILE_MISSED`, `TREE_FETCH`, `TREE_REPLIED`, `TREE_NOT_SENT`, `TREE_FALLBACK`, `STALE_CACHED`, `STALE_FILE`, `STALE_FILE_MISSED`, `TREE_FAILED`, `TEXTS_LISTED`, `CACHE_DROP`, `CACHE_DROPPED`, `CACHE_WRITE`, `CACHE_WRITTEN`, `CACHE_DONE`, `CACHE_FAILED`, `GITHUB_TREE_KEPT` | `GITHUB_DIR_READ`, `GITHUB_DIR_FAILED`, `GITHUB_PINNED`, `GITHUB_PIN_FAILED`, `GITHUB_TREE_READ`, `GITHUB_TREE_FAILED`, `GITHUB_TREE_KEPT`, `GITHUB_TREE_ASK`, `TREE_FETCH`, `HEAD_CACHED`, `TREE_CACHED`, `STALE_CACHED`, `CACHE_WRITE`, `CACHE_DROP`, `TREE_FALLBACK`, `TREE_FAILED`, `LOCAL_NEXT`, `TREE_REQUEST` |
 | `RepoFile` | `GITHUB_FILE`, `LOCAL_FILE_READ`, `LOCAL_FILE_MISSED`, `GITHUB_FILE_ASK`, `PINNED`, `TEXT_FILE`, `TEXT_FILE_MISSED`, `PIN_FAILED`, `CACHE_WRITE`, `CACHE_WRITTEN`, `CACHE_DONE`, `CACHE_FAILED`, `FILE_FETCH`, `FILE_REPLIED`, `FILE_NOT_SENT` | `GITHUB_FILE_READ`, `GITHUB_FILE_ASK`, `GITHUB_PIN_ASK`, `GITHUB_FILE_FAILED`, `FILE_REQUEST`, `FILE_FETCH`, `CACHE_WRITE` |
 | `TreeRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `TreeRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
@@ -298,7 +399,7 @@ Entity: `GuestReadPlanRun` (runtime)
 
 ### `std-guest-session`
 
-runs a program picked at run time as a guest session on the kernel, and paints it. GuestSession (server) resolves std-mock-page-seed as it mounts, and takes GUEST_OPEN { program, route? } (a resolved program value, closing any guest already open; a non-empty route is opened in the guest with program/navigate as soon as it is open), resolves std-mock-page-seed once, composes it with the program (program/compose, unless the program already declares the mock_seed_marks store) and opens the composed program with program/open, so the guest seeds each routed page's entities on its first visit inside its own kernel (EXEC-SEED-7), keeps the latest paint of every trait per slot (embedded children included) and emits GUEST_PAINTS { guest, paints } and GUEST_MOVED { guest, moves } (the transitions its traits took); a failed open is GUEST_ERROR { message }, a failed step is GUEST_NOTICE { message }, and GUEST_FAIL { message } lets the host that could not obtain a program say so the same way. GUEST_NAVIGATE { guest, route } opens that route in the guest with program/navigate. GUEST_SEND { guest, address, event, payload } steps the guest with program/dispatch when guest is the open one and is ignored for any other; GUEST_RESET closes it. GUEST_CLEARED tells the painter the guest is gone. GuestStage (client) keeps the paint, shows one guest-view for the configured slot holding the paint of every page-root trait in paint order (never an embedded child's; its source is the first root), and hands it every paint of the guest so an embedded @trait.X resolves to the guest's trait (a skeleton until the guest has painted, an alert when it failed) and turns a control of the guest it shows into GUEST_SEND. The host composes the traits under these names, supplies the program value, and embeds GuestStage inside its own chrome with @trait.GuestStage. Knob runs (server by default, on GuestSession and GuestLocal, keep them equal): with runs client, meant only for mock integrations, GuestSession ignores GUEST_OPEN and GuestLocal (client) opens the guest inside the viewer's browser kernel with program/open local, steps it with program/dispatch, navigates it with program/navigate and closes it with program/close, each carrying local, and emits the same GUEST_PAINTS, GUEST_MOVED, GUEST_ERROR, GUEST_NOTICE and GUEST_CLEARED GuestStage paints. program/compose runs only on the server, so under runs client the caller must pass an already composed program (std-mock-page-seed composed in) with GUEST_OPEN, and its seed trait is GuestLocal seedTrait. A local guest keeps its rows in its own in-memory store; persisting them to IndexedDB across reloads is not built. A split guest's host-run dispatches and pushed emits for its viewer (the dispatches of a GUEST_TICKED: a dispatch for this viewer, a push to this viewer as origin, or a push to the peers of another viewer) reach the stage as GUEST_DISPATCHED, and the view folds them into the viewer's kernel as host-run dispatches and pushes.
+runs a program picked at run time as a guest session on the kernel, and paints it. GuestSession (server) resolves std-mock-page-seed as it mounts, and takes GUEST_OPEN { program, route? } (a resolved program value, closing any guest already open; a non-empty route is opened in the guest with program/navigate as soon as it is open), resolves std-mock-page-seed once, composes it with the program (program/compose, unless the program already declares the mock_seed_marks store) and opens the composed program with program/open, so the guest seeds each routed page's entities on its first visit inside its own kernel (EXEC-SEED-7), keeps the latest paint of every trait per slot (embedded children included) and emits GUEST_PAINTS { guest, paints } and GUEST_MOVED { guest, moves } (the transitions its traits took); a failed open is GUEST_ERROR { message }, a failed step is GUEST_NOTICE { message }, and GUEST_FAIL { message } lets the host that could not obtain a program say so the same way. GUEST_NAVIGATE { guest, route } opens that route in the guest with program/navigate. GUEST_SEND { guest, address, event, payload } (from the stage, or from a composer through GuestOpener STAGE_SEND) steps the guest with program/dispatch when guest is the open one and is ignored for any other; GUEST_RESET closes it. GUEST_CLEARED tells the painter the guest is gone. GuestStage (client) keeps the paint, shows one guest-view for the configured slot holding the paint of every page-root trait in paint order (never an embedded child's; its source is the first root), and hands it every paint of the guest so an embedded @trait.X resolves to the guest's trait (a skeleton until the guest has painted, an alert when it failed) and turns a control of the guest it shows into GUEST_SEND. The host composes the traits under these names, supplies the program value, and embeds GuestStage inside its own chrome with @trait.GuestStage. Knob runs (server by default, on GuestSession and GuestLocal, keep them equal): with runs client, meant only for mock integrations, GuestSession ignores GUEST_OPEN and GuestLocal (client) opens the guest inside the viewer's browser kernel with program/open local, steps it with program/dispatch, navigates it with program/navigate and closes it with program/close, each carrying local, and emits the same GUEST_PAINTS, GUEST_MOVED, GUEST_ERROR, GUEST_NOTICE and GUEST_CLEARED GuestStage paints. program/compose runs only on the server, so under runs client the caller must pass an already composed program (std-mock-page-seed composed in) with GUEST_OPEN, and its seed trait is GuestLocal seedTrait. A local guest keeps its rows in its own in-memory store; persisting them to IndexedDB across reloads is not built. A split guest's host-run dispatches and pushed emits for its viewer (the dispatches of a GUEST_TICKED: a dispatch for this viewer, a push to this viewer as origin, or a push to the peers of another viewer) reach the stage as GUEST_DISPATCHED, and the view folds them into the viewer's kernel as host-run dispatches and pushes.
 
 ```clojure
 uses GuestSession from "std/behaviors/std-guest-session"
@@ -314,8 +415,8 @@ Entity: `GuestRun` (runtime)
 | `GuestKernelMachine` | `MACHINE_READ`, `MACHINE_FACTS_READ` | `MACHINE_ANSWERED`, `MACHINE_FACTS`, `MACHINE_FACTS_UNREAD`, `MACHINE_UNREAD` |
 | `GuestKernel` | `KERNEL_LOAD`, `KERNEL_ATTACH`, `KERNEL_MOUNT_SEEDS`, `KERNEL_MOUNT`, `KERNEL_DISPATCH`, `KERNEL_TICK`, `KERNEL_LEG`, `KERNEL_FRAMES_READ`, `KERNEL_READ`, `KERNEL_GUEST`, `KERNEL_OWNERS`, `KERNEL_ROWS`, `KERNEL_FACTS`, `KERNEL_CHECK`, `KERNEL_OPEN_FAILED`, `KERNEL_MACHINE_UNREAD`, `KERNEL_RUN`, `KERNEL_NEXT`, `KERNEL_SETTLED`, `KERNEL_SETTLE_FAILED`, `KERNEL_STEP_REFUSED`, `KERNEL_STEPPED` | `KERNEL_MACHINE_READ`, `KERNEL_OPEN_ASK`, `KERNEL_FACTS_READ`, `KERNEL_RUN`, `KERNEL_NEXT`, `KERNEL_STEPPED`, `KERNEL_STEP_REFUSED`, `KERNEL_READ`, `KERNEL_CHECK`, `KERNEL_GUEST`, `KERNEL_FRAMES`, `KERNEL_OPENED`, `KERNEL_FAILED`, `KERNEL_DISPATCHED` |
 | `GuestSession` | `GUEST_OPEN`, `GUEST_FAIL`, `GUEST_RESET`, `GUEST_REACH`, `GUEST_OPENED`, `GUEST_FAILED`, `GUEST_TICKED`, `GUEST_TICKS_FAILED`, `GUEST_CLOSED`, `GUEST_CLOSE_FAILED`, `GUEST_PREPARE`, `GUEST_SEED_RESOLVED`, `GUEST_SEED_MARKED`, `GUEST_IDENTITY_SEEDED`, `GUEST_IDENTITY_SEED_FAILED`, `GUEST_PERSONAS_RESOLVED`, `GUEST_COMPOSED`, `GUEST_LIVE_DIR_READY`, `GUEST_LIVE_CHECKED`, `GUEST_LIVE_TARGET`, `GUEST_LIVE_LINKED`, `GUEST_PERSONAS_ASK`, `GUEST_NAVIGATE`, `GUEST_SEND`, `GUEST_LEG`, `GUEST_LAZY`, `GUEST_INPUT_SEND`, `GUEST_PERSONA_PICK`, `GUEST_NAVIGATED`, `GUEST_FOLLOWED`, `GUEST_NAVIGATE_FAILED`, `GUEST_STEPPED`, `GUEST_STEP_FAILED`, `GUEST_KERNEL_PICK`, `GUEST_INTEGRATIONS_PICK`, `GUEST_PICK_READ`, `GUEST_PICK_FAILED`, `GUEST_TRACE_ASK`, `GUEST_TRACE_READ`, `GUEST_TRACE_FAILED`, `GUEST_TRACE_REVEAL`, `GUEST_REVEAL_READ`, `GUEST_REVEAL_FAILED`, `GUEST_REVEAL_ANSWERED`, `GUEST_REVEAL_DENIED`, `GUEST_KERNEL_CLIENT_READ`, `GUEST_PERSONAS_STEPPED`, `GUEST_PERSONAS_FAILED`, `GUEST_PERSONA_ACTED`, `GUEST_LEG_AGAIN`, `GUEST_VIEWER_SIGNED`, `GUEST_LEG_ANSWERED`, `GUEST_KERNEL_WORK`, `GUEST_KERNEL_NEXT`, `GUEST_KERNEL_BEGUN`, `GUEST_KERNEL_PROGRAM_READ`, `GUEST_KERNEL_PROGRAM_UNREAD`, `GUEST_KERNEL_ABANDONED`, `GUEST_KERNEL_ABANDON_FAILED`, `GUEST_KERNEL_OPENED`, `GUEST_KERNEL_RAN`, `GUEST_KERNEL_BOOTED`, `GUEST_LEG_FINISHED`, `GUEST_KERNEL_FAILURE`, `GUEST_LEG_FAILED`, `GUEST_LAZY_ANSWERED`, `GUEST_LAZY_FAILED`, `GUEST_ASK_RETURN`, `GUEST_ASK_REFUSE`, `GUEST_CREDENTIAL`, `GUEST_VIEWER_CREDENTIAL_ANSWERED`, `GUEST_VIEWER_SETTLE`, `GUEST_CREDENTIAL_ANSWERED`, `GUEST_CREDENTIAL_FAILED` | `GUEST_KERNEL_ATTACH`, `GUEST_KERNEL_WORK`, `GUEST_KERNEL_NEXT`, `GUEST_KERNEL_FAILURE`, `GUEST_KERNEL_BEGUN`, `GUEST_KERNEL_BOOTED`, `GUEST_LEG_FINISHED`, `GUEST_STEPPED`, `GUEST_PERSONAS_STEPPED`, `GUEST_IDENTITY_SEEDED`, `GUEST_PERSONA_ACTED`, `GUEST_VIEWER_CREDENTIAL_ANSWERED`, `GUEST_CREDENTIAL_ANSWERED`, `GUEST_VIEWER_SIGNED`, `GUEST_STEP_FAILED`, `GUEST_PERSONAS_FAILED`, `GUEST_IDENTITY_SEED_FAILED`, `GUEST_CREDENTIAL_FAILED`, `GUEST_KERNEL_LEG`, `GUEST_KERNEL_MOUNT_SEEDS`, `GUEST_LOCAL_OP`, `GUEST_CLIENT`, `GUEST_LEG_DONE`, `GUEST_LAZY_DONE`, `GUEST_DISPATCHED`, `GUEST_VIEW_RESET`, `GUEST_VIEWER`, `GUEST_VIEWER_SETTLE`, `GUEST_LEG_AGAIN`, `GUEST_PAINTS`, `GUEST_HOST_ASKS`, `GUEST_ERROR`, `GUEST_READY`, `GUEST_MOVED`, `GUEST_ROUTED`, `GUEST_LOST`, `GUEST_SIGN_IN`, `GUEST_NOTICE`, `GUEST_CLEARED`, `GUEST_THEME`, `GUEST_PERSONAS`, `GUEST_INTEGRATIONS`, `GUEST_TRACE`, `GUEST_TRACE_REVEALED`, `GUEST_REOPEN`, `GUEST_OPENED`, `GUEST_FAILED`, `GUEST_TICKED`, `GUEST_TICKS_FAILED`, `GUEST_CREDENTIAL`, `GUEST_NAVIGATED`, `GUEST_FOLLOWED`, `GUEST_NAVIGATE_FAILED`, `GUEST_CLOSED`, `GUEST_CLOSE_FAILED`, `GUEST_PREPARE`, `GUEST_SEED_ASK`, `GUEST_PERSONAS_ASK`, `GUEST_PERSONAS_RESOLVED`, `GUEST_SEED_RESOLVED`, `GUEST_LIVE_DIR_READY`, `GUEST_LIVE_CHECKED`, `GUEST_LIVE_TARGET`, `GUEST_LIVE_LINKED`, `GUEST_PICK_READ`, `GUEST_PICK_FAILED`, `GUEST_KERNEL_CLIENT_READ`, `GUEST_COMPOSED`, `GUEST_TRACE_READ`, `GUEST_TRACE_FAILED`, `GUEST_REVEAL_READ`, `GUEST_REVEAL_FAILED`, `GUEST_REVEAL_ANSWERED`, `GUEST_REVEAL_DENIED` |
-| `GuestOpener` | `STAGE_OPEN`, `START_ROUTE`, `STAGE_SHOW`, `STAGE_CLOSE`, `STAGE_RESOLVED`, `STAGE_RESOLVE_FAILED` | `GUEST_OPEN`, `GUEST_FAIL`, `GUEST_RESET`, `GUEST_REACH`, `STAGE_RESOLVED`, `STAGE_RESOLVE_FAILED` |
-| `GuestStage` | `GUEST_PAINTS`, `GUEST_ERROR`, `GUEST_SIGN_IN`, `GUEST_SESSION_MISSING`, `GUEST_SIGN_IN_CHOSEN`, `GUEST_GOOGLE_IN`, `GUEST_GOOGLE_FAILED`, `GUEST_NOTICE`, `GUEST_PERSONAS`, `GUEST_INTEGRATIONS`, `GUEST_INTEGRATIONS_CHOSEN`, `GUEST_KERNEL_CHOSEN`, `GUEST_DEPLOY_CHOSEN`, `GUEST_DEPLOY_ANSWERED`, `GUEST_PERSONA_CHOSEN`, `GUEST_TRACE_TOGGLED`, `GUEST_TRACE_CLOSED`, `GUEST_TRACE`, `GUEST_TRACE_REVEAL_CHOSEN`, `GUEST_TRACE_REVEALED`, `GUEST_THEME`, `GUEST_CLEARED`, `GUEST_INPUT_PICKED`, `GUEST_INPUT_TYPED`, `GUEST_INPUT_SENT`, `GUEST_HOST_ASKS`, `GUEST_ASK_ANSWERED`, `GUEST_ASK_FAILED`, `GUEST_CLIENT`, `GUEST_LEG_SENT`, `GUEST_LEG_DONE`, `GUEST_LAZY_SENT`, `GUEST_LAZY_DONE`, `GUEST_LAZY_TAKEN`, `GUEST_DISPATCHED`, `GUEST_VIEW_RESET`, `GUEST_VIEWER`, `GUEST_VIEW_SIGN_IN`, `GUEST_VIEW_MOVED`, `GUEST_LEG_TAKEN`, `GUEST_DISPATCHES_TAKEN`, `GUEST_CONTROL`, `GUEST_ROUTE`, `GUEST_SHOWN` | `GUEST_SHOWN`, `GUEST_SEND`, `GUEST_ASK_RETURN`, `GUEST_ASK_REFUSE`, `GUEST_NAVIGATE`, `GUEST_LEG`, `GUEST_LAZY`, `GUEST_VIEW_MOVES`, `GUEST_PERSONA_PICK`, `GUEST_INTEGRATIONS_PICK`, `GUEST_DEPLOY`, `GUEST_KERNEL_PICK`, `GUEST_TRACE_ASK`, `GUEST_CREDENTIAL`, `GUEST_INPUT_SEND`, `GUEST_TRACE_REVEAL` |
+| `GuestOpener` | `STAGE_OPEN`, `START_ROUTE`, `STAGE_SHOW`, `STAGE_CLOSE`, `STAGE_SEND`, `STAGE_RESOLVED`, `STAGE_RESOLVE_FAILED` | `GUEST_OPEN`, `GUEST_FAIL`, `GUEST_RESET`, `GUEST_SEND`, `GUEST_REACH`, `STAGE_RESOLVED`, `STAGE_RESOLVE_FAILED` |
+| `GuestStage` | `GUEST_PAINTS`, `GUEST_ERROR`, `GUEST_SIGN_IN`, `GUEST_SESSION_MISSING`, `GUEST_SIGN_IN_CHOSEN`, `GUEST_GOOGLE_IN`, `GUEST_GOOGLE_FAILED`, `GUEST_NOTICE`, `GUEST_PERSONAS`, `GUEST_INTEGRATIONS`, `GUEST_INTEGRATIONS_CHOSEN`, `GUEST_KERNEL_CHOSEN`, `GUEST_DEPLOY_CHOSEN`, `GUEST_DEPLOY_ANSWERED`, `GUEST_PERSONA_CHOSEN`, `GUEST_TRACE_TOGGLED`, `GUEST_TRACE_CLOSED`, `GUEST_TRACE`, `GUEST_TRACE_REVEAL_CHOSEN`, `GUEST_TRACE_REVEALED`, `GUEST_THEME`, `GUEST_THEME_OVERRIDE`, `GUEST_CLEARED`, `GUEST_INPUT_PICKED`, `GUEST_INPUT_TYPED`, `GUEST_INPUT_SENT`, `GUEST_HOST_ASKS`, `GUEST_ASK_ANSWERED`, `GUEST_ASK_FAILED`, `GUEST_CLIENT`, `GUEST_LEG_SENT`, `GUEST_LEG_DONE`, `GUEST_LAZY_SENT`, `GUEST_LAZY_DONE`, `GUEST_LAZY_TAKEN`, `GUEST_DISPATCHED`, `GUEST_VIEW_RESET`, `GUEST_VIEWER`, `GUEST_VIEW_SIGN_IN`, `GUEST_VIEW_MOVED`, `GUEST_LEG_TAKEN`, `GUEST_DISPATCHES_TAKEN`, `GUEST_CONTROL`, `GUEST_ROUTE`, `GUEST_SHOWN` | `GUEST_SHOWN`, `GUEST_SEND`, `GUEST_ASK_RETURN`, `GUEST_ASK_REFUSE`, `GUEST_NAVIGATE`, `GUEST_LEG`, `GUEST_LAZY`, `GUEST_VIEW_MOVES`, `GUEST_PERSONA_PICK`, `GUEST_INTEGRATIONS_PICK`, `GUEST_DEPLOY`, `GUEST_KERNEL_PICK`, `GUEST_TRACE_ASK`, `GUEST_CREDENTIAL`, `GUEST_INPUT_SEND`, `GUEST_TRACE_REVEAL` |
 | `GuestLocal` | `GUEST_LOCAL_OP` | `GUEST_OPENED`, `GUEST_FAILED`, `GUEST_STEPPED`, `GUEST_STEP_FAILED`, `GUEST_PERSONAS_STEPPED`, `GUEST_PERSONAS_FAILED`, `GUEST_IDENTITY_SEEDED`, `GUEST_IDENTITY_SEED_FAILED`, `GUEST_PERSONA_ACTED`, `GUEST_NAVIGATED`, `GUEST_FOLLOWED`, `GUEST_NAVIGATE_FAILED`, `GUEST_CLOSED`, `GUEST_CLOSE_FAILED` |
 
 **Config knobs**
@@ -326,11 +427,11 @@ Entity: `GuestRun` (runtime)
 | `GuestSession` | `followNavigations` | `boolean` | Follow the guest's own navigation |
 | `GuestSession` | `guestEnv` | `[string]` | Guest environment |
 | `GuestSession` | `integrationsRefused` | `string` | Real integrations refused |
+| `GuestSession` | `liveAudience` | `string` | Audience a live guest accepts sign-ins for (OIDC_AUDIENCE) |
 | `GuestSession` | `liveAuthProvider` | `string` | Sign-in provider a live guest verifies its viewers against (AUTH_PROVIDER) |
 | `GuestSession` | `liveRoot` | `string` | Live guest folders |
 | `GuestSession` | `liveSeed` | `string` | Live seed writer |
-| `GuestSession` | `mockAuthHost` | `string` | Auth emulator a mocked guest signs its personas in through |
-| `GuestSession` | `mockAuthProject` | `string` | Auth project of a mocked guest |
+| `GuestSession` | `mockDevIssuer` | `string` | Development issuer a mocked guest signs its personas in through |
 | `GuestSession` | `mockSignIn` | `string` | How a mocked guest denied a page signs in |
 | `GuestSession` | `program` | `boolean` | Program port |
 | `GuestSession` | `revealRefused` | `string` | Reveal refused |
@@ -357,6 +458,7 @@ Entity: `GuestRun` (runtime)
 | `GuestStage` | `signInMessage` | `string` | Sign-in message |
 | `GuestStage` | `signInTitle` | `string` | Sign-in title |
 | `GuestStage` | `slot` | `string` | Guest slot |
+| `GuestStage` | `traceButton` | `boolean` | Trace button |
 | `GuestStage` | `traceLabel` | `string` | Trace label |
 | `GuestStage` | `traceOwnMemory` | `string` | Own memory |
 | `GuestStage` | `traceTitle` | `string` | Trace title |
@@ -445,7 +547,7 @@ Entity: `UpdatesRun` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `UpdatesStore` | `UPDATES_LOAD`, `UPDATES_READ`, `UPDATES_READ_ABSENT`, `UPDATES_READ_UNREADABLE`, `UPDATES_READ_FAILED`, `UPDATES_RUN`, `UPDATES_CLI_DONE`, `UPDATES_RESTART`, `UPDATES_PID`, `UPDATES_CLI_FAILED` | `UPDATES_LOADED`, `UPDATES_UNCHECKED`, `UPDATES_FAILED`, `UPDATES_RECORD_READ`, `UPDATES_RAN`, `UPDATES_RUN_FAILED`, `UPDATES_CLI_RUN`, `UPDATES_RESTARTING`, `UPDATES_RESTART_FAILED`, `UPDATES_LOAD` |
-| `UpdatesCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `UpdatesCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `UpdateRecord` | `UPDATE_RECORD_READ`, `UPDATE_RECORD_BYTES`, `UPDATE_RECORD_READ_FAILED`, `UPDATE_RECORD_WRITE`, `UPDATE_RECORD_DIR` | `UPDATE_RECORD_LOADED`, `UPDATE_RECORD_ABSENT`, `UPDATE_RECORD_UNREADABLE`, `UPDATE_RECORD_FAILED`, `UPDATE_RECORD_WRITTEN`, `UPDATE_RECORD_WRITE_FAILED`, `UPDATE_RECORD_BYTES`, `UPDATE_RECORD_READ_FAILED`, `UPDATE_RECORD_DIR` |
 | `UpdatesBanner` | `UPDATES_SHOWN`, `UPDATES_LOADED`, `UPDATES_UNCHECKED`, `UPDATES_FAILED`, `UPDATES_RAN`, `UPDATES_RUN_FAILED`, `UPDATE_PRESSED`, `RESTART_PRESSED`, `UPDATES_REFRESH` | `UPDATES_SHOWN`, `UPDATES_LOAD`, `UPDATES_RUN`, `UPDATES_RESTART` |
 
@@ -457,6 +559,7 @@ Entity: `UpdatesRun` (runtime)
 | `UpdatesCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `UpdatesCli` | `cwd` | `string` | Working directory |
 | `UpdatesCli` | `env` | `Map<string,string>` | Environment |
+| `UpdatesCli` | `lines` | `boolean` | Line events |
 | `UpdatesCli` | `passEnv` | `[string]` | Host variables passed through |
 | `UpdatesCli` | `priority` | `string` | Scheduling priority |
 | `UpdatesCli` | `stdio` | `string` | Standard streams |
@@ -581,7 +684,7 @@ Entity: `MockStream` (runtime)
 
 ### `std-mock-seed`
 
-mock rows from declared fields, as pure expressions over a stack machine. WALK_START samples one field by walking its declared field tree (arrays, objects, tuples, unions), WALK_ROW and SAMPLE_ROWS sample rows, SEED_ROW seeds a store row with its Name Id n id and created and updated stamps drawn from the stream, and DATASET_INPUT seeds an already-resolved program with explicit owner pairs and optional locale while DATASET_START reads a source program: it reads the program, derives the store order, owner columns, relation links and projected fields, seeds the identity store first, owner-stamps the viewer, backfills later registrants of a store and links relations, then writes the rows in writer chunks: each chunk is a program/dispatch to its own DS_WRITE_CHUNK as its writer, so the app's own policies admit or refuse every row and a refusal fails the seed. A row whose entity declares no create policy is written as the asking viewer; otherwise its writer is the first of its owner (an identity row owns itself), the asking viewer and each identity row that the create policy admits. The index strategy derives a value from the row ordinal alone; the seeded strategy threads one linear congruential generator state (the std-mock-random stream) through the walk, so the draw order is the walk order. Gates in order: an intrinsic field takes its default or is omitted, a default is honored where it is a claim about every row, a declared mock is rotated by row or typed, a projected field is a placeholder, a vocabulary rotates one-based, then the type.
+mock rows from declared fields, as pure expressions over a stack machine. WALK_START samples one field by walking its declared field tree (arrays, objects, tuples, unions), WALK_ROW and SAMPLE_ROWS sample rows, SEED_ROW seeds a store row with its Name Id n id and created and updated stamps drawn from the stream, and DATASET_INPUT seeds an already-resolved program with explicit owner pairs and optional locale while DATASET_START reads a source program: it reads the program, derives the store order, owner columns, relation links and projected fields, seeds the identity store first, owner-stamps the viewer, backfills later registrants of a store and links relations, then writes the rows in writer chunks: each chunk is a program/dispatch to its own DS_WRITE_CHUNK as its writer, so the app's own policies admit or refuse every row and a refusal fails the seed. Every row is written as the asking viewer, so an owner is stamped or linked only where the viewer itself may create the row with that owner: an entity whose create policy reads the owner column (a timer whose create needs its person to be the viewer) gets only the viewer's own rows, and one whose create policy reads no owner column keeps its spread over the roster. The index strategy derives a value from the row ordinal alone; the seeded strategy threads one linear congruential generator state (the std-mock-random stream) through the walk, so the draw order is the walk order. Gates in order: an intrinsic field is always omitted (it is runtime view state, never a stored column), a default is honored where it is a claim about every row, a declared mock is rotated by row or typed, a projected field is a placeholder, a vocabulary rotates one-based, then the type. An optional scalar relation whose declared mock is blank stays unset in every row (no link is made for it), while a required one, one with no mock, or one with a non-empty mock is linked as before. An entity whose authored instances is an explicit empty list seeds no rows, the declared opt-out for live per-person state; no instances declared is sampled as usual, and an empty list for the asked locale still samples.
 
 ```clojure
 uses MockSeed from "std/behaviors/std-mock-seed"
@@ -594,7 +697,8 @@ Entity: `MockCell` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `MockStream` | `CORPUS_ASK`, `SEED`, `DRAW_INT`, `DRAW_BOOL`, `DRAW_WORDS`, `DRAW_EMAIL`, `DRAW_URL`, `DRAW_PHONE`, `DRAW_UUID`, `DRAW_PAST_DATE`, `DRAW_STRADDLING_DATE` | `CORPUS_IS`, `MOCK_DRAWN` |
-| `MockSeed` | `CORPUS_IS`, `WALK_START`, `WALK_ROW`, `SEED_STREAM`, `SEED_ROW`, `SAMPLE_BATCH`, `SAMPLE_ROWS`, `ROWS_NEXT`, `ROW_WALKED`, `RESTAMP_INPUT`, `SEED_PAGE`, `PAGE_MARKS_READ`, `PAGE_SELF_READ`, `DATASET_INPUT`, `DATASET_PLAN`, `DATASET_START`, `DS_OWNS_ENV`, `DS_OWNS_ENV_FAILED`, `DS_PROGRAM_FAILED`, `DS_PROGRAM_READ`, `DS_MARKS_READ`, `DS_MARKS_FAILED`, `DS_REGS_READY`, `DS_STORE`, `DS_LINKS`, `DS_STAMP`, `DS_RESTAMPED`, `DS_OLINK`, `AC_ASK`, `AC_ANSWER`, `AC_FAILED`, `AC_DONE`, `DS_PROJS`, `DS_MARKS_RECHECK`, `DS_WRITE_BEGIN`, `DS_WRITER`, `DS_WRITE_NEXT`, `DS_CHUNK_DONE`, `SEED_PERSONAS_ASK`, `DATASET_DONE`, `DATASET_FAILED`, `DS_WRITE_CHUNK`, `DS_CHUNK_WRITTEN`, `DS_CHUNK_REFUSED`, `DS_RESUME`, `DS_RESUMED`, `DS_WRITE_FAILED`, `DS_WRITTEN`, `DS_FAIL_MARKED`, `DS_MARKED`, `DERIVE_OWNERS` | `SEED_PAGE`, `WALKED`, `ROWS_DONE`, `ROWS_BATCH_DONE`, `ROW_WALKED`, `SEED_ROW_DONE`, `STREAM_SEEDED`, `RESTAMP_DONE`, `SEED_PERSONAS`, `DATASET_DONE`, `OWNERS_DERIVED`, `OWNERS_FAILED`, `DS_STAMP`, `DS_OLINK`, `DS_PROJS`, `DS_WRITTEN`, `DS_RESTAMPED`, `DS_WRITE_FAILED`, `DS_WRITE_NEXT`, `DS_CHUNK_WRITTEN`, `DS_CHUNK_REFUSED`, `DS_WRITER`, `PAGE_SELF_READ`, `PAGE_MARKS_READ`, `DS_MARKS_READ`, `DS_MARKS_RECHECK`, `DS_MARKS_FAILED`, `DS_REGS_READY`, `DS_WRITE_BEGIN`, `DS_MARKED`, `DS_FAIL_MARKED`, `AC_ASK`, `AC_ANSWER`, `AC_FAILED`, `AC_DONE`, `ACCESS_CHECK_FAILED`, `DATASET_PLANNED`, `DATASET_FAILED`, `CORPUS_ASK`, `ROWS_NEXT`, `DS_STORE`, `WALK_ROW`, `DS_OWNS_ENV`, `DS_OWNS_ENV_FAILED`, `DS_PROGRAM_READ`, `DS_PROGRAM_FAILED`, `DS_LINKS` |
+| `MockSeed` | `CORPUS_IS`, `WALK_START`, `WALK_ROW`, `SEED_STREAM`, `SEED_ROW`, `SAMPLE_BATCH`, `SAMPLE_ROWS`, `ROWS_NEXT`, `ROW_WALKED`, `RESTAMP_INPUT`, `SEED_PAGE`, `WAIT_DUE`, `PAGE_MARKS_READ`, `PAGE_SELF_READ`, `DATASET_INPUT`, `DATASET_PLAN`, `DATASET_START`, `DS_OWNS_ENV`, `DS_OWNS_ENV_FAILED`, `DS_PROGRAM_FAILED`, `DS_PROGRAM_READ`, `DS_MARKS_READ`, `DS_MARKS_FAILED`, `DS_REGS_READY`, `DS_STORE`, `DS_LINKS`, `DS_STAMP`, `DS_RESTAMPED`, `DS_OLINK`, `AC_ASK`, `AC_ANSWER`, `AC_FAILED`, `AC_DONE`, `DS_PROJS`, `DS_MARKS_RECHECK`, `DS_WRITE_BEGIN`, `DS_WRITER`, `DS_WRITE_NEXT`, `DS_CHUNK_DONE`, `SEED_PERSONAS_ASK`, `DATASET_DONE`, `DS_WAIT`, `DS_WAITED`, `DATASET_FAILED`, `DS_WRITE_CHUNK`, `DS_CHUNK_WRITTEN`, `DS_CHUNK_REFUSED`, `DS_RESUME`, `DS_RESUMED`, `DS_WRITE_FAILED`, `DS_WRITTEN`, `DS_FAIL_MARKED`, `DS_MARKED`, `DERIVE_OWNERS` | `SEED_PAGE`, `WAIT_ARM`, `WALKED`, `ROWS_DONE`, `ROWS_BATCH_DONE`, `ROW_WALKED`, `SEED_ROW_DONE`, `STREAM_SEEDED`, `RESTAMP_DONE`, `SEED_PERSONAS`, `DATASET_DONE`, `OWNERS_DERIVED`, `OWNERS_FAILED`, `DS_STAMP`, `DS_OLINK`, `DS_PROJS`, `DS_WRITTEN`, `DS_RESTAMPED`, `DS_WRITE_FAILED`, `DS_WRITE_NEXT`, `DS_CHUNK_WRITTEN`, `DS_CHUNK_REFUSED`, `DS_WRITER`, `PAGE_SELF_READ`, `PAGE_MARKS_READ`, `DS_MARKS_READ`, `DS_MARKS_RECHECK`, `DS_MARKS_FAILED`, `DS_REGS_READY`, `DS_WRITE_BEGIN`, `DS_MARKED`, `DS_FAIL_MARKED`, `AC_ASK`, `AC_ANSWER`, `AC_FAILED`, `AC_DONE`, `ACCESS_CHECK_FAILED`, `DATASET_PLANNED`, `DATASET_FAILED`, `CORPUS_ASK`, `ROWS_NEXT`, `DS_STORE`, `WALK_ROW`, `DS_OWNS_ENV`, `DS_OWNS_ENV_FAILED`, `DS_PROGRAM_READ`, `DS_PROGRAM_FAILED`, `DS_LINKS` |
+| `MockWait` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 
 **Config knobs**
 
@@ -609,10 +713,14 @@ Entity: `MockCell` (runtime)
 | `MockSeed` | `maxRows` | `number` | Most rows read |
 | `MockSeed` | `restampOnPersona` | `boolean` | Restamp on persona switch |
 | `MockSeed` | `seed` | `number` | Sampler seed |
+| `MockSeed` | `seedDeadlineMs` | `number` | Seed deadline |
 | `MockSeed` | `seedOrbital` | `string` | Seeding orbital |
+| `MockSeed` | `seedTargets` | `[entity]` | Seed targets |
 | `MockSeed` | `seedTrait` | `string` | Seeding trait |
+| `MockSeed` | `seedWaitMs` | `number` | Seed wait |
 | `MockSeed` | `stepsPerDispatch` | `number` | Steps per dispatch |
 | `MockSeed` | `writeChunk` | `number` | Rows per write |
+| `MockWait` | `delayMs` | `number` | Delay (ms) |
 
 ### `std-mock-seed-marks`
 
@@ -661,7 +769,7 @@ Entity: `OrbStatsRun` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `OrbStatsReader` | `ORB_STATS_ASK`, `ORB_INPUTS`, `ORB_INPUTS_FAILED`, `ORB_PID`, `ORB_PID_FAILED`, `ORB_PROCESS_READ`, `ORB_PROCESS_FAILED`, `ORB_VERSION_DONE`, `ORB_VERSION_FAILED` | `ORB_KERNEL_READ`, `ORB_UPTIME_READ`, `ORB_VERSION_READ`, `ORB_STATS_FAILED`, `ORB_VERSION_RUN`, `ORB_PROCESS_SAMPLE`, `ORB_INPUTS`, `ORB_INPUTS_FAILED` |
-| `OrbVersionRunner` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `OrbVersionRunner` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `OrbProcessSample` | `PROCESS_SAMPLE`, `PROCESS_LISTED`, `PROCESS_LIST_FAILED` | `PROCESS_SAMPLED`, `PROCESS_SAMPLE_FAILED` |
 
 **Config knobs**
@@ -672,13 +780,14 @@ Entity: `OrbStatsRun` (runtime)
 | `OrbVersionRunner` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `OrbVersionRunner` | `cwd` | `string` | Working directory |
 | `OrbVersionRunner` | `env` | `Map<string,string>` | Environment |
+| `OrbVersionRunner` | `lines` | `boolean` | Line events |
 | `OrbVersionRunner` | `passEnv` | `[string]` | Host variables passed through |
 | `OrbVersionRunner` | `priority` | `string` | Scheduling priority |
 | `OrbVersionRunner` | `stdio` | `string` | Standard streams |
 
 ### `std-page-trace`
 
-follows the asking session's running page through the kernel's trace (EXEC-DIST-14). PAGE_TRACE_OPEN { key } reads the mounted orbital (program/self { mounted: true }), answers PAGE_TRACE_READY { key, tree } with it, and opens one trace subscription for the traits that step in the browser and one for those that step on the server (a trace of both sites together is refused), each under its own key (<key>-browser, <key>-server) and leaving out the observer traits, so the tracer never traces its own work. Each dispatch that moved a traced trait arrives as PAGE_TRACED { key, dispatch }, in dispatch order. The cost knob asks each subscription for cost (EXEC-COST-1): each outcome and authored effect of a traced dispatch then carries cost { startNs, ns, allocs, allocBytes }. PAGE_TRACE_CLOSE cancels both subscriptions; PAGE_TRACE_OPEN while one is open re-reads the page under the new key. A page that cannot be read, or a subscription the host refuses, answers PAGE_TRACE_FAILED { key, error } and closes. Subject-agnostic: it knows nothing of the page it follows.
+follows the asking session's running page through the kernel's trace (EXEC-DIST-14). PAGE_TRACE_OPEN { key } reads the mounted orbital (program/self { mounted: true }), answers PAGE_TRACE_READY { key, tree } with it, and opens one trace subscription for the traits that step in the browser and one for those that step on the server (a trace of both sites together is refused), each under its own key (<key>-browser, <key>-server) and leaving out the observer traits, so the tracer never traces its own work. Each dispatch that moved a traced trait arrives as PAGE_TRACED { key, dispatch }, in dispatch order. The cost knob asks each subscription for cost (EXEC-COST-1): each outcome and authored effect of a traced dispatch then carries cost { startNs, ns, allocs, allocBytes }. The steps knob asks each subscription for steps (EXEC-DIST-14): each traced dispatch then carries steps, every seed it began as { entityId?, request }, request being the program/step request that replays it { orbital, trait, from, event, payload, now }; a tick is no step. PAGE_TRACE_CLOSE cancels both subscriptions; PAGE_TRACE_OPEN while one is open re-reads the page under the new key. A page that cannot be read, or a subscription the host refuses, answers PAGE_TRACE_FAILED { key, error } and closes. Subject-agnostic: it knows nothing of the page it follows.
 
 ```clojure
 uses PageTrace from "std/behaviors/std-page-trace"
@@ -697,6 +806,7 @@ Entity: `PageTraceRun` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `PageTrace` | `cost` | `boolean` | Measure each traced dispatch |
+| `PageTrace` | `steps` | `boolean` | Record each traced dispatch as replay steps |
 
 ### `std-render-report`
 
@@ -716,7 +826,7 @@ Entity: `RenderReportRun` (runtime)
 
 ### `std-review-pins`
 
-reviewers leave feedback and questions pinned on a live view. ReviewPinsBoard wraps the trait its contentTrait knob names in the annotated-media pattern's content mode, so the view stays usable, and puts a Feedback tab on the right edge, collapsed to its icon until hovered, with the subject's total comment count. The tab opens a side drawer that lists every comment of the subject on every route (resolved ones only when shown), each naming its route. Add comment closes the drawer and waits for one click on the view: the click drops a pin there (x and y as percentages of the view) on the route the view shows and opens the drawer on its text; Cancel on the tab ends the wait. Pins are not drawn on the view until one is opened: opening a comment draws only its pin, and when the comment is on another route the board emits GUEST_NAVIGATE { guest, route } so the guest that shows the view goes there (ROUTE_SEEN { route, guest } names the view's route and guest). An open comment shows its replies, takes a reply, and resolves or reopens it. A viewer whose role is in changeRoles also sees Change this on an open comment: it emits PIN_CHANGE_ASKED { pin, replies, traits } for the composer to run, one change at a time; the composer reports CHANGE_STATUS { pin, status, message } (working, ready, previewing, deploying, deployed or failed), a ready change offers Preview (PIN_CHANGE_PREVIEW) and Deploy (PIN_CHANGE_DEPLOY), and Discard (PIN_CHANGE_DISCARD) drops it. A pin is one ReviewPin row: the subject it belongs to (REVIEW_OPEN { subject } names it, for example a review name and its version), the route, x, y, its kind (feedback or question), the text, what it was dropped on when the view's inspector picked something (targetTrait, targetPattern and targetText from PIN_PLACE; ROUTE_SEEN { page } names the traits on the view's page), its author (the signed-in viewer) and whether it is open or resolved; a reply is a row whose parentId names its pin. The atom states no access policy of its own: the composing program declares who may read and write ReviewPin rows.
+comments pinned on a live view, and actions on them. ReviewPinsBoard wraps the trait its contentTrait knob names in the annotated-media pattern's content mode, so the view stays usable. A bar always sits at the view's bottom right: Comment (with the subject's comment count) and List; Comment turns the cursor into the inspector, and one click drops a pin there (x and y as percentages of the view, plus what the inspector picked under it: targetTrait, targetPattern and targetText; ROUTE_SEEN { page } or the opened program's traits, REVIEW_PROGRAM, name what it may outline) and opens a nonmodal card at the pin with the text box, Cancel, Save and every compose action of the actions knob the viewer's role may use. Every comment of the page the view shows is drawn as a numbered pin with a checkbox (shift-click also selects) and a chip with its state; selecting turns the bar into k selected, Clear and every selection action. List opens a side drawer with the bar, every comment of the subject on every route (resolved ones only when shown) and, for an open comment, its replies, a reply box, resolve or reopen, and the actions its state offers; a comment on another route sends the guest there (GUEST_NAVIGATE { guest, route }). An action is asked with PIN_ACTION { action, pins, replies, traits } (a compose action once its pin is written and read back), and the composer answers PIN_STATES { states } ({ pin, status, label, detail, actions }). ReviewPinStateStore, a program-wide trait, writes each state onto its pin (actionStatus, actionLabel, actionDetail, actionOffers), so every viewer reads the same chips and open-pin actions, and answers PINS_BY_STATUS_ASKED { statuses } with PINS_BY_STATUS { pins }, the pins whose stored state has one of them (a composer whose work did not survive a restart uses it to settle those pins); while any state has a status in the board's liveStatuses knob, ReviewPinsRefresh (on the page beside the board) asks it to re-read the pins every 10 seconds. The board knows no action of its own: what an action does is the composer's. A pin is one ReviewPin row (subject, route, x, y, kind, text, target, author, open or resolved); a reply is a row whose parentId names its pin. The atom states no access policy of its own: the composing program declares who may read and write ReviewPin rows.
 
 ```clojure
 uses ReviewPins from "std/behaviors/std-review-pins"
@@ -728,7 +838,10 @@ Entity: `ReviewPin` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `ReviewPinsBoard` | `REVIEW_REFUSED`, `REVIEWS_SHOW`, `REVIEW_PROGRAM`, `REVIEW_OPEN`, `ROUTE_SEEN`, `PINS_READ`, `PINS_READ_FAILED`, `PLACE_TOGGLE`, `RESOLVED_TOGGLE`, `PANEL_TOGGLE`, `PANEL_CLOSE`, `PIN_PLACE`, `DRAFT_KIND`, `DRAFT_BODY`, `DRAFT_CANCEL`, `DRAFT_SAVE`, `PIN_WRITTEN`, `PIN_WRITE_FAILED`, `PIN_SELECT`, `PIN_CLOSE`, `REPLY_BODY`, `REPLY_SAVE`, `REPLY_WRITTEN`, `CHANGE_ASK`, `CHANGE_STATUS`, `CHANGE_PREVIEW`, `CHANGE_DEPLOY`, `CHANGE_DISCARD`, `PIN_STATUS`, `STATUS_WRITTEN`, `PINS_PAINT` | `PINS_PAINT`, `PINS_READ`, `PINS_READ_FAILED`, `PIN_WRITTEN`, `REPLY_WRITTEN`, `STATUS_WRITTEN`, `PIN_WRITE_FAILED`, `PIN_LEFT`, `GUEST_NAVIGATE`, `PIN_CHANGE_ASKED`, `PIN_CHANGE_PREVIEW`, `PIN_CHANGE_DEPLOY`, `PIN_CHANGE_DISCARD` |
+| `ReviewPinsBoard` | `REVIEW_REFUSED`, `REVIEWS_SHOW`, `REVIEW_PROGRAM`, `REVIEW_OPEN`, `ROUTE_SEEN`, `PINS_READ`, `PINS_READ_FAILED`, `PIN_POPOVER`, `POPOVER_CLOSE`, `PIN_PICK`, `BOARD_ACTION`, `RESOLVED_TOGGLE`, `PANEL_CLOSE`, `PIN_PLACE`, `DRAFT_KIND`, `DRAFT_BODY`, `DRAFT_CANCEL`, `DRAFT_SAVE`, `DRAFT_ACTION`, `PIN_WRITTEN`, `PIN_WRITE_FAILED`, `PIN_SELECT`, `PIN_CLOSE`, `REPLY_BODY`, `REPLY_SAVE`, `REPLY_WRITTEN`, `PINS_SELECTED`, `SELECTION_CLEAR`, `SELECTION_ACTION`, `PIN_ACTION_ASK`, `PINS_REFRESH`, `PIN_STATES`, `PIN_STATUS`, `STATUS_WRITTEN`, `PINS_PAINT` | `PINS_LIVE`, `PINS_PAINT`, `PINS_READ`, `PINS_READ_FAILED`, `PIN_WRITTEN`, `REPLY_WRITTEN`, `STATUS_WRITTEN`, `PIN_WRITE_FAILED`, `PIN_LEFT`, `GUEST_NAVIGATE`, `PIN_ACTION` |
+| `ReviewPinsRefresh` | `PINS_LIVE` | `PINS_REFRESH` |
+| `ReviewPinStateStore` | `PIN_STATES`, `STATES_STORED`, `STATES_NOT_STORED`, `PINS_BY_STATUS_ASKED`, `PINS_IN_STATUS`, `PINS_STATUS_UNREAD` | `STATES_STORED`, `STATES_NOT_STORED`, `PINS_IN_STATUS`, `PINS_STATUS_UNREAD`, `PINS_BY_STATUS` |
+| `ReviewLinkPins` | `LINK_PINS_ASK`, `LINK_PIN_ADD`, `LINK_PIN_WRITTEN`, `LINK_PINS_READ`, `LINK_PINS_UNREAD`, `LINK_PIN_NOT_WRITTEN` | `LINK_PINS`, `LINK_PIN_REFUSED`, `LINK_PINS_READ`, `LINK_PINS_UNREAD`, `LINK_PIN_WRITTEN`, `LINK_PIN_NOT_WRITTEN` |
 | `ReviewOpener` | `REOPEN`, `TREE_LISTED` | `REVIEW_OPEN`, `LOAD_BEHAVIOR`, `LOAD_PROGRAM_FILE`, `GUEST_START_ROUTE`, `REVIEW_REFUSED` |
 | `ReviewProgramFile` | `LOAD_PROGRAM_FILE`, `PROGRAM_ENV_READ`, `PROGRAM_ENV_UNREAD`, `PROGRAM_FILE_READ`, `PROGRAM_FILE_FAILED` | `REVIEW_PROGRAM`, `REVIEW_REFUSED` |
 | `ReviewIndex` | `REVIEW_GO` | none |
@@ -737,29 +850,27 @@ Entity: `ReviewPin` (persistent)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `ReviewPinsBoard` | `actions` | `[ReviewPinAction]` | Actions on comments |
 | `ReviewPinsBoard` | `backLabel` | `string` |  |
 | `ReviewPinsBoard` | `bodyLabel` | `string` |  |
 | `ReviewPinsBoard` | `bodyPlaceholder` | `string` |  |
 | `ReviewPinsBoard` | `cancelLabel` | `string` |  |
-| `ReviewPinsBoard` | `changeLabel` | `string` |  |
-| `ReviewPinsBoard` | `changeRoles` | `[string]` | Who may change the app from a pin |
-| `ReviewPinsBoard` | `changeStatusLabels` | `Map<string,string>` | Change status labels |
+| `ReviewPinsBoard` | `clearLabel` | `string` |  |
 | `ReviewPinsBoard` | `contentTrait` | `trait` | Reviewed view |
-| `ReviewPinsBoard` | `deployLabel` | `string` |  |
-| `ReviewPinsBoard` | `discardLabel` | `string` |  |
 | `ReviewPinsBoard` | `emptyListText` | `string` |  |
 | `ReviewPinsBoard` | `emptyText` | `string` |  |
 | `ReviewPinsBoard` | `feedbackLabel` | `string` |  |
 | `ReviewPinsBoard` | `hideResolvedLabel` | `string` |  |
 | `ReviewPinsBoard` | `indexLabel` | `string` |  |
+| `ReviewPinsBoard` | `inspectAction` | `string` | Inspect action id |
 | `ReviewPinsBoard` | `kindLabel` | `string` |  |
+| `ReviewPinsBoard` | `listAction` | `string` | Comments list action id |
+| `ReviewPinsBoard` | `liveStatuses` | `[string]` | Statuses that are still moving |
 | `ReviewPinsBoard` | `newPinTitle` | `string` |  |
 | `ReviewPinsBoard` | `openLabel` | `string` |  |
 | `ReviewPinsBoard` | `panelTitle` | `string` |  |
 | `ReviewPinsBoard` | `pinLimit` | `number` | Most pins read |
-| `ReviewPinsBoard` | `placeLabel` | `string` |  |
-| `ReviewPinsBoard` | `placingTabLabel` | `string` |  |
-| `ReviewPinsBoard` | `previewLabel` | `string` |  |
+| `ReviewPinsBoard` | `pinsAction` | `string` | Show or hide pins action id |
 | `ReviewPinsBoard` | `questionLabel` | `string` |  |
 | `ReviewPinsBoard` | `reopenLabel` | `string` |  |
 | `ReviewPinsBoard` | `replyLabel` | `string` |  |
@@ -767,10 +878,17 @@ Entity: `ReviewPin` (persistent)
 | `ReviewPinsBoard` | `resolveLabel` | `string` |  |
 | `ReviewPinsBoard` | `resolvedLabel` | `string` |  |
 | `ReviewPinsBoard` | `saveLabel` | `string` |  |
+| `ReviewPinsBoard` | `selectLabel` | `string` |  |
+| `ReviewPinsBoard` | `selectedLabel` | `string` |  |
 | `ReviewPinsBoard` | `showResolvedLabel` | `string` |  |
-| `ReviewPinsBoard` | `tabLabel` | `string` | Feedback tab |
 | `ReviewPinsBoard` | `targetLabel` | `string` | Picked target label |
 | `ReviewPinsBoard` | `title` | `string` | Title |
+| `ReviewPinsBoard` | `viewLabel` | `string` |  |
+| `ReviewPinStateStore` | `statusLimit` | `number` | Pins read by status |
+| `ReviewLinkPins` | `pinLimit` | `number` | Pins read |
+| `ReviewLinkPins` | `refusedText` | `string` |  |
+| `ReviewLinkPins` | `unreadText` | `string` |  |
+| `ReviewLinkPins` | `unwrittenText` | `string` |  |
 | `ReviewOpener` | `missingTitle` | `string` |  |
 | `ReviewOpener` | `reviews` | `[ReviewLink]` | Review links |
 | `ReviewOpener` | `unknownTitle` | `string` |  |
@@ -895,7 +1013,7 @@ Entity: `PlanRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `MockSeed` | `CORPUS_IS`, `WALK_START`, `WALK_ROW`, `SEED_STREAM`, `SEED_ROW`, `SAMPLE_BATCH`, `SAMPLE_ROWS`, `ROWS_NEXT`, `ROW_WALKED`, `RESTAMP_INPUT`, `SEED_PAGE`, `PAGE_MARKS_READ`, `PAGE_SELF_READ`, `DATASET_INPUT`, `DATASET_PLAN`, `DATASET_START`, `DS_OWNS_ENV`, `DS_OWNS_ENV_FAILED`, `DS_PROGRAM_FAILED`, `DS_PROGRAM_READ`, `DS_MARKS_READ`, `DS_MARKS_FAILED`, `DS_REGS_READY`, `DS_STORE`, `DS_LINKS`, `DS_STAMP`, `DS_RESTAMPED`, `DS_OLINK`, `AC_ASK`, `AC_ANSWER`, `AC_FAILED`, `AC_DONE`, `DS_PROJS`, `DS_MARKS_RECHECK`, `DS_WRITE_BEGIN`, `DS_WRITER`, `DS_WRITE_NEXT`, `DS_CHUNK_DONE`, `SEED_PERSONAS_ASK`, `DATASET_DONE`, `DATASET_FAILED`, `DS_WRITE_CHUNK`, `DS_CHUNK_WRITTEN`, `DS_CHUNK_REFUSED`, `DS_RESUME`, `DS_RESUMED`, `DS_WRITE_FAILED`, `DS_WRITTEN`, `DS_FAIL_MARKED`, `DS_MARKED`, `DERIVE_OWNERS` | `SEED_PAGE`, `WALKED`, `ROWS_DONE`, `ROWS_BATCH_DONE`, `ROW_WALKED`, `SEED_ROW_DONE`, `STREAM_SEEDED`, `RESTAMP_DONE`, `SEED_PERSONAS`, `DATASET_DONE`, `OWNERS_DERIVED`, `OWNERS_FAILED`, `DS_STAMP`, `DS_OLINK`, `DS_PROJS`, `DS_WRITTEN`, `DS_RESTAMPED`, `DS_WRITE_FAILED`, `DS_WRITE_NEXT`, `DS_CHUNK_WRITTEN`, `DS_CHUNK_REFUSED`, `DS_WRITER`, `PAGE_SELF_READ`, `PAGE_MARKS_READ`, `DS_MARKS_READ`, `DS_MARKS_RECHECK`, `DS_MARKS_FAILED`, `DS_REGS_READY`, `DS_WRITE_BEGIN`, `DS_MARKED`, `DS_FAIL_MARKED`, `AC_ASK`, `AC_ANSWER`, `AC_FAILED`, `AC_DONE`, `ACCESS_CHECK_FAILED`, `DATASET_PLANNED`, `DATASET_FAILED`, `CORPUS_ASK`, `ROWS_NEXT`, `DS_STORE`, `WALK_ROW`, `DS_OWNS_ENV`, `DS_OWNS_ENV_FAILED`, `DS_PROGRAM_READ`, `DS_PROGRAM_FAILED`, `DS_LINKS` |
+| `MockSeed` | `CORPUS_IS`, `WALK_START`, `WALK_ROW`, `SEED_STREAM`, `SEED_ROW`, `SAMPLE_BATCH`, `SAMPLE_ROWS`, `ROWS_NEXT`, `ROW_WALKED`, `RESTAMP_INPUT`, `SEED_PAGE`, `WAIT_DUE`, `PAGE_MARKS_READ`, `PAGE_SELF_READ`, `DATASET_INPUT`, `DATASET_PLAN`, `DATASET_START`, `DS_OWNS_ENV`, `DS_OWNS_ENV_FAILED`, `DS_PROGRAM_FAILED`, `DS_PROGRAM_READ`, `DS_MARKS_READ`, `DS_MARKS_FAILED`, `DS_REGS_READY`, `DS_STORE`, `DS_LINKS`, `DS_STAMP`, `DS_RESTAMPED`, `DS_OLINK`, `AC_ASK`, `AC_ANSWER`, `AC_FAILED`, `AC_DONE`, `DS_PROJS`, `DS_MARKS_RECHECK`, `DS_WRITE_BEGIN`, `DS_WRITER`, `DS_WRITE_NEXT`, `DS_CHUNK_DONE`, `SEED_PERSONAS_ASK`, `DATASET_DONE`, `DS_WAIT`, `DS_WAITED`, `DATASET_FAILED`, `DS_WRITE_CHUNK`, `DS_CHUNK_WRITTEN`, `DS_CHUNK_REFUSED`, `DS_RESUME`, `DS_RESUMED`, `DS_WRITE_FAILED`, `DS_WRITTEN`, `DS_FAIL_MARKED`, `DS_MARKED`, `DERIVE_OWNERS` | `SEED_PAGE`, `WAIT_ARM`, `WALKED`, `ROWS_DONE`, `ROWS_BATCH_DONE`, `ROW_WALKED`, `SEED_ROW_DONE`, `STREAM_SEEDED`, `RESTAMP_DONE`, `SEED_PERSONAS`, `DATASET_DONE`, `OWNERS_DERIVED`, `OWNERS_FAILED`, `DS_STAMP`, `DS_OLINK`, `DS_PROJS`, `DS_WRITTEN`, `DS_RESTAMPED`, `DS_WRITE_FAILED`, `DS_WRITE_NEXT`, `DS_CHUNK_WRITTEN`, `DS_CHUNK_REFUSED`, `DS_WRITER`, `PAGE_SELF_READ`, `PAGE_MARKS_READ`, `DS_MARKS_READ`, `DS_MARKS_RECHECK`, `DS_MARKS_FAILED`, `DS_REGS_READY`, `DS_WRITE_BEGIN`, `DS_MARKED`, `DS_FAIL_MARKED`, `AC_ASK`, `AC_ANSWER`, `AC_FAILED`, `AC_DONE`, `ACCESS_CHECK_FAILED`, `DATASET_PLANNED`, `DATASET_FAILED`, `CORPUS_ASK`, `ROWS_NEXT`, `DS_STORE`, `WALK_ROW`, `DS_OWNS_ENV`, `DS_OWNS_ENV_FAILED`, `DS_PROGRAM_READ`, `DS_PROGRAM_FAILED`, `DS_LINKS` |
 | `MockStream` | `CORPUS_ASK`, `SEED`, `DRAW_INT`, `DRAW_BOOL`, `DRAW_WORDS`, `DRAW_EMAIL`, `DRAW_URL`, `DRAW_PHONE`, `DRAW_UUID`, `DRAW_PAST_DATE`, `DRAW_STRADDLING_DATE` | `CORPUS_IS`, `MOCK_DRAWN` |
 | `Plan` | `PLAN_REQUEST`, `PLAN_READ`, `PLAN_ROWS`, `PLAN_PLANNED`, `PLAN_COMPUTED`, `ROWS_BATCH_DONE`, `PLAN_STEPPED`, `PLAN_FAILED` | `PLAN_READ`, `PLAN_ROWS`, `PLAN_PLANNED`, `PLAN_COMPUTED`, `PLAN_STEPPED`, `PLAN_FAILED`, `SAMPLE_BATCH`, `PLAN_REFUSED`, `PLAN_ANSWERED` |
 
@@ -910,8 +1028,11 @@ Entity: `PlanRun` (runtime)
 | `MockSeed` | `maxRows` | `number` | Most rows read |
 | `MockSeed` | `restampOnPersona` | `boolean` | Restamp on persona switch |
 | `MockSeed` | `seed` | `number` | Sampler seed |
+| `MockSeed` | `seedDeadlineMs` | `number` | Seed deadline |
 | `MockSeed` | `seedOrbital` | `string` | Seeding orbital |
+| `MockSeed` | `seedTargets` | `[entity]` | Seed targets |
 | `MockSeed` | `seedTrait` | `string` | Seeding trait |
+| `MockSeed` | `seedWaitMs` | `number` | Seed wait |
 | `MockSeed` | `stepsPerDispatch` | `number` | Steps per dispatch |
 | `MockSeed` | `writeChunk` | `number` | Rows per write |
 | `MockStream` | `epoch` | `instant` | Clock default |

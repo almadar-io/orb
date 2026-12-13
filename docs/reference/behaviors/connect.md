@@ -2,7 +2,7 @@
 
 # Connectors
 
-44 behaviors · std/behaviors
+49 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -70,7 +70,7 @@ Entity: `AsmInspection` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AsmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `AsmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `AsmInspector` | `ASM_INSPECT`, `ASM_COMPARE`, `ASM_RAN`, `ASM_RUN_FAILED`, `ASM_PARSE`, `ASM_ROUTE` | `ASM_LISTED`, `ASM_COMPARED`, `ASM_ERROR`, `ASM_RUN`, `ASM_PARSE`, `ASM_ROUTE` |
 
 **Config knobs**
@@ -81,6 +81,7 @@ Entity: `AsmInspection` (runtime)
 | `AsmCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `AsmCli` | `cwd` | `string` | Working directory |
 | `AsmCli` | `env` | `Map<string,string>` | Environment |
+| `AsmCli` | `lines` | `boolean` | Line events |
 | `AsmCli` | `passEnv` | `[string]` | Host variables passed through |
 | `AsmCli` | `priority` | `string` | Scheduling priority |
 | `AsmCli` | `stdio` | `string` | Standard streams |
@@ -275,13 +276,14 @@ Entity: `CalendarSyncRun` (persistent)
 | `CalendarSyncTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
 | `CalendarSyncRetry` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ATTEMPT`, `RETRY_SCHEDULED`, `COMPLETED`, `GAVE_UP`, `TIMER_DUE` |
 | `CalendarSyncInbound` | `CALENDAR_PUSH_RECEIVED` | `CAL_REMOTE_CHANGED`, `CALENDAR_PUSH_ANSWERED` |
-| `CalendarSync` | `SYNC_NOW`, `CAL_REMOTE_CHANGED`, `PUSH_ROWS_LOADED`, `CAL_REMOTE_LISTED`, `CAL_SYNC_FAILED`, `CAL_CALENDAR_FAILED`, `CAL_EVENT_CREATED`, `PUSH_STEPPED`, `PULL_TARGET_LOADED`, `PULL_STEPPED`, `PULL_NEXT` | `CALENDAR_LIST_EVENTS`, `CALENDAR_CREATE_EVENT`, `CAL_SYNCED`, `CAL_SYNC_FAILED`, `PUSH_ROWS_LOADED`, `PUSH_STEPPED`, `PULL_TARGET_LOADED`, `PULL_STEPPED`, `PULL_NEXT` |
+| `CalendarSync` | `SYNC_PAUSE`, `SYNC_NOW`, `CAL_REMOTE_CHANGED`, `PUSH_ROWS_LOADED`, `CAL_REMOTE_LISTED`, `CAL_SYNC_FAILED`, `CAL_CALENDAR_FAILED`, `CAL_EVENT_CREATED`, `PUSH_STEPPED`, `PULL_TARGET_LOADED`, `PULL_STEPPED`, `PULL_NEXT` | `CALENDAR_LIST_EVENTS`, `CALENDAR_CREATE_EVENT`, `CAL_SYNCED`, `CAL_SYNC_FAILED`, `PUSH_ROWS_LOADED`, `PUSH_STEPPED`, `PULL_TARGET_LOADED`, `PULL_STEPPED`, `PULL_NEXT` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `CalendarSyncApi` | `calendarId` | `string` | Default calendar id |
+| `CalendarSyncCall` | `caller` | `string` | Whose Google credential |
 | `CalendarSyncCall` | `scope` | `string` | OAuth scope |
 | `CalendarSyncCall` | `serviceAccount` | `secret` | Service account credential |
 | `CalendarSyncCall` | `subject` | `string` | Delegated user |
@@ -340,7 +342,7 @@ Entity: `CalendarSyncRun` (persistent)
 
 ### `std-chrome`
 
-drives one headless Chrome tab through a composed std-daemon (launch) and std-cdp (transport). CHROME_START creates the profile and download directories (anchored knobs), launches Chrome detached with --headless=new, --remote-debugging-port, --user-data-dir and the extraArgs knob (no --no-sandbox by default: the container organism sets it), connects, creates a target (Target.createTarget about:blank), attaches it with a flat session (Target.attachToTarget), enables Page, Runtime and Accessibility on the session, sets Browser.setDownloadBehavior allow into the download directory with events, and answers CHROME_READY { browser, targetId } (the page target's id, so another CDP client such as std-cdp-profile can attach to the same tab on its own connection). Every page request carries a caller key, runs one at a time (a second one answers PAGE_FAILED busy) and answers on that key. NAVIGATE: Page.navigate, then the session's Page.loadEventFired or the navigation timeout, then location and title; an errorText answers navigation-failed. With the waitFor knob networkIdle it first enables Page.setLifecycleEventsEnabled and answers only after the navigated frame's networkIdle lifecycle event (after load), the evaluation of document.fonts.ready and the settleMs wait, all inside the navigation timeout. ELEMENT_SHOT is DOM.getDocument, DOM.querySelector, DOM.scrollIntoViewIfNeeded, the elementSettleMs wait, DOM.getBoxModel, Page.getLayoutMetrics and a clipped Page.captureScreenshot (the margin knob elementMargin clamped inside the content), answering the image with its clip and the element box relative to the clip; no match answers element-missing, no box or size element-hidden. PRELOAD is Page.addScriptToEvaluateOnNewDocument. TEXT, LINKS, FOCUSED and MEASURE are Runtime.evaluate of measuring-only expressions held in knobs; LINKS and CLICK share one element list. CLICK clicks and, after clickSettleMs, reports navigated (location changed or main-frame Page.frameNavigated). KEY sends Input.dispatchKeyEvent keyDown and keyUp from the keys table. VIEWPORT is Emulation.setDeviceMetricsOverride with page zoom for textZoom. SCREENSHOT is Page.captureScreenshot (base64 to bytes); AX_TREE is Accessibility.getFullAXTree. DOWNLOAD clicks as CLICK does and waits for Browser.downloadWillBegin and downloadProgress completed; the path is the filePath of the completed event. PRINT_PDF with html navigates about:blank, sets the document content from Page.getFrameTree and prints with Page.printToPDF; with an absolute path it navigates to file:// plus the path, waits for load and prints; exactly one of html and path. INJECT reads the script file (a path relative to the scriptDir knob; an absolute path or one that climbs out with .. answers PAGE_FAILED bad-script) and evaluates it. CHROME_STOP closes the target, disconnects and stops the browser it started (a browser that was already listening is left running, unless the closeReused knob is on: then Browser.close ends it, so a browser an earlier run of the program left on the port does not stay behind). With the startOnNavigate knob, a PAGE_NAVIGATE or PAGE_PRINT_PDF while stopped starts the browser and is held until it is ready, then runs (a start that fails answers it PAGE_FAILED start-failed); every other page request while stopped still answers not-started, since it reads a page a stopped browser no longer has. With the ChromeIdle idleStopMs knob above 0, the browser stops once it has answered nothing for that long while ready (the composed std-delay under the key idle, re-armed by every answer), and answers CHROME_STOPPED. The composer grants exec for the Chrome binary, net 127.0.0.1 on the port, fs create, read and write on the profile directory, fs create and read on the download directory and fs read on the scriptDir directory, and sets ChromeDaemon commands (default the ORB_CHROME environment variable), readyPort and the CdpHttp and CdpWs port when it changes port.
+drives one headless Chrome tab through a composed std-daemon (launch) and std-cdp (transport). CHROME_START creates the profile and download directories (anchored knobs), launches Chrome detached with --headless=new, --remote-debugging-port, --user-data-dir and the extraArgs knob (no --no-sandbox by default: the container organism sets it), connects, creates a target (Target.createTarget about:blank), attaches it with a flat session (Target.attachToTarget), enables Page, Runtime and Accessibility on the session, sets Browser.setDownloadBehavior allow into the download directory with events, and answers CHROME_READY { browser, targetId } (the page target's id, so another CDP client such as std-cdp-profile can attach to the same tab on its own connection). Every page request carries a caller key, runs one at a time (a second one answers PAGE_FAILED busy) and answers on that key. The answers leave from ChromeCalls: one row per caller key opens when Chrome takes the request and sends its answer out, so the answer reaches the viewer whose request opened the row (EXEC-DIST-9); a composer listens for answers on ChromeCalls, never on Chrome. NAVIGATE: Page.navigate, then the session's Page.loadEventFired or the navigation timeout, then location and title; an errorText answers navigation-failed. With the waitFor knob networkIdle it first enables Page.setLifecycleEventsEnabled and answers only after the navigated frame's networkIdle lifecycle event (after load), the evaluation of document.fonts.ready and the settleMs wait, all inside the navigation timeout. ELEMENT_SHOT is DOM.getDocument, DOM.querySelector, DOM.scrollIntoViewIfNeeded, the elementSettleMs wait, DOM.getBoxModel, Page.getLayoutMetrics and a clipped Page.captureScreenshot (the margin knob elementMargin clamped inside the content), answering the image with its clip and the element box relative to the clip; no match answers element-missing, no box or size element-hidden. PRELOAD is Page.addScriptToEvaluateOnNewDocument. TEXT, LINKS, FOCUSED and MEASURE are Runtime.evaluate of measuring-only expressions held in knobs; LINKS and CLICK share one element list. CLICK clicks and, after clickSettleMs, reports navigated (location changed or main-frame Page.frameNavigated). KEY sends Input.dispatchKeyEvent keyDown and keyUp from the keys table. VIEWPORT is Emulation.setDeviceMetricsOverride with page zoom for textZoom. SCREENSHOT is Page.captureScreenshot (base64 to bytes); AX_TREE is Accessibility.getFullAXTree. DOWNLOAD clicks as CLICK does and waits for Browser.downloadWillBegin and downloadProgress completed; the path is the filePath of the completed event. PRINT_PDF with html navigates about:blank, sets the document content from Page.getFrameTree and prints with Page.printToPDF; with an absolute path it navigates to file:// plus the path, waits for load and prints; exactly one of html and path. INJECT reads the script file (a path relative to the scriptDir knob; an absolute path or one that climbs out with .. answers PAGE_FAILED bad-script) and evaluates it. CHROME_STOP closes the target, disconnects and stops the browser it started (a browser that was already listening is left running, unless the closeReused knob is on: then Browser.close ends it, so a browser an earlier run of the program left on the port does not stay behind). With the startOnNavigate knob, a PAGE_NAVIGATE or PAGE_PRINT_PDF while stopped starts the browser and is held until it is ready, then runs (a start that fails answers it PAGE_FAILED start-failed); every other page request while stopped still answers not-started, since it reads a page a stopped browser no longer has. With the ChromeIdle idleStopMs knob above 0, the browser stops once it has answered nothing for that long while ready (the composed std-delay under the key idle, re-armed by every answer), and answers CHROME_STOPPED. The composer grants exec for the Chrome binary, net 127.0.0.1 on the port, fs create, read and write on the profile directory, fs create and read on the download directory and fs read on the scriptDir directory, and sets ChromeDaemon commands (default the ORB_CHROME environment variable), readyPort and the CdpHttp and CdpWs port when it changes port.
 
 ```clojure
 uses Chrome from "std/behaviors/std-chrome"
@@ -359,7 +361,8 @@ Entity: `ChromeTab` (runtime)
 | `CdpDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `ChromeDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `ChromeIdle` | `CHROME_ANSWERED` | `CHROME_IDLE_ARM` |
-| `Chrome` | `CHROME_START`, `CHROME_STOP`, `PAGE_NAVIGATE`, `PAGE_TEXT`, `PAGE_LINKS`, `PAGE_CLICK`, `PAGE_KEY`, `PAGE_FOCUSED`, `PAGE_VIEWPORT`, `PAGE_SCREENSHOT`, `PAGE_AX_TREE`, `PAGE_DOWNLOAD`, `PAGE_PRINT_PDF`, `PAGE_INJECT`, `PAGE_MEASURE`, `PAGE_ELEMENT_SHOT`, `PAGE_PRELOAD`, `CHROME_DIR_MADE`, `CHROME_PATH_RESOLVED`, `CHROME_FILE_WROTE`, `CHROME_UNLOCKED`, `CHROME_DAEMON_READY`, `CHROME_CONNECTED`, `CHROME_REPLY`, `CHROME_ERROR`, `CHROME_START_FAILED`, `CHROME_DAEMON_FAILED`, `CHROME_CDP_FAILED`, `CHROME_HOST_FAILED`, `CHROME_TIMER_DUE`, `CHROME_DISCONNECTED`, `CHROME_FAIL`, `CHROME_EVENT`, `CHROME_DL_PROGRESS`, `CHROME_FILE_READ`, `CHROME_DAEMON_STOPPED` | `CHROME_READY`, `CHROME_FAILED`, `PAGE_LOADED`, `PAGE_TEXT_READ`, `PAGE_LINKS_READ`, `PAGE_CLICKED`, `PAGE_KEY_SENT`, `PAGE_FOCUS_READ`, `PAGE_VIEWPORT_SET`, `PAGE_SCREENSHOT_TAKEN`, `PAGE_AX_TREE_READ`, `PAGE_DOWNLOADED`, `PAGE_PDF_PRINTED`, `PAGE_ELEMENT_SHOT_TAKEN`, `PAGE_PRELOADED`, `PAGE_INJECTED`, `PAGE_MEASURED`, `PAGE_FAILED`, `CHROME_STOPPED`, `CHROME_START`, `CHROME_STOP`, `PAGE_NAVIGATE`, `PAGE_PRINT_PDF`, `CHROME_START_FAILED`, `CHROME_FAIL`, `CHROME_DL_PROGRESS`, `CHROME_DIR_MADE`, `CHROME_PATH_RESOLVED`, `CHROME_FILE_WROTE`, `CHROME_UNLOCKED`, `CHROME_FILE_READ`, `CHROME_HOST_FAILED`, `CHROME_TIMER_ARM`, `CHROME_TIMER_CANCEL`, `DAEMON_START`, `DAEMON_STOP`, `CDP_CONNECT`, `CDP_DISCONNECT`, `CDP_COMMAND` |
+| `Chrome` | `CHROME_START`, `CHROME_STOP`, `PAGE_NAVIGATE`, `PAGE_TEXT`, `PAGE_LINKS`, `PAGE_CLICK`, `PAGE_KEY`, `PAGE_FOCUSED`, `PAGE_VIEWPORT`, `PAGE_SCREENSHOT`, `PAGE_AX_TREE`, `PAGE_DOWNLOAD`, `PAGE_PRINT_PDF`, `PAGE_INJECT`, `PAGE_MEASURE`, `PAGE_ELEMENT_SHOT`, `PAGE_PRELOAD`, `CHROME_DIR_MADE`, `CHROME_PATH_RESOLVED`, `CHROME_FILE_WROTE`, `CHROME_UNLOCKED`, `CHROME_DAEMON_READY`, `CHROME_CONNECTED`, `CHROME_REPLY`, `CHROME_ERROR`, `CHROME_START_FAILED`, `CHROME_DAEMON_FAILED`, `CHROME_CDP_FAILED`, `CHROME_HOST_FAILED`, `CHROME_TIMER_DUE`, `CHROME_DISCONNECTED`, `CHROME_FAIL`, `CHROME_EVENT`, `CHROME_DL_PROGRESS`, `CHROME_FILE_READ`, `CHROME_DAEMON_STOPPED` | `PAGE_CALL_OPENED`, `CHROME_READY`, `CHROME_FAILED`, `PAGE_LOADED`, `PAGE_TEXT_READ`, `PAGE_LINKS_READ`, `PAGE_CLICKED`, `PAGE_KEY_SENT`, `PAGE_FOCUS_READ`, `PAGE_VIEWPORT_SET`, `PAGE_SCREENSHOT_TAKEN`, `PAGE_AX_TREE_READ`, `PAGE_DOWNLOADED`, `PAGE_PDF_PRINTED`, `PAGE_ELEMENT_SHOT_TAKEN`, `PAGE_PRELOADED`, `PAGE_INJECTED`, `PAGE_MEASURED`, `PAGE_FAILED`, `CHROME_STOPPED`, `CHROME_START`, `CHROME_STOP`, `PAGE_NAVIGATE`, `PAGE_PRINT_PDF`, `CHROME_START_FAILED`, `CHROME_FAIL`, `CHROME_DL_PROGRESS`, `CHROME_DIR_MADE`, `CHROME_PATH_RESOLVED`, `CHROME_FILE_WROTE`, `CHROME_UNLOCKED`, `CHROME_FILE_READ`, `CHROME_HOST_FAILED`, `CHROME_TIMER_ARM`, `CHROME_TIMER_CANCEL`, `DAEMON_START`, `DAEMON_STOP`, `CDP_CONNECT`, `CDP_DISCONNECT`, `CDP_COMMAND` |
+| `ChromeCalls` | `CALL_OPENED`, `CALL_LOADED`, `CALL_TEXT_READ`, `CALL_LINKS_READ`, `CALL_CLICKED`, `CALL_KEY_SENT`, `CALL_FOCUS_READ`, `CALL_VIEWPORT_SET`, `CALL_SCREENSHOT_TAKEN`, `CALL_AX_TREE_READ`, `CALL_DOWNLOADED`, `CALL_PDF_PRINTED`, `CALL_ELEMENT_SHOT_TAKEN`, `CALL_PRELOADED`, `CALL_INJECTED`, `CALL_MEASURED`, `CALL_FAILED` | `PAGE_LOADED`, `PAGE_TEXT_READ`, `PAGE_LINKS_READ`, `PAGE_CLICKED`, `PAGE_KEY_SENT`, `PAGE_FOCUS_READ`, `PAGE_VIEWPORT_SET`, `PAGE_SCREENSHOT_TAKEN`, `PAGE_AX_TREE_READ`, `PAGE_DOWNLOADED`, `PAGE_PDF_PRINTED`, `PAGE_ELEMENT_SHOT_TAKEN`, `PAGE_PRELOADED`, `PAGE_INJECTED`, `PAGE_MEASURED`, `PAGE_FAILED` |
 
 **Config knobs**
 
@@ -461,7 +464,7 @@ Entity: `ChromeTab` (runtime)
 
 ### `std-conversation`
 
-the generic data mechanism of a chat conversation: the persisted message row and the coordinator that writes it. MessagePersistor owns every write to a conversation's messages: DO_CREATE persists a message stamped with the viewer's id and name and announces MESSAGE_SAVED, then MEMBERS_MENTIONED when the message mentions people; DO_DELETE removes a message (MESSAGE_DELETED); DO_PIN persists the pinned flag (MESSAGE_PINNED); DO_REACT persists the reaction set and its display roll-up and announces MESSAGE_REACTED with the reactor's emoji. Each persist failure surfaces as an error notification and its own failure event. The atom renders nothing and never reads: a consumer rebinds MessagePersistor onto its own message entity (the field names here are the contract) and listens its composer, viewer and reactor events into the DO_* inputs. With `stampTime` on, a created message also carries the dispatch's time in `timestamp`, so a conversation can be ordered and timed by it. ReadMarker owns the read state: MARK_READ { channel, channelName?, isDirect? } upserts the signed-in viewer's own ConversationMember row (id `<channel>:<viewer>`) with `lastReadAt` now and `unreadCount` 0 (and, when given, the conversation's name and kind, so a first read creates a complete membership) and announces READ_MARKED, which reaches every open window as a persist; a message is unread for a member when it is newer than their `lastReadAt` and someone else sent it, and read by everyone once every other member's `lastReadAt` has passed it, so unread counts and read receipts are derived from one fact and no write fans out per message. An anonymous viewer marks nothing. DirectMessageOpener: OPEN_DM { id, name } opens the direct message with a person, a conversation whose id is derived from its two people (dm-<lower id>-<higher id>, the same from either side), by upserting both memberships (each named for the other person, isDirect) and announcing DM_OPENED { channel, name, peer } once both are written. MemberAdder: ADD_MEMBER { channel, channelName, id, name } upserts that person's membership (MEMBER_ADDED). TokenMessagePersistor posts for a person with no account who holds a token: POST_BY_TOKEN { token, content, channel, threadRootId, once } asks the composed std-opaque-token resolver for the token's holder (TOKEN_POST_RESOLVE out, TOKEN_POST_HOLDER or TOKEN_POST_NO_HOLDER back), and writes the message with that holder's id and name as its sender and announces TOKEN_POST_SAVED, so a caller can never name the sender; with once the row's id is the thread and the holder, so a holder posts at most one message under a thread (a vote), and a second is refused as repeat (TOKEN_POST_REFUSED). ReactionToggle: REACT { id, emoji, reactions } toggles the viewer's emoji in the message's current "emoji:userId" entries (taking it back when already there) and emits REACT_REQUESTED { id, emoji, reactions, reactionSummary } for DO_REACT, the summary rolling each emoji up with its count. ThreadRollup: REPLY_SAVED { threadRootId } (wire MESSAGE_SAVED) recounts the thread's replies and writes replyCount and repliers (each name once) on its first message (THREAD_UPDATED); a channel message recounts nothing.
+the generic data mechanism of a chat conversation: the persisted message row and the coordinator that writes it. MessagePersistor owns every write to a conversation's messages: DO_CREATE persists a message stamped with the viewer's id and name and announces MESSAGE_SAVED, then MEMBERS_MENTIONED when the message mentions people; DO_DELETE removes a message (MESSAGE_DELETED); DO_PIN persists the pinned flag (MESSAGE_PINNED); DO_REACT persists the reaction set and its display roll-up and announces MESSAGE_REACTED with the reactor's emoji. Each persist failure surfaces as an error notification and its own failure event. The atom renders nothing and never reads: a consumer rebinds MessagePersistor onto its own message entity (the field names here are the contract) and listens its composer, viewer and reactor events into the DO_* inputs. With `stampTime` on, a created message also carries the dispatch's time in `timestamp`, so a conversation can be ordered and timed by it. ReadMarker owns the read state: MARK_READ { channel, channelName?, isDirect? } upserts the signed-in viewer's own ConversationMember row (id `<channel>:<viewer>`) with `lastReadAt` now and `unreadCount` 0 (and, when given, the conversation's name and kind, so a first read creates a complete membership) and announces READ_MARKED, which reaches every open window as a persist; a message is unread for a member when it is newer than their `lastReadAt` and someone else sent it, and read by everyone once every other member's `lastReadAt` has passed it, so unread counts and read receipts are derived from one fact and no write fans out per message. An anonymous viewer marks nothing. DirectMessageOpener: OPEN_DM { id, name } opens the direct message with a person, a conversation whose id is derived from its two people (dm-<lower id>-<higher id>, the same from either side), by upserting both memberships (each named for the other person, isDirect) and announcing DM_OPENED { channel, name, peer } once both are written. MemberAdder: ADD_MEMBER { channel, channelName, id, name } upserts that person's membership (MEMBER_ADDED). MemberRemover: REMOVE_MEMBER { id, channel, member } deletes that membership row (MEMBER_REMOVED), for removing a person or leaving. TokenMessagePersistor posts for a person with no account who holds a token: POST_BY_TOKEN { token, content, channel, threadRootId, once } asks the composed std-opaque-token resolver for the token's holder (TOKEN_POST_RESOLVE out, TOKEN_POST_HOLDER or TOKEN_POST_NO_HOLDER back), and writes the message with that holder's id and name as its sender and announces TOKEN_POST_SAVED, so a caller can never name the sender; with once the row's id is the thread and the holder, so a holder posts at most one message under a thread (a vote), and a second is refused as repeat (TOKEN_POST_REFUSED). ReactionToggle: REACT { id, emoji, reactions } toggles the viewer's emoji in the message's current "emoji:userId" entries (taking it back when already there) and emits REACT_REQUESTED { id, emoji, reactions, reactionSummary } for DO_REACT, the summary rolling each emoji up with its count. ThreadRollup: REPLY_SAVED { threadRootId } (wire MESSAGE_SAVED) recounts the thread's replies and writes replyCount and repliers (each name once) on its first message (THREAD_UPDATED); a channel message recounts nothing.
 
 ```clojure
 uses Conversation from "std/behaviors/std-conversation"
@@ -476,8 +479,9 @@ Entity: `ConversationMessage` (persistent)
 | `MessagePersistor` | `DO_CREATE`, `DO_DELETE`, `DO_PIN`, `DO_REACT`, `ChatMessageReacted`, `MESSAGE_SAVED`, `ChatMessageSaveFailed`, `ChatMessageDeleteFailed`, `ChatMessagePinFailed`, `ChatMessageReactFailed` | `MESSAGE_SAVE_FAILED`, `MESSAGE_SAVED`, `MEMBERS_MENTIONED`, `MESSAGE_DELETED`, `MESSAGE_PINNED`, `MESSAGE_REACTED`, `ChatMessageReacted`, `ChatMessageReactFailed`, `ChatMessageSaveFailed`, `ChatMessageDeleteFailed`, `ChatMessagePinFailed` |
 | `MessageOutbox` | `OUTBOX_SEND`, `OUTBOX_STAGE`, `OUTBOX_STAGE_ALL`, `OUTBOX_UPLOAD_FAILED`, `OUTBOX_UPLOAD_NEXT`, `OUTBOX_NEXT`, `MESSAGE_SAVED`, `MESSAGE_SAVE_FAILED`, `OUTBOX_RETRY`, `OUTBOX_SETTLE` | `OUTBOX_WRITE`, `OUTBOX_CHANGED`, `OUTBOX_UPLOAD`, `OUTBOX_UPLOAD_NEXT`, `OUTBOX_NEXT` |
 | `ReadMarker` | `MARK_READ`, `READ_MARK_MISSED`, `READ_MARK_FAILED` | `READ_MARKED`, `READ_MARK_FAILED`, `READ_MARK_MISSED` |
-| `DirectMessageOpener` | `OPEN_DM`, `DM_SELF_JOINED`, `DM_PEER_JOINED`, `DM_OPEN_FAILED` | `DM_OPENED`, `DM_SELF_JOINED`, `DM_PEER_JOINED`, `DM_OPEN_FAILED` |
-| `MemberAdder` | `ADD_MEMBER`, `MEMBER_ADD_FAILED` | `MEMBER_ADDED`, `MEMBER_ADD_FAILED` |
+| `DirectMessageOpener` | `OPEN_DM`, `DM_CHANNEL_READY`, `DM_CHANNEL_FAILED`, `DM_SELF_JOINED`, `DM_PEER_JOINED`, `DM_OPEN_FAILED` | `DM_OPENED`, `DM_SELF_JOINED`, `DM_PEER_JOINED`, `DM_OPEN_FAILED`, `DM_CHANNEL_REQUESTED` |
+| `MemberAdder` | `ADD_MEMBER`, `MEMBER_ADDED`, `MEMBER_ADD_FAILED` | `MEMBER_ADDED`, `MEMBER_ADD_FAILED` |
+| `MemberRemover` | `REMOVE_MEMBER`, `MEMBER_REMOVE_FAILED` | `MEMBER_REMOVED`, `MEMBER_REMOVE_FAILED` |
 | `ThreadRollup` | `REPLY_SAVED`, `ThreadRepliesLoaded`, `THREAD_ROLLUP_FAILED` | `THREAD_UPDATED`, `ThreadRepliesLoaded`, `THREAD_ROLLUP_ERROR`, `THREAD_ROLLUP_FAILED` |
 | `ReactionToggle` | `REACT` | `REACT_REQUESTED` |
 | `TokenMessagePersistor` | `POST_BY_TOKEN`, `TOKEN_POST_SAVED`, `TOKEN_POST_NOT_SAVED`, `TOKEN_POST_HOLDER`, `TOKEN_POST_NO_HOLDER` | `TOKEN_POST_SAVED`, `TOKEN_POST_REFUSED`, `TOKEN_POST_RESOLVE`, `TOKEN_POST_NOT_SAVED` |
@@ -490,6 +494,7 @@ Entity: `ConversationMessage` (persistent)
 | `MessagePersistor` | `stampTime` | `boolean` | Stamp each new message with the time |
 | `MessageOutbox` | `sendTimeoutMs` | `number` | Send timeout |
 | `MessageOutbox` | `uploadTimeoutMs` | `number` | Upload timeout |
+| `DirectMessageOpener` | `channelFirst` | `boolean` | Write the conversation row first |
 | `ThreadRollup` | `maxReplies` | `number` | Most replies a thread counts |
 | `TokenMessagePersistor` | `holderEntity` | `entity` | Token holder rows |
 | `TokenMessagePersistor` | `holderNameField` | `string` | Holder name field |
@@ -734,7 +739,7 @@ Entity: `GithubBillingBoard` (runtime)
 | `BillingGithub` | `GITHUB_CREATE_PR`, `GITHUB_CREATE_PR_REPLIED`, `GITHUB_CREATE_PR_UNREACHABLE`, `GITHUB_GET_PR_COMMENTS`, `GITHUB_GET_PR_COMMENTS_REPLIED`, `GITHUB_GET_PR_COMMENTS_UNREACHABLE`, `GITHUB_LIST_ISSUES`, `GITHUB_LIST_ISSUES_REPLIED`, `GITHUB_LIST_ISSUES_UNREACHABLE`, `GITHUB_GET_ISSUE`, `GITHUB_GET_ISSUE_REPLIED`, `GITHUB_GET_ISSUE_UNREACHABLE`, `GITHUB_GET_ISSUE_COMMENTS_REPLIED`, `GITHUB_GET_ISSUE_COMMENTS_UNREACHABLE`, `GITHUB_GET_FILE`, `GITHUB_GET_FILE_REPLIED`, `GITHUB_GET_FILE_UNREACHABLE`, `GITHUB_LIST_COMMITS`, `GITHUB_LIST_COMMITS_REPLIED`, `GITHUB_LIST_COMMITS_UNREACHABLE`, `GITHUB_CREATE_ISSUE`, `GITHUB_CREATE_ISSUE_REPLIED`, `GITHUB_CREATE_ISSUE_UNREACHABLE`, `GITHUB_GRAPHQL`, `GITHUB_GRAPHQL_REPLIED`, `GITHUB_GRAPHQL_UNREACHABLE`, `GITHUB_LIST_RUNNERS`, `GITHUB_LIST_RUNNERS_REPLIED`, `GITHUB_LIST_RUNNERS_UNREACHABLE`, `GITHUB_LIST_RUNS`, `GITHUB_LIST_RUNS_REPLIED`, `GITHUB_LIST_RUNS_UNREACHABLE`, `GITHUB_LIST_RUN_JOBS`, `GITHUB_LIST_RUN_JOBS_REPLIED`, `GITHUB_LIST_RUN_JOBS_UNREACHABLE`, `GITHUB_BILLING_USAGE`, `GITHUB_BILLING_USAGE_REPLIED`, `GITHUB_BILLING_USAGE_UNREACHABLE` | `GITHUB_HTTP_SEND`, `GITHUB_BILLING_USAGE_ANSWERED`, `GITHUB_BILLING_USAGE_FAILED`, `GITHUB_GRAPHQL_ANSWERED`, `GITHUB_GRAPHQL_FAILED`, `GITHUB_RUNNERS`, `GITHUB_LIST_RUNNERS_FAILED`, `GITHUB_RUNS`, `GITHUB_LIST_RUNS_FAILED`, `GITHUB_RUN_JOBS`, `GITHUB_LIST_RUN_JOBS_FAILED`, `GITHUB_PR_CREATED`, `GITHUB_CREATE_PR_FAILED`, `GITHUB_PR_COMMENTS`, `GITHUB_GET_PR_COMMENTS_FAILED`, `GITHUB_ISSUES`, `GITHUB_LIST_ISSUES_FAILED`, `GITHUB_ISSUE`, `GITHUB_GET_ISSUE_FAILED`, `GITHUB_FILE`, `GITHUB_GET_FILE_FAILED`, `GITHUB_COMMITS`, `GITHUB_LIST_COMMITS_FAILED`, `GITHUB_ISSUE_CREATED`, `GITHUB_CREATE_ISSUE_FAILED` |
 | `BillingHttp` | `HC_CLOSED`, `BILLING_GH_HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `BILLING_GH_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `BILLING_GH_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `BillingTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
-| `GithubBilling` | `BILLING_LOAD`, `BILLING_REFRESH`, `BILLING_NEXT`, `BILLING_USAGE_READ`, `BILLING_MONTH_FAILED`, `BILLING_USAGE_FAILED` | `BILLING`, `BILLING_LOAD`, `BILLING_USAGE`, `BILLING_MONTH_FAILED`, `BILLING_NEXT` |
+| `GithubBilling` | `BILLING_LOAD`, `BILLING_REFRESH`, `BILLING_NEXT`, `BILLING_USAGE_READ`, `BILLING_MONTH_FAILED`, `BILLING_USAGE_FAILED` | `BILLING`, `BILLING_LOAD`, `BILLING_USAGE`, `BILLING_MONTH_FAILED`, `BILLING_NEXT`, `GITHUB_BILLING_ACCOUNT_OPENED`, `GITHUB_BILLING_SKU_OPENED` |
 
 **Config knobs**
 
@@ -779,9 +784,11 @@ Entity: `GithubBillingBoard` (runtime)
 | `BillingHttp` | `valuePattern` | `string` | Header value |
 | `BillingTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
 | `BillingTimeout` | `timeoutMs` | `number` | Deadline (ms) |
+| `GithubBilling` | `accountOpenEvent` | `event` | On account click |
 | `GithubBilling` | `accounts` | `[GhBillingAccountRef]` | Accounts |
 | `GithubBilling` | `cacheTtlMs` | `number` | Cache window |
 | `GithubBilling` | `loadOnInit` | `boolean` | Load when opened |
+| `GithubBilling` | `skuOpenEvent` | `event` | On SKU click |
 | `GithubBilling` | `statusSlot` | `slot` | Status slot |
 | `GithubBilling` | `title` | `string` | Title |
 | `GithubBilling` | `unitCategories` | `Map<string,string>` | Cost category per unit |
@@ -856,7 +863,7 @@ Entity: `GmailRequest` (runtime)
 
 ### `std-google-calendar`
 
-Google Calendar through the REST API (www.googleapis.com/calendar/v3): list, create, update and delete events, free-busy queries and push-channel watch. Each action is one input event with a typed payload and one result event carrying the provider's result record; an API or transport failure answers on that action's failure event with the error message; an unconfigured service account answers code NOT_CONFIGURED; a 2xx reply whose JSON body cannot be read answers code MALFORMED_REPLY. Push notifications arrive at the inbound hook google-calendar: the CalendarPushInbound trait checks the watch-channel token, acknowledges the sync handshake and emits CAL_REMOTE_CHANGED.
+Google Calendar through the REST API (www.googleapis.com/calendar/v3): list, create, update and delete events, free-busy queries and push-channel watch. Each action is one input event with a typed payload and one result event carrying the provider's result record; an API or transport failure answers on that action's failure event with the error message; an unconfigured service account answers code NOT_CONFIGURED; a call made as the signed-in viewer with no held Google connection answers code NOT_CONNECTED; a 2xx reply whose JSON body cannot be read answers code MALFORMED_REPLY. The callerScope knob chooses whose Google credential every call rides: the app service account (app, the default) or the signed-in viewer's connected Google account held by the host credential store under the std-oauth connection credential (user); a free-busy query may name several calendars. Push notifications arrive at the inbound hook google-calendar: the CalendarPushInbound trait checks the watch-channel token, acknowledges the sync handshake and emits CAL_REMOTE_CHANGED.
 
 ```clojure
 uses GoogleCalendar from "std/behaviors/std-google-calendar"
@@ -920,6 +927,7 @@ Entity: `CalendarRequest` (runtime)
 | `CalendarRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `CalendarRetry` | `multiplier` | `number` | Backoff multiplier |
 | `CalendarClient` | `calendarId` | `string` | Default calendar id |
+| `CalendarCall` | `caller` | `string` | Whose Google credential |
 | `CalendarCall` | `scope` | `string` | OAuth scope |
 | `CalendarCall` | `serviceAccount` | `secret` | Service account credential |
 | `CalendarCall` | `subject` | `string` | Delegated user |
@@ -1225,7 +1233,7 @@ Entity: `LinkedinRequest` (runtime)
 
 ### `std-llm`
 
-text generation, classification, summarization, embeddings and Jev decisions over OpenAI-compatible and Anthropic chat endpoints. The provider, its origin, base path and default model are config knobs, never inferred; credentials are secret knobs naming the host env var. A request that cannot be answered ends in LLM_FAILED; a call-tools reply cut off at the output cap ends in LLM_FAILED with code output-cut, and a call-tools request that timed out with code timeout. extract returns the reply's JSON text for the caller to read under its own shape; call-tools runs the model's tool loop and hands each batch of tool calls to the caller, which runs them and answers. A call that carries a key can be cancelled by LLM_CANCEL while it waits for its provider: its request is aborted on the wire (LLM_CHAT_WIRE_CANCEL, LLM_EMBED_WIRE_CANCEL), it ends in LLM_CANCELLED, and the aborted request answers nothing (std-http-request and std-http-client drop a late reply). Each request carries the wire's deadline (the composed std-http-request timeoutMs). With firstByteTimeoutMs above 0 a request that has shown no first byte in that time is aborted on the wire and sent once more (LLM_FIRST_BYTE_START, LLM_FIRST_BYTE_ELAPSED and LLM_FIRST_BYTE_STOP answer to a keyed std-delay), and a second miss ends in LLM_FAILED with code first-byte-timeout. On the openrouter provider the provider routing (providerSort, providerOrder, providerQuantizations), reasoning, toolTemperature, parallelToolCalls and cacheControl knobs shape the request body; every default keeps the body as it was. With cache on, an extract, classify, classify-many or generate request at temperature 0 is answered from the LlmCacheRow store when it holds a reply younger than cacheTtlMs, and a fresh reply is written to it.
+text generation, classification, summarization, embeddings and Jev decisions over OpenAI-compatible and Anthropic chat endpoints. The provider, its origin, base path and default model are config knobs, never inferred; credentials are secret knobs naming the host env var. A request that cannot be answered ends in LLM_FAILED; a call-tools reply cut off at the output cap ends in LLM_FAILED with code output-cut, and a call-tools request that timed out with code timeout. extract returns the reply's JSON text for the caller to read under its own shape; point asks a pointing model (vision_config point) and answers its marked points as labelled 0-1000 coordinates; call-tools runs the model's tool loop and hands each batch of tool calls to the caller, which runs them and answers. A call that carries a key can be cancelled by LLM_CANCEL while it waits for its provider: its request is aborted on the wire (LLM_CHAT_WIRE_CANCEL, LLM_EMBED_WIRE_CANCEL), it ends in LLM_CANCELLED, and the aborted request answers nothing (std-http-request and std-http-client drop a late reply). Each request carries the wire's deadline (the composed std-http-request timeoutMs). With firstByteTimeoutMs above 0 a request that has shown no first byte in that time is aborted on the wire and sent once more (LLM_FIRST_BYTE_START, LLM_FIRST_BYTE_ELAPSED and LLM_FIRST_BYTE_STOP answer to a keyed std-delay), and a second miss ends in LLM_FAILED with code first-byte-timeout. On the openrouter provider the provider routing (providerSort, providerOrder, providerQuantizations), reasoning, toolTemperature, parallelToolCalls and cacheControl knobs shape the request body; every default keeps the body as it was. With cache on, an extract, classify, classify-many or generate request at temperature 0, and every embed request, is answered from the LlmCacheRow store when it holds a reply younger than cacheTtlMs, and a fresh reply is written to it.
 
 ```clojure
 uses Llm from "std/behaviors/std-llm"
@@ -1237,7 +1245,7 @@ Entity: `LlmCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `LlmClient` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `LlmClient` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
 
 **Config knobs**
 
@@ -1247,7 +1255,10 @@ Entity: `LlmCall` (runtime)
 | `LlmClient` | `cache` | `boolean` | Response cache |
 | `LlmClient` | `cacheControl` | `boolean` | Prompt cache control |
 | `LlmClient` | `cacheTtlMs` | `number` | Cache lifetime (ms) |
+| `LlmClient` | `contextReserve` | `number` | Room for the next call |
+| `LlmClient` | `contextTokens` | `number` | Context size |
 | `LlmClient` | `embedBasePath` | `string` | Embeddings base path |
+| `LlmClient` | `embedBatchMax` | `number` | Texts per embedding request |
 | `LlmClient` | `embedModel` | `string` | Embedding model |
 | `LlmClient` | `embedProvider` | `string` | Embedding provider |
 | `LlmClient` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
@@ -1260,6 +1271,7 @@ Entity: `LlmCall` (runtime)
 | `LlmClient` | `providerSort` | `string` | Provider sort |
 | `LlmClient` | `reasoning` | `string` | Reasoning switch |
 | `LlmClient` | `reasoningEffort` | `string` | Reasoning effort |
+| `LlmClient` | `replayReasoning` | `boolean` | Send reasoning back |
 | `LlmClient` | `toolMaxTokens` | `number` | Tool call output limit |
 | `LlmClient` | `toolTemperature` | `number` | Tool-call temperature |
 
@@ -1311,6 +1323,57 @@ Entity: `MapsLookup` (runtime)
 | `MapsFetch` | `tokenPattern` | `string` | Token |
 | `MapsFetch` | `valuePattern` | `string` | Header value |
 | `MapsClient` | `userAgent` | `string` | User-Agent |
+
+### `std-mcp-http`
+
+an MCP server over streamable HTTP: the inbound hook mcp (/api/hooks/mcp) takes one JSON-RPC message per POST and answers it with application/json, or 202 with no body for a notification. The server's name, version, instructions, tools and prompts are config; std-mcp-rpc does the protocol. The program that composes it answers each MCP_TOOL_CALL with MCP_TOOL_RESULT or MCP_TOOL_ERROR.
+
+```clojure
+uses McpHttp from "std/behaviors/std-mcp-http"
+```
+
+Entity: `McpHttpSession` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `McpProtocol` | `MCP_SERVE`, `MCP_MESSAGE`, `MCP_ROUTE`, `MCP_TOOL_RESULT`, `MCP_TOOL_ERROR`, `CALL_WAITED` | `MCP_REPLY`, `MCP_TOOL_CALL`, `MCP_ROUTE`, `CALL_WAITED` |
+| `McpHttp` | `MCP_POSTED`, `MCP_REPLIED` | `MCP_ANSWERED`, `MCP_SERVE`, `MCP_MESSAGE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `McpProtocol` | `toolTimeoutMs` | `number` | Tool call time limit |
+| `McpHttp` | `instructions` | `string` |  |
+| `McpHttp` | `name` | `string` |  |
+| `McpHttp` | `prompts` | `[McpPrompt]` |  |
+| `McpHttp` | `resourceMetadata` | `string` |  |
+| `McpHttp` | `tools` | `[McpTool]` |  |
+| `McpHttp` | `version` | `string` |  |
+
+### `std-mcp-rpc`
+
+the Model Context Protocol's JSON-RPC 2.0 message handling, independent of transport. MCP_SERVE sets the server's name, version, instructions, tools and prompts. Each MCP_MESSAGE is one request or notification as text; the atom answers initialize, ping, tools/list, prompts/list, prompts/get, unknown methods, parse errors and invalid requests itself, and hands each tools/call to its owner as MCP_TOOL_CALL. MCP_TOOL_RESULT or MCP_TOOL_ERROR completes the call. Every message ends in exactly one MCP_REPLY: the reply text, or empty text with notification true for a notification. Compose it with a line transport (std-stdio-lines) or an HTTP hook (std-mcp-http).
+
+```clojure
+uses McpRpc from "std/behaviors/std-mcp-rpc"
+```
+
+Entity: `McpRpcSession` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `McpRpc` | `MCP_SERVE`, `MCP_MESSAGE`, `MCP_ROUTE`, `MCP_TOOL_RESULT`, `MCP_TOOL_ERROR`, `CALL_WAITED` | `MCP_REPLY`, `MCP_TOOL_CALL`, `MCP_ROUTE`, `CALL_WAITED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `McpRpc` | `toolTimeoutMs` | `number` | Tool call time limit |
 
 ### `std-meta-ads`
 
@@ -1657,11 +1720,13 @@ Entity: `NotificationPreference` (persistent)
 | Trait | events | emits |
 |---|---|---|
 | `PreferencesManage` | `PreferencesLoaded`, `PreferencesLoadFailed`, `DELETE`, `DO_CREATE`, `DO_UPDATE`, `PreferenceSaved`, `PreferenceDeleted`, `PreferenceSaveFailed`, `REFETCH_PAGE`, `RETRY` | `CREATE`, `EDIT`, `DELETE`, `PreferencesLoaded`, `PreferencesLoadFailed`, `PreferenceSaved`, `PreferenceSaveFailed`, `PreferenceDeleted` |
-| `PreferenceCreate` | `ModalRecordLoadFailed`, `SEED`, `CREATE`, `CLOSE`, `PREFERENCE_CREATED`, `SAVED`, `SAVE_REJECTED` | `PREFERENCE_CREATED`, `CLOSE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
-| `PreferenceEdit` | `ModalRecordLoadFailed`, `SEED`, `EDIT`, `CLOSE`, `PREFERENCE_UPDATED`, `SAVED`, `SAVE_REJECTED` | `PREFERENCE_UPDATED`, `CLOSE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `PreferenceCreateModel` | `PREFERENCE_CREATED`, `ModalRecordLoadFailed`, `SEED`, `CREATE`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `PREFERENCE_CREATED`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `PreferenceCreate` | `MODAL_SCENE`, `FORM_SUBMIT`, `CLOSE` | `SAVE_PRESSED`, `CLOSE_PRESSED` |
+| `PreferenceEditModel` | `PREFERENCE_UPDATED`, `ModalRecordLoadFailed`, `SEED`, `EDIT`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `PREFERENCE_UPDATED`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `PreferenceEdit` | `MODAL_SCENE`, `FORM_SUBMIT`, `CLOSE` | `SAVE_PRESSED`, `CLOSE_PRESSED` |
 | `PreferenceGate` | `CHECK_PREFERENCE`, `PREFERENCE_ROWS_LOADED`, `PREFERENCE_CHECK_FAILED` | `PREFERENCE_RESOLVED`, `PREFERENCE_ROWS_LOADED`, `PREFERENCE_CHECK_FAILED` |
-| `NotificationSettings` | `SettingsRowsLoaded`, `LEVEL_CHOSEN`, `PAUSE`, `MODULE_LEVEL_CHOSEN`, `SETTINGS_SAVED`, `SETTINGS_SAVE_FAILED`, `SettingsLoadFailed` | `SETTINGS_SAVED`, `SETTINGS_SAVE_FAILED`, `SettingsRowsLoaded`, `SettingsLoadFailed` |
-| `DeliveryGate` | `DELIVER_REQUESTED`, `GateRowsLoaded`, `GateLoadFailed` | `DELIVER_ALLOWED`, `GateRowsLoaded`, `GateLoadFailed` |
+| `NotificationSettings` | `SettingsRowsLoaded`, `LEVEL_CHOSEN`, `PAUSE`, `QUIET_START_CHOSEN`, `QUIET_END_CHOSEN`, `QUIET_OFF`, `CHANNEL_CHOSEN`, `MODULE_LEVEL_CHOSEN`, `ENABLE_PUSH`, `SETTINGS_SAVED`, `SETTINGS_SAVE_FAILED`, `SettingsLoadFailed` | `PUSH_ENABLE_REQUESTED`, `SETTINGS_SAVED`, `SETTINGS_SAVE_FAILED`, `SettingsRowsLoaded`, `SettingsLoadFailed` |
+| `DeliveryGate` | `DELIVER_REQUESTED`, `GateRowsLoaded`, `GateLoadFailed` | `DELIVER_ALLOWED`, `DELIVER_EXTERNAL`, `GateRowsLoaded`, `GateLoadFailed` |
 
 **Config knobs**
 
@@ -1680,30 +1745,44 @@ Entity: `NotificationPreference` (persistent)
 | `PreferencesManage` | `tableLook` | `string` | Table look |
 | `PreferencesManage` | `title` | `string` | Section title |
 | `PreferencesManage` | `viewerRole` | `string` | Viewer's role |
-| `PreferenceCreate` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `PreferenceCreateModel` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `PreferenceCreateModel` | `maxRows` | `number` | Most rows per load |
+| `PreferenceCreateModel` | `mode` | `string` | Is this for creating or editing? |
+| `PreferenceCreateModel` | `reopenOnOpen` | `boolean` | Does a second Open repaint the open form? |
+| `PreferenceCreateModel` | `savedMessage` | `string` | What should the confirmation say? |
 | `PreferenceCreate` | `conditionalFields` | `Map<string,SExpr>` | Which fields show only under a condition? |
 | `PreferenceCreate` | `detailPattern` | `pattern` | Layout pattern |
 | `PreferenceCreate` | `detailSlot` | `slot` | Render slot |
 | `PreferenceCreate` | `fieldOverrides` | `[std-modal::ModalFieldOverride]` | Any per-field display copy overrides? |
 | `PreferenceCreate` | `fields` | `[string]` | Which fields appear in the form? |
 | `PreferenceCreate` | `icon` | `string` | Which icon appears in the modal header? |
-| `PreferenceCreate` | `maxRows` | `number` | Most rows per load |
-| `PreferenceCreate` | `mode` | `string` | Is this for creating or editing? |
-| `PreferenceCreate` | `savedMessage` | `string` | What should the confirmation say? |
+| `PreferenceCreate` | `relationOptions` | `Map<string,SExpr>` | Which options does a relation field offer? |
+| `PreferenceCreate` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
+| `PreferenceCreate` | `sections` | `[std-modal::ModalSection]` | Which fieldsets group the fields? |
+| `PreferenceCreate` | `submitLabel` | `string` | What should the submit button say? |
 | `PreferenceCreate` | `title` | `string` | What should the modal heading say? |
-| `PreferenceEdit` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `PreferenceEditModel` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `PreferenceEditModel` | `maxRows` | `number` | Most rows per load |
+| `PreferenceEditModel` | `mode` | `string` | Is this for creating or editing? |
+| `PreferenceEditModel` | `reopenOnOpen` | `boolean` | Does a second Open repaint the open form? |
+| `PreferenceEditModel` | `savedMessage` | `string` | What should the confirmation say? |
 | `PreferenceEdit` | `conditionalFields` | `Map<string,SExpr>` | Which fields show only under a condition? |
 | `PreferenceEdit` | `detailPattern` | `pattern` | Layout pattern |
 | `PreferenceEdit` | `detailSlot` | `slot` | Render slot |
 | `PreferenceEdit` | `fieldOverrides` | `[std-modal::ModalFieldOverride]` | Any per-field display copy overrides? |
 | `PreferenceEdit` | `fields` | `[string]` | Which fields appear in the form? |
 | `PreferenceEdit` | `icon` | `string` | Which icon appears in the modal header? |
-| `PreferenceEdit` | `maxRows` | `number` | Most rows per load |
-| `PreferenceEdit` | `mode` | `string` | Is this for creating or editing? |
-| `PreferenceEdit` | `savedMessage` | `string` | What should the confirmation say? |
+| `PreferenceEdit` | `relationOptions` | `Map<string,SExpr>` | Which options does a relation field offer? |
+| `PreferenceEdit` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
+| `PreferenceEdit` | `sections` | `[std-modal::ModalSection]` | Which fieldsets group the fields? |
+| `PreferenceEdit` | `submitLabel` | `string` | What should the submit button say? |
 | `PreferenceEdit` | `title` | `string` | What should the modal heading say? |
 | `PreferenceGate` | `eventKey` | `string` | Event key |
 | `PreferenceGate` | `maxRows` | `number` | Preference rows per lookup |
+| `NotificationSettings` | `channelHelp` | `string` |  |
+| `NotificationSettings` | `channelLabels` | `Map<string,string>` | Channel labels |
+| `NotificationSettings` | `channelTitle` | `string` |  |
+| `NotificationSettings` | `channels` | `[string]` | Delivery channels offered |
 | `NotificationSettings` | `levelAllLabel` | `string` |  |
 | `NotificationSettings` | `levelDirectLabel` | `string` |  |
 | `NotificationSettings` | `levelHelp` | `string` |  |
@@ -1718,6 +1797,12 @@ Entity: `NotificationPreference` (persistent)
 | `NotificationSettings` | `pauseOptions` | `[PauseOption]` |  |
 | `NotificationSettings` | `pauseTitle` | `string` |  |
 | `NotificationSettings` | `pausedUntilLabel` | `string` |  |
+| `NotificationSettings` | `pushEnableLabel` | `string` |  |
+| `NotificationSettings` | `quietFromLabel` | `string` |  |
+| `NotificationSettings` | `quietHelp` | `string` |  |
+| `NotificationSettings` | `quietOffLabel` | `string` |  |
+| `NotificationSettings` | `quietTitle` | `string` |  |
+| `NotificationSettings` | `quietUntilLabel` | `string` |  |
 | `NotificationSettings` | `resumeLabel` | `string` |  |
 | `NotificationSettings` | `rulesLink` | `RulesLink` | Link to the per-event delivery rules |
 | `NotificationSettings` | `savedMessage` | `string` |  |
@@ -1761,11 +1846,15 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyWebhookApiHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `NotifyWebhookApiTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
 | `NotifyWebhookRetry` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ATTEMPT`, `RETRY_SCHEDULED`, `COMPLETED`, `GAVE_UP`, `TIMER_DUE` |
-| `NotifyOnEventListener` | `EventOccurred`, `NOTIFY_AUDIENCE_LOADED`, `NOTIFY_NEXT`, `NOTIFY_RECORDED`, `NOTIFY_SKIPPED`, `NOTIFY_PREFS_LOADED`, `NOTIFY_CAP_LOADED`, `NOTIFY_PUSH_SUBS`, `NOTIFY_EMAIL_SENT`, `NOTIFY_EMAIL_FAILED`, `NOTIFY_SMS_SENT`, `NOTIFY_SMS_FAILED`, `NOTIFY_WEBHOOK_SENT`, `NOTIFY_WEBHOOK_FAILED`, `NOTIFY_PUSH_SENT`, `NOTIFY_PUSH_FAILED`, `NOTIFY_LOOKUP_FAILED`, `NOTIFY_WRITE_FAILED` | `NotificationDispatched`, `NOTIFY_PREFS_LOADED`, `NOTIFY_CAP_LOADED`, `NOTIFY_PUSH_SUBS`, `NOTIFY_AUDIENCE_LOADED`, `NOTIFY_NEXT`, `NOTIFY_RECORDED`, `NOTIFY_SKIPPED`, `EMAIL_SEND`, `TWILIO_SEND_SMS`, `WEBHOOK_SEND`, `PUSH_SEND`, `FCM_SEND`, `NOTIFY_LOOKUP_FAILED`, `NOTIFY_WRITE_FAILED` |
+| `NotifyOnEventListener` | `EventOccurred`, `NOTIFY_AUDIENCE_LOADED`, `NOTIFY_NEXT`, `NOTIFY_RECORDED`, `NOTIFY_SKIPPED`, `NOTIFY_HANDED_OFF`, `NOTIFY_SEND_FAILED`, `NOTIFY_PREFS_LOADED`, `NOTIFY_CAP_LOADED`, `NOTIFY_SMS_SENT`, `NOTIFY_SMS_FAILED`, `NOTIFY_WEBHOOK_SENT`, `NOTIFY_WEBHOOK_FAILED`, `NOTIFY_LOOKUP_FAILED`, `NOTIFY_WRITE_FAILED` | `NotificationDispatched`, `NOTIFY_PREFS_LOADED`, `NOTIFY_CAP_LOADED`, `NOTIFY_AUDIENCE_LOADED`, `NOTIFY_NEXT`, `NOTIFY_RECORDED`, `NOTIFY_SKIPPED`, `CHANNEL_DELIVER`, `TWILIO_SEND_SMS`, `WEBHOOK_SEND`, `NOTIFY_LOOKUP_FAILED`, `NOTIFY_WRITE_FAILED` |
+| `ChannelSender` | `CHANNEL_DELIVER`, `SEND_NEXT`, `SEND_PERSON_LOADED`, `SEND_ADDRESS_READY`, `SEND_PUSH_SUBS`, `SEND_PUSH_NEXT`, `SEND_EMAIL_SENT`, `SEND_PUSH_SENT`, `SEND_EMAIL_FAILED`, `SEND_PUSH_FAILED`, `SEND_LOOKUP_FAILED`, `SEND_RECORDED`, `SEND_WRITE_FAILED` | `CHANNEL_SETTLED`, `CHANNEL_SEND_FAILED`, `EMAIL_SEND`, `PUSH_SEND`, `FCM_SEND`, `SEND_NEXT`, `SEND_ADDRESS_READY`, `SEND_PUSH_NEXT`, `SEND_PERSON_LOADED`, `SEND_PUSH_SUBS`, `SEND_RECORDED`, `SEND_LOOKUP_FAILED`, `SEND_WRITE_FAILED` |
 | `InboxDelivery` | `INBOX_DELIVER`, `INBOX_DELIVER_MANY` | `INBOX_DELIVERED`, `INBOX_BATCH_DELIVERED`, `INBOX_DELIVERY_FAILED` |
-| `InboxList` | `BrowseItemLoaded`, `BrowseItemLoadFailed`, `REFETCH_QUERY`, `BrowseItemRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `VIEW`, `CLOSE` | `BrowseItemRelatedLoaded`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `VIEW`, `EDIT`, `DELETE` |
-| `InboxActions` | `MARK_READ`, `OPEN_NOTIFICATION`, `INBOX_WRITE_FAILED` | `NOTIFICATION_READ`, `INBOX_WRITE_FAILED` |
-| `MasterListView` | `DataListLoadFailed`, `DataListLoaded` | `VIEW`, `DataListLoadFailed`, `DataListLoaded` |
+| `InboxListModel` | `SET_SCOPE`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `REFETCH_QUERY`, `BrowseItemRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `BROWSE_RESHOW` | `BROWSE_ASK`, `BROWSE_ROWS`, `BrowseItemRelatedLoaded`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `BROWSE_SCENE` |
+| `InboxList` | `BROWSE_SCENE`, `VIEW`, `CLOSE`, `REFETCH_QUERY`, `REFETCH_FILTER`, `REFETCH_PAGE` | `VIEW`, `EDIT`, `TOGGLE`, `DELETE`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED`, `BROWSE_RESHOW_PRESSED` |
+| `InboxActions` | `MARK_READ`, `OPEN_NOTIFICATION`, `OPEN_SUBJECT`, `INBOX_WRITE_FAILED` | `SUBJECT_OPENED`, `NOTIFICATION_READ`, `INBOX_WRITE_FAILED` |
+| `MasterListView` | `DataListLoadFailed`, `DataListLoaded` | `VIEW` |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
 
 **Config knobs**
 
@@ -2163,6 +2252,36 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyOnEventListener` | `template` | `string` | Message template |
 | `NotifyOnEventListener` | `triggerStatus` | `string` | Trigger status |
 | `NotifyOnEventListener` | `webhookPath` | `string` | Webhook path |
+| `ChannelSender` | `appBaseUrl` | `string` | App base URL for links |
+| `ChannelSender` | `emailField` | `field` | Field holding the email address |
+| `ChannelSender` | `emailSubject` | `string` | Email subject |
+| `ChannelSender` | `maxPersonRows` | `number` | Person rows per lookup |
+| `ChannelSender` | `maxSubscriptionRows` | `number` | Push subscription rows per lookup |
+| `ChannelSender` | `ownedIdsOnly` | `boolean` | Count only subscriptions whose id carries the owner? |
+| `ChannelSender` | `personEntity` | `entity` | Entity holding people's email addresses |
+| `ChannelSender` | `pushDeepLink` | `string` | Push deep link |
+| `ChannelSender` | `pushIcon` | `string` | Push icon |
+| `ChannelSender` | `pushTitle` | `string` | Push title |
+| `InboxListModel` | `excludeMatchField` | `field` | Which field leaves rows out when it holds a given value? |
+| `InboxListModel` | `excludeMatchValue` | `string` | What value leaves a row out? |
+| `InboxListModel` | `excludeOwnField` | `field` | Leave out records the signed-in user raised? |
+| `InboxListModel` | `include` | `[string]` | Which relation fields to hydrate? |
+| `InboxListModel` | `initialFilterField` | `field` | Which field does the first load filter on? |
+| `InboxListModel` | `initialFilterValue` | `string` | What value does the first load filter for? |
+| `InboxListModel` | `keptCopy` | `boolean` | Keep a copy in the browser? |
+| `InboxListModel` | `keptKey` | `string` | Kept copy key |
+| `InboxListModel` | `matchField` | `field` | Which field must every row match? |
+| `InboxListModel` | `matchValue` | `string` | What value must the match field equal? |
+| `InboxListModel` | `maxRows` | `number` | Most rows per load |
+| `InboxListModel` | `orderBy` | `string` | Which field orders the list? |
+| `InboxListModel` | `pageSize` | `number` | How many rows to fetch per page? |
+| `InboxListModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
+| `InboxListModel` | `relatedEntity` | `entity` | Related entity |
+| `InboxListModel` | `relatedSearchField` | `field` | Related search field |
+| `InboxListModel` | `scopeField` | `field` | Only show records owned by the signed-in user? |
+| `InboxListModel` | `searchField` | `field` | Which column does the search box match against? |
+| `InboxListModel` | `searchRelation` | `field` | Search through relation |
+| `InboxListModel` | `whenUnscoped` | `string` | What does a parent-scoped list show before a parent is picked? |
 | `InboxList` | `bodyContent` | `render-ui` | Body content tree |
 | `InboxList` | `bodySearch` | `boolean` | Show the list's own search box? |
 | `InboxList` | `browseLook` | `string` | Browse look |
@@ -2181,33 +2300,33 @@ Entity: `NotificationRecord` (persistent)
 | `InboxList` | `fields` | `[std-browse::BrowseFieldSpec]` | Which fields should appear as columns? |
 | `InboxList` | `filterBarLook` | `string` | Filter bar look |
 | `InboxList` | `filters` | `[std-browse::FilterSpec]` | Which filters should appear above the list? |
+| `InboxList` | `fitHeight` | `boolean` | Fit the list to the window height? |
 | `InboxList` | `galleryBodyContent` | `render-ui` | Gallery look body |
 | `InboxList` | `gap` | `string` | Spacing between rows |
 | `InboxList` | `imageField` | `field` | Which field holds the row image? |
-| `InboxList` | `include` | `[string]` | Which relation fields to hydrate? |
-| `InboxList` | `initialFilterField` | `field` | Which field does the first load filter on? |
-| `InboxList` | `initialFilterValue` | `string` | What value does the first load filter for? |
+| `InboxList` | `imageLook` | `string` | Image look |
 | `InboxList` | `itemActions` | `[std-browse::ItemAction]` | What actions can users take on each row? |
 | `InboxList` | `itemClickEvent` | `event` | Which event does clicking a row fire? |
 | `InboxList` | `itemEnter` | `string` | Row entrance |
+| `InboxList` | `listBodyContent` | `render-ui` | List look body |
 | `InboxList` | `masterDetailBodyContent` | `render-ui` | Master-detail look body (no selection) |
 | `InboxList` | `masterDetailRecordBodyContent` | `render-ui` | Master-detail look body (record open) |
 | `InboxList` | `maxInlineActions` | `number` | How many row actions to show before collapsing? |
-| `InboxList` | `maxRows` | `number` | Most rows per load |
-| `InboxList` | `orderBy` | `string` | Which field orders the list? |
-| `InboxList` | `pageSize` | `number` | How many rows to fetch per page? |
-| `InboxList` | `parentField` | `field` | Which field ties these rows to the page's record? |
-| `InboxList` | `relatedEntity` | `entity` | Related entity |
-| `InboxList` | `relatedSearchField` | `field` | Related search field |
-| `InboxList` | `scopeField` | `field` | Only show records owned by the signed-in user? |
-| `InboxList` | `searchField` | `field` | Which column does the search box match against? |
+| `InboxList` | `mobileCard` | `std-browse::MobileCardSpec` | Phone card layout |
+| `InboxList` | `reorderEvent` | `event` | Event fired when a row is dragged |
+| `InboxList` | `rowLook` | `string` | How do the rows look? (list look) |
+| `InboxList` | `searchInFilterBar` | `boolean` | Put the search box in the filter bar? |
 | `InboxList` | `searchPlaceholder` | `string` | Search box placeholder text |
-| `InboxList` | `searchRelation` | `field` | Search through relation |
 | `InboxList` | `selectable` | `boolean` | Show row selection checkboxes? |
 | `InboxList` | `singlePagePager` | `string` | Show the pager when there is only one page? |
+| `InboxList` | `sortBy` | `string` | Sort rows by (list look) |
+| `InboxList` | `sortDirection` | `string` | Sort direction (list look) |
 | `InboxList` | `surface` | `string` | Paint a surface behind the list? |
 | `InboxList` | `triageBodyContent` | `render-ui` | Triage look body |
 | `InboxList` | `viewerRole` | `string` | Viewer's role |
+| `InboxList` | `whenEmpty` | `string` | How does an empty list look? (list look) |
+| `InboxActions` | `subjectClick` | `boolean` | Row click opens the subject |
+| `InboxActions` | `subjectClickEvent` | `event` | Event a subject click emits |
 | `MasterListView` | `accepts` | `string` | Accepts |
 | `MasterListView` | `ariaBusy` | `boolean` | Aria-busy |
 | `MasterListView` | `ariaCurrent` | `string` | Aria-current |
@@ -2250,14 +2369,12 @@ Entity: `NotificationRecord` (persistent)
 | `MasterListView` | `longPressEvent` | `event` | Long Press Event |
 | `MasterListView` | `look` | `string` | Look |
 | `MasterListView` | `maxInlineActions` | `number` | Max Inline Actions |
-| `MasterListView` | `maxRows` | `number` | Most rows per load |
 | `MasterListView` | `pageSize` | `number` | Page Size |
 | `MasterListView` | `positionEvent` | `string` | Position Event |
 | `MasterListView` | `relationsData` | `Map<string,[ui-data-list::DataListRelationsDataValueItem]>` | Relations Data |
 | `MasterListView` | `reorderEvent` | `event` | Reorder Event |
 | `MasterListView` | `reorderable` | `boolean` | Reorderable |
 | `MasterListView` | `role` | `string` | Role |
-| `MasterListView` | `selfFetch` | `boolean` | Fetch its own rows on mount? |
 | `MasterListView` | `senderField` | `string` | Sender Field |
 | `MasterListView` | `senderLabelField` | `string` | Sender Label Field |
 | `MasterListView` | `skeleton` | `string` | Skeleton |
@@ -2272,6 +2389,193 @@ Entity: `NotificationRecord` (persistent)
 | `MasterListView` | `tabIndex` | `number` | Tab Index |
 | `MasterListView` | `variant` | `string` | Variant |
 | `MasterListView` | `viewerRole` | `string` | Viewer's role |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `browseLook` | `string` | Look |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `cols` | `number` | Grid columns |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `displayPageSize` | `number` | Rows shown per page |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `emptyDescription` | `string` | Empty-state description |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `emptyIcon` | `string` | Empty-state icon |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `emptyTitle` | `string` | Empty-state title |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `fields` | `[std-browse-kept::BrowseFieldSpec]` | Fields |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `gap` | `string` | Grid gap |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `imageField` | `field` | Image field |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `imageLook` | `string` | Image look |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `itemActions` | `[std-browse-kept::ItemAction]` | Row actions |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `itemClickEvent` | `event` | Row click event |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `keptKey` | `string` | Kept copy key |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `maxInlineActions` | `number` | Inline actions |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `mobileCard` | `std-browse-kept::MobileCardSpec` | Phone card layout |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `surface` | `string` | Surface |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `viewerRole` | `string` | Viewer role |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `browseLook` | `string` | Look |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `cols` | `number` | Grid columns |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `displayPageSize` | `number` | Rows shown per page |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `emptyDescription` | `string` | Empty-state description |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `emptyIcon` | `string` | Empty-state icon |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `emptyTitle` | `string` | Empty-state title |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `fields` | `[std-browse-kept::BrowseFieldSpec]` | Fields |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `gap` | `string` | Grid gap |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `imageField` | `field` | Image field |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `imageLook` | `string` | Image look |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `itemActions` | `[std-browse-kept::ItemAction]` | Row actions |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `itemClickEvent` | `event` | Row click event |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `keptKey` | `string` | Kept copy key |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `maxInlineActions` | `number` | Inline actions |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `mobileCard` | `std-browse-kept::MobileCardSpec` | Phone card layout |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `surface` | `string` | Surface |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `viewerRole` | `string` | Viewer role |
+
+### `std-oauth-connect`
+
+the connect page of one OAuth provider over std-oauth, subject-agnostic: a status card (the connected account, avatar, granted scopes, when it was connected) with Connect and Disconnect, the authorization step that opens the provider, and the callback page that finishes the connection when the provider returns. The card and the callback emit ACCOUNT_CONNECTED and ACCOUNT_DISCONNECTED, which a composer hears. The tokens stay with the host credential store, held for the signed-in viewer under the connection credential; nothing here ever holds one. Provider, scopes, client id, callback address, credential names and every label are knobs.
+
+```clojure
+uses OauthConnect from "std/behaviors/std-oauth-connect"
+```
+
+Entity: `ConnectView` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `ConnectDiscoveryFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `ConnectDiscoveryHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `ConnectUserFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `ConnectUserHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `ConnectTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
+| `ConnectOAuth` | `OAUTH_AUTHORIZE`, `OAUTH_HTTP_REPLIED`, `OAUTH_DRAWN`, `OAUTH_STORED`, `OAUTH_CONNECT`, `OAUTH_GRANT_ABSENT`, `OAUTH_GRANT_LOADED`, `OAUTH_GRANT_TAKEN`, `OAUTH_KNOWN`, `OAUTH_REFRESH`, `OAUTH_ROW_LOADED`, `OAUTH_USERINFO`, `OAUTH_REVOKE`, `OAUTH_CONNECTION`, `OAUTH_ROW_ABSENT`, `OAUTH_DISCONNECT`, `OAUTH_STEP_FAILED`, `OAUTH_HOST_FAILED`, `OAUTH_STORE_FAILED`, `OAUTH_GRANT_DROPPED` | `OAUTH_AUTHORIZED`, `OAUTH_REFRESHED`, `OAUTH_REVOKED`, `OAUTH_USERINFO_RESULT`, `OAUTH_CONNECTED`, `OAUTH_CONNECTION_RESULT`, `OAUTH_DISCONNECTED`, `OAUTH_AUTHORIZE_ERROR`, `OAUTH_CONNECT_ERROR`, `OAUTH_REFRESH_ERROR`, `OAUTH_REVOKE_ERROR`, `OAUTH_USERINFO_ERROR`, `OAUTH_CONNECTION_ERROR`, `OAUTH_DISCONNECT_ERROR`, `OAUTH_HTTP_SEND`, `OAUTH_STEP_FAILED`, `OAUTH_HOST_FAILED`, `OAUTH_STORE_FAILED`, `OAUTH_GRANT_DROPPED`, `OAUTH_DRAWN`, `OAUTH_STORED`, `OAUTH_GRANT_LOADED`, `OAUTH_GRANT_ABSENT`, `OAUTH_GRANT_TAKEN`, `OAUTH_ROW_LOADED`, `OAUTH_ROW_ABSENT`, `OAUTH_KNOWN` |
+| `ConnectCard` | `CONNECTION_LOADED`, `CONNECT_LOAD_FAILED`, `CONNECT_SHOWN`, `CONNECT`, `AUTH_READY`, `CONNECT_FAILED`, `DISCONNECT`, `DISCONNECTED`, `DISCONNECT_FAILED`, `CANCEL_CONNECT`, `RETRY` | `CONNECT_SHOWN`, `ACCOUNT_DISCONNECTED`, `OAUTH_CONNECTION`, `OAUTH_AUTHORIZE`, `OAUTH_DISCONNECT` |
+| `ConnectCallback` | `LINKED`, `LINK_FAILED`, `BACK` | `ACCOUNT_CONNECTED`, `OAUTH_CONNECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `ConnectDiscoveryHttp` | `alpn` | `[string]` | ALPN |
+| `ConnectDiscoveryHttp` | `bodyMethods` | `[string]` | Body methods |
+| `ConnectDiscoveryHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `ConnectDiscoveryHttp` | `credential` | `secret` | Credential |
+| `ConnectDiscoveryHttp` | `credentialEncode` | `string` | Credential encode |
+| `ConnectDiscoveryHttp` | `credentialHeader` | `string` | Credential header |
+| `ConnectDiscoveryHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `ConnectDiscoveryHttp` | `credentialIn` | `string` | Credential placement |
+| `ConnectDiscoveryHttp` | `credentialName` | `string` | Credential name |
+| `ConnectDiscoveryHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `ConnectDiscoveryHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `ConnectDiscoveryHttp` | `credentialScope` | `string` | Credential scope |
+| `ConnectDiscoveryHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `ConnectDiscoveryHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `ConnectDiscoveryHttp` | `hexDigits` | `string` | Hex digits |
+| `ConnectDiscoveryHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `ConnectDiscoveryHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `ConnectDiscoveryHttp` | `lengthPattern` | `string` | Content length |
+| `ConnectDiscoveryHttp` | `maxBody` | `number` | Largest body |
+| `ConnectDiscoveryHttp` | `maxHead` | `number` | Largest head |
+| `ConnectDiscoveryHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `ConnectDiscoveryHttp` | `pool` | `string` | Connection pool |
+| `ConnectDiscoveryHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `ConnectDiscoveryHttp` | `port` | `number` | Port |
+| `ConnectDiscoveryHttp` | `recvBytes` | `number` | Read size |
+| `ConnectDiscoveryHttp` | `serverName` | `string` | Server name |
+| `ConnectDiscoveryHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `ConnectDiscoveryHttp` | `statusLinePattern` | `string` | Status line |
+| `ConnectDiscoveryHttp` | `streams` | `[string]` | Streams |
+| `ConnectDiscoveryHttp` | `targetPattern` | `string` | Target |
+| `ConnectDiscoveryHttp` | `tls` | `boolean` | TLS |
+| `ConnectDiscoveryHttp` | `tokenPattern` | `string` | Token |
+| `ConnectDiscoveryHttp` | `valuePattern` | `string` | Header value |
+| `ConnectUserHttp` | `alpn` | `[string]` | ALPN |
+| `ConnectUserHttp` | `bodyMethods` | `[string]` | Body methods |
+| `ConnectUserHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `ConnectUserHttp` | `credential` | `secret` | Credential |
+| `ConnectUserHttp` | `credentialEncode` | `string` | Credential encode |
+| `ConnectUserHttp` | `credentialHeader` | `string` | Credential header |
+| `ConnectUserHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `ConnectUserHttp` | `credentialIn` | `string` | Credential placement |
+| `ConnectUserHttp` | `credentialName` | `string` | Credential name |
+| `ConnectUserHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `ConnectUserHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `ConnectUserHttp` | `credentialScope` | `string` | Credential scope |
+| `ConnectUserHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `ConnectUserHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `ConnectUserHttp` | `hexDigits` | `string` | Hex digits |
+| `ConnectUserHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `ConnectUserHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `ConnectUserHttp` | `lengthPattern` | `string` | Content length |
+| `ConnectUserHttp` | `maxBody` | `number` | Largest body |
+| `ConnectUserHttp` | `maxHead` | `number` | Largest head |
+| `ConnectUserHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `ConnectUserHttp` | `pool` | `string` | Connection pool |
+| `ConnectUserHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `ConnectUserHttp` | `port` | `number` | Port |
+| `ConnectUserHttp` | `recvBytes` | `number` | Read size |
+| `ConnectUserHttp` | `serverName` | `string` | Server name |
+| `ConnectUserHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `ConnectUserHttp` | `statusLinePattern` | `string` | Status line |
+| `ConnectUserHttp` | `streams` | `[string]` | Streams |
+| `ConnectUserHttp` | `targetPattern` | `string` | Target |
+| `ConnectUserHttp` | `tls` | `boolean` | TLS |
+| `ConnectUserHttp` | `tokenPattern` | `string` | Token |
+| `ConnectUserHttp` | `valuePattern` | `string` | Header value |
+| `ConnectTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `ConnectTimeout` | `timeoutMs` | `number` | Deadline (ms) |
+| `ConnectOAuth` | `authClientId` | `string` | OAuth client id |
+| `ConnectOAuth` | `clientAuth` | `string` | Client authentication |
+| `ConnectOAuth` | `clientId` | `secret` | OAuth client id credential |
+| `ConnectOAuth` | `clientSecret` | `secret` | OAuth client secret credential |
+| `ConnectOAuth` | `credential` | `secret` | Connection credential |
+| `ConnectOAuth` | `grantTtlMs` | `number` | Authorization lifetime |
+| `ConnectOAuth` | `issuerUrl` | `string` | OIDC issuer |
+| `ConnectOAuth` | `provider` | `string` | OAuth provider |
+| `ConnectOAuth` | `redirectUri` | `string` | Default redirect URI |
+| `ConnectOAuth` | `revocationOrigin` | `string` | Revocation origin |
+| `ConnectOAuth` | `userinfoOrigin` | `string` | Userinfo origin |
+| `ConnectCard` | `blurb` | `string` | Connect description |
+| `ConnectCard` | `heading` | `string` | Provider name |
+| `ConnectCard` | `icon` | `string` | Provider icon |
+| `ConnectCard` | `manageLink` | `string` | Manage address |
+| `ConnectCard` | `providerKey` | `string` | Provider key |
+| `ConnectCard` | `returnUrl` | `string` | Callback address |
+| `ConnectCard` | `scopes` | `[string]` | Scopes |
+| `ConnectCallback` | `backPath` | `string` | Connect page path |
+| `ConnectCallback` | `heading` | `string` | Provider name |
+| `ConnectCallback` | `providerKey` | `string` | Provider key |
+
+### `std-openverse`
+
+openly licensed image search through the keyless Openverse API (api.openverse.org). OPENVERSE_SEARCH_IMAGES answers OPENVERSE_IMAGES_RESULT with the matching images in relevance order, each with its creator and license for attribution, optionally from one source collection (for example met); a blank query answers no images, a non-2xx reply or no reply answers OPENVERSE_IMAGES_FAILURE.
+
+```clojure
+uses Openverse from "std/behaviors/std-openverse"
+```
+
+Entity: `OpenverseSearch` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `OpenverseFetch` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
+| `OpenverseClient` | `OPENVERSE_SEARCH_IMAGES`, `OPENVERSE_REPLIED`, `OPENVERSE_FAILED` | `OPENVERSE_IMAGES_RESULT`, `OPENVERSE_IMAGES_FAILURE`, `OPENVERSE_HTTP_SEND` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `OpenverseFetch` | `credentialHeaders` | `[string]` | Credential headers |
+| `OpenverseFetch` | `framingHeaders` | `[string]` | Framing headers |
+| `OpenverseFetch` | `maxBody` | `number` | Largest body |
+| `OpenverseFetch` | `origin` | `url` | Origin |
+| `OpenverseFetch` | `recvBytes` | `number` | Read size |
+| `OpenverseFetch` | `streams` | `[string]` | Streams |
+| `OpenverseFetch` | `targetPattern` | `string` | Target |
+| `OpenverseFetch` | `timeoutMs` | `number` | Timeout |
+| `OpenverseFetch` | `tokenPattern` | `string` | Token |
+| `OpenverseFetch` | `valuePattern` | `string` | Header value |
+| `OpenverseClient` | `imageLimit` | `number` | Images per search |
+| `OpenverseClient` | `userAgent` | `string` | User-Agent |
 
 ### `std-os-serial`
 
@@ -2311,6 +2615,32 @@ Entity: `PageOpenRecord` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `PageOpen` | `OPEN`, `TAB_OPENED`, `OPEN_CALL_FAILED` | `TAB_OPENED`, `OPEN_CALL_FAILED`, `OPENED`, `OPEN_FAILED` |
+
+### `std-page-pictures`
+
+photographs pages in a headless browser and keeps each picture as a row of the caller's entity. PICTURES_TAKE { items } queues pages ({ id, url, fullPage }); an item whose id is already queued replaces it. One page at a time, it asks the browser to open the url (PAGE_NAVIGATE), size the window (PAGE_VIEWPORT, the viewport knobs), and take a picture (PAGE_SCREENSHOT), all under the key knob, so the composer wires them to a std-chrome Chrome trait and wires its PAGE_LOADED, PAGE_VIEWPORT_SET, PAGE_SCREENSHOT_TAKEN and PAGE_FAILED back. The picture is upserted as base64 PNG in the imageField of the row of pictureEntity whose id is the item's id. A page that fails is tried once more at the end of the queue, then logged and skipped; a row that cannot be written is logged and skipped. When the queue is empty it answers PICTURES_TAKEN { taken, failed }.
+
+```clojure
+uses PagePictures from "std/behaviors/std-page-pictures"
+```
+
+Entity: `PagePictureRecord` (persistent)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `PagePictures` | `PICTURES_TAKE`, `PICTURE_NEXT`, `PICTURE_LOADED`, `PICTURE_SIZED`, `PICTURE_SHOT`, `PICTURE_SAVED`, `PICTURE_UNSAVED`, `PICTURE_FAILED` | `PICTURES_TAKEN`, `PAGE_NAVIGATE`, `PAGE_VIEWPORT`, `PAGE_SCREENSHOT`, `PICTURE_NEXT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `PagePictures` | `height` | `number` |  |
+| `PagePictures` | `imageField` | `string` |  |
+| `PagePictures` | `key` | `string` |  |
+| `PagePictures` | `pictureEntity` | `entity` |  |
+| `PagePictures` | `width` | `number` |  |
 
 ### `std-page-read`
 
@@ -2963,7 +3293,7 @@ Entity: `TwilioMessageRequest` (runtime)
 
 ### `std-wikimedia`
 
-redirect-resolved Wikipedia page lookup through the keyless MediaWiki API (en.wikipedia.org). WIKIMEDIA_GET_PAGE answers WIKIMEDIA_PAGE_RESULT with the page title, a one-line description, the Commons thumbnail and the lead-section extract; a blank title, a missing page or a non-2xx reply answers an empty page.
+redirect-resolved Wikipedia page lookup and Wikimedia Commons image search through the keyless MediaWiki API. WIKIMEDIA_GET_PAGE answers WIKIMEDIA_PAGE_RESULT with the page title, a one-line description, the Commons thumbnail and the lead-section extract; a blank title, a missing page or a non-2xx reply answers an empty page. WIKIMEDIA_SEARCH_IMAGES answers WIKIMEDIA_IMAGES_RESULT with the matching Commons bitmaps in search order, each with its creator and license for attribution.
 
 ```clojure
 uses Wikimedia from "std/behaviors/std-wikimedia"
@@ -2976,7 +3306,8 @@ Entity: `WikimediaLookup` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `WikimediaFetch` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
-| `WikimediaClient` | `WIKIMEDIA_GET_PAGE`, `WIKIMEDIA_PAGE_REPLIED`, `WIKIMEDIA_PAGE_FAILED` | `WIKIMEDIA_PAGE_RESULT`, `WIKIMEDIA_PAGE_FAILURE`, `WIKIMEDIA_HTTP_SEND` |
+| `CommonsFetch` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
+| `WikimediaClient` | `WIKIMEDIA_GET_PAGE`, `WIKIMEDIA_PAGE_REPLIED`, `WIKIMEDIA_PAGE_FAILED`, `WIKIMEDIA_SEARCH_IMAGES`, `WIKIMEDIA_IMAGES_REPLIED`, `WIKIMEDIA_IMAGES_FAILED` | `WIKIMEDIA_PAGE_RESULT`, `WIKIMEDIA_PAGE_FAILURE`, `WIKIMEDIA_IMAGES_RESULT`, `WIKIMEDIA_IMAGES_FAILURE`, `WIKIMEDIA_COMMONS_SEND`, `WIKIMEDIA_HTTP_SEND` |
 
 **Config knobs**
 
@@ -2992,6 +3323,18 @@ Entity: `WikimediaLookup` (runtime)
 | `WikimediaFetch` | `timeoutMs` | `number` | Timeout |
 | `WikimediaFetch` | `tokenPattern` | `string` | Token |
 | `WikimediaFetch` | `valuePattern` | `string` | Header value |
+| `CommonsFetch` | `credentialHeaders` | `[string]` | Credential headers |
+| `CommonsFetch` | `framingHeaders` | `[string]` | Framing headers |
+| `CommonsFetch` | `maxBody` | `number` | Largest body |
+| `CommonsFetch` | `origin` | `url` | Origin |
+| `CommonsFetch` | `recvBytes` | `number` | Read size |
+| `CommonsFetch` | `streams` | `[string]` | Streams |
+| `CommonsFetch` | `targetPattern` | `string` | Target |
+| `CommonsFetch` | `timeoutMs` | `number` | Timeout |
+| `CommonsFetch` | `tokenPattern` | `string` | Token |
+| `CommonsFetch` | `valuePattern` | `string` | Header value |
+| `WikimediaClient` | `imageLimit` | `number` | Images per search |
+| `WikimediaClient` | `previewWidth` | `number` | Preview width |
 | `WikimediaClient` | `userAgent` | `string` | User-Agent |
 
 ### `std-youtube`

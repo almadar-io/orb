@@ -2,7 +2,7 @@
 
 # Learning instruments
 
-40 behaviors · std/behaviors
+43 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -22,12 +22,18 @@ Entity: `LearnArrangementScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `LearnArrangementSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `PLACE`, `UNDO`, `CHECK`, `RETRY` | `ARRANGEMENT_CHECKED`, `ARRANGEMENT_RESET`, `LEARN_ROUND_COMPLETE` |
+| `LearnArrangementModel` | `MODE_SELECTED`, `ROSTER_LOADED`, `PLACE`, `UNDO`, `CHECK`, `RETRY` | `ARRANGEMENT_SCENE`, `ARRANGEMENT_CHECKED`, `ARRANGEMENT_RESET`, `LEARN_ROUND_COMPLETE` |
+| `LearnArrangementSim` | `ARRANGEMENT_SCENE`, `PLACE`, `UNDO`, `CHECK`, `RETRY` | `PLACE_PICKED`, `UNDO_PRESSED`, `CHECK_PRESSED`, `RETRY_PRESSED` |
+| `LearnArrangementRasm` | `ARRANGEMENT_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `FIRE`, `REPAINT` | `FIRE`, `REPAINT`, `PLACE_PICKED`, `UNDO_PRESSED`, `CHECK_PRESSED`, `RETRY_PRESSED`, `RASM_PAINT`, `RASM_EXTENT` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `LearnArrangementModel` | `items` | `[LearnArrangementItem]` | Items |
+| `LearnArrangementModel` | `matchMode` | `string` | Match Mode |
+| `LearnArrangementModel` | `rosterSource` | `string` | Roster Source |
+| `LearnArrangementModel` | `title` | `string` | Title |
 | `LearnArrangementSim` | `animate` | `boolean` | Animate |
 | `LearnArrangementSim` | `checkLabel` | `string` | Check Button Label |
 | `LearnArrangementSim` | `correctColor` | `string` | Correct Slot Color |
@@ -35,11 +41,8 @@ Entity: `LearnArrangementScene` (runtime)
 | `LearnArrangementSim` | `height` | `number` | Height |
 | `LearnArrangementSim` | `incorrectColor` | `string` | Incorrect Slot Color |
 | `LearnArrangementSim` | `interactive` | `boolean` | Interactive |
-| `LearnArrangementSim` | `items` | `[LearnArrangementItem]` | Items |
-| `LearnArrangementSim` | `matchMode` | `string` | Match Mode |
 | `LearnArrangementSim` | `pendingColor` | `string` | Pending Slot Color |
 | `LearnArrangementSim` | `retryLabel` | `string` | Retry Button Label |
-| `LearnArrangementSim` | `rosterSource` | `string` | Roster Source |
 | `LearnArrangementSim` | `slotBorderColor` | `string` | Slot Border Color |
 | `LearnArrangementSim` | `slotFontSize` | `string` | Slot Text Size |
 | `LearnArrangementSim` | `slotHeight` | `number` | Slot Height (px) |
@@ -49,9 +52,76 @@ Entity: `LearnArrangementScene` (runtime)
 | `LearnArrangementSim` | `slotWidth` | `number` | Slot Width (px) |
 | `LearnArrangementSim` | `slotY` | `number` | Slot Row Y (px) |
 | `LearnArrangementSim` | `summary` | `string` | Concept |
-| `LearnArrangementSim` | `title` | `string` | Title |
 | `LearnArrangementSim` | `undoLabel` | `string` | Undo Button Label |
 | `LearnArrangementSim` | `width` | `number` | Width |
+| `LearnArrangementRasm` | `buttonHeight` | `number` | Minimum Button Height (px) |
+| `LearnArrangementRasm` | `captionHeight` | `number` | Caption Height (px) |
+| `LearnArrangementRasm` | `checkLabel` | `MessageKey` | Check Button Label |
+| `LearnArrangementRasm` | `gap` | `number` | Gap (px) |
+| `LearnArrangementRasm` | `id` | `string` | Id |
+| `LearnArrangementRasm` | `pad` | `number` | Padding (px) |
+| `LearnArrangementRasm` | `retryLabel` | `MessageKey` | Retry Button Label |
+| `LearnArrangementRasm` | `slotHeight` | `number` | Slot Height (px) |
+| `LearnArrangementRasm` | `slotWidth` | `number` | Slot Width (px) |
+| `LearnArrangementRasm` | `summary` | `string` | Concept |
+| `LearnArrangementRasm` | `titleHeight` | `number` | Title Height (px) |
+| `LearnArrangementRasm` | `undoLabel` | `MessageKey` | Undo Button Label |
+| `LearnArrangementRasm` | `verdictHeight` | `number` | Minimum Verdict Height (px) |
+| `LearnArrangementRasm` | `z` | `number` | Z |
+
+### `std-learn-circuit`
+
+Generic DC circuit solver — a voltage source drives a config-declared list of resistors wired in series or in parallel, optionally through a capacitor for an RC transient. Steady state (total resistance, source current, each resistor's voltage drop and current, source power) is recomputed on every slider move; with a capacitor the capacitor voltage charges toward the source with time constant tau = R·C, one Euler step per tick, drawn live as a trace beside a bar per resistor showing its voltage share. Every name, unit and value is config-declared, so one mechanism serves a voltage divider, a current divider, a charging capacitor or a heater bank. Standalone by default; behind a lab router set matchMode and it renders only when MODE_SELECTED matches.
+
+```clojure
+uses LearnCircuit from "std/behaviors/std-learn-circuit"
+```
+
+Entity: `CircuitScene` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `CircuitSim` | `MODE_SELECTED`, `SOLVE`, `SET_R`, `TOGGLE_RUN`, `RUN`, `PAUSE`, `RESET`, `ADVANCE` | `SOLVE`, `ADVANCE`, `RUN_TOGGLED`, `SIM_RESET`, `RESISTANCE_CHANGED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `CircuitSim` | `autoRun` | `boolean` | Auto Run |
+| `CircuitSim` | `barWidth` | `number` | Bar Width |
+| `CircuitSim` | `capacitance` | `number` | Capacitance |
+| `CircuitSim` | `capacitorColor` | `string` | Capacitor Color |
+| `CircuitSim` | `capacitorLabel` | `string` | Capacitor Label |
+| `CircuitSim` | `currentLabel` | `string` | Current Label |
+| `CircuitSim` | `currentUnit` | `string` | Current Unit |
+| `CircuitSim` | `doneLabel` | `string` | Done Label |
+| `CircuitSim` | `dt` | `number` | Time Step |
+| `CircuitSim` | `duration` | `number` | Duration |
+| `CircuitSim` | `gridStep` | `number` | Grid Step |
+| `CircuitSim` | `height` | `number` | Chart Height |
+| `CircuitSim` | `matchMode` | `string` | Match Mode |
+| `CircuitSim` | `pauseLabel` | `string` | Pause Label |
+| `CircuitSim` | `pausedLabel` | `string` | Paused Label |
+| `CircuitSim` | `powerLabel` | `string` | Power Label |
+| `CircuitSim` | `powerUnit` | `string` | Power Unit |
+| `CircuitSim` | `resetLabel` | `string` | Reset Label |
+| `CircuitSim` | `resistanceUnit` | `string` | Resistance Unit |
+| `CircuitSim` | `resistors` | `[CircuitResistor]` | Resistors |
+| `CircuitSim` | `runLabel` | `string` | Run Label |
+| `CircuitSim` | `runningLabel` | `string` | Running Label |
+| `CircuitSim` | `sourceColor` | `string` | Source Color |
+| `CircuitSim` | `sourceLabel` | `string` | Source Label |
+| `CircuitSim` | `sourceVolts` | `number` | Source Voltage |
+| `CircuitSim` | `summary` | `string` | Concept |
+| `CircuitSim` | `timeUnit` | `string` | Time Unit |
+| `CircuitSim` | `title` | `string` | Title |
+| `CircuitSim` | `topology` | `string` | Topology |
+| `CircuitSim` | `totalLabel` | `string` | Total Label |
+| `CircuitSim` | `voltageMax` | `number` | Voltage Max |
+| `CircuitSim` | `voltageUnit` | `string` | Voltage Unit |
+| `CircuitSim` | `width` | `number` | Chart Width |
 
 ### `std-learn-classify`
 
@@ -67,37 +137,63 @@ Entity: `LearnClassifyScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `LearnClassifySim` | `MODE_SELECTED`, `ROSTER_LOADED`, `PICK`, `ADVANCE`, `RETRY`, `TOGGLE_RUN` | `ADVANCE`, `CLASSIFY_UPDATED`, `LEARN_ROUND_COMPLETE` |
+| `LearnClassifyModel` | `MODE_SELECTED`, `ROSTER_LOADED`, `PICK`, `ADVANCE`, `RETRY`, `TOGGLE_RUN` | `CLASSIFY_SCENE`, `ADVANCE`, `CLASSIFY_UPDATED`, `LEARN_ROUND_COMPLETE` |
+| `LearnClassifySim` | `CLASSIFY_SCENE`, `PICK`, `NEXT_ITEM`, `RETRY`, `TOGGLE_RUN` | `CATEGORY_PICKED`, `ADVANCE_PRESSED`, `RETRY_PRESSED`, `TOGGLE_RUN_PRESSED` |
+| `LearnClassifyRasm` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `CLASSIFY_SCENE`, `RASM_MEASURED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `CLASSIFY_PAINT` | `CLASSIFY_PAINT`, `RASM_PAINT`, `RASM_EXTENT`, `CATEGORY_PICKED`, `ADVANCE_PRESSED`, `RETRY_PRESSED`, `TOGGLE_RUN_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `LearnClassifyModel` | `advanceMs` | `number` | Auto-Advance Interval (ms) |
+| `LearnClassifyModel` | `autoRun` | `boolean` | Auto Run |
+| `LearnClassifyModel` | `categories` | `[LearnClassifyOption]` | Categories |
+| `LearnClassifyModel` | `items` | `[LearnClassifyItem]` | Items |
+| `LearnClassifyModel` | `loopRound` | `boolean` | Loop Round |
+| `LearnClassifyModel` | `matchMode` | `string` | Match Mode |
+| `LearnClassifyModel` | `orderStride` | `number` | Order Stride |
+| `LearnClassifyModel` | `penaltyPerMiss` | `number` | Penalty Per Miss |
+| `LearnClassifyModel` | `pointsPerCorrect` | `number` | Points Per Correct |
+| `LearnClassifyModel` | `rosterSource` | `string` | Roster Source |
+| `LearnClassifyModel` | `scoreCap` | `number` | Score Cap |
+| `LearnClassifyModel` | `title` | `string` | Title |
 | `LearnClassifySim` | `advanceLabel` | `string` | Advance Button Label |
-| `LearnClassifySim` | `advanceMs` | `number` | Auto-Advance Interval (ms) |
 | `LearnClassifySim` | `animate` | `boolean` | Animate |
-| `LearnClassifySim` | `autoRun` | `boolean` | Auto Run |
 | `LearnClassifySim` | `backgroundColor` | `string` | Background Color |
-| `LearnClassifySim` | `categories` | `[LearnClassifyOption]` | Categories |
 | `LearnClassifySim` | `correctColor` | `string` | Correct Highlight Color |
 | `LearnClassifySim` | `height` | `number` | Height |
 | `LearnClassifySim` | `incorrectColor` | `string` | Incorrect Highlight Color |
 | `LearnClassifySim` | `interactive` | `boolean` | Interactive |
-| `LearnClassifySim` | `items` | `[LearnClassifyItem]` | Items |
-| `LearnClassifySim` | `loopRound` | `boolean` | Loop Round |
-| `LearnClassifySim` | `matchMode` | `string` | Match Mode |
-| `LearnClassifySim` | `orderStride` | `number` | Order Stride |
 | `LearnClassifySim` | `passScore` | `number` | Pass Score |
 | `LearnClassifySim` | `penaltyPerMiss` | `number` | Penalty Per Miss |
 | `LearnClassifySim` | `pointsPerCorrect` | `number` | Points Per Correct |
 | `LearnClassifySim` | `retryLabel` | `string` | Retry Button Label |
-| `LearnClassifySim` | `rosterSource` | `string` | Roster Source |
 | `LearnClassifySim` | `scoreCap` | `number` | Score Cap |
 | `LearnClassifySim` | `showHint` | `boolean` | Show Hint |
 | `LearnClassifySim` | `summary` | `string` | Concept |
 | `LearnClassifySim` | `taper` | `number` | Taper |
-| `LearnClassifySim` | `title` | `string` | Title |
 | `LearnClassifySim` | `width` | `number` | Width |
+| `LearnClassifyRasm` | `advanceLabel` | `string` | Advance Button Label |
+| `LearnClassifyRasm` | `autoLabel` | `string` | Auto Label |
+| `LearnClassifyRasm` | `barH` | `number` | Progress bar height |
+| `LearnClassifyRasm` | `btnGap` | `number` | Button gap |
+| `LearnClassifyRasm` | `btnH` | `number` | Button height |
+| `LearnClassifyRasm` | `chartH` | `number` | Chart height |
+| `LearnClassifyRasm` | `gap` | `number` | Gap |
+| `LearnClassifyRasm` | `id` | `string` | Id |
+| `LearnClassifyRasm` | `lineH` | `number` | Line height |
+| `LearnClassifyRasm` | `nextW` | `number` | Next button width |
+| `LearnClassifyRasm` | `pad` | `number` | Card padding |
+| `LearnClassifyRasm` | `passScore` | `number` | Pass Score |
+| `LearnClassifyRasm` | `pauseLabel` | `string` | Pause Label |
+| `LearnClassifyRasm` | `penaltyPerMiss` | `number` | Penalty Per Miss |
+| `LearnClassifyRasm` | `pointsPerCorrect` | `number` | Points Per Correct |
+| `LearnClassifyRasm` | `retryLabel` | `string` | Retry Button Label |
+| `LearnClassifyRasm` | `runW` | `number` | Auto button width |
+| `LearnClassifyRasm` | `scoreW` | `number` | Score width |
+| `LearnClassifyRasm` | `showHint` | `boolean` | Show Hint |
+| `LearnClassifyRasm` | `taper` | `number` | Taper |
+| `LearnClassifyRasm` | `z` | `number` | Z |
 
 ### `std-learn-compare`
 
@@ -224,7 +320,7 @@ Entity: `ConfusionScene` (runtime)
 
 ### `std-learn-coupled-sim`
 
-Generic coupled-dynamics simulation — two named quantities evolve each tick under a config-selected interaction family (predator-prey: dP = aP − bPQ, dQ = cbPQ − dQ; epidemic: dS = −aSI, dI = aSI − bI; kinetics: dP = −aP, dQ = aP − bQ), drawn live as two time-series curves while Run is engaged. The two governing rates are exposed as sliders the learner can retune mid-run, and shock buttons inject or remove a burst of the first quantity so the learner feels how the coupled system absorbs disturbance. All names, coefficients, and scales are config-declared, so one mechanism serves rabbits and foxes, infection and recovery, reactant and product, adopters and churn. Standalone by default; behind a lab router set matchMode and it renders only when MODE_SELECTED matches.
+Generic coupled-dynamics simulation — two named quantities evolve each tick under a config-selected interaction family (predator-prey: dP = aP − bPQ, dQ = cbPQ − dQ; epidemic: dS = −aSI, dI = aSI − bI; kinetics: dP = −aP, dQ = aP − bQ; exchange: two-way transfer between two reservoirs, dP = −aP + bQ + input and dQ = aP − bQ; threshold: Granovetter collective behaviour, dP = F(P) − P and dQ = F(P) − Q with F a logistic share of people whose join-threshold is at most P, a the mean threshold and b its spread in percent), drawn live as two time-series curves while Run is engaged. The two governing rates are exposed as sliders the learner can retune mid-run, and shock buttons inject or remove a burst of the first quantity so the learner feels how the coupled system absorbs disturbance. All names, coefficients, and scales are config-declared, so one mechanism serves rabbits and foxes, infection and recovery, reactant and product, adopters and churn. Standalone by default; behind a lab router set matchMode and it renders only when MODE_SELECTED matches.
 
 ```clojure
 uses LearnCoupledSim from "std/behaviors/std-learn-coupled-sim"
@@ -236,13 +332,16 @@ Entity: `CoupledSimScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CoupledSimSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `TOGGLE_RUN`, `SPEED_SET`, `RUN`, `PAUSE`, `RESET`, `SET_A`, `SET_B`, `SHOCK` | `RUN_TOGGLED`, `SIM_RESET`, `COEFS_CHANGED`, `SHOCK_APPLIED` |
+| `CoupledSimSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `TOGGLE_RUN`, `SPEED_SET`, `RUN`, `PAUSE`, `RESET`, `SET_A`, `SET_B`, `SHOCK`, `ADVANCE` | `ADVANCE`, `RUN_TOGGLED`, `SIM_RESET`, `COEFS_CHANGED`, `SHOCK_APPLIED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `CoupledSimSim` | `arrheniusBarrier` | `number` | Arrhenius Barrier |
+| `CoupledSimSim` | `arrheniusFactor` | `number` | Arrhenius Factor |
 | `CoupledSimSim` | `autoRun` | `boolean` | Auto Run |
+| `CoupledSimSim` | `capacity` | `number` | Capacity |
 | `CoupledSimSim` | `coefADefault` | `number` | Coefficient A Default |
 | `CoupledSimSim` | `coefALabel` | `string` | Coefficient A Label |
 | `CoupledSimSim` | `coefAMax` | `number` | Coefficient A Max |
@@ -256,9 +355,12 @@ Entity: `CoupledSimScene` (runtime)
 | `CoupledSimSim` | `coefC` | `number` | Coefficient C |
 | `CoupledSimSim` | `coefD` | `number` | Coefficient D |
 | `CoupledSimSim` | `duration` | `number` | Duration |
+| `CoupledSimSim` | `exchangeInput` | `number` | Exchange Input |
 | `CoupledSimSim` | `gridStep` | `number` | Grid Step |
 | `CoupledSimSim` | `height` | `number` | Height |
 | `CoupledSimSim` | `kind` | `string` | Interaction Family |
+| `CoupledSimSim` | `linearDriveP` | `number` | Linear Drive P |
+| `CoupledSimSim` | `linearDriveQ` | `number` | Linear Drive Q |
 | `CoupledSimSim` | `matchMode` | `string` | Match Mode |
 | `CoupledSimSim` | `pColor` | `string` | P Color |
 | `CoupledSimSim` | `pLabel` | `string` | P Label |
@@ -270,6 +372,10 @@ Entity: `CoupledSimScene` (runtime)
 | `CoupledSimSim` | `shockDownLabel` | `string` | Shock Down Label |
 | `CoupledSimSim` | `shockSize` | `number` | Shock Size |
 | `CoupledSimSim` | `shockUpLabel` | `string` | Shock Up Label |
+| `CoupledSimSim` | `showCoefA` | `boolean` | Show Coefficient A |
+| `CoupledSimSim` | `showCoefB` | `boolean` | Show Coefficient B |
+| `CoupledSimSim` | `showQ` | `boolean` | Show Q |
+| `CoupledSimSim` | `stepMode` | `string` | Step Mode |
 | `CoupledSimSim` | `summary` | `string` | Concept |
 | `CoupledSimSim` | `taskText` | `string` | Task Text |
 | `CoupledSimSim` | `timeScale` | `number` | Time Scale |
@@ -330,24 +436,44 @@ Entity: `LearnDiagramScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `LearnDiagramSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `SELECT_PART`, `CLEAR_PART` | `PART_SELECTED`, `SELECTION_CLEARED` |
+| `LearnDiagramModel` | `MODE_SELECTED`, `ROSTER_LOADED`, `SELECT_PART`, `CLEAR_PART` | `LEARN_DIAGRAM_SCENE`, `PART_SELECTED`, `SELECTION_CLEARED` |
+| `LearnDiagramSim` | `LEARN_DIAGRAM_SCENE`, `SELECT_PART`, `CLEAR_PART` | `PART_PICKED`, `CLEAR_PRESSED` |
+| `LearnDiagramRasm` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `LEARN_DIAGRAM_SCENE`, `RASM_MEASURED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `DIAGRAM_RASM_PAINT` | `DIAGRAM_RASM_PAINT`, `RASM_PAINT`, `RASM_EXTENT`, `PART_PICKED`, `CLEAR_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `LearnDiagramModel` | `links` | `[LearnDiagramLink]` | Links |
+| `LearnDiagramModel` | `matchMode` | `string` | Match Mode |
+| `LearnDiagramModel` | `overviewText` | `string` | Overview Text |
+| `LearnDiagramModel` | `parts` | `[LearnDiagramPart]` | Parts |
+| `LearnDiagramModel` | `rosterSource` | `string` | Roster Source |
+| `LearnDiagramModel` | `title` | `string` | Title |
 | `LearnDiagramSim` | `backgroundColor` | `string` | Background Color |
 | `LearnDiagramSim` | `clearLabel` | `string` | Clear Button Label |
 | `LearnDiagramSim` | `height` | `number` | Height |
 | `LearnDiagramSim` | `highlightColor` | `string` | Highlight Color |
-| `LearnDiagramSim` | `links` | `[LearnDiagramLink]` | Links |
-| `LearnDiagramSim` | `matchMode` | `string` | Match Mode |
-| `LearnDiagramSim` | `overviewText` | `string` | Overview Text |
-| `LearnDiagramSim` | `parts` | `[LearnDiagramPart]` | Parts |
-| `LearnDiagramSim` | `rosterSource` | `string` | Roster Source |
 | `LearnDiagramSim` | `summary` | `string` | Concept |
-| `LearnDiagramSim` | `title` | `string` | Title |
 | `LearnDiagramSim` | `width` | `number` | Width |
+| `LearnDiagramRasm` | `badgeW` | `number` | Badge width |
+| `LearnDiagramRasm` | `buttonH` | `number` | Button height |
+| `LearnDiagramRasm` | `buttonW` | `number` | Button width |
+| `LearnDiagramRasm` | `captionLineH` | `number` | Caption line height |
+| `LearnDiagramRasm` | `clearLabel` | `string` | Clear Button Label |
+| `LearnDiagramRasm` | `gap` | `number` | Gap |
+| `LearnDiagramRasm` | `height` | `number` | Chart height |
+| `LearnDiagramRasm` | `highlightColor` | `string` | Highlight Color |
+| `LearnDiagramRasm` | `id` | `string` | Id |
+| `LearnDiagramRasm` | `metaH` | `number` | Readout height |
+| `LearnDiagramRasm` | `order` | `number` | Order |
+| `LearnDiagramRasm` | `overviewLabel` | `string` | Overview badge |
+| `LearnDiagramRasm` | `padding` | `number` | Padding |
+| `LearnDiagramRasm` | `summary` | `string` | Concept |
+| `LearnDiagramRasm` | `summaryH` | `number` | Summary height |
+| `LearnDiagramRasm` | `titleH` | `number` | Title height |
+| `LearnDiagramRasm` | `width` | `number` | Chart width |
+| `LearnDiagramRasm` | `z` | `number` | Z |
 
 ### `std-learn-doser`
 
@@ -406,28 +532,48 @@ Entity: `EstimateScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `EstimateSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `SET_ESTIMATE`, `LOCK_IN`, `NEXT`, `RETRY` | `ESTIMATE_JUDGED`, `PROMPT_ADVANCED`, `ROUND_RESTARTED`, `LEARN_ROUND_COMPLETE` |
+| `EstimateModel` | `MODE_SELECTED`, `ROSTER_LOADED`, `SET_ESTIMATE`, `LOCK_IN`, `NEXT`, `RETRY` | `ESTIMATE_SCENE`, `ESTIMATE_JUDGED`, `PROMPT_ADVANCED`, `ROUND_RESTARTED`, `LEARN_ROUND_COMPLETE` |
+| `EstimateSim` | `ESTIMATE_SCENE`, `SET_ESTIMATE`, `LOCK_IN`, `NEXT`, `RETRY` | `ESTIMATE_SET`, `LOCK_IN_PRESSED`, `NEXT_PRESSED`, `RETRY_PRESSED` |
+| `EstimateRasm` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MEASURED`, `ESTIMATE_SCENE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `RASM_STEP`, `ESTIMATE_PAINT` | `ESTIMATE_PAINT`, `RASM_PAINT`, `RASM_EXTENT`, `ESTIMATE_SET`, `LOCK_IN_PRESSED`, `NEXT_PRESSED`, `RETRY_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `EstimateSim` | `closePct` | `number` | Close Band |
-| `EstimateSim` | `closePoints` | `number` | Close Points |
-| `EstimateSim` | `exactPct` | `number` | Exact Band |
+| `EstimateModel` | `closePct` | `number` | Close Band |
+| `EstimateModel` | `closePoints` | `number` | Close Points |
+| `EstimateModel` | `exactPct` | `number` | Exact Band |
+| `EstimateModel` | `exactPoints` | `number` | Exact Points |
+| `EstimateModel` | `matchMode` | `string` | Match Mode |
+| `EstimateModel` | `prompts` | `[EstimatePrompt]` | Prompts |
+| `EstimateModel` | `rosterSource` | `string` | Roster Source |
+| `EstimateModel` | `sliderDefault` | `number` | Slider Default |
+| `EstimateModel` | `sliderMax` | `number` | Slider Max |
+| `EstimateModel` | `sliderMin` | `number` | Slider Min |
+| `EstimateModel` | `sliderStep` | `number` | Slider Step |
+| `EstimateModel` | `title` | `string` | Title |
 | `EstimateSim` | `exactPoints` | `number` | Exact Points |
 | `EstimateSim` | `lockLabel` | `string` | Lock Label |
-| `EstimateSim` | `matchMode` | `string` | Match Mode |
 | `EstimateSim` | `nextLabel` | `string` | Next Label |
-| `EstimateSim` | `prompts` | `[EstimatePrompt]` | Prompts |
 | `EstimateSim` | `retryLabel` | `string` | Retry Label |
-| `EstimateSim` | `rosterSource` | `string` | Roster Source |
-| `EstimateSim` | `sliderDefault` | `number` | Slider Default |
-| `EstimateSim` | `sliderMax` | `number` | Slider Max |
-| `EstimateSim` | `sliderMin` | `number` | Slider Min |
-| `EstimateSim` | `sliderStep` | `number` | Slider Step |
 | `EstimateSim` | `summary` | `string` | Concept |
-| `EstimateSim` | `title` | `string` | Title |
+| `EstimateRasm` | `barH` | `number` | Progress bar height |
+| `EstimateRasm` | `btnH` | `number` | Button height |
+| `EstimateRasm` | `btnW` | `number` | Button width |
+| `EstimateRasm` | `capH` | `number` | Caption height |
+| `EstimateRasm` | `exactPoints` | `number` | Exact Points |
+| `EstimateRasm` | `gap` | `number` | Gap |
+| `EstimateRasm` | `id` | `string` | Id |
+| `EstimateRasm` | `lineH` | `number` | Line height |
+| `EstimateRasm` | `lockLabel` | `string` | Lock Label |
+| `EstimateRasm` | `lookSet` | `string` | Look set |
+| `EstimateRasm` | `nextLabel` | `string` | Next Label |
+| `EstimateRasm` | `pad` | `number` | Panel padding |
+| `EstimateRasm` | `retryLabel` | `string` | Retry Label |
+| `EstimateRasm` | `statusW` | `number` | Status width |
+| `EstimateRasm` | `summary` | `string` | Concept |
+| `EstimateRasm` | `titleH` | `number` | Title height |
+| `EstimateRasm` | `z` | `number` | Z |
 
 ### `std-learn-fx-cues`
 
@@ -474,8 +620,8 @@ Entity: `LearnGeneration` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `LearnGenerate` | `CHOOSE`, `FILL`, `GENERATE`, `CATALOG_LISTED`, `GENERATE_FAILED`, `SOURCED`, `INSTRUMENTS_READY`, `ASSISTANT_REPLIED`, `TOOLS_FAILED` | `GENERATED`, `GENERATION_FAILED`, `CONVERSE`, `CATALOG_LISTED`, `SOURCED`, `INSTRUMENTS_READY`, `GENERATE_FAILED` |
-| `LearnGenerateTools` | `GuestAttached`, `GuestDetached`, `LIST_TOOLS`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `CONVERSE`, `CANCEL`, `AgentIdentityReady`, `AgentIdentityRefused`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `ToolsCancelled`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `ToolsStep`, `ToolsRequested`, `ToolsReplied`, `ToolsFailed`, `RUN_NEXT`, `CALL_BEGIN`, `AgentActed`, `AgentActFailed`, `AgentLooked`, `AgentLookFailed`, `DISPATCHED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `DISPATCH_FAILED`, `READ_DONE`, `READ_FAILED`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `TOOL_RESULT`, `TOOL_FAILED` | `ASSISTANT_STEP`, `ASSISTANT_REPLIED`, `ASSISTANT_REPLY_FAILED`, `DELEGATE_REPLIED`, `DELEGATE_REPLY_FAILED`, `TOOLS_LISTED`, `TOOLS_LIST_FAILED`, `LLM_CALL_TOOLS`, `LLM_TOOLS_ANSWERED`, `LLM_CANCEL`, `TOOL_PENDING`, `AGENT_IDENTITY_REQUESTED`, `AGENT_ACT`, `AGENT_LOOK`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `RUN_NEXT`, `CALL_BEGIN`, `DISPATCHED`, `DISPATCH_FAILED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `READ_DONE`, `READ_FAILED` |
-| `LearnGenerateLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `LearnGenerateTools` | `TOOL_POLICY_SET`, `GuestAttached`, `GuestDetached`, `LIST_TOOLS`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `CONVERSE`, `CANCEL`, `AgentIdentityReady`, `AgentIdentityRefused`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `ToolsCancelled`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `ToolsStep`, `ToolsRequested`, `ToolsReplied`, `ToolsFailed`, `RUN_NEXT`, `CALL_REPEATED`, `CALL_BEGIN`, `AgentActed`, `AgentActFailed`, `AgentLooked`, `AgentLookFailed`, `DISPATCHED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `DISPATCH_FAILED`, `READ_DONE`, `READ_FAILED`, `TOOL_CONFIRMED`, `TOOL_DECLINED`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `TOOL_RESULT`, `TOOL_FAILED` | `ASSISTANT_CONFIRM_REQUESTED`, `ASSISTANT_STEP`, `ASSISTANT_REPLIED`, `ASSISTANT_REPLY_FAILED`, `DELEGATE_REPLIED`, `DELEGATE_REPLY_FAILED`, `TOOLS_LISTED`, `TOOLS_LIST_FAILED`, `LLM_CALL_TOOLS`, `LLM_TOOLS_ANSWERED`, `LLM_CANCEL`, `TOOL_PENDING`, `AGENT_IDENTITY_REQUESTED`, `AGENT_ACT`, `AGENT_LOOK`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `RUN_NEXT`, `CALL_BEGIN`, `CALL_REPEATED`, `DISPATCHED`, `DISPATCH_FAILED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `READ_DONE`, `READ_FAILED` |
+| `LearnGenerateLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
 | `LearnChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `LearnChatRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `LearnChatRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
@@ -496,13 +642,19 @@ Entity: `LearnGeneration` (runtime)
 | `LearnGenerateTools` | `instructions` | `string` | How should the assistant behave? |
 | `LearnGenerateTools` | `maxSteps` | `number` | Model round-trips per request |
 | `LearnGenerateTools` | `quiet` | `boolean` | Run in the background? |
+| `LearnGenerateTools` | `repeatCalls` | `string` | Run a repeated call again? |
+| `LearnGenerateTools` | `repeatNote` | `string` | What a repeated call is told |
+| `LearnGenerateTools` | `replyWithinMs` | `number` | How long to wait for a module's later answer |
 | `LearnGenerateTools` | `resendOnCutoff` | `boolean` | Resend a cut-off first call |
 | `LearnGenerateTools` | `tools` | `[std-agent-tool-loop::AgentTool]` | What may the assistant do? |
 | `LearnGenerateLlm` | `basePath` | `string` | Chat base path |
 | `LearnGenerateLlm` | `cache` | `boolean` | Response cache |
 | `LearnGenerateLlm` | `cacheControl` | `boolean` | Prompt cache control |
 | `LearnGenerateLlm` | `cacheTtlMs` | `number` | Cache lifetime (ms) |
+| `LearnGenerateLlm` | `contextReserve` | `number` | Room for the next call |
+| `LearnGenerateLlm` | `contextTokens` | `number` | Context size |
 | `LearnGenerateLlm` | `embedBasePath` | `string` | Embeddings base path |
+| `LearnGenerateLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `LearnGenerateLlm` | `embedModel` | `string` | Embedding model |
 | `LearnGenerateLlm` | `embedProvider` | `string` | Embedding provider |
 | `LearnGenerateLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
@@ -515,6 +667,7 @@ Entity: `LearnGeneration` (runtime)
 | `LearnGenerateLlm` | `providerSort` | `string` | Provider sort |
 | `LearnGenerateLlm` | `reasoning` | `string` | Reasoning switch |
 | `LearnGenerateLlm` | `reasoningEffort` | `string` | Reasoning effort |
+| `LearnGenerateLlm` | `replayReasoning` | `boolean` | Send reasoning back |
 | `LearnGenerateLlm` | `toolMaxTokens` | `number` | Tool call output limit |
 | `LearnGenerateLlm` | `toolTemperature` | `number` | Tool-call temperature |
 | `LearnChatRequest` | `boundaryPattern` | `string` | Multipart boundary |
@@ -632,33 +785,46 @@ Entity: `GridSimScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `GridSimSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `TOGGLE_RUN`, `SPEED_SET`, `RUN`, `PAUSE`, `STEP`, `TAP_CELL`, `RESET` | `RUN_TOGGLED`, `GRID_STEPPED`, `CELL_TOGGLED`, `GRID_RESET` |
+| `GridSimSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `TOGGLE_RUN`, `SPEED_SET`, `RUN`, `PAUSE`, `STEP`, `ADVANCE`, `TAP_CELL`, `SET_RULE`, `RESET`, `RESTORE` | `ADVANCE`, `RUN_TOGGLED`, `GRID_STEPPED`, `CELL_TOGGLED`, `RESTORE`, `RULE_CHANGED`, `GRID_RESET` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `GridSimSim` | `activeLabel` | `string` | Active Label |
 | `GridSimSim` | `autoRun` | `boolean` | Auto Run |
 | `GridSimSim` | `backgroundColor` | `string` | Background Color |
+| `GridSimSim` | `blockedCells` | `[number]` | Blocked Cells |
+| `GridSimSim` | `blockedColor` | `string` | Blocked Color |
 | `GridSimSim` | `cellSize` | `number` | Cell Size |
+| `GridSimSim` | `censusLabel` | `string` | Census Label |
 | `GridSimSim` | `cols` | `number` | Columns |
 | `GridSimSim` | `decay` | `number` | Decay |
 | `GridSimSim` | `diffuseRate` | `number` | Diffuse Rate |
+| `GridSimSim` | `groupBSeeds` | `[number]` | Second Group Seeds |
 | `GridSimSim` | `height` | `number` | Height |
 | `GridSimSim` | `lowColor` | `string` | Low Color |
 | `GridSimSim` | `matchMode` | `string` | Match Mode |
+| `GridSimSim` | `metricLabel` | `string` | Metric Label |
 | `GridSimSim` | `midColor` | `string` | Mid Color |
 | `GridSimSim` | `offColor` | `string` | Off Color |
 | `GridSimSim` | `onColor` | `string` | On Color |
+| `GridSimSim` | `regrowSteps` | `number` | Regrow Steps |
 | `GridSimSim` | `rosterSource` | `string` | Roster Source |
 | `GridSimSim` | `rows` | `number` | Rows |
 | `GridSimSim` | `rule` | `string` | Rule |
+| `GridSimSim` | `ruleChoices` | `[number]` | Rule Choices |
+| `GridSimSim` | `ruleLabel` | `string` | Rule Label |
 | `GridSimSim` | `seeds` | `[number]` | Seeds |
+| `GridSimSim` | `spentLabel` | `string` | Spent Label |
 | `GridSimSim` | `stepLabel` | `string` | Step Label |
 | `GridSimSim` | `summary` | `string` | Concept |
+| `GridSimSim` | `susceptibleLabel` | `string` | Susceptible Label |
 | `GridSimSim` | `taskText` | `string` | Task Text |
 | `GridSimSim` | `title` | `string` | Title |
+| `GridSimSim` | `tolerance` | `number` | Tolerance |
 | `GridSimSim` | `width` | `number` | Width |
+| `GridSimSim` | `wolframRule` | `number` | Wolfram Rule |
 
 ### `std-learn-hotspot`
 
@@ -693,6 +859,40 @@ Entity: `HotspotScene` (runtime)
 | `HotspotSim` | `title` | `string` | Title |
 | `HotspotSim` | `width` | `number` | Width |
 
+### `std-learn-image-steps`
+
+Generic stepped image-overlay instrument — an image with an ordered list of steps drawn over it as vector strokes, the image-backed sibling of std-learn-stepper. IMAGE_STEPS_SHOW { image, width, height, alt, steps, step } hands it the image (its URL and pixel size) and the steps, each a title, an instruction and strokes; a stroke is a polyline of points in image fractions (x and y each 0 to 1 from the top-left), open or closed, solid or dashed, in a color (a tone name, token or literal). The canvas takes its container's width and keeps the image's aspect; steps before the cursor stay drawn faded, the cursor step draws at full strength, later steps are hidden. Prev and Next move the cursor and clamp at either end, a photo toggle hides the image so only the strokes remain on the paper ground, and every move announces the stepped event { step, count }. All vocabulary (button labels, the step readout) is config-declared, so the same mechanism serves any stepped construction over a picture: drawing construction, anatomy layers, annotated diagrams, assembly steps.
+
+```clojure
+uses LearnImageSteps from "std/behaviors/std-learn-image-steps"
+```
+
+Entity: `LearnImageSteps` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `LearnImageSteps` | `IMAGE_STEPS_SHOW`, `IMAGE_STEPS_NEXT`, `IMAGE_STEPS_PREV`, `IMAGE_STEPS_PHOTO`, `IMAGE_STEPS_RESIZED`, `IMAGE_STEPS_PAINT` | `IMAGE_STEPS_PAINT`, `IMAGE_STEPS_STEPPED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `LearnImageSteps` | `dashLength` | `number` | Dash length |
+| `LearnImageSteps` | `hidePhotoLabel` | `string` | Hide photo label |
+| `LearnImageSteps` | `initialWidth` | `number` | Initial width |
+| `LearnImageSteps` | `nextLabel` | `string` | Next label |
+| `LearnImageSteps` | `paper` | `string` | Paper |
+| `LearnImageSteps` | `pastOpacity` | `number` | Earlier steps opacity |
+| `LearnImageSteps` | `photoOpacity` | `number` | Photo opacity |
+| `LearnImageSteps` | `prevLabel` | `string` | Back label |
+| `LearnImageSteps` | `showPhotoLabel` | `string` | Show photo label |
+| `LearnImageSteps` | `slot` | `slot` | Slot |
+| `LearnImageSteps` | `stepReadout` | `string` | Step readout |
+| `LearnImageSteps` | `stepped` | `event` | Stepped event |
+| `LearnImageSteps` | `strokeWidth` | `number` | Stroke width |
+
 ### `std-learn-live-sim`
 
 Generic continuous particle-dynamics instrument — the live-integration sibling of std-physics-projectile: config-declared initial bodies (position, velocity, radius, color) fall under gravity, lose speed to damping, and bounce off the world bounds every tick while Run is engaged; Pause freezes the simulation and Reset restores the initial bodies. Gravity and damping are each exposed as a range-slider so the learner can retune the dynamics live, with a readout of elapsed ticks and a sample body's current speed. So the same mechanism serves any bouncing-particle domain (gas molecules, falling objects, orbit sketches, and beyond) on a physics-canvas. Standalone by default; behind a lab router set matchMode and it renders only when MODE_SELECTED matches.
@@ -707,7 +907,7 @@ Entity: `LiveSimScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `LiveSimSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `TOGGLE_RUN`, `RUN`, `PAUSE`, `RESET`, `SET_GRAVITY`, `SET_DAMPING` | `RUN_TOGGLED`, `SIM_RESET` |
+| `LiveSimSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `TOGGLE_RUN`, `RUN`, `PAUSE`, `RESET`, `SET_GRAVITY`, `SET_DAMPING`, `SET_GRAVITATIONAL_CONSTANT`, `SET_SPEED`, `ADVANCE` | `ADVANCE`, `RUN_TOGGLED`, `SIM_RESET` |
 
 **Config knobs**
 
@@ -715,18 +915,85 @@ Entity: `LiveSimScene` (runtime)
 |---|---|---|---|
 | `LiveSimSim` | `backgroundColor` | `string` | Background Color |
 | `LiveSimSim` | `bodies` | `[LiveSimBody]` | Bodies |
+| `LiveSimSim` | `boundary` | `string` | Boundary |
 | `LiveSimSim` | `damping` | `number` | Damping |
+| `LiveSimSim` | `dampingLabel` | `string` | Damping Label |
+| `LiveSimSim` | `forceLaw` | `string` | Force Law |
+| `LiveSimSim` | `gravitationalConstant` | `number` | Gravitational Constant |
+| `LiveSimSim` | `gravitationalConstantLabel` | `string` | G Label |
+| `LiveSimSim` | `gravitationalConstantMax` | `number` | G Slider Max |
+| `LiveSimSim` | `gravitationalConstantMin` | `number` | G Slider Min |
+| `LiveSimSim` | `gravitationalConstantStep` | `number` | G Slider Step |
 | `LiveSimSim` | `gravity` | `number` | Gravity |
+| `LiveSimSim` | `gravityLabel` | `string` | Gravity Label |
 | `LiveSimSim` | `height` | `number` | Height |
 | `LiveSimSim` | `matchMode` | `string` | Match Mode |
+| `LiveSimSim` | `mergeOnContact` | `boolean` | Merge On Contact |
 | `LiveSimSim` | `restitution` | `number` | Restitution |
 | `LiveSimSim` | `rosterSource` | `string` | Roster Source |
 | `LiveSimSim` | `running` | `boolean` | Running |
+| `LiveSimSim` | `showGravitationalConstantSlider` | `boolean` | Show G Slider |
+| `LiveSimSim` | `showSpeedSlider` | `boolean` | Show Speed Slider |
 | `LiveSimSim` | `showVelocity` | `boolean` | Show Velocity |
+| `LiveSimSim` | `softening` | `number` | Softening Length |
+| `LiveSimSim` | `speedLabel` | `string` | Speed Label |
+| `LiveSimSim` | `speedMax` | `number` | Speed Slider Max |
+| `LiveSimSim` | `speedMin` | `number` | Speed Slider Min |
+| `LiveSimSim` | `speedScale` | `number` | Initial Speed Scale |
+| `LiveSimSim` | `speedStep` | `number` | Speed Slider Step |
+| `LiveSimSim` | `speedTarget` | `string` | Speed Target |
 | `LiveSimSim` | `summary` | `string` | Concept |
 | `LiveSimSim` | `title` | `string` | Title |
 | `LiveSimSim` | `velocityScale` | `number` | Velocity Scale |
 | `LiveSimSim` | `width` | `number` | Width |
+
+### `std-learn-machine`
+
+Generic state-machine runner — a config-declared transition table (state, symbol read, symbol written, head move, next state) runs live over an editable tape, one step per tick or per Step press. Each step finds the rule for the current state and the symbol under the head, writes, moves and changes state; the run halts when an accept state is reached (accept) or when no rule matches (reject). A finite automaton is the special case where every rule writes what it read and moves right; a Turing machine uses the full table. The tape cells with the highlighted head, the current state, the step count and the last rule applied are drawn live, and the learner can type their own input and reset. Every name and label is config-declared. Standalone by default; behind a lab router set matchMode and it renders only when MODE_SELECTED matches.
+
+```clojure
+uses LearnMachine from "std/behaviors/std-learn-machine"
+```
+
+Entity: `MachineScene` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `MachineSim` | `MODE_SELECTED`, `RENDER`, `SET_TAPE`, `TOGGLE_RUN`, `RUN`, `PAUSE`, `STEP`, `RESET`, `ADVANCE` | `RENDER`, `ADVANCE`, `RUN_TOGGLED`, `MACHINE_RESET`, `MACHINE_STEPPED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `MachineSim` | `acceptLabel` | `string` | Accept Label |
+| `MachineSim` | `acceptStates` | `[string]` | Accept States |
+| `MachineSim` | `autoRun` | `boolean` | Auto Run |
+| `MachineSim` | `blank` | `string` | Blank Symbol |
+| `MachineSim` | `blankDisplay` | `string` | Blank Display |
+| `MachineSim` | `headLabel` | `string` | Head Label |
+| `MachineSim` | `headStart` | `number` | Head Start |
+| `MachineSim` | `inputLabel` | `string` | Input Label |
+| `MachineSim` | `inputPlaceholder` | `string` | Input Placeholder |
+| `MachineSim` | `lastRuleLabel` | `string` | Last Rule Label |
+| `MachineSim` | `matchMode` | `string` | Match Mode |
+| `MachineSim` | `noRuleText` | `string` | No Rule Text |
+| `MachineSim` | `pauseLabel` | `string` | Pause Label |
+| `MachineSim` | `pausedLabel` | `string` | Paused Label |
+| `MachineSim` | `rejectLabel` | `string` | Reject Label |
+| `MachineSim` | `resetLabel` | `string` | Reset Label |
+| `MachineSim` | `rules` | `[MachineRule]` | Rules |
+| `MachineSim` | `runLabel` | `string` | Run Label |
+| `MachineSim` | `runningLabel` | `string` | Running Label |
+| `MachineSim` | `startState` | `string` | Start State |
+| `MachineSim` | `stateLabel` | `string` | State Label |
+| `MachineSim` | `states` | `[string]` | States |
+| `MachineSim` | `stepLabel` | `string` | Step Label |
+| `MachineSim` | `stepsLabel` | `string` | Steps Label |
+| `MachineSim` | `summary` | `string` | Concept |
+| `MachineSim` | `tape` | `[string]` | Initial Tape |
+| `MachineSim` | `title` | `string` | Title |
 
 ### `std-learn-measure`
 
@@ -768,7 +1035,7 @@ Entity: `MeasureScene` (runtime)
 
 ### `std-learn-param-explorer`
 
-Generic parameter-explorer engine — two sliders drive a config-selected curve family (power y = A·xᴮ, linear y = A + B·x, or sine y = A·sin(B·x)) sampled onto a math-canvas, with a live readout of both parameters and the curve's value at the midpoint x. Subject atoms narrow the curve family and parameter labels through config; this atom owns only the sample-and-recompute mechanics. Standalone by default; behind a lab router set matchMode and it renders only when MODE_SELECTED matches.
+Generic parameter-explorer engine — two sliders drive a config-selected curve family (power y = A·xᴮ, linear y = A + B·x, sine y = A·sin(B·x), compound growth, or a dip window) sampled onto a math-canvas, with a live readout of both parameters and the curve's value at the midpoint x. Subject atoms narrow the curve family and parameter labels through config; this atom owns only the sample-and-recompute mechanics. Standalone by default; behind a lab router set matchMode and it renders only when MODE_SELECTED matches.
 
 ```clojure
 uses LearnParamExplorer from "std/behaviors/std-learn-param-explorer"
@@ -787,6 +1054,7 @@ Entity: `ParamExplorerScene` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `ParamExplorerSim` | `animate` | `boolean` | Animate |
+| `ParamExplorerSim` | `baseline` | `number` | Baseline |
 | `ParamExplorerSim` | `color` | `string` | Curve Color |
 | `ParamExplorerSim` | `curveKind` | `string` | Curve Kind |
 | `ParamExplorerSim` | `gridStep` | `number` | Grid Step |
@@ -810,6 +1078,7 @@ Entity: `ParamExplorerScene` (runtime)
 | `ParamExplorerSim` | `width` | `number` | Width |
 | `ParamExplorerSim` | `xMax` | `number` | X Max |
 | `ParamExplorerSim` | `xMin` | `number` | X Min |
+| `ParamExplorerSim` | `xShift` | `number` | X Shift |
 
 ### `std-learn-perturb`
 
@@ -825,14 +1094,20 @@ Entity: `PerturbScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `PerturbSim` | `MODE_SELECTED`, `TOGGLE_RUN`, `SPEED_SET`, `RUN`, `PAUSE`, `RESET`, `SET_POINT`, `SET_RATE`, `SHOCK` | `RUN_TOGGLED`, `SIM_RESET`, `SETPOINT_CHANGED`, `RATE_CHANGED`, `SHOCK_APPLIED` |
+| `PerturbSim` | `MODE_SELECTED`, `TOGGLE_RUN`, `SPEED_SET`, `RUN`, `PAUSE`, `RESET`, `SET_POINT`, `SET_FORCING`, `SET_RATE`, `SHOCK`, `ADVANCE` | `ADVANCE`, `RUN_TOGGLED`, `SIM_RESET`, `SETPOINT_CHANGED`, `FORCING_CHANGED`, `RATE_CHANGED`, `SHOCK_APPLIED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `PerturbSim` | `autoRun` | `boolean` | Auto Run |
+| `PerturbSim` | `base` | `number` | Equilibrium Base |
+| `PerturbSim` | `driveAmplitude` | `number` | Drive Amplitude |
+| `PerturbSim` | `drivePeriod` | `number` | Drive Period |
+| `PerturbSim` | `drivePhase` | `number` | Drive Phase |
 | `PerturbSim` | `duration` | `number` | Duration |
+| `PerturbSim` | `equilibrium` | `string` | Equilibrium |
+| `PerturbSim` | `forcings` | `[PerturbForcing]` | Forcings |
 | `PerturbSim` | `gridStep` | `number` | Grid Step |
 | `PerturbSim` | `height` | `number` | Height |
 | `PerturbSim` | `matchMode` | `string` | Match Mode |
@@ -874,26 +1149,55 @@ Entity: `PredictScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `PredictSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `PREDICT`, `NEXT`, `RETRY` | `PREDICTION_COMMITTED`, `SCENARIO_ADVANCED`, `ROUND_RESTARTED`, `LEARN_ROUND_COMPLETE` |
+| `PredictModel` | `MODE_SELECTED`, `ROSTER_LOADED`, `PREDICT`, `NEXT`, `RETRY` | `PREDICT_SCENE`, `PREDICTION_COMMITTED`, `SCENARIO_ADVANCED`, `ROUND_RESTARTED`, `LEARN_ROUND_COMPLETE` |
+| `PredictSim` | `PREDICT_SCENE`, `PREDICT`, `NEXT`, `RETRY` | `PREDICT_PICKED`, `NEXT_PRESSED`, `RETRY_PRESSED` |
+| `PredictRasm` | `PREDICT_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `PREDICT_RASM_PAINT` | `PREDICT_RASM_PAINT`, `RASM_PAINT`, `RASM_EXTENT`, `PREDICT_PICKED`, `NEXT_PRESSED`, `RETRY_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `PredictSim` | `gridStep` | `number` | Grid Step |
-| `PredictSim` | `height` | `number` | Height |
-| `PredictSim` | `matchMode` | `string` | Match Mode |
-| `PredictSim` | `nextLabel` | `string` | Next Label |
-| `PredictSim` | `retryLabel` | `string` | Retry Label |
-| `PredictSim` | `revealColor` | `string` | Reveal Color |
-| `PredictSim` | `revealLabel` | `string` | Reveal Label |
-| `PredictSim` | `rosterSource` | `string` | Roster Source |
-| `PredictSim` | `scenarios` | `[PredictScenario]` | Scenarios |
-| `PredictSim` | `summary` | `string` | Concept |
-| `PredictSim` | `title` | `string` | Title |
-| `PredictSim` | `valueMax` | `number` | Value Max |
-| `PredictSim` | `valueMin` | `number` | Value Min |
-| `PredictSim` | `width` | `number` | Width |
+| `PredictModel` | `gridStep` | `number` | Grid Step |
+| `PredictModel` | `height` | `number` | Height |
+| `PredictModel` | `matchMode` | `string` | Match Mode |
+| `PredictModel` | `nextLabel` | `string` | Next Label |
+| `PredictModel` | `retryLabel` | `string` | Retry Label |
+| `PredictModel` | `revealColor` | `string` | Reveal Color |
+| `PredictModel` | `revealLabel` | `string` | Reveal Label |
+| `PredictModel` | `rosterSource` | `string` | Roster Source |
+| `PredictModel` | `scenarios` | `[PredictScenario]` | Scenarios |
+| `PredictModel` | `summary` | `string` | Concept |
+| `PredictModel` | `title` | `string` | Title |
+| `PredictModel` | `valueMax` | `number` | Value Max |
+| `PredictModel` | `valueMin` | `number` | Value Min |
+| `PredictModel` | `width` | `number` | Width |
+| `PredictSim` | `gridStep` | `number` | Grid step |
+| `PredictSim` | `height` | `number` | Chart height |
+| `PredictSim` | `nextLabel` | `string` | Next label |
+| `PredictSim` | `retryLabel` | `string` | Retry label |
+| `PredictSim` | `summary` | `string` | Summary |
+| `PredictSim` | `valueMax` | `number` | Highest value |
+| `PredictSim` | `valueMin` | `number` | Lowest value |
+| `PredictSim` | `width` | `number` | Chart width |
+| `PredictRasm` | `actionW` | `number` | Action button width |
+| `PredictRasm` | `barH` | `number` | Progress height |
+| `PredictRasm` | `buttonH` | `number` | Button height |
+| `PredictRasm` | `chartH` | `number` | Chart height |
+| `PredictRasm` | `chartPad` | `number` | Chart label space |
+| `PredictRasm` | `gap` | `number` | Gap |
+| `PredictRasm` | `gridStep` | `number` | Grid step |
+| `PredictRasm` | `id` | `string` | Id |
+| `PredictRasm` | `lineH` | `number` | Line height |
+| `PredictRasm` | `lookSet` | `string` | Look set |
+| `PredictRasm` | `nextLabel` | `MessageKey` | Next label |
+| `PredictRasm` | `order` | `number` | Focus order |
+| `PredictRasm` | `pad` | `number` | Panel padding |
+| `PredictRasm` | `retryLabel` | `MessageKey` | Retry label |
+| `PredictRasm` | `statusW` | `number` | Status width |
+| `PredictRasm` | `summary` | `string` | Summary |
+| `PredictRasm` | `valueMax` | `number` | Highest value |
+| `PredictRasm` | `valueMin` | `number` | Lowest value |
+| `PredictRasm` | `z` | `number` | Z |
 
 ### `std-learn-sample-accumulator`
 
@@ -909,7 +1213,7 @@ Entity: `SampleAccumulatorScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `SampleAccumulatorSim` | `MODE_SELECTED`, `DRAW`, `SET_BATCH_SIZE`, `SET_TEMPERATURE`, `RESET` | `SAMPLES_DRAWN`, `ACCUMULATOR_RESET` |
+| `SampleAccumulatorSim` | `MODE_SELECTED`, `DRAW`, `SET_BATCH_SIZE`, `SET_TEMPERATURE`, `SET_DRIFT`, `SET_THRESHOLD`, `SET_NOISE`, `RESET` | `SAMPLES_DRAWN`, `ACCUMULATOR_RESET` |
 
 **Config knobs**
 
@@ -920,6 +1224,29 @@ Entity: `SampleAccumulatorScene` (runtime)
 | `SampleAccumulatorSim` | `binCount` | `number` | Bin Count |
 | `SampleAccumulatorSim` | `categoryLabels` | `[string]` | Category labels |
 | `SampleAccumulatorSim` | `color` | `string` | Bar Color |
+| `SampleAccumulatorSim` | `ddmDrift` | `number` | ddmDrift |
+| `SampleAccumulatorSim` | `ddmDriftLabel` | `string` | ddmDriftLabel |
+| `SampleAccumulatorSim` | `ddmDriftMax` | `number` | ddmDriftMax |
+| `SampleAccumulatorSim` | `ddmDriftMin` | `number` | ddmDriftMin |
+| `SampleAccumulatorSim` | `ddmDriftStep` | `number` | ddmDriftStep |
+| `SampleAccumulatorSim` | `ddmLastLabel` | `string` | ddmLastLabel |
+| `SampleAccumulatorSim` | `ddmLowerLabel` | `string` | ddmLowerLabel |
+| `SampleAccumulatorSim` | `ddmMaxSteps` | `number` | ddmMaxSteps |
+| `SampleAccumulatorSim` | `ddmMeanLabel` | `string` | ddmMeanLabel |
+| `SampleAccumulatorSim` | `ddmNoise` | `number` | ddmNoise |
+| `SampleAccumulatorSim` | `ddmNoiseLabel` | `string` | ddmNoiseLabel |
+| `SampleAccumulatorSim` | `ddmNoiseMax` | `number` | ddmNoiseMax |
+| `SampleAccumulatorSim` | `ddmNoiseMin` | `number` | ddmNoiseMin |
+| `SampleAccumulatorSim` | `ddmNoiseStep` | `number` | ddmNoiseStep |
+| `SampleAccumulatorSim` | `ddmStart` | `number` | ddmStart |
+| `SampleAccumulatorSim` | `ddmThreshold` | `number` | ddmThreshold |
+| `SampleAccumulatorSim` | `ddmThresholdLabel` | `string` | ddmThresholdLabel |
+| `SampleAccumulatorSim` | `ddmThresholdMax` | `number` | ddmThresholdMax |
+| `SampleAccumulatorSim` | `ddmThresholdMin` | `number` | ddmThresholdMin |
+| `SampleAccumulatorSim` | `ddmThresholdStep` | `number` | ddmThresholdStep |
+| `SampleAccumulatorSim` | `ddmTrialsLabel` | `string` | ddmTrialsLabel |
+| `SampleAccumulatorSim` | `ddmUndecidedLabel` | `string` | ddmUndecidedLabel |
+| `SampleAccumulatorSim` | `ddmUpperLabel` | `string` | ddmUpperLabel |
 | `SampleAccumulatorSim` | `height` | `number` | Height |
 | `SampleAccumulatorSim` | `logits` | `[number]` | Logits |
 | `SampleAccumulatorSim` | `matchMode` | `string` | Match Mode |
@@ -1061,23 +1388,43 @@ Entity: `ScenarioScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `ScenarioSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `CHOOSE`, `RESTART` | `CHOICE_MADE`, `SCENARIO_RESTARTED` |
+| `ScenarioModel` | `MODE_SELECTED`, `ROSTER_LOADED`, `CHOOSE`, `RESTART` | `SCENARIO_SCENE`, `CHOICE_MADE`, `SCENARIO_RESTARTED` |
+| `ScenarioSim` | `SCENARIO_SCENE`, `CHOOSE`, `RESTART` | `CHOOSE_PICKED`, `RESTART_PRESSED` |
+| `ScenarioRasm` | `SCENARIO_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `SCENARIO_RASM_PAINT` | `SCENARIO_RASM_PAINT`, `RASM_PAINT`, `RASM_EXTENT`, `CHOOSE_PICKED`, `RESTART_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `ScenarioSim` | `matchMode` | `string` | Match Mode |
-| `ScenarioSim` | `metricALabel` | `string` | Metric A Label |
-| `ScenarioSim` | `metricAStart` | `number` | Metric A Start |
-| `ScenarioSim` | `metricBLabel` | `string` | Metric B Label |
-| `ScenarioSim` | `metricBStart` | `number` | Metric B Start |
-| `ScenarioSim` | `nodes` | `[ScenarioNode]` | Nodes |
-| `ScenarioSim` | `restartLabel` | `string` | Restart Label |
-| `ScenarioSim` | `rosterSource` | `string` | Roster Source |
-| `ScenarioSim` | `startId` | `string` | Start Node |
-| `ScenarioSim` | `summary` | `string` | Concept |
-| `ScenarioSim` | `title` | `string` | Title |
+| `ScenarioModel` | `matchMode` | `string` | Match Mode |
+| `ScenarioModel` | `metricAStart` | `number` | Metric A Start |
+| `ScenarioModel` | `metricBStart` | `number` | Metric B Start |
+| `ScenarioModel` | `nodes` | `[ScenarioNode]` | Nodes |
+| `ScenarioModel` | `rosterSource` | `string` | Roster Source |
+| `ScenarioModel` | `startId` | `string` | Start Node |
+| `ScenarioModel` | `title` | `string` | Title |
+| `ScenarioSim` | `metricALabel` | `string` | Metric A label |
+| `ScenarioSim` | `metricBLabel` | `string` | Metric B label |
+| `ScenarioSim` | `restartLabel` | `string` | Restart label |
+| `ScenarioSim` | `summary` | `string` | Summary |
+| `ScenarioRasm` | `buttonGap` | `number` | Button gap |
+| `ScenarioRasm` | `buttonH` | `number` | Button height |
+| `ScenarioRasm` | `decisionLabel` | `string` | Decision label |
+| `ScenarioRasm` | `decisionsLabel` | `string` | Decisions label |
+| `ScenarioRasm` | `endedLabel` | `string` | Ended label |
+| `ScenarioRasm` | `gap` | `number` | Gap |
+| `ScenarioRasm` | `id` | `string` | Id |
+| `ScenarioRasm` | `lineH` | `number` | Line height |
+| `ScenarioRasm` | `lookSet` | `string` | Look set |
+| `ScenarioRasm` | `metricALabel` | `string` | Metric A label |
+| `ScenarioRasm` | `metricBLabel` | `string` | Metric B label |
+| `ScenarioRasm` | `order` | `number` | Order |
+| `ScenarioRasm` | `outcomeLabel` | `string` | Outcome label |
+| `ScenarioRasm` | `pad` | `number` | Panel padding |
+| `ScenarioRasm` | `restartLabel` | `MessageKey` | Restart label |
+| `ScenarioRasm` | `restartW` | `number` | Restart width |
+| `ScenarioRasm` | `summary` | `string` | Summary |
+| `ScenarioRasm` | `z` | `number` | Z |
 
 ### `std-learn-sim-3d`
 
@@ -1099,6 +1446,7 @@ Entity: `Learn3DSimScene` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `Learn3DSimTransport` | `chrome` | `boolean` | Chrome |
 | `Learn3DSimTransport` | `dt` | `number` | Timestep |
 | `Learn3DSimTransport` | `matchMode` | `string` | Match Mode |
 | `Learn3DSimTransport` | `running` | `boolean` | Running |
@@ -1177,76 +1525,67 @@ Entity: `LearnStepperScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `LearnStepperSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `NEXT`, `PREV`, `FILTER_CATEGORY`, `RESET_STEPPER` | `STEPPER_ADVANCED` |
+| `LearnStepperModel` | `MODE_SELECTED`, `ROSTER_LOADED`, `NEXT`, `PREV`, `FILTER_CATEGORY`, `RESET_STEPPER` | `LEARN_STEPPER_SCENE`, `STEPPER_ADVANCED` |
+| `LearnStepperSim` | `LEARN_STEPPER_SCENE`, `NEXT`, `PREV`, `FILTER_CATEGORY`, `RESET_STEPPER` | `NEXT_PRESSED`, `PREV_PRESSED`, `FILTER_PICKED`, `RESET_PRESSED` |
+| `LearnStepperRasm` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `LEARN_STEPPER_SCENE`, `RASM_MEASURED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `STEPPER_RASM_PRESS`, `STEPPER_RASM_PAINT` | `STEPPER_RASM_PAINT`, `STEPPER_RASM_PRESS`, `RASM_PAINT`, `RASM_EXTENT`, `NEXT_PRESSED`, `PREV_PRESSED`, `FILTER_PICKED`, `RESET_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `LearnStepperModel` | `allSummary` | `string` | All-Lens Summary |
+| `LearnStepperModel` | `atEndNote` | `string` | At-End Note |
+| `LearnStepperModel` | `categories` | `[LearnStepperCategory]` | Categories |
+| `LearnStepperModel` | `categorySummaries` | `[LearnStepperCategorySummary]` | Category Summaries |
+| `LearnStepperModel` | `matchMode` | `string` | Match Mode |
+| `LearnStepperModel` | `maxPosition` | `number` | Max Position |
+| `LearnStepperModel` | `minPosition` | `number` | Min Position |
+| `LearnStepperModel` | `rosterSource` | `string` | Roster Source |
+| `LearnStepperModel` | `stages` | `[LearnStepperStage]` | Stages |
+| `LearnStepperModel` | `startPrompt` | `string` | Start Prompt |
+| `LearnStepperModel` | `title` | `string` | Title |
 | `LearnStepperSim` | `allLabel` | `string` | All Filter Label |
-| `LearnStepperSim` | `allSummary` | `string` | All-Lens Summary |
 | `LearnStepperSim` | `animate` | `boolean` | Animate |
-| `LearnStepperSim` | `atEndNote` | `string` | At-End Note |
 | `LearnStepperSim` | `axisMarginLeft` | `number` | Axis Left Margin |
 | `LearnStepperSim` | `axisMarginRight` | `number` | Axis Right Margin |
 | `LearnStepperSim` | `axisY` | `number` | Axis Y |
 | `LearnStepperSim` | `backgroundColor` | `string` | Background Color |
-| `LearnStepperSim` | `categories` | `[LearnStepperCategory]` | Categories |
-| `LearnStepperSim` | `categorySummaries` | `[LearnStepperCategorySummary]` | Category Summaries |
 | `LearnStepperSim` | `height` | `number` | Height |
 | `LearnStepperSim` | `interactive` | `boolean` | Interactive |
 | `LearnStepperSim` | `markerHighlightRadius` | `number` | Marker Highlight Radius |
 | `LearnStepperSim` | `markerRadius` | `number` | Marker Radius |
-| `LearnStepperSim` | `matchMode` | `string` | Match Mode |
-| `LearnStepperSim` | `maxPosition` | `number` | Max Position |
-| `LearnStepperSim` | `minPosition` | `number` | Min Position |
-| `LearnStepperSim` | `rosterSource` | `string` | Roster Source |
-| `LearnStepperSim` | `stages` | `[LearnStepperStage]` | Stages |
-| `LearnStepperSim` | `startPrompt` | `string` | Start Prompt |
 | `LearnStepperSim` | `summary` | `string` | Concept |
-| `LearnStepperSim` | `title` | `string` | Title |
 | `LearnStepperSim` | `unreachedColor` | `string` | Unreached Marker Color |
 | `LearnStepperSim` | `width` | `number` | Width |
-
-### `std-learn-tour-3d`
-
-Generic guided-tour-over-3D-stations instrument. Contract: a config-declared roster of stations (id, name, caption, x, y, z, radius, color, shape, opacity) plus optional connector edges (from, to, color, label), rendered as an orbit-rotatable volumetric scene on a biology-canvas in 3D mode; pressing Tour advances the selection to the next station (mod the roster length) and clicking a shape selects its station — either way the camera retargets onto the selected station's x/y/z, the station enlarges, a name — caption narration renders, and a progress readout tracks visited stations until every station has been toured. A `backdrop` knob renders non-station scene geometry under the stations (painted, never toured). SYNC_STATIONS hot-swaps the roster mid-flight (a composed preset coordinator emits it with new stations/edges/backdrop; the tour adopts them and restarts progress at the first new station) — the single-writer entry point for dynamic rosters. Composed of a biology-canvas in 3D mode plus a tour state machine. Standalone by default; behind a lab router set matchMode and it renders only when MODE_SELECTED matches.
-
-```clojure
-uses LearnTour3d from "std/behaviors/std-learn-tour-3d"
-```
-
-Entity: `Learn3DTourScene` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `Learn3DTourSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `TOUR`, `SELECT_STATION`, `RESET`, `SYNC_STATIONS` | `STATIONS_EMPTY`, `TOUR_3D_UPDATED`, `LEARN_ROUND_COMPLETE` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `Learn3DTourSim` | `azimuth` | `number` | Azimuth |
-| `Learn3DTourSim` | `backdrop` | `[Learn3DStation]` | Backdrop Nodes |
-| `Learn3DTourSim` | `backgroundColor` | `string` | Background Color |
-| `Learn3DTourSim` | `edges` | `[Learn3DEdge]` | Edges |
-| `Learn3DTourSim` | `emptyDescription` | `string` | Empty description |
-| `Learn3DTourSim` | `emptyTitle` | `string` | Empty title |
-| `Learn3DTourSim` | `fov` | `number` | Field of View |
-| `Learn3DTourSim` | `height` | `number` | Height |
-| `Learn3DTourSim` | `lighting` | `Lighting3D` | Lighting |
-| `Learn3DTourSim` | `matchMode` | `string` | Match Mode |
-| `Learn3DTourSim` | `post` | `Post3D` | Post Processing |
-| `Learn3DTourSim` | `resetLabel` | `string` | Reset Button Label |
-| `Learn3DTourSim` | `rosterSource` | `string` | Roster Source |
-| `Learn3DTourSim` | `stations` | `[Learn3DStation]` | Stations |
-| `Learn3DTourSim` | `summary` | `string` | Concept |
-| `Learn3DTourSim` | `title` | `string` | Title |
-| `Learn3DTourSim` | `tourLabel` | `string` | Tour Button Label |
-| `Learn3DTourSim` | `width` | `number` | Width |
-| `Learn3DTourSim` | `zoom` | `number` | Zoom |
+| `LearnStepperRasm` | `allLabel` | `string` | All Filter Label |
+| `LearnStepperRasm` | `axisMarginLeft` | `number` | Axis Left Margin |
+| `LearnStepperRasm` | `axisMarginRight` | `number` | Axis Right Margin |
+| `LearnStepperRasm` | `axisY` | `number` | Axis Y |
+| `LearnStepperRasm` | `barH` | `number` | Progress bar height |
+| `LearnStepperRasm` | `btnH` | `number` | Button height |
+| `LearnStepperRasm` | `btnW` | `number` | Button width |
+| `LearnStepperRasm` | `cardTitleH` | `number` | Card title height |
+| `LearnStepperRasm` | `chartH` | `number` | Timeline height |
+| `LearnStepperRasm` | `gap` | `number` | Gap |
+| `LearnStepperRasm` | `id` | `string` | Id |
+| `LearnStepperRasm` | `legendY` | `number` | Legend Y |
+| `LearnStepperRasm` | `lensH` | `number` | Lens button height |
+| `LearnStepperRasm` | `lensW` | `number` | Lens button width |
+| `LearnStepperRasm` | `lineH` | `number` | Line height |
+| `LearnStepperRasm` | `lookSet` | `string` | Look set |
+| `LearnStepperRasm` | `markerHighlightRadius` | `number` | Marker Highlight Radius |
+| `LearnStepperRasm` | `markerRadius` | `number` | Marker Radius |
+| `LearnStepperRasm` | `nextKey` | `MessageKey` | Next label |
+| `LearnStepperRasm` | `pad` | `number` | Card padding |
+| `LearnStepperRasm` | `pillH` | `number` | Pill height |
+| `LearnStepperRasm` | `pillW` | `number` | Badge width |
+| `LearnStepperRasm` | `prevKey` | `MessageKey` | Prev label |
+| `LearnStepperRasm` | `resetKey` | `MessageKey` | Reset label |
+| `LearnStepperRasm` | `rowGap` | `number` | Row gap |
+| `LearnStepperRasm` | `summary` | `string` | Concept |
+| `LearnStepperRasm` | `tallyW` | `number` | Tally pill width |
+| `LearnStepperRasm` | `unreachedColor` | `string` | Unreached Marker Color |
+| `LearnStepperRasm` | `z` | `number` | Z |
 
 ### `std-learn-trace-player`
 
@@ -1262,24 +1601,49 @@ Entity: `TracePlayerScene` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `TracePlayerSim` | `MODE_SELECTED`, `ROSTER_LOADED`, `TOGGLE_RUN`, `SPEED_SET`, `PLAY`, `PAUSE`, `RESTART` | `FRAME_ADVANCED`, `TRACE_DONE` |
+| `TracePlayerModel` | `MODE_SELECTED`, `ROSTER_LOADED`, `TOGGLE_RUN`, `SPEED_SET`, `PLAY`, `PAUSE`, `RESTART` | `TRACE_SCENE`, `FRAME_ADVANCED`, `TRACE_DONE` |
+| `TracePlayerSim` | `TRACE_SCENE`, `TOGGLE_RUN`, `SPEED_SET`, `RESTART` | `TOGGLE_RUN_PRESSED`, `SPEED_PICKED`, `RESTART_PRESSED` |
+| `TracePlayerRasm` | `TRACE_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `TRACE_ACT`, `TRACE_PAINT` | `TRACE_PAINT`, `TRACE_ACT`, `RASM_PAINT`, `RASM_EXTENT`, `TOGGLE_RUN_PRESSED`, `SPEED_PICKED`, `RESTART_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `TracePlayerModel` | `baseColor` | `string` | Base Bar Color |
+| `TracePlayerModel` | `frames` | `[TraceFrame]` | Frames |
+| `TracePlayerModel` | `highlightColor` | `string` | Highlight Bar Color |
+| `TracePlayerModel` | `loop` | `boolean` | Loop |
+| `TracePlayerModel` | `matchMode` | `string` | Match Mode |
+| `TracePlayerModel` | `rosterSource` | `string` | Roster Source |
+| `TracePlayerModel` | `tickMs` | `number` | Tick Milliseconds |
+| `TracePlayerModel` | `title` | `string` | Title |
 | `TracePlayerSim` | `backgroundColor` | `string` | Background Color |
-| `TracePlayerSim` | `baseColor` | `string` | Base Bar Color |
-| `TracePlayerSim` | `frames` | `[TraceFrame]` | Frames |
 | `TracePlayerSim` | `height` | `number` | Height |
-| `TracePlayerSim` | `highlightColor` | `string` | Highlight Bar Color |
-| `TracePlayerSim` | `loop` | `boolean` | Loop |
-| `TracePlayerSim` | `matchMode` | `string` | Match Mode |
-| `TracePlayerSim` | `rosterSource` | `string` | Roster Source |
 | `TracePlayerSim` | `summary` | `string` | Concept |
-| `TracePlayerSim` | `tickMs` | `number` | Tick Milliseconds |
-| `TracePlayerSim` | `title` | `string` | Title |
 | `TracePlayerSim` | `width` | `number` | Width |
+| `TracePlayerRasm` | `barFill` | `number` | Bar fill |
+| `TracePlayerRasm` | `btnH` | `number` | Button height |
+| `TracePlayerRasm` | `chartH` | `number` | Chart height |
+| `TracePlayerRasm` | `chartMax` | `number` | Chart axis maximum |
+| `TracePlayerRasm` | `gap` | `number` | Gap |
+| `TracePlayerRasm` | `id` | `string` | Id |
+| `TracePlayerRasm` | `lookSet` | `string` | Look set |
+| `TracePlayerRasm` | `pad` | `number` | Padding |
+| `TracePlayerRasm` | `pauseLabel` | `MessageKey` | pause label |
+| `TracePlayerRasm` | `playLabel` | `MessageKey` | play label |
+| `TracePlayerRasm` | `playW` | `number` | Play width |
+| `TracePlayerRasm` | `progressH` | `number` | Progress height |
+| `TracePlayerRasm` | `restartLabel` | `MessageKey` | restart label |
+| `TracePlayerRasm` | `restartW` | `number` | Restart width |
+| `TracePlayerRasm` | `speed05Label` | `MessageKey` | speed05 label |
+| `TracePlayerRasm` | `speed1Label` | `MessageKey` | speed1 label |
+| `TracePlayerRasm` | `speed2Label` | `MessageKey` | speed2 label |
+| `TracePlayerRasm` | `speed4Label` | `MessageKey` | speed4 label |
+| `TracePlayerRasm` | `speedW` | `number` | Speed width |
+| `TracePlayerRasm` | `summary` | `string` | Concept |
+| `TracePlayerRasm` | `summaryH` | `number` | Summary height |
+| `TracePlayerRasm` | `titleH` | `number` | Title height |
+| `TracePlayerRasm` | `z` | `number` | Z |
 
 ### `std-learn-train-loop`
 
@@ -1303,6 +1667,7 @@ Entity: `LearnTrainLoopScene` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `LearnTrainLoopTransport` | `autoRun` | `boolean` | Auto Run |
+| `LearnTrainLoopTransport` | `chrome` | `boolean` | Chrome |
 | `LearnTrainLoopTransport` | `compact` | `boolean` | Compact controls |
 | `LearnTrainLoopTransport` | `doneLabel` | `string` | Done label |
 | `LearnTrainLoopTransport` | `matchMode` | `string` | Match Mode |
@@ -1397,6 +1762,7 @@ Entity: `LearnTransportScene` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `LearnTransportSim` | `autoRun` | `boolean` | Auto Run |
+| `LearnTransportSim` | `chrome` | `boolean` | Chrome |
 | `LearnTransportSim` | `compact` | `boolean` | Compact controls |
 | `LearnTransportSim` | `doneLabel` | `string` | Done label |
 | `LearnTransportSim` | `matchMode` | `string` | Match Mode |
@@ -1472,6 +1838,22 @@ Entity: `LessonParse` (runtime)
 | `LessonSegments` | `bloomLevels` | `[LessonBloomTag]` | Bloom levels |
 | `LessonSegments` | `missingAnswer` | `string` | Missing answer |
 | `LessonSegments` | `visualizationTypes` | `[LessonVisualTag]` | Visualization types |
+
+### `std-markdown-blocks`
+
+markdown text as blocks, for a painter that does not parse. MARKDOWN_PARSE { key, text } answers MARKDOWN_BLOCKS { key, blocks }. A block is one of: heading (level 1 to 6, ATX `# ` or setext `===`/`---` underline), paragraph, bullet (an item of a `-`, `+` or `*` list, with its nesting depth from 0), numbered (an item of a `1.` or `1)` list, with the number as written and its depth), code (a fenced block of backticks or tildes: its language is the info line's first word and its content is verbatim, never parsed inline, with up to the fence's indent removed), quote (consecutive `>` lines, lazy continuations included, as one block of inline text) and rule (`---`, `***` or `___`, three or more, spaces allowed). A text block (heading, paragraph, bullet, numbered, quote) carries `spans`, its inline runs in order: plain, bold (`**x**` or `__x__`), italic (`*x*` or `_x_`; an underscore inside a word stays plain), code (`` `x` ``) and link (`[text](href)`); `content` is the spans' text joined. Lines of one block are joined with a single space. A lone `*` or an unclosed marker stays plain. Blocks follow CommonMark for these constructs; out of scope, and read as paragraph text: tables, raw HTML, images, footnotes, indented code, nested emphasis, backslash escapes, link titles and reference links, hard line breaks, blocks nested inside a quote or list item. Deterministic and pure: it reads only the text.
+
+```clojure
+uses MarkdownBlocks from "std/behaviors/std-markdown-blocks"
+```
+
+Entity: `MarkdownParse` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `MarkdownBlocks` | `MARKDOWN_PARSE` | `MARKDOWN_BLOCKS` |
 
 <a id="factories"></a>
 

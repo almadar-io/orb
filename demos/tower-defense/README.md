@@ -1,10 +1,12 @@
 # Orb Tower Defense
 
+![The tower defense board in space, turrets firing as a wave crosses the lane.](preview.gif)
+
 Tap the deck beside the lane to build a turret. Your first turret calls the UFOs: fourteen of them, one after another, following the lane to your base. Turrets in range fire, the saucers lose health, and every UFO you stop pays you gold for the next turret. Let three through and the base falls.
 
 The whole game is a `.lolo` program run by [Orb](https://orb.almadar.io), in your browser. There is no game engine underneath it.
 
-Play it live on [orb.almadar.io](https://orb.almadar.io).
+Play it live at [orb.almadar.io/demos/tower-defense](https://orb.almadar.io/demos/tower-defense).
 
 ## What it shows about Orb
 

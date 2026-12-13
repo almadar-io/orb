@@ -2,7 +2,7 @@
 
 # Authentication
 
-13 behaviors · std/behaviors
+14 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -84,7 +84,7 @@ Entity: `AuditEntry` (persistent)
 
 ### `std-bearer-verify`
 
-turns a raw Authorization header (the exact-case Bearer prefix, as Rust) into a sealed Verified through the native jws/verify operator. BEARER_VERIFY { requestId?, authorization? }: no header answers BEARER_ANONYMOUS; a header that is not Bearer <three-segment token> refuses malformed. Keys are fetched from the jwksPath knob with one GET asked of a composed std-http-client trait (BV_GET out; its HTTP_REPLIED routes to JWKS_RAW and its HTTP_FAILED to JWKS_UNREACHABLE; the host, port and TLS name are that trait's knobs), as a JWK Set or as x509 certificates (each read through std-x509 and converted to a base64url JWK), kept until now plus the response max-age, and refetched on expiry or when the token kid is absent from the cache. jws/verify checks the signature (the kid picks the key), exp, nbf, iss, aud and sub against the issuer, audience and clockSkewSeconds knobs; a failure refuses with its kind (malformed, algorithm, key, signature, claim, expired, not-yet-valid, issuer, audience). The atom then applies the claim policy over Verified.claims (knobs requireAuthTime, allowedTenants): issued-in-future, auth-time, tenant. Success is BEARER_VERIFIED { requestId, verified } carrying the sealed Verified; the role is never read from a claim. A bearer starting with the keyPrefix knob goes only to std-api-key-verifier (VERIFY_KEY, answers API_KEY_VERIFIED/API_KEY_REFUSED, correlated by requestId) when ALMADAR_API_KEY_SALT is set (read at boot), else is refused keys-disabled; it never falls back to the JWT path, and a non-key bearer never reaches the key path. A verified key is BEARER_KEY_VERIFIED with the owner and the key claims (an API key makes no Verified). With FIREBASE_AUTH_EMULATOR_HOST set, an unsigned (alg none) token is verified by jws/verify against the emulatorIssuer and emulatorAudience knobs (the issuer and audience when empty) with allowUnsigned. Declare the JWKS host as a net grant on the program that composes the HTTP client.
+turns a raw Authorization header (the exact-case Bearer prefix, as Rust) into a sealed Verified through the native jws/verify operator. BEARER_VERIFY { requestId?, authorization? }: no header answers BEARER_ANONYMOUS; a header that is not Bearer <three-segment token> refuses malformed. Keys are fetched from the jwksPath knob with one GET asked of a composed std-http-client trait (BV_GET out; its HTTP_REPLIED routes to JWKS_RAW and its HTTP_FAILED to JWKS_UNREACHABLE; the host, port and TLS name are that trait's knobs), as a JWK Set or as x509 certificates (each read through std-x509 and converted to a base64url JWK), kept until now plus the response max-age, and refetched on expiry or when the token kid is absent from the cache. jws/verify checks the signature (the kid picks the key), exp, nbf, iss, aud and sub against the issuer, audience and clockSkewSeconds knobs; a failure refuses with its kind (malformed, algorithm, key, signature, claim, expired, not-yet-valid, issuer, audience). The atom then applies the claim policy over Verified.claims (knobs requireAuthTime, allowedTenants): issued-in-future, auth-time, tenant. Success is BEARER_VERIFIED { requestId, verified } carrying the sealed Verified; the role is never read from a claim. A bearer starting with the keyPrefix knob goes only to std-api-key-verifier (VERIFY_KEY, answers API_KEY_VERIFIED/API_KEY_REFUSED, correlated by requestId) when ALMADAR_API_KEY_SALT is set (read at boot), else is refused keys-disabled; it never falls back to the JWT path, and a non-key bearer never reaches the key path. A verified key is BEARER_KEY_VERIFIED with the owner and the key claims (an API key makes no Verified). An unsigned (alg none) token is always refused. Declare the JWKS host as a net grant on the program that composes the HTTP client.
 
 ```clojure
 uses BearerVerify from "std/behaviors/std-bearer-verify"
@@ -96,7 +96,7 @@ Entity: `BearerCheck` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `BearerVerifier` | `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `EMULATOR_READ`, `EMULATOR_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_PUMP`, `BEARER_NEXT`, `TOKEN_VERIFIED`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED`, `BEARER_CHECK` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `X509_PARSE`, `EMULATOR_READ`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `EMULATOR_UNREAD`, `VERIFY_KEY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `BEARER_NEXT`, `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `BEARER_PUMP`, `BV_GET`, `JWKS_REPLIED` |
+| `BearerVerifier` | `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_PUMP`, `BEARER_NEXT`, `TOKEN_VERIFIED`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED`, `BEARER_CHECK` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `VERIFY_KEY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `BEARER_NEXT`, `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `BEARER_PUMP`, `BV_GET`, `JWKS_REPLIED` |
 
 **Config knobs**
 
@@ -104,16 +104,18 @@ Entity: `BearerCheck` (runtime)
 |---|---|---|---|
 | `BearerVerifier` | `allowedTenants` | `[string]` | Allowed tenants |
 | `BearerVerifier` | `audience` | `string` | Audience |
+| `BearerVerifier` | `audiences` | `[string]` | Further audiences |
 | `BearerVerifier` | `clockSkewSeconds` | `number` | Clock skew (s) |
-| `BearerVerifier` | `emulatorAudience` | `string` | Emulator audience |
-| `BearerVerifier` | `emulatorIssuer` | `string` | Emulator issuer |
 | `BearerVerifier` | `epoch` | `instant` |  |
 | `BearerVerifier` | `issuer` | `string` | Issuer |
 | `BearerVerifier` | `issuerFromEnv` | `boolean` | Issuer from environment |
+| `BearerVerifier` | `jwksMethod` | `string` | JWKS method |
 | `BearerVerifier` | `jwksPath` | `string` | JWKS path |
 | `BearerVerifier` | `keyPrefix` | `string` | API key prefix |
 | `BearerVerifier` | `keysFormat` | `string` | Key document format |
+| `BearerVerifier` | `keysMaxAgeSeconds` | `number` | Key cache time |
 | `BearerVerifier` | `maxQueue` | `number` | Queue bound |
+| `BearerVerifier` | `refuseFutureIssue` | `boolean` | Refuse a future iat |
 | `BearerVerifier` | `requireAuthTime` | `boolean` | Require auth_time |
 
 ### `std-credential-admin`
@@ -154,7 +156,7 @@ Entity: `ErasureRequest` (persistent)
 | `CloseButton` | none | `CLOSE` |
 | `ErasureDivider` | none | none |
 | `ErrorAlert` | none | none |
-| `ErasureWorkflow` | `ERASURE_REQUESTED`, `ErasureSaved`, `ErasureSaveFailed`, `ErasureLoaded`, `ErasureLoadFailed`, `OPEN`, `ExecScanLoaded`, `ExecScanFailed`, `ExecStepped`, `CLOSE`, `CANCEL_ERASURE`, `REFETCH_PAGE` | `CANCEL_ERASURE`, `CLOSE`, `ErasureLoaded`, `ErasureLoadFailed`, `ErasureSaved`, `ErasureSaveFailed`, `ExecuteErasure`, `ExecScanLoaded`, `ExecScanFailed`, `ExecStepped` |
+| `ErasureWorkflow` | `ERASURE_REQUESTED`, `ErasureSaved`, `ErasureSaveFailed`, `ErasureLoaded`, `ErasureLoadFailed`, `OPEN`, `ExecScanLoaded`, `ExecScanFailed`, `ExecStepped`, `CLOSE`, `CANCEL_ERASURE`, `REFETCH_PAGE` | `ERASURE_REQUEST_OPENED`, `CANCEL_ERASURE`, `CLOSE`, `ErasureLoaded`, `ErasureLoadFailed`, `ErasureSaved`, `ErasureSaveFailed`, `ExecuteErasure`, `ExecScanLoaded`, `ExecScanFailed`, `ExecStepped` |
 
 **Config knobs**
 
@@ -373,13 +375,14 @@ Entity: `ErasureRequest` (persistent)
 | `ErasureWorkflow` | `itemActions` | `[ItemAction]` | Row actions |
 | `ErasureWorkflow` | `pageSize` | `number` | How many requests per page? |
 | `ErasureWorkflow` | `reviewSlot` | `slot` | Review slot |
+| `ErasureWorkflow` | `rowOpenEvent` | `event` | On row click |
 | `ErasureWorkflow` | `tableLook` | `string` | Erasure queue table style |
 | `ErasureWorkflow` | `targetEntity` | `string` | Target entity |
 | `ErasureWorkflow` | `viewerRole` | `string` | Viewer's role |
 
 ### `std-dev-persona-picker`
 
-the in-app way to sign in as a development persona. On start it asks std-dev-personas (composed here, rebound to the app's identity entity) for the personas and lists them by name as buttons; picking one asks for that persona's custom token and signs the session in with it through the server (TOKEN_SIGN_IN_REQUESTED { token } to the composed std-dev-personas, which runs jws/verify with allowUnsigned for the emulator issuer and then identity/sign-in), then shows who is signed in. When the personas are refused (the Auth emulator is not configured, so a deployment lists nobody), unreadable or none, it shows the empty state with the reason; a refused or failed sign-in shows its error with a retry. Every text is config. The picker's PersonaEvents instance of std-dev-personas is also the program's handler of the personas and persona-sign-in hooks, so a program mounts either this atom or std-identity's DevPersonas, never both. The sign-in token is the emulator's unsigned alg-none token, accepted by jws/verify only for the emulator issuer; this dev-only path is the one exception to tokens-never-in-payloads. The page is /dev/personas. An importing program restates the env, net and egress.
+the in-app way to sign in as a development persona. On start it asks std-dev-personas (composed here, rebound to the app's identity entity) for the personas and lists them by name as buttons; picking one asks for that persona's session from the development issuer and signs the session in with its idToken through the server (TOKEN_SIGN_IN_REQUESTED { token } to the composed std-dev-personas, which verifies it through std-bearer-verify against the issuer's keys and then identity/sign-in), then shows who is signed in. When the personas are refused (ALMADAR_DEV_ISSUER does not name the development issuer, so a deployment lists nobody), unreadable or none, it shows the empty state with the reason; a refused or failed sign-in shows its error with a retry. Every text is config. The picker's PersonaEvents instance of std-dev-personas is also the program's handler of the personas and persona-sign-in hooks, so a program mounts either this atom or std-identity's DevPersonas, never both. The sign-in token is the development issuer's idToken; this dev-only path is the one exception to tokens-never-in-payloads. The page is /dev/personas. An importing program restates the env and net.
 
 ```clojure
 uses DevPersonaPicker from "std/behaviors/std-dev-persona-picker"
@@ -391,23 +394,26 @@ Entity: `DevPersonaRow` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `PersonaEvents` | `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_RESOLVED`, `AUTO_ROWS_FAILED`, `TOKEN_MINT`, `ANSWER_TOKEN_MINT`, `ANSWER_TOKEN_MINTED`, `TOKEN_MINTED`, `PERSONA_ACT_AS`, `TOKEN_SIGN_IN_REQUESTED`, `PERSONA_VERIFY`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `PERSONA_BOUND`, `PERSONA_UNBOUND`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `PERSONAS_REQUESTED`, `PERSONAS_CALLED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `PERSONA_SIGN_IN_REQUESTED`, `SIGN_IN_CALLED`, `SIGN_IN_HOST`, `SIGN_IN_ROW`, `PERSONA_REPLIED`, `SIGN_IN_CREATED`, `SIGN_IN_CLAIMS`, `SIGN_IN_UPDATED`, `SIGN_IN_ROW_MISSED`, `SIGN_IN_FAILED` | `PERSONAS_CALLED`, `SIGN_IN_CALLED`, `PERSONAS_ANSWERED`, `PERSONA_SIGN_IN_ANSWERED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `SIGN_IN_HOST`, `DP_POST`, `SIGN_IN_ROW`, `SIGN_IN_CLAIMS`, `SIGN_IN_CREATED`, `SIGN_IN_UPDATED`, `SIGN_IN_ROW_MISSED`, `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_ROWS_FAILED`, `AUTO_RESOLVED`, `TOKEN_MINT`, `ANSWER_TOKEN_MINT`, `ANSWER_TOKEN_MINTED`, `TOKEN_MINTED`, `PERSONA_BEARER`, `PERSONA_VERIFIED`, `PERSONA_REFUSED`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `SIGN_IN_FAILED` |
-| `PersonaBinding` | `PERSONA_BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
+| `PersonaEvents` | `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_RESOLVED`, `AUTO_ROWS_FAILED`, `PERSONA_ACT_AS`, `ACT_HOST`, `ACT_HOST_FAILED`, `TOKEN_SIGN_IN_REQUESTED`, `PERSONA_VERIFY`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `BEARER_OK`, `BEARER_NO`, `PERSONA_BOUND`, `PERSONA_UNBOUND`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `PERSONAS_REQUESTED`, `PERSONAS_CALLED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `PERSONA_SIGN_IN_REQUESTED`, `SIGN_IN_CALLED`, `SIGN_IN_HOST`, `SIGN_IN_ROW`, `SIGN_IN_ROW_MISSED`, `SIGN_IN_FAILED`, `PERSONA_REPLIED`, `ISSUER_REPLIED`, `ISSUER_UNREACHED` | `PERSONAS_CALLED`, `SIGN_IN_CALLED`, `PERSONAS_ANSWERED`, `PERSONA_SIGN_IN_ANSWERED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `SIGN_IN_HOST`, `DP_POST`, `SIGN_IN_ROW`, `SIGN_IN_ROW_MISSED`, `ISSUER_REPLIED`, `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_ROWS_FAILED`, `AUTO_RESOLVED`, `ACT_HOST`, `ACT_HOST_FAILED`, `PERSONA_BEARER`, `PERSONA_VERIFY_ASK`, `PERSONA_VERIFIED`, `PERSONA_REFUSED`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `SIGN_IN_FAILED` |
+| `PersonaBinding` | `PERSONA_BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `INVITE_LEFT_BEHIND`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
 | `PersonaHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `PersonaHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `PersonaBearer` | `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_PUMP`, `BEARER_NEXT`, `TOKEN_VERIFIED`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED`, `BEARER_CHECK` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `VERIFY_KEY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `BEARER_NEXT`, `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `BEARER_PUMP`, `BV_GET`, `JWKS_REPLIED` |
+| `PersonaKeys` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `PersonaKeysFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `PersonaPicker` | `LIST_ANSWERED`, `LIST_READ`, `LIST_REFUSED`, `PERSONA_PICKED`, `SIGN_IN_ANSWERED`, `SIGNED_IN`, `SIGN_IN_REFUSED`, `SWITCH_PERSONA`, `RETRY` | `PERSONAS_REQUESTED`, `PERSONA_SIGN_IN_REQUESTED`, `LIST_READ`, `TOKEN_SIGN_IN_REQUESTED`, `LIST_REFUSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `PersonaEvents` | `authEmulatorHost` | `string` | Auth emulator host |
 | `PersonaEvents` | `autoSignIn` | `string` | Auto sign-in persona |
-| `PersonaEvents` | `emulatorAudience` | `string` | Emulator audience |
-| `PersonaEvents` | `emulatorIssuer` | `string` | Emulator issuer |
-| `PersonaEvents` | `epoch` | `instant` | Epoch |
+| `PersonaEvents` | `issuer` | `string` | Development issuer |
+| `PersonaEvents` | `issuerApp` | `string` | Issuer app |
+| `PersonaEvents` | `keySeparator` | `string` | Call key separator |
 | `PersonaEvents` | `maxRows` | `number` | Personas listed |
-| `PersonaEvents` | `projectId` | `string` | Project |
-| `PersonaEvents` | `reservedClaims` | `[string]` | Reserved claims |
+| `PersonaEvents` | `personaPath` | `string` | Persona sign-in path |
+| `PersonaBinding` | `claimInvites` | `boolean` | Sign in by invitation |
 | `PersonaBinding` | `createIdentity` | `boolean` | Create the first identity row |
 | `PersonaBinding` | `createRole` | `string` | Role of a first identity row |
 | `PersonaBinding` | `createRoles` | `[std-identity-binding::CreateRoleRule]` | Roles of a first identity row by email domain |
@@ -445,6 +451,54 @@ Entity: `DevPersonaRow` (persistent)
 | `PersonaHttp` | `tls` | `boolean` | TLS |
 | `PersonaHttp` | `tokenPattern` | `string` | Token |
 | `PersonaHttp` | `valuePattern` | `string` | Header value |
+| `PersonaBearer` | `allowedTenants` | `[string]` | Allowed tenants |
+| `PersonaBearer` | `audience` | `string` | Audience |
+| `PersonaBearer` | `audiences` | `[string]` | Further audiences |
+| `PersonaBearer` | `clockSkewSeconds` | `number` | Clock skew (s) |
+| `PersonaBearer` | `epoch` | `instant` |  |
+| `PersonaBearer` | `issuer` | `string` | Issuer |
+| `PersonaBearer` | `issuerFromEnv` | `boolean` | Issuer from environment |
+| `PersonaBearer` | `jwksMethod` | `string` | JWKS method |
+| `PersonaBearer` | `jwksPath` | `string` | JWKS path |
+| `PersonaBearer` | `keyPrefix` | `string` | API key prefix |
+| `PersonaBearer` | `keysFormat` | `string` | Key document format |
+| `PersonaBearer` | `keysMaxAgeSeconds` | `number` | Key cache time |
+| `PersonaBearer` | `maxQueue` | `number` | Queue bound |
+| `PersonaBearer` | `refuseFutureIssue` | `boolean` | Refuse a future iat |
+| `PersonaBearer` | `requireAuthTime` | `boolean` | Require auth_time |
+| `PersonaKeys` | `alpn` | `[string]` | ALPN |
+| `PersonaKeys` | `bodyMethods` | `[string]` | Body methods |
+| `PersonaKeys` | `chunkSizePattern` | `string` | Chunk size |
+| `PersonaKeys` | `credential` | `secret` | Credential |
+| `PersonaKeys` | `credentialEncode` | `string` | Credential encode |
+| `PersonaKeys` | `credentialHeader` | `string` | Credential header |
+| `PersonaKeys` | `credentialHeaders` | `[string]` | Credential headers |
+| `PersonaKeys` | `credentialIn` | `string` | Credential placement |
+| `PersonaKeys` | `credentialName` | `string` | Credential name |
+| `PersonaKeys` | `credentialOptional` | `boolean` | Credential optional |
+| `PersonaKeys` | `credentialPrefix` | `string` | Credential prefix |
+| `PersonaKeys` | `credentialScope` | `string` | Credential scope |
+| `PersonaKeys` | `dynamicHost` | `boolean` | Dynamic host |
+| `PersonaKeys` | `framingHeaders` | `[string]` | Framing headers |
+| `PersonaKeys` | `hexDigits` | `string` | Hex digits |
+| `PersonaKeys` | `host` | `std-http-client::HttpHostPart` | Host |
+| `PersonaKeys` | `keepAlive` | `boolean` | Keep the connection |
+| `PersonaKeys` | `lengthPattern` | `string` | Content length |
+| `PersonaKeys` | `maxBody` | `number` | Largest body |
+| `PersonaKeys` | `maxHead` | `number` | Largest head |
+| `PersonaKeys` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `PersonaKeys` | `pool` | `string` | Connection pool |
+| `PersonaKeys` | `poolUses` | `number` | Calls per pooled socket |
+| `PersonaKeys` | `port` | `number` | Port |
+| `PersonaKeys` | `recvBytes` | `number` | Read size |
+| `PersonaKeys` | `serverName` | `string` | Server name |
+| `PersonaKeys` | `signatureHeaders` | `[string]` | Signature headers |
+| `PersonaKeys` | `statusLinePattern` | `string` | Status line |
+| `PersonaKeys` | `streams` | `[string]` | Streams |
+| `PersonaKeys` | `targetPattern` | `string` | Target |
+| `PersonaKeys` | `tls` | `boolean` | TLS |
+| `PersonaKeys` | `tokenPattern` | `string` | Token |
+| `PersonaKeys` | `valuePattern` | `string` | Header value |
 | `PersonaPicker` | `emptyContent` | `render-ui` | Empty body |
 | `PersonaPicker` | `emptyTitle` | `string` | Empty title |
 | `PersonaPicker` | `failedContent` | `render-ui` | Failure body |
@@ -465,7 +519,7 @@ Entity: `DevPersonaRow` (persistent)
 
 ### `std-dev-personas`
 
-sign in as a development persona against the local Firebase Auth emulator. Compose it with linkedEntity set to the app's identity entity: its rows are the personas. POST /api/hooks/personas answers 200 { success, personas, source } (every row with a non-empty id; source identity-entity, or none when there are no rows). POST /api/hooks/persona-sign-in with { id } makes that row an emulator user (uid = id, display name = name, every other non-null field but email a custom claim) and answers 200 { success, customToken, authEmulatorHost, projectId }, the token unsigned (alg none), which only the emulator accepts. A composed client may also ask by event (PERSONAS_REQUESTED, PERSONA_SIGN_IN_REQUESTED { id }) and read the same answers (PERSONAS_ANSWERED, PERSONA_SIGN_IN_ANSWERED); the sign-in token it carries is the emulator's unsigned alg-none token, accepted only by the local emulator, and this dev-only path is the one exception to tokens-never-in-payloads. Both answer 404 unless FIREBASE_AUTH_EMULATOR_HOST is 127.0.0.1:9099, so a deployment lists and signs in nobody; a body without an id is 400, an unknown id 404, a field named like a reserved token claim or an emulator refusal 500. The emulator calls go through the composed std-http-client trait PersonaHttp (127.0.0.1:9099 over plain TCP, net grant); its authorization header is the declared credential FIREBASE_AUTH_EMULATOR_OWNER (Bearer prefix), filled by the host at the send, so no token is written in the program. A persona sign-in (PERSONA_ACT_AS { persona, clientId? }, TOKEN_SIGN_IN_REQUESTED { token, clientId? }, autoSignIn) is one ask to the composed std-identity-binding trait PersonaBinding (docs/Almadar_Orbital_Core.md §11): the binder signs the clientId's session in, or with no clientId the session the step runs in; this atom only answers the binder's verify ask, reading FIREBASE_AUTH_EMULATOR_HOST before it accepts the unsigned token. The sign-in ask to PersonaBinding is its own keyed row (bind-<requestId>, std-identity-binding), routed by the listens of PersonaBinding with per.
+sign in as a development persona through the development issuer (a std-auth-issuer with its personas knob on, almadar-auth-dev on the local box). Compose it with linkedEntity set to the app's identity entity: its rows are the personas. POST /api/hooks/personas answers 200 { success, personas, source } (every row with a non-empty id; source identity-entity, or none when there are no rows). POST /api/hooks/persona-sign-in with { id } asks the issuer's persona-sign-in hook for a session of that row (uid = the row id, app = the app knob) and answers 200 { success, idToken, refreshToken, expiresIn, issuer }, a session the page signs in with as with any sign-in of that issuer. A composed client may also ask by event (PERSONAS_REQUESTED, PERSONA_SIGN_IN_REQUESTED { id }) and read the same answers (PERSONAS_ANSWERED, PERSONA_SIGN_IN_ANSWERED); this dev-only path is the one exception to tokens-never-in-payloads. Both answer 404 unless the environment variable ALMADAR_DEV_ISSUER equals the issuer knob, so a deployment, which never sets it, lists and signs in nobody; a body without an id is 400, an unknown id 404, an issuer refusal or an unreachable issuer 500. The issuer calls go through the composed std-http-client trait PersonaHttp (the issuerHost and issuerPort knobs, plain TCP; the orbital grants auth-dev.localhost:8088, and a program that moves the issuer restates its net grant). A persona sign-in (PERSONA_ACT_AS { persona, clientId? }, TOKEN_SIGN_IN_REQUESTED { token, clientId? }, autoSignIn) is one ask to the composed std-identity-binding trait PersonaBinding (docs/Almadar_Orbital_Core.md §11): the binder signs the clientId's session in, or with no clientId the session the step runs in; this atom answers the binder's verify ask, after reading ALMADAR_DEV_ISSUER, through the composed std-bearer-verify trait PersonaBearer, which checks the ES256 signature against the issuer's JWKS (jwksPath, POST) and the issuer and app as iss and aud. The sign-in ask to PersonaBinding is its own keyed row (bind-<requestId>, std-identity-binding), routed by the listens of PersonaBinding with per.
 
 ```clojure
 uses DevPersonas from "std/behaviors/std-dev-personas"
@@ -479,8 +533,11 @@ Entity: `DevPersona` (persistent)
 |---|---|---|
 | `PersonaHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `PersonaHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `PersonaBinding` | `PERSONA_BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
-| `DevPersonas` | `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_RESOLVED`, `AUTO_ROWS_FAILED`, `TOKEN_MINT`, `ANSWER_TOKEN_MINT`, `ANSWER_TOKEN_MINTED`, `TOKEN_MINTED`, `PERSONA_ACT_AS`, `TOKEN_SIGN_IN_REQUESTED`, `PERSONA_VERIFY`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `PERSONA_BOUND`, `PERSONA_UNBOUND`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `PERSONAS_REQUESTED`, `PERSONAS_CALLED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `PERSONA_SIGN_IN_REQUESTED`, `SIGN_IN_CALLED`, `SIGN_IN_HOST`, `SIGN_IN_ROW`, `PERSONA_REPLIED`, `SIGN_IN_CREATED`, `SIGN_IN_CLAIMS`, `SIGN_IN_UPDATED`, `SIGN_IN_ROW_MISSED`, `SIGN_IN_FAILED` | `PERSONAS_CALLED`, `SIGN_IN_CALLED`, `PERSONAS_ANSWERED`, `PERSONA_SIGN_IN_ANSWERED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `SIGN_IN_HOST`, `DP_POST`, `SIGN_IN_ROW`, `SIGN_IN_CLAIMS`, `SIGN_IN_CREATED`, `SIGN_IN_UPDATED`, `SIGN_IN_ROW_MISSED`, `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_ROWS_FAILED`, `AUTO_RESOLVED`, `TOKEN_MINT`, `ANSWER_TOKEN_MINT`, `ANSWER_TOKEN_MINTED`, `TOKEN_MINTED`, `PERSONA_BEARER`, `PERSONA_VERIFIED`, `PERSONA_REFUSED`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `SIGN_IN_FAILED` |
+| `PersonaKeysFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `PersonaKeys` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `PersonaBearer` | `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_PUMP`, `BEARER_NEXT`, `TOKEN_VERIFIED`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED`, `BEARER_CHECK` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `VERIFY_KEY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `BEARER_NEXT`, `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `BEARER_PUMP`, `BV_GET`, `JWKS_REPLIED` |
+| `PersonaBinding` | `PERSONA_BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `INVITE_LEFT_BEHIND`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
+| `DevPersonas` | `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_RESOLVED`, `AUTO_ROWS_FAILED`, `PERSONA_ACT_AS`, `ACT_HOST`, `ACT_HOST_FAILED`, `TOKEN_SIGN_IN_REQUESTED`, `PERSONA_VERIFY`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `BEARER_OK`, `BEARER_NO`, `PERSONA_BOUND`, `PERSONA_UNBOUND`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `PERSONAS_REQUESTED`, `PERSONAS_CALLED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `PERSONA_SIGN_IN_REQUESTED`, `SIGN_IN_CALLED`, `SIGN_IN_HOST`, `SIGN_IN_ROW`, `SIGN_IN_ROW_MISSED`, `SIGN_IN_FAILED`, `PERSONA_REPLIED`, `ISSUER_REPLIED`, `ISSUER_UNREACHED` | `PERSONAS_CALLED`, `SIGN_IN_CALLED`, `PERSONAS_ANSWERED`, `PERSONA_SIGN_IN_ANSWERED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `SIGN_IN_HOST`, `DP_POST`, `SIGN_IN_ROW`, `SIGN_IN_ROW_MISSED`, `ISSUER_REPLIED`, `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_ROWS_FAILED`, `AUTO_RESOLVED`, `ACT_HOST`, `ACT_HOST_FAILED`, `PERSONA_BEARER`, `PERSONA_VERIFY_ASK`, `PERSONA_VERIFIED`, `PERSONA_REFUSED`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `SIGN_IN_FAILED` |
 
 **Config knobs**
 
@@ -519,22 +576,354 @@ Entity: `DevPersona` (persistent)
 | `PersonaHttp` | `tls` | `boolean` | TLS |
 | `PersonaHttp` | `tokenPattern` | `string` | Token |
 | `PersonaHttp` | `valuePattern` | `string` | Header value |
+| `PersonaKeys` | `alpn` | `[string]` | ALPN |
+| `PersonaKeys` | `bodyMethods` | `[string]` | Body methods |
+| `PersonaKeys` | `chunkSizePattern` | `string` | Chunk size |
+| `PersonaKeys` | `credential` | `secret` | Credential |
+| `PersonaKeys` | `credentialEncode` | `string` | Credential encode |
+| `PersonaKeys` | `credentialHeader` | `string` | Credential header |
+| `PersonaKeys` | `credentialHeaders` | `[string]` | Credential headers |
+| `PersonaKeys` | `credentialIn` | `string` | Credential placement |
+| `PersonaKeys` | `credentialName` | `string` | Credential name |
+| `PersonaKeys` | `credentialOptional` | `boolean` | Credential optional |
+| `PersonaKeys` | `credentialPrefix` | `string` | Credential prefix |
+| `PersonaKeys` | `credentialScope` | `string` | Credential scope |
+| `PersonaKeys` | `dynamicHost` | `boolean` | Dynamic host |
+| `PersonaKeys` | `framingHeaders` | `[string]` | Framing headers |
+| `PersonaKeys` | `hexDigits` | `string` | Hex digits |
+| `PersonaKeys` | `host` | `std-http-client::HttpHostPart` | Host |
+| `PersonaKeys` | `keepAlive` | `boolean` | Keep the connection |
+| `PersonaKeys` | `lengthPattern` | `string` | Content length |
+| `PersonaKeys` | `maxBody` | `number` | Largest body |
+| `PersonaKeys` | `maxHead` | `number` | Largest head |
+| `PersonaKeys` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `PersonaKeys` | `pool` | `string` | Connection pool |
+| `PersonaKeys` | `poolUses` | `number` | Calls per pooled socket |
+| `PersonaKeys` | `port` | `number` | Port |
+| `PersonaKeys` | `recvBytes` | `number` | Read size |
+| `PersonaKeys` | `serverName` | `string` | Server name |
+| `PersonaKeys` | `signatureHeaders` | `[string]` | Signature headers |
+| `PersonaKeys` | `statusLinePattern` | `string` | Status line |
+| `PersonaKeys` | `streams` | `[string]` | Streams |
+| `PersonaKeys` | `targetPattern` | `string` | Target |
+| `PersonaKeys` | `tls` | `boolean` | TLS |
+| `PersonaKeys` | `tokenPattern` | `string` | Token |
+| `PersonaKeys` | `valuePattern` | `string` | Header value |
+| `PersonaBearer` | `allowedTenants` | `[string]` | Allowed tenants |
+| `PersonaBearer` | `audience` | `string` | Audience |
+| `PersonaBearer` | `audiences` | `[string]` | Further audiences |
+| `PersonaBearer` | `clockSkewSeconds` | `number` | Clock skew (s) |
+| `PersonaBearer` | `epoch` | `instant` |  |
+| `PersonaBearer` | `issuer` | `string` | Issuer |
+| `PersonaBearer` | `issuerFromEnv` | `boolean` | Issuer from environment |
+| `PersonaBearer` | `jwksMethod` | `string` | JWKS method |
+| `PersonaBearer` | `jwksPath` | `string` | JWKS path |
+| `PersonaBearer` | `keyPrefix` | `string` | API key prefix |
+| `PersonaBearer` | `keysFormat` | `string` | Key document format |
+| `PersonaBearer` | `keysMaxAgeSeconds` | `number` | Key cache time |
+| `PersonaBearer` | `maxQueue` | `number` | Queue bound |
+| `PersonaBearer` | `refuseFutureIssue` | `boolean` | Refuse a future iat |
+| `PersonaBearer` | `requireAuthTime` | `boolean` | Require auth_time |
+| `PersonaBinding` | `claimInvites` | `boolean` | Sign in by invitation |
 | `PersonaBinding` | `createIdentity` | `boolean` | Create the first identity row |
 | `PersonaBinding` | `createRole` | `string` | Role of a first identity row |
 | `PersonaBinding` | `createRoles` | `[std-identity-binding::CreateRoleRule]` | Roles of a first identity row by email domain |
 | `PersonaBinding` | `identityEntity` | `entity` | Identity entity |
-| `DevPersonas` | `authEmulatorHost` | `string` | Auth emulator host |
 | `DevPersonas` | `autoSignIn` | `string` | Auto sign-in persona |
-| `DevPersonas` | `emulatorAudience` | `string` | Emulator audience |
-| `DevPersonas` | `emulatorIssuer` | `string` | Emulator issuer |
-| `DevPersonas` | `epoch` | `instant` | Epoch |
+| `DevPersonas` | `issuer` | `string` | Development issuer |
+| `DevPersonas` | `issuerApp` | `string` | Issuer app |
+| `DevPersonas` | `keySeparator` | `string` | Call key separator |
 | `DevPersonas` | `maxRows` | `number` | Personas listed |
-| `DevPersonas` | `projectId` | `string` | Project |
-| `DevPersonas` | `reservedClaims` | `[string]` | Reserved claims |
+| `DevPersonas` | `personaPath` | `string` | Persona sign-in path |
+
+### `std-identity`
+
+the people who sign in to an app (name, email, role) and an Account page that shows the signed-in person their own details. In development (ALMADAR_DEV_ISSUER naming the development issuer, almadar-auth-dev on the local box) the rows are the dev personas, listed and signed in through std-dev-personas at the hooks personas and persona-sign-in; an importing program restates the inbound line; the env and net grants travel with the orbital. The one shared identity every app imports under its own noun: Customer, Member, Student, Patient.
+
+```clojure
+uses Identity from "std/behaviors/std-identity"
+```
+
+Entity: `Person` (persistent)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `MyAccountModel` | `SET_SCOPE`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `REFETCH_QUERY`, `BrowseItemRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `BROWSE_RESHOW` | `BROWSE_ASK`, `BROWSE_ROWS`, `BrowseItemRelatedLoaded`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `BROWSE_SCENE` |
+| `MyAccount` | `BROWSE_SCENE`, `VIEW`, `CLOSE`, `REFETCH_QUERY`, `REFETCH_FILTER`, `REFETCH_PAGE` | `VIEW`, `EDIT`, `TOGGLE`, `DELETE`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED`, `BROWSE_RESHOW_PRESSED` |
+| `DevPersonas` | `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_RESOLVED`, `AUTO_ROWS_FAILED`, `PERSONA_ACT_AS`, `ACT_HOST`, `ACT_HOST_FAILED`, `TOKEN_SIGN_IN_REQUESTED`, `PERSONA_VERIFY`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `BEARER_OK`, `BEARER_NO`, `PERSONA_BOUND`, `PERSONA_UNBOUND`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `PERSONAS_REQUESTED`, `PERSONAS_CALLED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `PERSONA_SIGN_IN_REQUESTED`, `SIGN_IN_CALLED`, `SIGN_IN_HOST`, `SIGN_IN_ROW`, `SIGN_IN_ROW_MISSED`, `SIGN_IN_FAILED`, `PERSONA_REPLIED`, `ISSUER_REPLIED`, `ISSUER_UNREACHED` | `PERSONAS_CALLED`, `SIGN_IN_CALLED`, `PERSONAS_ANSWERED`, `PERSONA_SIGN_IN_ANSWERED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `SIGN_IN_HOST`, `DP_POST`, `SIGN_IN_ROW`, `SIGN_IN_ROW_MISSED`, `ISSUER_REPLIED`, `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_ROWS_FAILED`, `AUTO_RESOLVED`, `ACT_HOST`, `ACT_HOST_FAILED`, `PERSONA_BEARER`, `PERSONA_VERIFY_ASK`, `PERSONA_VERIFIED`, `PERSONA_REFUSED`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `SIGN_IN_FAILED` |
+| `PersonaBinding` | `PERSONA_BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `INVITE_LEFT_BEHIND`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
+| `PersonaHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `PersonaHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `PersonaBearer` | `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_PUMP`, `BEARER_NEXT`, `TOKEN_VERIFIED`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED`, `BEARER_CHECK` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `VERIFY_KEY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `BEARER_NEXT`, `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `BEARER_PUMP`, `BV_GET`, `JWKS_REPLIED` |
+| `PersonaKeys` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `PersonaKeysFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `MasterListView` | `DataListLoadFailed`, `DataListLoaded` | `VIEW` |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `BROWSE_KEPT`, `BROWSE_LIVE` | none |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `BROWSE_KEPT`, `BROWSE_LIVE` | none |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `MyAccountModel` | `excludeMatchField` | `field` | Which field leaves rows out when it holds a given value? |
+| `MyAccountModel` | `excludeMatchValue` | `string` | What value leaves a row out? |
+| `MyAccountModel` | `excludeOwnField` | `field` | Leave out records the signed-in user raised? |
+| `MyAccountModel` | `include` | `[string]` | Which relation fields to hydrate? |
+| `MyAccountModel` | `initialFilterField` | `field` | Which field does the first load filter on? |
+| `MyAccountModel` | `initialFilterValue` | `string` | What value does the first load filter for? |
+| `MyAccountModel` | `keptCopy` | `boolean` | Keep a copy in the browser? |
+| `MyAccountModel` | `keptKey` | `string` | Kept copy key |
+| `MyAccountModel` | `matchField` | `field` | Which field must every row match? |
+| `MyAccountModel` | `matchValue` | `string` | What value must the match field equal? |
+| `MyAccountModel` | `maxRows` | `number` | Most rows per load |
+| `MyAccountModel` | `orderBy` | `string` | Which field orders the list? |
+| `MyAccountModel` | `pageSize` | `number` | How many rows to fetch per page? |
+| `MyAccountModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
+| `MyAccountModel` | `relatedEntity` | `entity` | Related entity |
+| `MyAccountModel` | `relatedSearchField` | `field` | Related search field |
+| `MyAccountModel` | `scopeField` | `field` | Only show records owned by the signed-in user? |
+| `MyAccountModel` | `searchField` | `field` | Which column does the search box match against? |
+| `MyAccountModel` | `searchRelation` | `field` | Search through relation |
+| `MyAccountModel` | `whenUnscoped` | `string` | What does a parent-scoped list show before a parent is picked? |
+| `MyAccount` | `bodyContent` | `render-ui` | Body content tree |
+| `MyAccount` | `bodySearch` | `boolean` | Show the list's own search box? |
+| `MyAccount` | `browseLook` | `string` | Browse look |
+| `MyAccount` | `cols` | `number` | How many columns in the grid? |
+| `MyAccount` | `columns` | `[std-browse::ColumnSpec]` | Table columns |
+| `MyAccount` | `denseBodyContent` | `render-ui` | Dense look body |
+| `MyAccount` | `detailActions` | `[std-browse::BrowseDetailAction]` | Master-detail record pane actions |
+| `MyAccount` | `detailCloseEvent` | `event` | Which pane action closes the record? |
+| `MyAccount` | `detailFields` | `[std-browse::BrowseFieldSpec]` | Which fields appear in the master-detail record pane? |
+| `MyAccount` | `displayPageSize` | `number` | How many rows to show at once? |
+| `MyAccount` | `emptyDescription` | `string` | Empty-state description |
+| `MyAccount` | `emptyIcon` | `icon` | Empty-state icon |
+| `MyAccount` | `emptyTitle` | `string` | Empty-state title |
+| `MyAccount` | `feedBodyContent` | `render-ui` | Feed look body |
+| `MyAccount` | `feedSurface` | `string` | How are feed items separated? |
+| `MyAccount` | `fields` | `[std-browse::BrowseFieldSpec]` | Which fields should appear as columns? |
+| `MyAccount` | `filterBarLook` | `string` | Filter bar look |
+| `MyAccount` | `filters` | `[std-browse::FilterSpec]` | Which filters should appear above the list? |
+| `MyAccount` | `fitHeight` | `boolean` | Fit the list to the window height? |
+| `MyAccount` | `galleryBodyContent` | `render-ui` | Gallery look body |
+| `MyAccount` | `gap` | `string` | Spacing between rows |
+| `MyAccount` | `imageField` | `field` | Which field holds the row image? |
+| `MyAccount` | `imageLook` | `string` | Image look |
+| `MyAccount` | `itemActions` | `[std-browse::ItemAction]` | What actions can users take on each row? |
+| `MyAccount` | `itemClickEvent` | `event` | Which event does clicking a row fire? |
+| `MyAccount` | `itemEnter` | `string` | Row entrance |
+| `MyAccount` | `listBodyContent` | `render-ui` | List look body |
+| `MyAccount` | `masterDetailBodyContent` | `render-ui` | Master-detail look body (no selection) |
+| `MyAccount` | `masterDetailRecordBodyContent` | `render-ui` | Master-detail look body (record open) |
+| `MyAccount` | `maxInlineActions` | `number` | How many row actions to show before collapsing? |
+| `MyAccount` | `mobileCard` | `std-browse::MobileCardSpec` | Phone card layout |
+| `MyAccount` | `reorderEvent` | `event` | Event fired when a row is dragged |
+| `MyAccount` | `rowLook` | `string` | How do the rows look? (list look) |
+| `MyAccount` | `searchInFilterBar` | `boolean` | Put the search box in the filter bar? |
+| `MyAccount` | `searchPlaceholder` | `string` | Search box placeholder text |
+| `MyAccount` | `selectable` | `boolean` | Show row selection checkboxes? |
+| `MyAccount` | `singlePagePager` | `string` | Show the pager when there is only one page? |
+| `MyAccount` | `sortBy` | `string` | Sort rows by (list look) |
+| `MyAccount` | `sortDirection` | `string` | Sort direction (list look) |
+| `MyAccount` | `surface` | `string` | Paint a surface behind the list? |
+| `MyAccount` | `triageBodyContent` | `render-ui` | Triage look body |
+| `MyAccount` | `viewerRole` | `string` | Viewer's role |
+| `MyAccount` | `whenEmpty` | `string` | How does an empty list look? (list look) |
+| `DevPersonas` | `autoSignIn` | `string` | Auto sign-in persona |
+| `DevPersonas` | `issuer` | `string` | Development issuer |
+| `DevPersonas` | `issuerApp` | `string` | Issuer app |
+| `DevPersonas` | `keySeparator` | `string` | Call key separator |
+| `DevPersonas` | `maxRows` | `number` | Personas listed |
+| `DevPersonas` | `personaPath` | `string` | Persona sign-in path |
+| `PersonaBinding` | `claimInvites` | `boolean` | Sign in by invitation |
+| `PersonaBinding` | `createIdentity` | `boolean` | Create the first identity row |
+| `PersonaBinding` | `createRole` | `string` | Role of a first identity row |
+| `PersonaBinding` | `createRoles` | `[std-identity-binding::CreateRoleRule]` | Roles of a first identity row by email domain |
+| `PersonaBinding` | `identityEntity` | `entity` | Identity entity |
+| `PersonaHttp` | `alpn` | `[string]` | ALPN |
+| `PersonaHttp` | `bodyMethods` | `[string]` | Body methods |
+| `PersonaHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `PersonaHttp` | `credential` | `secret` | Credential |
+| `PersonaHttp` | `credentialEncode` | `string` | Credential encode |
+| `PersonaHttp` | `credentialHeader` | `string` | Credential header |
+| `PersonaHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `PersonaHttp` | `credentialIn` | `string` | Credential placement |
+| `PersonaHttp` | `credentialName` | `string` | Credential name |
+| `PersonaHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `PersonaHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `PersonaHttp` | `credentialScope` | `string` | Credential scope |
+| `PersonaHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `PersonaHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `PersonaHttp` | `hexDigits` | `string` | Hex digits |
+| `PersonaHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `PersonaHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `PersonaHttp` | `lengthPattern` | `string` | Content length |
+| `PersonaHttp` | `maxBody` | `number` | Largest body |
+| `PersonaHttp` | `maxHead` | `number` | Largest head |
+| `PersonaHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `PersonaHttp` | `pool` | `string` | Connection pool |
+| `PersonaHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `PersonaHttp` | `port` | `number` | Port |
+| `PersonaHttp` | `recvBytes` | `number` | Read size |
+| `PersonaHttp` | `serverName` | `string` | Server name |
+| `PersonaHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `PersonaHttp` | `statusLinePattern` | `string` | Status line |
+| `PersonaHttp` | `streams` | `[string]` | Streams |
+| `PersonaHttp` | `targetPattern` | `string` | Target |
+| `PersonaHttp` | `tls` | `boolean` | TLS |
+| `PersonaHttp` | `tokenPattern` | `string` | Token |
+| `PersonaHttp` | `valuePattern` | `string` | Header value |
+| `PersonaBearer` | `allowedTenants` | `[string]` | Allowed tenants |
+| `PersonaBearer` | `audience` | `string` | Audience |
+| `PersonaBearer` | `audiences` | `[string]` | Further audiences |
+| `PersonaBearer` | `clockSkewSeconds` | `number` | Clock skew (s) |
+| `PersonaBearer` | `epoch` | `instant` |  |
+| `PersonaBearer` | `issuer` | `string` | Issuer |
+| `PersonaBearer` | `issuerFromEnv` | `boolean` | Issuer from environment |
+| `PersonaBearer` | `jwksMethod` | `string` | JWKS method |
+| `PersonaBearer` | `jwksPath` | `string` | JWKS path |
+| `PersonaBearer` | `keyPrefix` | `string` | API key prefix |
+| `PersonaBearer` | `keysFormat` | `string` | Key document format |
+| `PersonaBearer` | `keysMaxAgeSeconds` | `number` | Key cache time |
+| `PersonaBearer` | `maxQueue` | `number` | Queue bound |
+| `PersonaBearer` | `refuseFutureIssue` | `boolean` | Refuse a future iat |
+| `PersonaBearer` | `requireAuthTime` | `boolean` | Require auth_time |
+| `PersonaKeys` | `alpn` | `[string]` | ALPN |
+| `PersonaKeys` | `bodyMethods` | `[string]` | Body methods |
+| `PersonaKeys` | `chunkSizePattern` | `string` | Chunk size |
+| `PersonaKeys` | `credential` | `secret` | Credential |
+| `PersonaKeys` | `credentialEncode` | `string` | Credential encode |
+| `PersonaKeys` | `credentialHeader` | `string` | Credential header |
+| `PersonaKeys` | `credentialHeaders` | `[string]` | Credential headers |
+| `PersonaKeys` | `credentialIn` | `string` | Credential placement |
+| `PersonaKeys` | `credentialName` | `string` | Credential name |
+| `PersonaKeys` | `credentialOptional` | `boolean` | Credential optional |
+| `PersonaKeys` | `credentialPrefix` | `string` | Credential prefix |
+| `PersonaKeys` | `credentialScope` | `string` | Credential scope |
+| `PersonaKeys` | `dynamicHost` | `boolean` | Dynamic host |
+| `PersonaKeys` | `framingHeaders` | `[string]` | Framing headers |
+| `PersonaKeys` | `hexDigits` | `string` | Hex digits |
+| `PersonaKeys` | `host` | `std-http-client::HttpHostPart` | Host |
+| `PersonaKeys` | `keepAlive` | `boolean` | Keep the connection |
+| `PersonaKeys` | `lengthPattern` | `string` | Content length |
+| `PersonaKeys` | `maxBody` | `number` | Largest body |
+| `PersonaKeys` | `maxHead` | `number` | Largest head |
+| `PersonaKeys` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `PersonaKeys` | `pool` | `string` | Connection pool |
+| `PersonaKeys` | `poolUses` | `number` | Calls per pooled socket |
+| `PersonaKeys` | `port` | `number` | Port |
+| `PersonaKeys` | `recvBytes` | `number` | Read size |
+| `PersonaKeys` | `serverName` | `string` | Server name |
+| `PersonaKeys` | `signatureHeaders` | `[string]` | Signature headers |
+| `PersonaKeys` | `statusLinePattern` | `string` | Status line |
+| `PersonaKeys` | `streams` | `[string]` | Streams |
+| `PersonaKeys` | `targetPattern` | `string` | Target |
+| `PersonaKeys` | `tls` | `boolean` | TLS |
+| `PersonaKeys` | `tokenPattern` | `string` | Token |
+| `PersonaKeys` | `valuePattern` | `string` | Header value |
+| `MasterListView` | `accepts` | `string` | Accepts |
+| `MasterListView` | `ariaBusy` | `boolean` | Aria-busy |
+| `MasterListView` | `ariaCurrent` | `string` | Aria-current |
+| `MasterListView` | `ariaDescribedby` | `string` | Aria-describedby |
+| `MasterListView` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `MasterListView` | `ariaHidden` | `boolean` | Aria-hidden |
+| `MasterListView` | `ariaLabel` | `string` | Aria-label |
+| `MasterListView` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `MasterListView` | `ariaLive` | `string` | Aria-live |
+| `MasterListView` | `ariaPressed` | `string` | Aria-pressed |
+| `MasterListView` | `ariaSelected` | `boolean` | Aria-selected |
+| `MasterListView` | `className` | `string` | Class Name |
+| `MasterListView` | `columns` | `[ui-data-list::DataListColumnsItem]` | Columns |
+| `MasterListView` | `currentUser` | `string` | Current User |
+| `MasterListView` | `dir` | `string` | Dir |
+| `MasterListView` | `dndItemIdField` | `string` | Dnd Item Id Field |
+| `MasterListView` | `dndRoot` | `boolean` | Dnd Root |
+| `MasterListView` | `dragGroup` | `string` | Drag Group |
+| `MasterListView` | `dropEvent` | `string` | Drop Event |
+| `MasterListView` | `emptyAction` | `ui-data-list::DataListEmptyAction` | Empty Action |
+| `MasterListView` | `emptyDescription` | `string` | Empty Description |
+| `MasterListView` | `emptyIcon` | `icon` | Empty Icon |
+| `MasterListView` | `emptyMessage` | `string` | Empty Message |
+| `MasterListView` | `emptyTitle` | `string` | Empty Title |
+| `MasterListView` | `enter` | `string` | Enter |
+| `MasterListView` | `enterDelay` | `number` | Enter Delay |
+| `MasterListView` | `error` | `ui-data-list::DataListError` | Error |
+| `MasterListView` | `fields` | `[ui-data-list::DataListFieldsItem]` | Fields |
+| `MasterListView` | `gap` | `string` | Gap |
+| `MasterListView` | `groupBy` | `string` | Group By |
+| `MasterListView` | `groupFormat` | `string` | Group Format |
+| `MasterListView` | `hasMore` | `boolean` | Has More |
+| `MasterListView` | `infiniteScroll` | `boolean` | Infinite Scroll |
+| `MasterListView` | `isLoading` | `boolean` | Is Loading |
+| `MasterListView` | `itemActions` | `[ui-data-list::DataListItemActionsItem]` | Item Actions |
+| `MasterListView` | `itemClickEvent` | `event` | Item Click Event |
+| `MasterListView` | `itemEnter` | `string` | Item Enter |
+| `MasterListView` | `lang` | `string` | Lang |
+| `MasterListView` | `loadMoreEvent` | `event` | Load More Event |
+| `MasterListView` | `longPressEvent` | `event` | Long Press Event |
+| `MasterListView` | `look` | `string` | Look |
+| `MasterListView` | `maxInlineActions` | `number` | Max Inline Actions |
+| `MasterListView` | `pageSize` | `number` | Page Size |
+| `MasterListView` | `positionEvent` | `string` | Position Event |
+| `MasterListView` | `relationsData` | `Map<string,[ui-data-list::DataListRelationsDataValueItem]>` | Relations Data |
+| `MasterListView` | `reorderEvent` | `event` | Reorder Event |
+| `MasterListView` | `reorderable` | `boolean` | Reorderable |
+| `MasterListView` | `role` | `string` | Role |
+| `MasterListView` | `senderField` | `string` | Sender Field |
+| `MasterListView` | `senderLabelField` | `string` | Sender Label Field |
+| `MasterListView` | `skeleton` | `string` | Skeleton |
+| `MasterListView` | `sortBy` | `string` | Sort By |
+| `MasterListView` | `sortDirection` | `string` | Sort Direction |
+| `MasterListView` | `sortable` | `boolean` | Sortable |
+| `MasterListView` | `surface` | `string` | Surface |
+| `MasterListView` | `swipeLeftActions` | `[ui-data-list::DataListSwipeLeftActionsItem]` | Swipe Left Actions |
+| `MasterListView` | `swipeLeftEvent` | `event` | Swipe Left Event |
+| `MasterListView` | `swipeRightActions` | `[ui-data-list::DataListSwipeRightActionsItem]` | Swipe Right Actions |
+| `MasterListView` | `swipeRightEvent` | `event` | Swipe Right Event |
+| `MasterListView` | `tabIndex` | `number` | Tab Index |
+| `MasterListView` | `variant` | `string` | Variant |
+| `MasterListView` | `viewerRole` | `string` | Viewer's role |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `browseLook` | `string` | Look |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `cols` | `number` | Grid columns |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `displayPageSize` | `number` | Rows shown per page |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `emptyDescription` | `string` | Empty-state description |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `emptyIcon` | `string` | Empty-state icon |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `emptyTitle` | `string` | Empty-state title |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `fields` | `[std-browse-kept::BrowseFieldSpec]` | Fields |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `gap` | `string` | Grid gap |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `imageField` | `field` | Image field |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `imageLook` | `string` | Image look |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `itemActions` | `[std-browse-kept::ItemAction]` | Row actions |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `itemClickEvent` | `event` | Row click event |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `keptKey` | `string` | Kept copy key |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `maxInlineActions` | `number` | Inline actions |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `mobileCard` | `std-browse-kept::MobileCardSpec` | Phone card layout |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `surface` | `string` | Surface |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `viewerRole` | `string` | Viewer role |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `browseLook` | `string` | Look |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `cols` | `number` | Grid columns |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `displayPageSize` | `number` | Rows shown per page |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `emptyDescription` | `string` | Empty-state description |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `emptyIcon` | `string` | Empty-state icon |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `emptyTitle` | `string` | Empty-state title |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `fields` | `[std-browse-kept::BrowseFieldSpec]` | Fields |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `gap` | `string` | Grid gap |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `imageField` | `field` | Image field |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `imageLook` | `string` | Image look |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `itemActions` | `[std-browse-kept::ItemAction]` | Row actions |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `itemClickEvent` | `event` | Row click event |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `keptKey` | `string` | Kept copy key |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `maxInlineActions` | `number` | Inline actions |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `mobileCard` | `std-browse-kept::MobileCardSpec` | Phone card layout |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `surface` | `string` | Surface |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `viewerRole` | `string` | Viewer role |
 
 ### `std-identity-binding`
 
-the one owner of a sign-in (docs/Almadar_Orbital_Core.md §11). It runs in the program session only. BEARER_PRESENT { requestId, authorization, clientId, self? } is the ask every consumer makes (the dispatch route, the ticket mint, a guest session, a persona); it answers exactly one outcome per ask: IDENTITY_BOUND { requestId }, IDENTITY_ANONYMOUS { requestId } or IDENTITY_REFUSED { requestId, reason }. It asks its composed std-bearer-verify once (BEARER_VERIFY), in the program session, so one key cache serves the whole program; the verdict arrives as BEARER_VERIFIED { verified } or as ANONYMOUS_SEEN, REFUSED_SEEN or KEY_SEEN (an API key makes no Verified). A verified credential is bound to the named viewer's session with (identity/sign-in verified clientId) and every other verdict signs that session out with (identity/sign-out clientId), so the session the request runs in is signed in or out again on every request (a bearer header is stateless); with self true the ask binds the session the step runs in instead (no session named). Each ask is its own keyed row of IdentityAsk (key bind-<requestId>, EXEC-STEP-1a), so no step scans or rewrites a list of asks and a row returns to its defaults when its ask is answered (EXEC-STEP-1b): a consumer routes BEARER_PRESENT and a verdict (BEARER_VERIFIED, KEY_SEEN, ANONYMOUS_SEEN, REFUSED_SEEN) to the row with `per (str/concat "bind-" @payload.requestId)`; the outcome of the row's own identity/sign-in, identity/sign-out and first-row write completes on that row, whatever session it names. An ask naming no client session is anonymous when it carries no header and refused no-client-session when it does. A sign-in that answers no-identity with createIdentity on persists a row of identityEntity (id the subject, email and name from the claims, createRole when set) and verifies again once; a create that fails (a parallel ask of the same subject may have written the row) verifies its ask once more, and an ask that again finds no row is refused identity-no-identity, never creating twice; any other sign-in failure is refused identity-<kind>; an API key is refused api-key-identity. A session that has ended is bound like any other, so the mount that revives it runs as the credential its request carried (EXEC-IDENTITY-3). The role is only ever the identity row's.
+the one owner of a sign-in (docs/Almadar_Orbital_Core.md §11). It runs in the program session only. BEARER_PRESENT { requestId, authorization, clientId, self? } is the ask every consumer makes (the dispatch route, the ticket mint, a guest session, a persona); it answers exactly one outcome per ask: IDENTITY_BOUND { requestId }, IDENTITY_ANONYMOUS { requestId } or IDENTITY_REFUSED { requestId, reason }. It asks its composed std-bearer-verify once (BEARER_VERIFY), in the program session, so one key cache serves the whole program; the verdict arrives as BEARER_VERIFIED { verified } or as ANONYMOUS_SEEN, REFUSED_SEEN or KEY_SEEN (an API key makes no Verified). A verified credential is bound to the named viewer's session with (identity/sign-in verified clientId) and every other verdict signs that session out with (identity/sign-out clientId), so the session the request runs in is signed in or out again on every request (a bearer header is stateless); with self true the ask binds the session the step runs in instead (no session named). Each ask is its own keyed row of IdentityAsk (key bind-<requestId>, EXEC-STEP-1a), so no step scans or rewrites a list of asks and a row returns to its defaults when its ask is answered (EXEC-STEP-1b): a consumer routes BEARER_PRESENT and a verdict (BEARER_VERIFIED, KEY_SEEN, ANONYMOUS_SEEN, REFUSED_SEEN) to the row with `per (str/concat "bind-" @payload.requestId)`; the outcome of the row's own identity/sign-in, identity/sign-out and first-row write completes on that row, whatever session it names. An ask naming no client session is anonymous when it carries no header and refused no-client-session when it does. A sign-in that answers no-identity with claimInvites on and a verified email first looks for exactly one identity row holding that email (an invitation): it is copied under the subject with its role and fields, the invitation row is deleted and the ask verified again; with no invitation, or claimInvites off, a sign-in with createIdentity on persists a row of identityEntity (id the subject, email and name from the claims, createRole when set) and verifies again once; a create that fails (a parallel ask of the same subject may have written the row) verifies its ask once more, and an ask that again finds no row is refused identity-no-identity, never creating twice; any other sign-in failure is refused identity-<kind>; an API key is refused api-key-identity. A session that has ended is bound like any other, so the mount that revives it runs as the credential its request carried (EXEC-IDENTITY-3). The role is only ever the identity row's.
 
 ```clojure
 uses IdentityBinding from "std/behaviors/std-identity-binding"
@@ -546,12 +935,13 @@ Entity: `IdentityRow` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `IdentityBinder` | `BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
+| `IdentityBinder` | `BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `INVITE_LEFT_BEHIND`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `IdentityBinder` | `claimInvites` | `boolean` | Sign in by invitation |
 | `IdentityBinder` | `createIdentity` | `boolean` | Create the first identity row |
 | `IdentityBinder` | `createRole` | `string` | Role of a first identity row |
 | `IdentityBinder` | `createRoles` | `[CreateRoleRule]` | Roles of a first identity row by email domain |
@@ -741,13 +1131,12 @@ Entity: `PermissionGrant` (persistent)
 | `LoadingSpinner` | none | none |
 | `ErrorSpinner` | none | none |
 | `LoadingText` | none | none |
-| `ShieldCheckIcon` | none | none |
-| `PermissionMatrixTitle` | none | none |
-| `GrantDivider` | none | none |
 | `ErrorAlert` | none | none |
-| `PermissionMatrixAdmin` | `PermissionGrantLoaded`, `PermissionGrantLoadFailed`, `REFETCH_PAGE` | `NEW`, `EDIT`, `DELETE`, `PermissionGrantLoaded`, `PermissionGrantLoadFailed` |
-| `PermissionGrantCreate` | `ModalRecordLoadFailed`, `SEED`, `NEW`, `CLOSE`, `GRANT_CREATED`, `SAVED`, `SAVE_REJECTED` | `GRANT_CREATED`, `CLOSE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
-| `PermissionGrantEdit` | `ModalRecordLoadFailed`, `SEED`, `EDIT`, `CLOSE`, `GRANT_UPDATED`, `SAVED`, `SAVE_REJECTED` | `GRANT_UPDATED`, `CLOSE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `PermissionMatrixAdmin` | `PermissionGrantLoaded`, `AUDIT_LATEST`, `PermissionGrantLoadFailed`, `REFETCH_PAGE` | `NEW`, `EDIT`, `DELETE`, `PermissionGrantLoaded`, `PermissionGrantLoadFailed` |
+| `PermissionGrantCreateModel` | `GRANT_CREATED`, `ModalRecordLoadFailed`, `SEED`, `NEW`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `GRANT_CREATED`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `PermissionGrantCreate` | `MODAL_SCENE`, `FORM_SUBMIT`, `CLOSE` | `SAVE_PRESSED`, `CLOSE_PRESSED` |
+| `PermissionGrantEditModel` | `GRANT_UPDATED`, `ModalRecordLoadFailed`, `SEED`, `EDIT`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `GRANT_UPDATED`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `PermissionGrantEdit` | `MODAL_SCENE`, `FORM_SUBMIT`, `CLOSE` | `SAVE_PRESSED`, `CLOSE_PRESSED` |
 | `PermissionGrantPersistor` | `DO_CREATE`, `DO_UPDATE`, `DO_DELETE`, `PermissionGrantSaveFailed`, `PermissionGrantDeleteFailed` | `PermissionGrantSaved`, `PermissionGrantSaveFailed`, `PermissionGrantDeleted`, `PermissionGrantDeleteFailed` |
 | `PermissionGrantQuery` | `CHECK_GRANT`, `GrantCheckLoaded`, `GrantCheckFailed` | `GRANT_RESOLVED`, `GrantCheckLoaded`, `GrantCheckFailed` |
 | `PermissionHolderSync` | `SYNC_PERMISSIONS`, `SyncGrantsLoaded`, `SyncHoldersLoaded`, `PermissionsWritten`, `PermissionSyncFailed` | `PERMISSIONS_SYNCED`, `PermissionSyncFailed`, `SyncGrantsLoaded`, `SyncHoldersLoaded`, `PermissionsWritten` |
@@ -827,83 +1216,6 @@ Entity: `PermissionGrant` (persistent)
 | `LoadingText` | `truncate` | `boolean` | Truncate |
 | `LoadingText` | `variant` | `string` | Variant |
 | `LoadingText` | `weight` | `string` | Weight |
-| `ShieldCheckIcon` | `animation` | `string` | Animation |
-| `ShieldCheckIcon` | `ariaBusy` | `boolean` | Aria-busy |
-| `ShieldCheckIcon` | `ariaCurrent` | `string` | Aria-current |
-| `ShieldCheckIcon` | `ariaDescribedby` | `string` | Aria-describedby |
-| `ShieldCheckIcon` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `ShieldCheckIcon` | `ariaHidden` | `boolean` | Aria-hidden |
-| `ShieldCheckIcon` | `ariaLabel` | `string` | Aria-label |
-| `ShieldCheckIcon` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `ShieldCheckIcon` | `ariaLive` | `string` | Aria-live |
-| `ShieldCheckIcon` | `ariaPressed` | `string` | Aria-pressed |
-| `ShieldCheckIcon` | `ariaSelected` | `boolean` | Aria-selected |
-| `ShieldCheckIcon` | `className` | `string` | Class Name |
-| `ShieldCheckIcon` | `color` | `string` | Color |
-| `ShieldCheckIcon` | `dir` | `string` | Dir |
-| `ShieldCheckIcon` | `enter` | `string` | Enter |
-| `ShieldCheckIcon` | `enterDelay` | `number` | Enter Delay |
-| `ShieldCheckIcon` | `icon` | `icon` | Icon |
-| `ShieldCheckIcon` | `lang` | `string` | Lang |
-| `ShieldCheckIcon` | `name` | `string` | Name |
-| `ShieldCheckIcon` | `role` | `string` | Role |
-| `ShieldCheckIcon` | `size` | `string` | Size |
-| `ShieldCheckIcon` | `skeleton` | `string` | Skeleton |
-| `ShieldCheckIcon` | `strokeWidth` | `number` | Stroke Width |
-| `ShieldCheckIcon` | `style` | `Map<string,string>` | Style |
-| `ShieldCheckIcon` | `tabIndex` | `number` | Tab Index |
-| `PermissionMatrixTitle` | `align` | `string` | Align |
-| `PermissionMatrixTitle` | `ariaBusy` | `boolean` | Aria-busy |
-| `PermissionMatrixTitle` | `ariaCurrent` | `string` | Aria-current |
-| `PermissionMatrixTitle` | `ariaDescribedby` | `string` | Aria-describedby |
-| `PermissionMatrixTitle` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `PermissionMatrixTitle` | `ariaHidden` | `boolean` | Aria-hidden |
-| `PermissionMatrixTitle` | `ariaLabel` | `string` | Aria-label |
-| `PermissionMatrixTitle` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `PermissionMatrixTitle` | `ariaLive` | `string` | Aria-live |
-| `PermissionMatrixTitle` | `ariaPressed` | `string` | Aria-pressed |
-| `PermissionMatrixTitle` | `ariaSelected` | `boolean` | Aria-selected |
-| `PermissionMatrixTitle` | `asProp` | `string` | As |
-| `PermissionMatrixTitle` | `children` | `node` | Children |
-| `PermissionMatrixTitle` | `className` | `string` | Class Name |
-| `PermissionMatrixTitle` | `color` | `string` | Color |
-| `PermissionMatrixTitle` | `content` | `node` | Content |
-| `PermissionMatrixTitle` | `dir` | `string` | Dir |
-| `PermissionMatrixTitle` | `enter` | `string` | Enter |
-| `PermissionMatrixTitle` | `enterDelay` | `number` | Enter Delay |
-| `PermissionMatrixTitle` | `format` | `string` | Format |
-| `PermissionMatrixTitle` | `lang` | `string` | Lang |
-| `PermissionMatrixTitle` | `level` | `number` | Level |
-| `PermissionMatrixTitle` | `overflow` | `string` | Overflow |
-| `PermissionMatrixTitle` | `role` | `string` | Role |
-| `PermissionMatrixTitle` | `size` | `string` | Size |
-| `PermissionMatrixTitle` | `skeleton` | `string` | Skeleton |
-| `PermissionMatrixTitle` | `style` | `Map<string,string>` | Style |
-| `PermissionMatrixTitle` | `tabIndex` | `number` | Tab Index |
-| `PermissionMatrixTitle` | `truncate` | `boolean` | Truncate |
-| `PermissionMatrixTitle` | `variant` | `string` | Variant |
-| `PermissionMatrixTitle` | `weight` | `string` | Weight |
-| `GrantDivider` | `ariaBusy` | `boolean` | Aria-busy |
-| `GrantDivider` | `ariaCurrent` | `string` | Aria-current |
-| `GrantDivider` | `ariaDescribedby` | `string` | Aria-describedby |
-| `GrantDivider` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `GrantDivider` | `ariaHidden` | `boolean` | Aria-hidden |
-| `GrantDivider` | `ariaLabel` | `string` | Aria-label |
-| `GrantDivider` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `GrantDivider` | `ariaLive` | `string` | Aria-live |
-| `GrantDivider` | `ariaPressed` | `string` | Aria-pressed |
-| `GrantDivider` | `ariaSelected` | `boolean` | Aria-selected |
-| `GrantDivider` | `className` | `string` | Class Name |
-| `GrantDivider` | `dir` | `string` | Dir |
-| `GrantDivider` | `enter` | `string` | Enter |
-| `GrantDivider` | `enterDelay` | `number` | Enter Delay |
-| `GrantDivider` | `label` | `string` | Label |
-| `GrantDivider` | `lang` | `string` | Lang |
-| `GrantDivider` | `orientation` | `string` | Orientation |
-| `GrantDivider` | `role` | `string` | Role |
-| `GrantDivider` | `skeleton` | `string` | Skeleton |
-| `GrantDivider` | `tabIndex` | `number` | Tab Index |
-| `GrantDivider` | `variant` | `string` | Variant |
 | `ErrorAlert` | `actions` | `node` | Actions |
 | `ErrorAlert` | `ariaBusy` | `boolean` | Aria-busy |
 | `ErrorAlert` | `ariaCurrent` | `string` | Aria-current |
@@ -932,34 +1244,49 @@ Entity: `PermissionGrant` (persistent)
 | `ErrorAlert` | `tabIndex` | `number` | Tab Index |
 | `ErrorAlert` | `title` | `string` | Title |
 | `ErrorAlert` | `variant` | `string` | Variant |
+| `PermissionMatrixAdmin` | `emptyDescription` | `string` | Empty list description |
+| `PermissionMatrixAdmin` | `emptyTitle` | `string` | Empty list title |
+| `PermissionMatrixAdmin` | `icon` | `icon` | Page icon |
 | `PermissionMatrixAdmin` | `itemActions` | `[ItemAction]` | Row actions |
 | `PermissionMatrixAdmin` | `itemClickEvent` | `event` | Row click |
 | `PermissionMatrixAdmin` | `moduleLabels` | `Map<string,string>` | Module names |
 | `PermissionMatrixAdmin` | `newLabel` | `string` | Create button label |
 | `PermissionMatrixAdmin` | `pageSize` | `number` | How many grants to fetch per page? |
 | `PermissionMatrixAdmin` | `roleLabels` | `Map<string,string>` | Role names |
+| `PermissionMatrixAdmin` | `showLatestAudit` | `boolean` | Show the latest audit line |
+| `PermissionMatrixAdmin` | `title` | `string` | Page title |
 | `PermissionMatrixAdmin` | `viewerRole` | `string` | Viewer's role |
-| `PermissionGrantCreate` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `PermissionGrantCreateModel` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `PermissionGrantCreateModel` | `maxRows` | `number` | Most rows per load |
+| `PermissionGrantCreateModel` | `mode` | `string` | Is this for creating or editing? |
+| `PermissionGrantCreateModel` | `reopenOnOpen` | `boolean` | Does a second Open repaint the open form? |
+| `PermissionGrantCreateModel` | `savedMessage` | `string` | What should the confirmation say? |
 | `PermissionGrantCreate` | `conditionalFields` | `Map<string,SExpr>` | Which fields show only under a condition? |
 | `PermissionGrantCreate` | `detailPattern` | `pattern` | Layout pattern |
 | `PermissionGrantCreate` | `detailSlot` | `slot` | Render slot |
 | `PermissionGrantCreate` | `fieldOverrides` | `[std-modal::ModalFieldOverride]` | Any per-field display copy overrides? |
 | `PermissionGrantCreate` | `fields` | `[string]` | Which fields appear in the form? |
 | `PermissionGrantCreate` | `icon` | `string` | Which icon appears in the modal header? |
-| `PermissionGrantCreate` | `maxRows` | `number` | Most rows per load |
-| `PermissionGrantCreate` | `mode` | `string` | Is this for creating or editing? |
-| `PermissionGrantCreate` | `savedMessage` | `string` | What should the confirmation say? |
+| `PermissionGrantCreate` | `relationOptions` | `Map<string,SExpr>` | Which options does a relation field offer? |
+| `PermissionGrantCreate` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
+| `PermissionGrantCreate` | `sections` | `[std-modal::ModalSection]` | Which fieldsets group the fields? |
+| `PermissionGrantCreate` | `submitLabel` | `string` | What should the submit button say? |
 | `PermissionGrantCreate` | `title` | `string` | What should the modal heading say? |
-| `PermissionGrantEdit` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `PermissionGrantEditModel` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `PermissionGrantEditModel` | `maxRows` | `number` | Most rows per load |
+| `PermissionGrantEditModel` | `mode` | `string` | Is this for creating or editing? |
+| `PermissionGrantEditModel` | `reopenOnOpen` | `boolean` | Does a second Open repaint the open form? |
+| `PermissionGrantEditModel` | `savedMessage` | `string` | What should the confirmation say? |
 | `PermissionGrantEdit` | `conditionalFields` | `Map<string,SExpr>` | Which fields show only under a condition? |
 | `PermissionGrantEdit` | `detailPattern` | `pattern` | Layout pattern |
 | `PermissionGrantEdit` | `detailSlot` | `slot` | Render slot |
 | `PermissionGrantEdit` | `fieldOverrides` | `[std-modal::ModalFieldOverride]` | Any per-field display copy overrides? |
 | `PermissionGrantEdit` | `fields` | `[string]` | Which fields appear in the form? |
 | `PermissionGrantEdit` | `icon` | `string` | Which icon appears in the modal header? |
-| `PermissionGrantEdit` | `maxRows` | `number` | Most rows per load |
-| `PermissionGrantEdit` | `mode` | `string` | Is this for creating or editing? |
-| `PermissionGrantEdit` | `savedMessage` | `string` | What should the confirmation say? |
+| `PermissionGrantEdit` | `relationOptions` | `Map<string,SExpr>` | Which options does a relation field offer? |
+| `PermissionGrantEdit` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
+| `PermissionGrantEdit` | `sections` | `[std-modal::ModalSection]` | Which fieldsets group the fields? |
+| `PermissionGrantEdit` | `submitLabel` | `string` | What should the submit button say? |
 | `PermissionGrantEdit` | `title` | `string` | What should the modal heading say? |
 | `PermissionGrantPersistor` | `adminRoles` | `[string]` | Who can manage grants? |
 | `PermissionGrantQuery` | `enabled` | `boolean` | Answer permission lookups |
@@ -967,6 +1294,7 @@ Entity: `PermissionGrant` (persistent)
 | `PermissionHolderSync` | `maxGrants` | `number` | Grant rows per sync |
 | `PermissionHolderSync` | `maxHolders` | `number` | Holders per sync |
 | `PermissionHolderSync` | `modules` | `[string]` | Modules |
+| `PermissionHolderSync` | `scopeFields` | `[ScopeField]` | Scope fields |
 
 ### `std-row-access-control`
 

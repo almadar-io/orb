@@ -2,7 +2,7 @@
 
 # Operations
 
-45 behaviors · std/behaviors
+50 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -10,7 +10,7 @@
 
 ### `std-analytics`
 
-cookieless first-party analytics for one page: on entry it reports a pageview of `path` to the collector at `endpoint`, and each TRACK it hears reports a named event (a download, a sign-up) with its properties. The page host, referrer and screen width are read in the browser and each report goes out as a browser beacon (the beacon queue, with one keepalive fetch fallback, so it survives page unload); a local host or an `endpoint` that is not an absolute http(s) URL in the egress list sends nothing or fails. Compose one per tracked page, listed in that page's traits.
+cookieless first-party analytics for one page: on entry it reports a pageview of `path` to the collector at `endpoint`, and each TRACK it hears reports a named event (a download, a sign-up) with its properties. The page host, referrer and screen width are read in the browser and each report goes out as a one text/plain POST through the host fetch (os/fetch; the collector must answer CORS for the page origin, and a report still in flight when the page unloads may be lost); a local host or an `endpoint` that is not an absolute http(s) URL in the egress list sends nothing or fails. Compose one per tracked page, listed in that page's traits.
 
 ```clojure
 uses Analytics from "std/behaviors/std-analytics"
@@ -22,7 +22,7 @@ Entity: `AnalyticsRecord` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `Analytics` | `TRACK`, `ANALYTICS_PAGEVIEW`, `ANALYTICS_PAGEVIEW_FACTS`, `ANALYTICS_TRACK`, `ANALYTICS_TRACK_FACTS`, `ANALYTICS_BEACON_DONE`, `ANALYTICS_BEACON_FAILED`, `ANALYTICS_FACTS_FAILED`, `REPORTED`, `ANALYTICS_FAILED` | `REPORTED`, `REPORT_FAILED`, `ANALYTICS_FAILED`, `ANALYTICS_PAGEVIEW`, `ANALYTICS_TRACK`, `ANALYTICS_PAGEVIEW_FACTS`, `ANALYTICS_TRACK_FACTS`, `ANALYTICS_FACTS_FAILED`, `ANALYTICS_BEACON_DONE`, `ANALYTICS_BEACON_FAILED` |
+| `Analytics` | `TRACK`, `ANALYTICS_PAGEVIEW`, `ANALYTICS_PAGEVIEW_FACTS`, `ANALYTICS_TRACK`, `ANALYTICS_TRACK_FACTS`, `ANALYTICS_SENT`, `ANALYTICS_SEND_FAILED`, `ANALYTICS_FACTS_FAILED`, `REPORTED`, `ANALYTICS_FAILED` | `REPORTED`, `REPORT_FAILED`, `ANALYTICS_FAILED`, `ANALYTICS_PAGEVIEW`, `ANALYTICS_TRACK`, `ANALYTICS_PAGEVIEW_FACTS`, `ANALYTICS_TRACK_FACTS`, `ANALYTICS_FACTS_FAILED`, `ANALYTICS_SENT`, `ANALYTICS_SEND_FAILED` |
 
 **Config knobs**
 
@@ -49,21 +49,25 @@ Entity: `AnalyticsCollector` (runtime)
 | `AnalyticsBoard` | `BOARD_OPEN`, `AB_TOKEN_READY`, `AB_TOKEN_MISSING` | `AB_TOKEN_ENSURE`, `AB_STATS`, `AB_PENDING` |
 | `AnalyticsStats` | `ANALYTICS_STATS`, `AS_RANGE`, `AS_SITE`, `AS_REFRESH`, `ANALYTICS_STATS_PENDING`, `AS_READY`, `AS_FAILED` | `ANALYTICS_STATS_RESULT`, `ANALYTICS_STATS_FAILED`, `ANALYTICS_STATS`, `AS_READ` |
 | `AnalyticsStatsRead` | `AS_READ`, `AS_LOADED`, `AS_UNREADABLE` | `AS_ITEMS`, `AS_READY`, `AS_FAILED` |
-| `AnalyticsKpis` | `ITEMS_LOADED` | none |
-| `AnalyticsDaily` | `ITEMS_LOADED` | none |
-| `AnalyticsTopPages` | `ITEMS_LOADED` | none |
-| `AnalyticsReferrers` | `ITEMS_LOADED` | none |
-| `AnalyticsCountries` | `ITEMS_LOADED` | none |
-| `AnalyticsRange` | `OPEN_DATE_RANGE`, `DATE_RANGE_PRESET`, `DATE_RANGE_CHANGED` | `DATE_RANGE_CHANGED` |
+| `AnalyticsKpisModel` | `ITEMS_LOADED` | `STATS_SCENE` |
+| `AnalyticsKpis` | `STATS_SCENE` | none |
+| `AnalyticsDailyModel` | `ITEMS_LOADED` | `GRAPH_SCENE` |
+| `AnalyticsDaily` | `GRAPH_SCENE` | none |
+| `AnalyticsTopPagesModel` | `ITEMS_LOADED` | `GRAPH_SCENE` |
+| `AnalyticsTopPages` | `GRAPH_SCENE` | none |
+| `AnalyticsReferrersModel` | `ITEMS_LOADED` | `GRAPH_SCENE` |
+| `AnalyticsReferrers` | `GRAPH_SCENE` | none |
+| `AnalyticsCountriesModel` | `ITEMS_LOADED` | `GRAPH_SCENE` |
+| `AnalyticsCountries` | `GRAPH_SCENE` | none |
+| `AnalyticsRangeModel` | `DATE_RANGE_PRESET`, `RANGE_PICKED` | `DATE_RANGE_CHANGED`, `DATE_RANGE_SCENE` |
+| `AnalyticsRange` | `DATE_RANGE_SCENE`, `OPEN_DATE_RANGE` | `DATE_RANGE_PRESET`, `DATE_RANGE_CHANGED` |
 | `AnalyticsBoardToken` | `GCLOUD_TOKEN_ENSURE`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` | `AB_TOKEN_READY`, `AB_TOKEN_MISSING`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` |
 | `AnalyticsRowsFirestoreHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `AnalyticsRowsFirestoreHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `AnalyticsRowsFirestoreEmulatorHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `HC_CLOSED`, `FS_EMU_HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `FS_EMU_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `FS_EMU_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `AnalyticsRowsFirestoreTokenHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `AnalyticsRowsFirestoreTokenHttp` | `HC_CLOSED`, `FS_TOKEN_HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `FS_TOKEN_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `FS_TOKEN_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `AnalyticsRowsFirestoreTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
-| `AnalyticsRowsRowStoreDriver` | `ROWS_ENSURE_INDEXES`, `ROW_READ`, `ROW_LIST`, `ROWS_QUERY`, `ROWS_WRITE`, `FS_ENV`, `FS_ENV_PROJECT`, `FS_ENV_DATABASE`, `FS_ENV_AUTH`, `FS_ENV_EMULATOR`, `FS_ENV_FAILED`, `FS_GO`, `FS_ROW_READ`, `FS_ROW_LIST`, `FS_ROWS_QUERY`, `FS_ROWS_WRITE`, `FS_SEND`, `FS_SA_DISPATCH`, `FS_SA_FAILED`, `FS_SA_CONNECTED`, `FS_SA_CONNECT_FAILED`, `FS_REPLIED`, `FS_UNREACHABLE`, `FS_ERRORED`, `FS_PARSED`, `FS_PLANNED`, `FS_PAGE`, `FS_BEGIN`, `FS_APPLY`, `FS_APPLIED` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `ROWS_INDEXES_ENSURED`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `FS_WIRE`, `FS_SEND`, `FS_ENV`, `FS_GO`, `FS_ROW_READ`, `FS_ROW_LIST`, `FS_ROWS_QUERY`, `FS_ROWS_WRITE`, `FS_PLANNED`, `FS_PARSED`, `FS_ERRORED`, `FS_BEGIN`, `FS_APPLY`, `FS_APPLIED`, `FS_PAGE`, `FS_EMU_SEND`, `FS_TOKEN_SEND`, `FS_HTTP_SEND`, `FS_SA_DISPATCH`, `FS_SA_CONNECTED`, `FS_SA_CONNECT_FAILED`, `FS_UNREACHABLE` |
+| `AnalyticsRowsRowStoreDriver` | `ROWS_ENSURE_INDEXES`, `ROW_READ`, `ROW_LIST`, `ROWS_QUERY`, `ROWS_WRITE`, `FS_ENV`, `FS_ENV_PROJECT`, `FS_ENV_DATABASE`, `FS_ENV_AUTH`, `FS_ENV_FAILED`, `FS_GO`, `FS_ROW_READ`, `FS_ROW_LIST`, `FS_ROWS_QUERY`, `FS_ROWS_WRITE`, `FS_SEND`, `FS_SA_DISPATCH`, `FS_SA_FAILED`, `FS_SA_CONNECTED`, `FS_SA_CONNECT_FAILED`, `FS_REPLIED`, `FS_UNREACHABLE`, `FS_ERRORED`, `FS_PARSED`, `FS_PLANNED`, `FS_PAGE`, `FS_BEGIN`, `FS_APPLY`, `FS_APPLIED` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `ROWS_INDEXES_ENSURED`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `FS_WIRE`, `FS_SEND`, `FS_ENV`, `FS_GO`, `FS_ROW_READ`, `FS_ROW_LIST`, `FS_ROWS_QUERY`, `FS_ROWS_WRITE`, `FS_PLANNED`, `FS_PARSED`, `FS_ERRORED`, `FS_BEGIN`, `FS_APPLY`, `FS_APPLIED`, `FS_PAGE`, `FS_TOKEN_SEND`, `FS_HTTP_SEND`, `FS_SA_DISPATCH`, `FS_SA_CONNECTED`, `FS_SA_CONNECT_FAILED`, `FS_UNREACHABLE` |
 
 **Config knobs**
 
@@ -77,130 +81,143 @@ Entity: `AnalyticsCollector` (runtime)
 | `AnalyticsStats` | `title` | `string` | Title |
 | `AnalyticsStats` | `windowDays` | `number` | Days of history |
 | `AnalyticsStatsRead` | `maxRows` | `number` | Events per stats read |
+| `AnalyticsKpisModel` | `metrics` | `[std-stats::MetricSpec]` | Metrics |
+| `AnalyticsKpisModel` | `rowEntity` | `entity` | Row entity |
 | `AnalyticsKpis` | `bodyContent` | `render-ui` | Body content tree |
 | `AnalyticsKpis` | `heroMetricBodyContent` | `render-ui` | Hero metric body content tree |
 | `AnalyticsKpis` | `kpiTilesBodyContent` | `render-ui` | KPI tiles body content tree |
 | `AnalyticsKpis` | `metricLabels` | `[string]` | Metric labels |
-| `AnalyticsKpis` | `metrics` | `[std-stats::MetricSpec]` | Metrics |
-| `AnalyticsKpis` | `rowEntity` | `entity` | Row entity |
+| `AnalyticsKpis` | `minCardWidth` | `number` | Narrowest stat card (px) |
 | `AnalyticsKpis` | `sparklineRowBodyContent` | `render-ui` | Sparkline row body content tree |
 | `AnalyticsKpis` | `statLook` | `string` | Stat display look |
 | `AnalyticsKpis` | `statsLook` | `string` | Stats look |
 | `AnalyticsKpis` | `theme` | `string` | Theme |
 | `AnalyticsKpis` | `title` | `string` | Section title |
 | `AnalyticsKpis` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsDaily` | `aggregation` | `string` | Aggregation |
-| `AnalyticsDaily` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsDailyModel` | `aggregation` | `string` | Aggregation |
+| `AnalyticsDailyModel` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsDailyModel` | `chartType` | `string` | Chart type |
+| `AnalyticsDailyModel` | `dateEncoding` | `string` | How is the date field stored? |
+| `AnalyticsDailyModel` | `epoch` | `instant` | Epoch |
+| `AnalyticsDailyModel` | `filterField` | `string` | Only count rows where field |
+| `AnalyticsDailyModel` | `filterValue` | `string` | Equals |
+| `AnalyticsDailyModel` | `height` | `number` | Chart height |
+| `AnalyticsDailyModel` | `limit` | `number` | Top N |
+| `AnalyticsDailyModel` | `look` | `string` | Chart look |
+| `AnalyticsDailyModel` | `nullCategoryLabel` | `string` | No-category label |
+| `AnalyticsDailyModel` | `period` | `string` | Group by month / quarter / week / day / year |
+| `AnalyticsDailyModel` | `rowEntity` | `entity` | Entity of the rows |
+| `AnalyticsDailyModel` | `series` | `[std-graphs::SeriesSpec]` | Series |
+| `AnalyticsDailyModel` | `showLegend` | `boolean` | Show legend |
+| `AnalyticsDailyModel` | `showValues` | `boolean` | Show values |
+| `AnalyticsDailyModel` | `sortDir` | `string` | Sort direction |
+| `AnalyticsDailyModel` | `sortField` | `string` | Sort by |
+| `AnalyticsDailyModel` | `stack` | `string` | Stacking |
+| `AnalyticsDailyModel` | `timeAxis` | `boolean` | Time axis |
+| `AnalyticsDailyModel` | `timeField` | `string` | Date field |
+| `AnalyticsDailyModel` | `valueField` | `string` | Value field |
 | `AnalyticsDaily` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsDaily` | `chartType` | `string` | Chart type |
-| `AnalyticsDaily` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsDaily` | `drillEvent` | `event` | Drill event |
-| `AnalyticsDaily` | `epoch` | `instant` | Epoch |
-| `AnalyticsDaily` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsDaily` | `filterValue` | `string` | Equals |
-| `AnalyticsDaily` | `height` | `number` | Chart height |
-| `AnalyticsDaily` | `limit` | `number` | Top N |
-| `AnalyticsDaily` | `look` | `string` | Chart look |
-| `AnalyticsDaily` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsDaily` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsDaily` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsDaily` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsDaily` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsDaily` | `showValues` | `boolean` | Show values |
-| `AnalyticsDaily` | `sortDir` | `string` | Sort direction |
-| `AnalyticsDaily` | `sortField` | `string` | Sort by |
-| `AnalyticsDaily` | `stack` | `string` | Stacking |
+| `AnalyticsDaily` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsDaily` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsDaily` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsDaily` | `subtitle` | `string` | Subtitle |
-| `AnalyticsDaily` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsDaily` | `timeField` | `string` | Date field |
 | `AnalyticsDaily` | `title` | `string` | Title |
-| `AnalyticsDaily` | `valueField` | `string` | Value field |
 | `AnalyticsDaily` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsTopPages` | `aggregation` | `string` | Aggregation |
-| `AnalyticsTopPages` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsTopPagesModel` | `aggregation` | `string` | Aggregation |
+| `AnalyticsTopPagesModel` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsTopPagesModel` | `chartType` | `string` | Chart type |
+| `AnalyticsTopPagesModel` | `dateEncoding` | `string` | How is the date field stored? |
+| `AnalyticsTopPagesModel` | `epoch` | `instant` | Epoch |
+| `AnalyticsTopPagesModel` | `filterField` | `string` | Only count rows where field |
+| `AnalyticsTopPagesModel` | `filterValue` | `string` | Equals |
+| `AnalyticsTopPagesModel` | `height` | `number` | Chart height |
+| `AnalyticsTopPagesModel` | `limit` | `number` | Top N |
+| `AnalyticsTopPagesModel` | `look` | `string` | Chart look |
+| `AnalyticsTopPagesModel` | `nullCategoryLabel` | `string` | No-category label |
+| `AnalyticsTopPagesModel` | `period` | `string` | Group by month / quarter / week / day / year |
+| `AnalyticsTopPagesModel` | `rowEntity` | `entity` | Entity of the rows |
+| `AnalyticsTopPagesModel` | `series` | `[std-graphs::SeriesSpec]` | Series |
+| `AnalyticsTopPagesModel` | `showLegend` | `boolean` | Show legend |
+| `AnalyticsTopPagesModel` | `showValues` | `boolean` | Show values |
+| `AnalyticsTopPagesModel` | `sortDir` | `string` | Sort direction |
+| `AnalyticsTopPagesModel` | `sortField` | `string` | Sort by |
+| `AnalyticsTopPagesModel` | `stack` | `string` | Stacking |
+| `AnalyticsTopPagesModel` | `timeAxis` | `boolean` | Time axis |
+| `AnalyticsTopPagesModel` | `timeField` | `string` | Date field |
+| `AnalyticsTopPagesModel` | `valueField` | `string` | Value field |
 | `AnalyticsTopPages` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsTopPages` | `chartType` | `string` | Chart type |
-| `AnalyticsTopPages` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsTopPages` | `drillEvent` | `event` | Drill event |
-| `AnalyticsTopPages` | `epoch` | `instant` | Epoch |
-| `AnalyticsTopPages` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsTopPages` | `filterValue` | `string` | Equals |
-| `AnalyticsTopPages` | `height` | `number` | Chart height |
-| `AnalyticsTopPages` | `limit` | `number` | Top N |
-| `AnalyticsTopPages` | `look` | `string` | Chart look |
-| `AnalyticsTopPages` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsTopPages` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsTopPages` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsTopPages` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsTopPages` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsTopPages` | `showValues` | `boolean` | Show values |
-| `AnalyticsTopPages` | `sortDir` | `string` | Sort direction |
-| `AnalyticsTopPages` | `sortField` | `string` | Sort by |
-| `AnalyticsTopPages` | `stack` | `string` | Stacking |
+| `AnalyticsTopPages` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsTopPages` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsTopPages` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsTopPages` | `subtitle` | `string` | Subtitle |
-| `AnalyticsTopPages` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsTopPages` | `timeField` | `string` | Date field |
 | `AnalyticsTopPages` | `title` | `string` | Title |
-| `AnalyticsTopPages` | `valueField` | `string` | Value field |
 | `AnalyticsTopPages` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsReferrers` | `aggregation` | `string` | Aggregation |
-| `AnalyticsReferrers` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsReferrersModel` | `aggregation` | `string` | Aggregation |
+| `AnalyticsReferrersModel` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsReferrersModel` | `chartType` | `string` | Chart type |
+| `AnalyticsReferrersModel` | `dateEncoding` | `string` | How is the date field stored? |
+| `AnalyticsReferrersModel` | `epoch` | `instant` | Epoch |
+| `AnalyticsReferrersModel` | `filterField` | `string` | Only count rows where field |
+| `AnalyticsReferrersModel` | `filterValue` | `string` | Equals |
+| `AnalyticsReferrersModel` | `height` | `number` | Chart height |
+| `AnalyticsReferrersModel` | `limit` | `number` | Top N |
+| `AnalyticsReferrersModel` | `look` | `string` | Chart look |
+| `AnalyticsReferrersModel` | `nullCategoryLabel` | `string` | No-category label |
+| `AnalyticsReferrersModel` | `period` | `string` | Group by month / quarter / week / day / year |
+| `AnalyticsReferrersModel` | `rowEntity` | `entity` | Entity of the rows |
+| `AnalyticsReferrersModel` | `series` | `[std-graphs::SeriesSpec]` | Series |
+| `AnalyticsReferrersModel` | `showLegend` | `boolean` | Show legend |
+| `AnalyticsReferrersModel` | `showValues` | `boolean` | Show values |
+| `AnalyticsReferrersModel` | `sortDir` | `string` | Sort direction |
+| `AnalyticsReferrersModel` | `sortField` | `string` | Sort by |
+| `AnalyticsReferrersModel` | `stack` | `string` | Stacking |
+| `AnalyticsReferrersModel` | `timeAxis` | `boolean` | Time axis |
+| `AnalyticsReferrersModel` | `timeField` | `string` | Date field |
+| `AnalyticsReferrersModel` | `valueField` | `string` | Value field |
 | `AnalyticsReferrers` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsReferrers` | `chartType` | `string` | Chart type |
-| `AnalyticsReferrers` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsReferrers` | `drillEvent` | `event` | Drill event |
-| `AnalyticsReferrers` | `epoch` | `instant` | Epoch |
-| `AnalyticsReferrers` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsReferrers` | `filterValue` | `string` | Equals |
-| `AnalyticsReferrers` | `height` | `number` | Chart height |
-| `AnalyticsReferrers` | `limit` | `number` | Top N |
-| `AnalyticsReferrers` | `look` | `string` | Chart look |
-| `AnalyticsReferrers` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsReferrers` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsReferrers` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsReferrers` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsReferrers` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsReferrers` | `showValues` | `boolean` | Show values |
-| `AnalyticsReferrers` | `sortDir` | `string` | Sort direction |
-| `AnalyticsReferrers` | `sortField` | `string` | Sort by |
-| `AnalyticsReferrers` | `stack` | `string` | Stacking |
+| `AnalyticsReferrers` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsReferrers` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsReferrers` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsReferrers` | `subtitle` | `string` | Subtitle |
-| `AnalyticsReferrers` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsReferrers` | `timeField` | `string` | Date field |
 | `AnalyticsReferrers` | `title` | `string` | Title |
-| `AnalyticsReferrers` | `valueField` | `string` | Value field |
 | `AnalyticsReferrers` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsCountries` | `aggregation` | `string` | Aggregation |
-| `AnalyticsCountries` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsCountriesModel` | `aggregation` | `string` | Aggregation |
+| `AnalyticsCountriesModel` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsCountriesModel` | `chartType` | `string` | Chart type |
+| `AnalyticsCountriesModel` | `dateEncoding` | `string` | How is the date field stored? |
+| `AnalyticsCountriesModel` | `epoch` | `instant` | Epoch |
+| `AnalyticsCountriesModel` | `filterField` | `string` | Only count rows where field |
+| `AnalyticsCountriesModel` | `filterValue` | `string` | Equals |
+| `AnalyticsCountriesModel` | `height` | `number` | Chart height |
+| `AnalyticsCountriesModel` | `limit` | `number` | Top N |
+| `AnalyticsCountriesModel` | `look` | `string` | Chart look |
+| `AnalyticsCountriesModel` | `nullCategoryLabel` | `string` | No-category label |
+| `AnalyticsCountriesModel` | `period` | `string` | Group by month / quarter / week / day / year |
+| `AnalyticsCountriesModel` | `rowEntity` | `entity` | Entity of the rows |
+| `AnalyticsCountriesModel` | `series` | `[std-graphs::SeriesSpec]` | Series |
+| `AnalyticsCountriesModel` | `showLegend` | `boolean` | Show legend |
+| `AnalyticsCountriesModel` | `showValues` | `boolean` | Show values |
+| `AnalyticsCountriesModel` | `sortDir` | `string` | Sort direction |
+| `AnalyticsCountriesModel` | `sortField` | `string` | Sort by |
+| `AnalyticsCountriesModel` | `stack` | `string` | Stacking |
+| `AnalyticsCountriesModel` | `timeAxis` | `boolean` | Time axis |
+| `AnalyticsCountriesModel` | `timeField` | `string` | Date field |
+| `AnalyticsCountriesModel` | `valueField` | `string` | Value field |
 | `AnalyticsCountries` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsCountries` | `chartType` | `string` | Chart type |
-| `AnalyticsCountries` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsCountries` | `drillEvent` | `event` | Drill event |
-| `AnalyticsCountries` | `epoch` | `instant` | Epoch |
-| `AnalyticsCountries` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsCountries` | `filterValue` | `string` | Equals |
-| `AnalyticsCountries` | `height` | `number` | Chart height |
-| `AnalyticsCountries` | `limit` | `number` | Top N |
-| `AnalyticsCountries` | `look` | `string` | Chart look |
-| `AnalyticsCountries` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsCountries` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsCountries` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsCountries` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsCountries` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsCountries` | `showValues` | `boolean` | Show values |
-| `AnalyticsCountries` | `sortDir` | `string` | Sort direction |
-| `AnalyticsCountries` | `sortField` | `string` | Sort by |
-| `AnalyticsCountries` | `stack` | `string` | Stacking |
+| `AnalyticsCountries` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsCountries` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsCountries` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsCountries` | `subtitle` | `string` | Subtitle |
-| `AnalyticsCountries` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsCountries` | `timeField` | `string` | Date field |
 | `AnalyticsCountries` | `title` | `string` | Title |
-| `AnalyticsCountries` | `valueField` | `string` | Value field |
 | `AnalyticsCountries` | `viewPattern` | `pattern` | Render pattern |
+| `AnalyticsRangeModel` | `initialDays` | `number` | Initial preset |
 | `AnalyticsRange` | `buttonLabel` | `string` | Trigger button |
 | `AnalyticsRange` | `event` | `event` | Change event |
 | `AnalyticsRange` | `fromLabel` | `string` | Start-date label |
-| `AnalyticsRange` | `initialDays` | `number` | Initial preset |
 | `AnalyticsRange` | `presets` | `[std-date-range::DateRangePreset]` | Preset ranges |
 | `AnalyticsRange` | `toLabel` | `string` | End-date label |
 | `AnalyticsBoardToken` | `clientId` | `secret` | OAuth client id credential |
@@ -241,39 +258,6 @@ Entity: `AnalyticsCollector` (runtime)
 | `AnalyticsRowsFirestoreHttp` | `tls` | `boolean` | TLS |
 | `AnalyticsRowsFirestoreHttp` | `tokenPattern` | `string` | Token |
 | `AnalyticsRowsFirestoreHttp` | `valuePattern` | `string` | Header value |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `alpn` | `[string]` | ALPN |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `bodyMethods` | `[string]` | Body methods |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `chunkSizePattern` | `string` | Chunk size |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `credential` | `secret` | Credential |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `credentialEncode` | `string` | Credential encode |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `credentialHeader` | `string` | Credential header |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `credentialHeaders` | `[string]` | Credential headers |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `credentialIn` | `string` | Credential placement |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `credentialName` | `string` | Credential name |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `credentialOptional` | `boolean` | Credential optional |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `credentialPrefix` | `string` | Credential prefix |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `credentialScope` | `string` | Credential scope |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `dynamicHost` | `boolean` | Dynamic host |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `framingHeaders` | `[string]` | Framing headers |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `hexDigits` | `string` | Hex digits |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `host` | `std-http-client::HttpHostPart` | Host |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `keepAlive` | `boolean` | Keep the connection |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `lengthPattern` | `string` | Content length |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `maxBody` | `number` | Largest body |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `maxHead` | `number` | Largest head |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `pool` | `string` | Connection pool |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `port` | `number` | Port |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `recvBytes` | `number` | Read size |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `serverName` | `string` | Server name |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `signatureHeaders` | `[string]` | Signature headers |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `statusLinePattern` | `string` | Status line |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `streams` | `[string]` | Streams |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `targetPattern` | `string` | Target |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `tls` | `boolean` | TLS |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `tokenPattern` | `string` | Token |
-| `AnalyticsRowsFirestoreEmulatorHttp` | `valuePattern` | `string` | Header value |
 | `AnalyticsRowsFirestoreTokenHttp` | `alpn` | `[string]` | ALPN |
 | `AnalyticsRowsFirestoreTokenHttp` | `bodyMethods` | `[string]` | Body methods |
 | `AnalyticsRowsFirestoreTokenHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -340,12 +324,13 @@ Entity: `AnalyticsEvent` (persistent)
 | `AnalyticsIntake` | `BEACON_RECEIVED`, `BEACON_ACCEPTED`, `SALT_LOADED`, `SALT_ABSENT`, `SALT_DRAWN`, `SALT_CREATED`, `SALT_TAKEN`, `SALT_UNREADABLE`, `SALT_FAILED`, `SALT_READY`, `EVENT_RECORDED`, `EVENT_UNRECORDED` | `BEACON_ANSWERED`, `BEACON_ACCEPTED`, `SALT_READY`, `SALT_LOADED`, `SALT_ABSENT`, `SALT_DRAWN`, `SALT_FAILED`, `SALT_CREATED`, `SALT_TAKEN`, `SALT_UNREADABLE`, `EVENT_RECORDED`, `EVENT_UNRECORDED` |
 | `AnalyticsStats` | `ANALYTICS_STATS`, `AS_RANGE`, `AS_SITE`, `AS_REFRESH`, `ANALYTICS_STATS_PENDING`, `AS_READY`, `AS_FAILED` | `ANALYTICS_STATS_RESULT`, `ANALYTICS_STATS_FAILED`, `ANALYTICS_STATS`, `AS_READ` |
 | `AnalyticsRetention` | `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` | `LifecycleDeleted`, `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` |
-| `AnalyticsTopPages` | `ITEMS_LOADED` | none |
-| `AnalyticsReferrers` | `ITEMS_LOADED` | none |
-| `AnalyticsRange` | `OPEN_DATE_RANGE`, `DATE_RANGE_PRESET`, `DATE_RANGE_CHANGED` | `DATE_RANGE_CHANGED` |
-| `AnalyticsKpis` | `ITEMS_LOADED` | none |
-| `AnalyticsDaily` | `ITEMS_LOADED` | none |
-| `AnalyticsCountries` | `ITEMS_LOADED` | none |
+| `AnalyticsTopPages` | `GRAPH_SCENE` | none |
+| `AnalyticsReferrers` | `GRAPH_SCENE` | none |
+| `AnalyticsRange` | `DATE_RANGE_SCENE`, `OPEN_DATE_RANGE` | `DATE_RANGE_PRESET`, `DATE_RANGE_CHANGED` |
+| `AnalyticsRangeModel` | `DATE_RANGE_PRESET`, `RANGE_PICKED` | `DATE_RANGE_CHANGED`, `DATE_RANGE_SCENE` |
+| `AnalyticsKpis` | `STATS_SCENE` | none |
+| `AnalyticsDaily` | `GRAPH_SCENE` | none |
+| `AnalyticsCountries` | `GRAPH_SCENE` | none |
 
 **Config knobs**
 
@@ -368,131 +353,54 @@ Entity: `AnalyticsEvent` (persistent)
 | `AnalyticsRetention` | `enabled` | `boolean` | Delete old records |
 | `AnalyticsRetention` | `epoch` | `instant` | Epoch |
 | `AnalyticsRetention` | `targetEntity` | `entity` | Target entity |
-| `AnalyticsTopPages` | `aggregation` | `string` | Aggregation |
-| `AnalyticsTopPages` | `categoryField` | `string` | Group / categorize / bucket / split by field |
 | `AnalyticsTopPages` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsTopPages` | `chartType` | `string` | Chart type |
-| `AnalyticsTopPages` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsTopPages` | `drillEvent` | `event` | Drill event |
-| `AnalyticsTopPages` | `epoch` | `instant` | Epoch |
-| `AnalyticsTopPages` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsTopPages` | `filterValue` | `string` | Equals |
-| `AnalyticsTopPages` | `height` | `number` | Chart height |
-| `AnalyticsTopPages` | `limit` | `number` | Top N |
-| `AnalyticsTopPages` | `look` | `string` | Chart look |
-| `AnalyticsTopPages` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsTopPages` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsTopPages` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsTopPages` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsTopPages` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsTopPages` | `showValues` | `boolean` | Show values |
-| `AnalyticsTopPages` | `sortDir` | `string` | Sort direction |
-| `AnalyticsTopPages` | `sortField` | `string` | Sort by |
-| `AnalyticsTopPages` | `stack` | `string` | Stacking |
+| `AnalyticsTopPages` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsTopPages` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsTopPages` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsTopPages` | `subtitle` | `string` | Subtitle |
-| `AnalyticsTopPages` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsTopPages` | `timeField` | `string` | Date field |
 | `AnalyticsTopPages` | `title` | `string` | Title |
-| `AnalyticsTopPages` | `valueField` | `string` | Value field |
 | `AnalyticsTopPages` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsReferrers` | `aggregation` | `string` | Aggregation |
-| `AnalyticsReferrers` | `categoryField` | `string` | Group / categorize / bucket / split by field |
 | `AnalyticsReferrers` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsReferrers` | `chartType` | `string` | Chart type |
-| `AnalyticsReferrers` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsReferrers` | `drillEvent` | `event` | Drill event |
-| `AnalyticsReferrers` | `epoch` | `instant` | Epoch |
-| `AnalyticsReferrers` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsReferrers` | `filterValue` | `string` | Equals |
-| `AnalyticsReferrers` | `height` | `number` | Chart height |
-| `AnalyticsReferrers` | `limit` | `number` | Top N |
-| `AnalyticsReferrers` | `look` | `string` | Chart look |
-| `AnalyticsReferrers` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsReferrers` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsReferrers` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsReferrers` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsReferrers` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsReferrers` | `showValues` | `boolean` | Show values |
-| `AnalyticsReferrers` | `sortDir` | `string` | Sort direction |
-| `AnalyticsReferrers` | `sortField` | `string` | Sort by |
-| `AnalyticsReferrers` | `stack` | `string` | Stacking |
+| `AnalyticsReferrers` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsReferrers` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsReferrers` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsReferrers` | `subtitle` | `string` | Subtitle |
-| `AnalyticsReferrers` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsReferrers` | `timeField` | `string` | Date field |
 | `AnalyticsReferrers` | `title` | `string` | Title |
-| `AnalyticsReferrers` | `valueField` | `string` | Value field |
 | `AnalyticsReferrers` | `viewPattern` | `pattern` | Render pattern |
 | `AnalyticsRange` | `buttonLabel` | `string` | Trigger button |
 | `AnalyticsRange` | `event` | `event` | Change event |
 | `AnalyticsRange` | `fromLabel` | `string` | Start-date label |
-| `AnalyticsRange` | `initialDays` | `number` | Initial preset |
 | `AnalyticsRange` | `presets` | `[std-date-range::DateRangePreset]` | Preset ranges |
 | `AnalyticsRange` | `toLabel` | `string` | End-date label |
+| `AnalyticsRangeModel` | `initialDays` | `number` | Initial preset |
 | `AnalyticsKpis` | `bodyContent` | `render-ui` | Body content tree |
 | `AnalyticsKpis` | `heroMetricBodyContent` | `render-ui` | Hero metric body content tree |
 | `AnalyticsKpis` | `kpiTilesBodyContent` | `render-ui` | KPI tiles body content tree |
 | `AnalyticsKpis` | `metricLabels` | `[string]` | Metric labels |
-| `AnalyticsKpis` | `metrics` | `[std-stats::MetricSpec]` | Metrics |
-| `AnalyticsKpis` | `rowEntity` | `entity` | Row entity |
+| `AnalyticsKpis` | `minCardWidth` | `number` | Narrowest stat card (px) |
 | `AnalyticsKpis` | `sparklineRowBodyContent` | `render-ui` | Sparkline row body content tree |
 | `AnalyticsKpis` | `statLook` | `string` | Stat display look |
 | `AnalyticsKpis` | `statsLook` | `string` | Stats look |
 | `AnalyticsKpis` | `theme` | `string` | Theme |
 | `AnalyticsKpis` | `title` | `string` | Section title |
 | `AnalyticsKpis` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsDaily` | `aggregation` | `string` | Aggregation |
-| `AnalyticsDaily` | `categoryField` | `string` | Group / categorize / bucket / split by field |
 | `AnalyticsDaily` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsDaily` | `chartType` | `string` | Chart type |
-| `AnalyticsDaily` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsDaily` | `drillEvent` | `event` | Drill event |
-| `AnalyticsDaily` | `epoch` | `instant` | Epoch |
-| `AnalyticsDaily` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsDaily` | `filterValue` | `string` | Equals |
-| `AnalyticsDaily` | `height` | `number` | Chart height |
-| `AnalyticsDaily` | `limit` | `number` | Top N |
-| `AnalyticsDaily` | `look` | `string` | Chart look |
-| `AnalyticsDaily` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsDaily` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsDaily` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsDaily` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsDaily` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsDaily` | `showValues` | `boolean` | Show values |
-| `AnalyticsDaily` | `sortDir` | `string` | Sort direction |
-| `AnalyticsDaily` | `sortField` | `string` | Sort by |
-| `AnalyticsDaily` | `stack` | `string` | Stacking |
+| `AnalyticsDaily` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsDaily` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsDaily` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsDaily` | `subtitle` | `string` | Subtitle |
-| `AnalyticsDaily` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsDaily` | `timeField` | `string` | Date field |
 | `AnalyticsDaily` | `title` | `string` | Title |
-| `AnalyticsDaily` | `valueField` | `string` | Value field |
 | `AnalyticsDaily` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsCountries` | `aggregation` | `string` | Aggregation |
-| `AnalyticsCountries` | `categoryField` | `string` | Group / categorize / bucket / split by field |
 | `AnalyticsCountries` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsCountries` | `chartType` | `string` | Chart type |
-| `AnalyticsCountries` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsCountries` | `drillEvent` | `event` | Drill event |
-| `AnalyticsCountries` | `epoch` | `instant` | Epoch |
-| `AnalyticsCountries` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsCountries` | `filterValue` | `string` | Equals |
-| `AnalyticsCountries` | `height` | `number` | Chart height |
-| `AnalyticsCountries` | `limit` | `number` | Top N |
-| `AnalyticsCountries` | `look` | `string` | Chart look |
-| `AnalyticsCountries` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsCountries` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsCountries` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsCountries` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsCountries` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsCountries` | `showValues` | `boolean` | Show values |
-| `AnalyticsCountries` | `sortDir` | `string` | Sort direction |
-| `AnalyticsCountries` | `sortField` | `string` | Sort by |
-| `AnalyticsCountries` | `stack` | `string` | Stacking |
+| `AnalyticsCountries` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsCountries` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsCountries` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsCountries` | `subtitle` | `string` | Subtitle |
-| `AnalyticsCountries` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsCountries` | `timeField` | `string` | Date field |
 | `AnalyticsCountries` | `title` | `string` | Title |
-| `AnalyticsCountries` | `valueField` | `string` | Value field |
 | `AnalyticsCountries` | `viewPattern` | `pattern` | Render pattern |
 
 ### `std-analytics-stats`
@@ -511,12 +419,18 @@ Entity: `AnalyticsStatsRun` (runtime)
 |---|---|---|
 | `AnalyticsStats` | `ANALYTICS_STATS`, `AS_RANGE`, `AS_SITE`, `AS_REFRESH`, `ANALYTICS_STATS_PENDING`, `AS_READY`, `AS_FAILED` | `ANALYTICS_STATS_RESULT`, `ANALYTICS_STATS_FAILED`, `ANALYTICS_STATS`, `AS_READ` |
 | `AnalyticsStatsRead` | `AS_READ`, `AS_LOADED`, `AS_UNREADABLE` | `AS_ITEMS`, `AS_READY`, `AS_FAILED` |
-| `AnalyticsKpis` | `ITEMS_LOADED` | none |
-| `AnalyticsDaily` | `ITEMS_LOADED` | none |
-| `AnalyticsTopPages` | `ITEMS_LOADED` | none |
-| `AnalyticsReferrers` | `ITEMS_LOADED` | none |
-| `AnalyticsCountries` | `ITEMS_LOADED` | none |
-| `AnalyticsRange` | `OPEN_DATE_RANGE`, `DATE_RANGE_PRESET`, `DATE_RANGE_CHANGED` | `DATE_RANGE_CHANGED` |
+| `AnalyticsKpisModel` | `ITEMS_LOADED` | `STATS_SCENE` |
+| `AnalyticsKpis` | `STATS_SCENE` | none |
+| `AnalyticsDailyModel` | `ITEMS_LOADED` | `GRAPH_SCENE` |
+| `AnalyticsDaily` | `GRAPH_SCENE` | none |
+| `AnalyticsTopPagesModel` | `ITEMS_LOADED` | `GRAPH_SCENE` |
+| `AnalyticsTopPages` | `GRAPH_SCENE` | none |
+| `AnalyticsReferrersModel` | `ITEMS_LOADED` | `GRAPH_SCENE` |
+| `AnalyticsReferrers` | `GRAPH_SCENE` | none |
+| `AnalyticsCountriesModel` | `ITEMS_LOADED` | `GRAPH_SCENE` |
+| `AnalyticsCountries` | `GRAPH_SCENE` | none |
+| `AnalyticsRangeModel` | `DATE_RANGE_PRESET`, `RANGE_PICKED` | `DATE_RANGE_CHANGED`, `DATE_RANGE_SCENE` |
+| `AnalyticsRange` | `DATE_RANGE_SCENE`, `OPEN_DATE_RANGE` | `DATE_RANGE_PRESET`, `DATE_RANGE_CHANGED` |
 
 **Config knobs**
 
@@ -530,130 +444,143 @@ Entity: `AnalyticsStatsRun` (runtime)
 | `AnalyticsStats` | `title` | `string` | Title |
 | `AnalyticsStats` | `windowDays` | `number` | Days of history |
 | `AnalyticsStatsRead` | `maxRows` | `number` | Events per stats read |
+| `AnalyticsKpisModel` | `metrics` | `[std-stats::MetricSpec]` | Metrics |
+| `AnalyticsKpisModel` | `rowEntity` | `entity` | Row entity |
 | `AnalyticsKpis` | `bodyContent` | `render-ui` | Body content tree |
 | `AnalyticsKpis` | `heroMetricBodyContent` | `render-ui` | Hero metric body content tree |
 | `AnalyticsKpis` | `kpiTilesBodyContent` | `render-ui` | KPI tiles body content tree |
 | `AnalyticsKpis` | `metricLabels` | `[string]` | Metric labels |
-| `AnalyticsKpis` | `metrics` | `[std-stats::MetricSpec]` | Metrics |
-| `AnalyticsKpis` | `rowEntity` | `entity` | Row entity |
+| `AnalyticsKpis` | `minCardWidth` | `number` | Narrowest stat card (px) |
 | `AnalyticsKpis` | `sparklineRowBodyContent` | `render-ui` | Sparkline row body content tree |
 | `AnalyticsKpis` | `statLook` | `string` | Stat display look |
 | `AnalyticsKpis` | `statsLook` | `string` | Stats look |
 | `AnalyticsKpis` | `theme` | `string` | Theme |
 | `AnalyticsKpis` | `title` | `string` | Section title |
 | `AnalyticsKpis` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsDaily` | `aggregation` | `string` | Aggregation |
-| `AnalyticsDaily` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsDailyModel` | `aggregation` | `string` | Aggregation |
+| `AnalyticsDailyModel` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsDailyModel` | `chartType` | `string` | Chart type |
+| `AnalyticsDailyModel` | `dateEncoding` | `string` | How is the date field stored? |
+| `AnalyticsDailyModel` | `epoch` | `instant` | Epoch |
+| `AnalyticsDailyModel` | `filterField` | `string` | Only count rows where field |
+| `AnalyticsDailyModel` | `filterValue` | `string` | Equals |
+| `AnalyticsDailyModel` | `height` | `number` | Chart height |
+| `AnalyticsDailyModel` | `limit` | `number` | Top N |
+| `AnalyticsDailyModel` | `look` | `string` | Chart look |
+| `AnalyticsDailyModel` | `nullCategoryLabel` | `string` | No-category label |
+| `AnalyticsDailyModel` | `period` | `string` | Group by month / quarter / week / day / year |
+| `AnalyticsDailyModel` | `rowEntity` | `entity` | Entity of the rows |
+| `AnalyticsDailyModel` | `series` | `[std-graphs::SeriesSpec]` | Series |
+| `AnalyticsDailyModel` | `showLegend` | `boolean` | Show legend |
+| `AnalyticsDailyModel` | `showValues` | `boolean` | Show values |
+| `AnalyticsDailyModel` | `sortDir` | `string` | Sort direction |
+| `AnalyticsDailyModel` | `sortField` | `string` | Sort by |
+| `AnalyticsDailyModel` | `stack` | `string` | Stacking |
+| `AnalyticsDailyModel` | `timeAxis` | `boolean` | Time axis |
+| `AnalyticsDailyModel` | `timeField` | `string` | Date field |
+| `AnalyticsDailyModel` | `valueField` | `string` | Value field |
 | `AnalyticsDaily` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsDaily` | `chartType` | `string` | Chart type |
-| `AnalyticsDaily` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsDaily` | `drillEvent` | `event` | Drill event |
-| `AnalyticsDaily` | `epoch` | `instant` | Epoch |
-| `AnalyticsDaily` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsDaily` | `filterValue` | `string` | Equals |
-| `AnalyticsDaily` | `height` | `number` | Chart height |
-| `AnalyticsDaily` | `limit` | `number` | Top N |
-| `AnalyticsDaily` | `look` | `string` | Chart look |
-| `AnalyticsDaily` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsDaily` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsDaily` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsDaily` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsDaily` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsDaily` | `showValues` | `boolean` | Show values |
-| `AnalyticsDaily` | `sortDir` | `string` | Sort direction |
-| `AnalyticsDaily` | `sortField` | `string` | Sort by |
-| `AnalyticsDaily` | `stack` | `string` | Stacking |
+| `AnalyticsDaily` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsDaily` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsDaily` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsDaily` | `subtitle` | `string` | Subtitle |
-| `AnalyticsDaily` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsDaily` | `timeField` | `string` | Date field |
 | `AnalyticsDaily` | `title` | `string` | Title |
-| `AnalyticsDaily` | `valueField` | `string` | Value field |
 | `AnalyticsDaily` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsTopPages` | `aggregation` | `string` | Aggregation |
-| `AnalyticsTopPages` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsTopPagesModel` | `aggregation` | `string` | Aggregation |
+| `AnalyticsTopPagesModel` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsTopPagesModel` | `chartType` | `string` | Chart type |
+| `AnalyticsTopPagesModel` | `dateEncoding` | `string` | How is the date field stored? |
+| `AnalyticsTopPagesModel` | `epoch` | `instant` | Epoch |
+| `AnalyticsTopPagesModel` | `filterField` | `string` | Only count rows where field |
+| `AnalyticsTopPagesModel` | `filterValue` | `string` | Equals |
+| `AnalyticsTopPagesModel` | `height` | `number` | Chart height |
+| `AnalyticsTopPagesModel` | `limit` | `number` | Top N |
+| `AnalyticsTopPagesModel` | `look` | `string` | Chart look |
+| `AnalyticsTopPagesModel` | `nullCategoryLabel` | `string` | No-category label |
+| `AnalyticsTopPagesModel` | `period` | `string` | Group by month / quarter / week / day / year |
+| `AnalyticsTopPagesModel` | `rowEntity` | `entity` | Entity of the rows |
+| `AnalyticsTopPagesModel` | `series` | `[std-graphs::SeriesSpec]` | Series |
+| `AnalyticsTopPagesModel` | `showLegend` | `boolean` | Show legend |
+| `AnalyticsTopPagesModel` | `showValues` | `boolean` | Show values |
+| `AnalyticsTopPagesModel` | `sortDir` | `string` | Sort direction |
+| `AnalyticsTopPagesModel` | `sortField` | `string` | Sort by |
+| `AnalyticsTopPagesModel` | `stack` | `string` | Stacking |
+| `AnalyticsTopPagesModel` | `timeAxis` | `boolean` | Time axis |
+| `AnalyticsTopPagesModel` | `timeField` | `string` | Date field |
+| `AnalyticsTopPagesModel` | `valueField` | `string` | Value field |
 | `AnalyticsTopPages` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsTopPages` | `chartType` | `string` | Chart type |
-| `AnalyticsTopPages` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsTopPages` | `drillEvent` | `event` | Drill event |
-| `AnalyticsTopPages` | `epoch` | `instant` | Epoch |
-| `AnalyticsTopPages` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsTopPages` | `filterValue` | `string` | Equals |
-| `AnalyticsTopPages` | `height` | `number` | Chart height |
-| `AnalyticsTopPages` | `limit` | `number` | Top N |
-| `AnalyticsTopPages` | `look` | `string` | Chart look |
-| `AnalyticsTopPages` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsTopPages` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsTopPages` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsTopPages` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsTopPages` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsTopPages` | `showValues` | `boolean` | Show values |
-| `AnalyticsTopPages` | `sortDir` | `string` | Sort direction |
-| `AnalyticsTopPages` | `sortField` | `string` | Sort by |
-| `AnalyticsTopPages` | `stack` | `string` | Stacking |
+| `AnalyticsTopPages` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsTopPages` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsTopPages` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsTopPages` | `subtitle` | `string` | Subtitle |
-| `AnalyticsTopPages` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsTopPages` | `timeField` | `string` | Date field |
 | `AnalyticsTopPages` | `title` | `string` | Title |
-| `AnalyticsTopPages` | `valueField` | `string` | Value field |
 | `AnalyticsTopPages` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsReferrers` | `aggregation` | `string` | Aggregation |
-| `AnalyticsReferrers` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsReferrersModel` | `aggregation` | `string` | Aggregation |
+| `AnalyticsReferrersModel` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsReferrersModel` | `chartType` | `string` | Chart type |
+| `AnalyticsReferrersModel` | `dateEncoding` | `string` | How is the date field stored? |
+| `AnalyticsReferrersModel` | `epoch` | `instant` | Epoch |
+| `AnalyticsReferrersModel` | `filterField` | `string` | Only count rows where field |
+| `AnalyticsReferrersModel` | `filterValue` | `string` | Equals |
+| `AnalyticsReferrersModel` | `height` | `number` | Chart height |
+| `AnalyticsReferrersModel` | `limit` | `number` | Top N |
+| `AnalyticsReferrersModel` | `look` | `string` | Chart look |
+| `AnalyticsReferrersModel` | `nullCategoryLabel` | `string` | No-category label |
+| `AnalyticsReferrersModel` | `period` | `string` | Group by month / quarter / week / day / year |
+| `AnalyticsReferrersModel` | `rowEntity` | `entity` | Entity of the rows |
+| `AnalyticsReferrersModel` | `series` | `[std-graphs::SeriesSpec]` | Series |
+| `AnalyticsReferrersModel` | `showLegend` | `boolean` | Show legend |
+| `AnalyticsReferrersModel` | `showValues` | `boolean` | Show values |
+| `AnalyticsReferrersModel` | `sortDir` | `string` | Sort direction |
+| `AnalyticsReferrersModel` | `sortField` | `string` | Sort by |
+| `AnalyticsReferrersModel` | `stack` | `string` | Stacking |
+| `AnalyticsReferrersModel` | `timeAxis` | `boolean` | Time axis |
+| `AnalyticsReferrersModel` | `timeField` | `string` | Date field |
+| `AnalyticsReferrersModel` | `valueField` | `string` | Value field |
 | `AnalyticsReferrers` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsReferrers` | `chartType` | `string` | Chart type |
-| `AnalyticsReferrers` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsReferrers` | `drillEvent` | `event` | Drill event |
-| `AnalyticsReferrers` | `epoch` | `instant` | Epoch |
-| `AnalyticsReferrers` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsReferrers` | `filterValue` | `string` | Equals |
-| `AnalyticsReferrers` | `height` | `number` | Chart height |
-| `AnalyticsReferrers` | `limit` | `number` | Top N |
-| `AnalyticsReferrers` | `look` | `string` | Chart look |
-| `AnalyticsReferrers` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsReferrers` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsReferrers` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsReferrers` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsReferrers` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsReferrers` | `showValues` | `boolean` | Show values |
-| `AnalyticsReferrers` | `sortDir` | `string` | Sort direction |
-| `AnalyticsReferrers` | `sortField` | `string` | Sort by |
-| `AnalyticsReferrers` | `stack` | `string` | Stacking |
+| `AnalyticsReferrers` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsReferrers` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsReferrers` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsReferrers` | `subtitle` | `string` | Subtitle |
-| `AnalyticsReferrers` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsReferrers` | `timeField` | `string` | Date field |
 | `AnalyticsReferrers` | `title` | `string` | Title |
-| `AnalyticsReferrers` | `valueField` | `string` | Value field |
 | `AnalyticsReferrers` | `viewPattern` | `pattern` | Render pattern |
-| `AnalyticsCountries` | `aggregation` | `string` | Aggregation |
-| `AnalyticsCountries` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsCountriesModel` | `aggregation` | `string` | Aggregation |
+| `AnalyticsCountriesModel` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `AnalyticsCountriesModel` | `chartType` | `string` | Chart type |
+| `AnalyticsCountriesModel` | `dateEncoding` | `string` | How is the date field stored? |
+| `AnalyticsCountriesModel` | `epoch` | `instant` | Epoch |
+| `AnalyticsCountriesModel` | `filterField` | `string` | Only count rows where field |
+| `AnalyticsCountriesModel` | `filterValue` | `string` | Equals |
+| `AnalyticsCountriesModel` | `height` | `number` | Chart height |
+| `AnalyticsCountriesModel` | `limit` | `number` | Top N |
+| `AnalyticsCountriesModel` | `look` | `string` | Chart look |
+| `AnalyticsCountriesModel` | `nullCategoryLabel` | `string` | No-category label |
+| `AnalyticsCountriesModel` | `period` | `string` | Group by month / quarter / week / day / year |
+| `AnalyticsCountriesModel` | `rowEntity` | `entity` | Entity of the rows |
+| `AnalyticsCountriesModel` | `series` | `[std-graphs::SeriesSpec]` | Series |
+| `AnalyticsCountriesModel` | `showLegend` | `boolean` | Show legend |
+| `AnalyticsCountriesModel` | `showValues` | `boolean` | Show values |
+| `AnalyticsCountriesModel` | `sortDir` | `string` | Sort direction |
+| `AnalyticsCountriesModel` | `sortField` | `string` | Sort by |
+| `AnalyticsCountriesModel` | `stack` | `string` | Stacking |
+| `AnalyticsCountriesModel` | `timeAxis` | `boolean` | Time axis |
+| `AnalyticsCountriesModel` | `timeField` | `string` | Date field |
+| `AnalyticsCountriesModel` | `valueField` | `string` | Value field |
 | `AnalyticsCountries` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `AnalyticsCountries` | `chartType` | `string` | Chart type |
-| `AnalyticsCountries` | `dateEncoding` | `string` | How is the date field stored? |
 | `AnalyticsCountries` | `drillEvent` | `event` | Drill event |
-| `AnalyticsCountries` | `epoch` | `instant` | Epoch |
-| `AnalyticsCountries` | `filterField` | `string` | Only count rows where field |
-| `AnalyticsCountries` | `filterValue` | `string` | Equals |
-| `AnalyticsCountries` | `height` | `number` | Chart height |
-| `AnalyticsCountries` | `limit` | `number` | Top N |
-| `AnalyticsCountries` | `look` | `string` | Chart look |
-| `AnalyticsCountries` | `nullCategoryLabel` | `string` | No-category label |
-| `AnalyticsCountries` | `period` | `string` | Group by month / quarter / week / day / year |
-| `AnalyticsCountries` | `rowEntity` | `entity` | Entity of the rows |
-| `AnalyticsCountries` | `series` | `[std-graphs::SeriesSpec]` | Series |
-| `AnalyticsCountries` | `showLegend` | `boolean` | Show legend |
-| `AnalyticsCountries` | `showValues` | `boolean` | Show values |
-| `AnalyticsCountries` | `sortDir` | `string` | Sort direction |
-| `AnalyticsCountries` | `sortField` | `string` | Sort by |
-| `AnalyticsCountries` | `stack` | `string` | Stacking |
+| `AnalyticsCountries` | `emptyDescription` | `string` | Empty chart description |
+| `AnalyticsCountries` | `emptyIcon` | `icon` | Empty chart icon |
+| `AnalyticsCountries` | `emptyTitle` | `string` | Empty chart title |
 | `AnalyticsCountries` | `subtitle` | `string` | Subtitle |
-| `AnalyticsCountries` | `timeAxis` | `boolean` | Time axis |
-| `AnalyticsCountries` | `timeField` | `string` | Date field |
 | `AnalyticsCountries` | `title` | `string` | Title |
-| `AnalyticsCountries` | `valueField` | `string` | Value field |
 | `AnalyticsCountries` | `viewPattern` | `pattern` | Render pattern |
+| `AnalyticsRangeModel` | `initialDays` | `number` | Initial preset |
 | `AnalyticsRange` | `buttonLabel` | `string` | Trigger button |
 | `AnalyticsRange` | `event` | `event` | Change event |
 | `AnalyticsRange` | `fromLabel` | `string` | Start-date label |
-| `AnalyticsRange` | `initialDays` | `number` | Initial preset |
 | `AnalyticsRange` | `presets` | `[std-date-range::DateRangePreset]` | Preset ranges |
 | `AnalyticsRange` | `toLabel` | `string` | End-date label |
 
@@ -671,7 +598,7 @@ Entity: `AppHostingBoard` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AhGcloud` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `AhGcloud` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `AhApiFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `AhApi` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `AH_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `AH_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `AhToken` | `GCLOUD_TOKEN_ENSURE`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` | `AH_TOKEN_READY`, `AH_TOKEN_MISSING`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` |
@@ -686,6 +613,7 @@ Entity: `AppHostingBoard` (runtime)
 | `AhGcloud` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `AhGcloud` | `cwd` | `string` | Working directory |
 | `AhGcloud` | `env` | `Map<string,string>` | Environment |
+| `AhGcloud` | `lines` | `boolean` | Line events |
 | `AhGcloud` | `passEnv` | `[string]` | Host variables passed through |
 | `AhGcloud` | `priority` | `string` | Scheduling priority |
 | `AhGcloud` | `stdio` | `string` | Standard streams |
@@ -761,7 +689,7 @@ Entity: `AwsBoard` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AwsCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `AwsCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `AwsView` | `BOARD_OPEN`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `BOARD_LOADING`, `BOARD_SHOW`, `BOARD_FAILED`, `BOARD_DETAIL`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED`, `ROW_ACTION_CLICKED` | `BOARD_LOAD`, `BOARD_REFRESH`, `BOARD_ROW_OPENED`, `BOARD_ROW_ACTION`, `ROW_ACTION_CLICKED`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED` |
 | `AwsStatus` | `AWS_LOAD`, `AWS_REFRESH`, `AWS_SHOW`, `AWS_ROW_OPENED`, `AWS_RAN`, `AWS_CLI_FAILED`, `AWS_BUCKET_NEXT`, `AWS_QUOTA_NEXT` | `AWS_BOARD`, `AWS_LOAD`, `AWS_SHOW`, `AWS_BOARD_LOADING`, `AWS_BOARD_SHOW`, `AWS_BOARD_FAILED`, `AWS_BOARD_DETAIL`, `AWS_RUN`, `AWS_BUCKET_NEXT`, `AWS_QUOTA_NEXT` |
 
@@ -773,6 +701,7 @@ Entity: `AwsBoard` (runtime)
 | `AwsCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `AwsCli` | `cwd` | `string` | Working directory |
 | `AwsCli` | `env` | `Map<string,string>` | Environment |
+| `AwsCli` | `lines` | `boolean` | Line events |
 | `AwsCli` | `passEnv` | `[string]` | Host variables passed through |
 | `AwsCli` | `priority` | `string` | Scheduling priority |
 | `AwsCli` | `stdio` | `string` | Standard streams |
@@ -807,7 +736,7 @@ Entity: `AwsBoard` (runtime)
 
 ### `std-boot-env-check`
 
-what keeps a deployment's declared environment from working in production, one line per problem. ENV_CHECK { requestId?, env, production, mock, missingCredentials?, catalogError? } answers ENV_CHECKED { requestId, problems, ok }. Auth problems first (unknown provider alone; auth emulator host set; firebase needs a project or service account path; demo- project; oidc needs issuer and audience), then under production a Firestore emulator host, then unless mocked each missing integration credential and an unreadable catalog. The host computes missingCredentials from the credential catalog.
+what keeps a deployment's declared environment from working in production, one line per problem. ENV_CHECK { requestId?, env, production, mock, missingCredentials?, catalogError? } answers ENV_CHECKED { requestId, problems, ok }. Auth problems first (unknown provider alone; firebase needs a project or service account path; demo- project; oidc needs issuer and audience), then unless mocked each missing integration credential and an unreadable catalog. The host computes missingCredentials from the credential catalog.
 
 ```clojure
 uses BootEnvCheck from "std/behaviors/std-boot-env-check"
@@ -820,6 +749,96 @@ Entity: `EnvCheck` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `BootEnvCheck` | `ENV_CHECK` | `ENV_CHECKED` |
+
+### `std-bucket-usage`
+
+how much each object-storage bucket holds, per key prefix, read through std-storage. The buckets knob names the buckets to read; at INIT, then every intervalMs (0 reads only on ask) and whenever BUCKET_USAGE_READ is asked, it lists every bucket in turn, all pages of its keys (a truncated page asks the next with the continuation token), and sums objects and bytes per prefix, a prefix being the first depth '/'-separated segments of a key followed by '/' (depth 2 groups logs/remote/2026/x.gz as logs/remote/; a key with fewer folders than depth takes the folders it has, and a key at the root has the empty prefix), and per bucket. The bucket of each list is passed in the STORAGE_DO_LIST payload, so one StorageClient and one store host serve every bucket (the store addresses the bucket in the path); a bucket whose list fails (the store refuses it or cannot be reached) keeps its error text, with no figures, and the next bucket is still read. A read asked while one runs is ignored, as is a read with no buckets. When every bucket is read the result is kept in the entity and BUCKET_USAGE_SHOWN { readAt, buckets } is emitted, each bucket { bucket, objects, bytes, prefixes: [{ prefix, objects, bytes }], error }; BUCKET_USAGE_READING is emitted when a read begins. The interval is checked once a minute, so a read starts within a minute of the period passing. The store's host, region, access key id and public url are the STORAGE_S3_HOST, STORAGE_S3_REGION, STORAGE_ACCESS_KEY_ID and STORAGE_PUBLIC_URL environment variables and its secret the STORAGE_SECRET_ACCESS_KEY credential, as std-storage reads them; a composer that names its own overrides the StorageGate, StorageSigner and StorageHttp configs and the app's env and net grants. The client view draws one card per bucket: its name, object count, total size, a dense table of its prefixes largest first, an error alert, and a Refresh button. Subject-agnostic: it knows nothing of what the buckets hold.
+
+```clojure
+uses BucketUsage from "std/behaviors/std-bucket-usage"
+```
+
+Entity: `BucketUsageRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `BucketUsage` | `BUCKET_USAGE_READ`, `BU_START`, `BU_BUCKET`, `BU_PAGE`, `BU_LISTED`, `BU_STORE_FAILED` | `BU_START`, `BU_BUCKET`, `BU_PAGE`, `BUCKET_USAGE_READING`, `BUCKET_USAGE_SHOWN`, `STORAGE_LIST` |
+| `BucketUsageView` | `REFRESH_CLICKED`, `VIEW_LOADING`, `VIEW_SHOW` | `BUCKET_USAGE_READ`, `BUCKET_PREFIX_OPENED`, `REFRESH_CLICKED` |
+| `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_UPLOAD_MANY`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL`, `STORAGE_DO_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_UPLOAD`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL`, `STORAGE_REQUEST` |
+| `StorageGate` | `STORAGE_ENV_HOST`, `STORAGE_ENV_HOST_UNREAD`, `STORAGE_ENV_REGION`, `STORAGE_ENV_REGION_UNREAD`, `STORAGE_ENV_KEY_ID`, `STORAGE_ENV_KEY_ID_UNREAD`, `STORAGE_ENV_PUBLIC`, `STORAGE_ENV_PUBLIC_UNREAD`, `STORAGE_REQUEST` | `STORAGE_FAILED`, `STORAGE_READY` |
+| `StorageCall` | `STORAGE_CALL_READY`, `STORAGE_ATTEMPT`, `STORAGE_GAVE_UP`, `STORAGE_PUT_REPLIED`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_DOWNLOAD_REPLIED`, `STORAGE_LIST_REPLIED`, `STORAGE_DELETE_REPLIED`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_HTTP_FAILED`, `STORAGE_SIGN_FAILED`, `STORAGE_CLEAR`, `STORAGE_SIGN`, `STORAGE_SIGNED`, `STORAGE_SIGV4_FAILED` | `STORAGE_UPLOADED`, `STORAGE_DOWNLOADED`, `STORAGE_LISTED`, `STORAGE_DELETED`, `STORAGE_SIGNED_URL`, `STORAGE_FAILED`, `STORAGE_BATCH_DONE`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_SIGN_FAILED`, `STORAGE_SIGN`, `STORAGE_SIGV4`, `STORAGE_HTTP_SEND`, `STORAGE_RETRY_START`, `STORAGE_RETRY_FAILED`, `STORAGE_RETRY_END`, `STORAGE_CLEAR` |
+| `StorageSigner` | `SIGV4_SIGN` | `SIGV4_SIGNED`, `SIGV4_FAILED` |
+| `StorageKeyed` | `STORAGE_NET_SEND`, `STORAGE_NET_CANCEL`, `KEY_REFUSED` | `STORAGE_NET_KEY_FAILED`, `DELIVERY_REJECTED`, `KEYED_SEND`, `KEYED_CANCEL` |
+| `StorageHttp` | `HC_CLOSED`, `STORAGE_NET_ROW_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `STORAGE_NET_ROW_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `STORAGE_NET_REPLIED`, `HTTP_STREAM_EVENT`, `STORAGE_NET_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `StorageTimeout` | `STORAGE_CLOCK_START`, `STORAGE_CLOCK_SUCCEEDED`, `STORAGE_CLOCK_FAILED`, `STORAGE_CLOCK_CANCEL`, `STORAGE_CLOCK_TIMER_DUE` | `STORAGE_CLOCK_STARTED`, `STORAGE_CLOCK_COMPLETED`, `STORAGE_CLOCK_ASK_FAILED`, `STORAGE_CLOCK_TIMED_OUT`, `STORAGE_CLOCK_TIMER_DUE` |
+| `StorageRetry` | `STORAGE_RUN_START`, `STORAGE_RUN_SUCCEEDED`, `STORAGE_RUN_FAILED`, `STORAGE_RUN_CANCEL`, `STORAGE_RUN_TIMER_DUE` | `STORAGE_RUN_ATTEMPT`, `STORAGE_RUN_SCHEDULED`, `STORAGE_RUN_COMPLETED`, `STORAGE_RUN_GAVE_UP`, `STORAGE_RUN_TIMER_DUE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `BucketUsage` | `buckets` | `[string]` | Buckets |
+| `BucketUsage` | `depth` | `number` | Prefix depth |
+| `BucketUsage` | `intervalMs` | `number` | Re-read period |
+| `BucketUsageView` | `bodyContent` | `node` | Body content tree |
+| `BucketUsageView` | `prefixOpenEvent` | `event` | On prefix click |
+| `BucketUsageView` | `title` | `string` | Title |
+| `StorageClient` | `bucket` | `string` | Default bucket |
+| `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
+| `StorageClient` | `clientOps` | `[string]` | What a client may do |
+| `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
+| `StorageGate` | `hostEnv` | `string` | Host variable |
+| `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
+| `StorageGate` | `port` | `number` | Port |
+| `StorageGate` | `publicUrlEnv` | `string` | Public url variable |
+| `StorageGate` | `region` | `string` | Signing region |
+| `StorageGate` | `regionEnv` | `string` | Region variable |
+| `StorageGate` | `tls` | `boolean` | TLS |
+| `StorageCall` | `bucketPublic` | `boolean` | Is the bucket itself publicly readable? |
+| `StorageCall` | `pathPrefix` | `string` | Path prefix |
+| `StorageCall` | `pathStyle` | `boolean` | Bucket in the path |
+| `StorageSigner` | `secretAccessKey` | `secret` | Secret access key credential |
+| `StorageHttp` | `alpn` | `[string]` | ALPN |
+| `StorageHttp` | `bodyMethods` | `[string]` | Body methods |
+| `StorageHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `StorageHttp` | `credential` | `secret` | Credential |
+| `StorageHttp` | `credentialEncode` | `string` | Credential encode |
+| `StorageHttp` | `credentialHeader` | `string` | Credential header |
+| `StorageHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `StorageHttp` | `credentialIn` | `string` | Credential placement |
+| `StorageHttp` | `credentialName` | `string` | Credential name |
+| `StorageHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `StorageHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `StorageHttp` | `credentialScope` | `string` | Credential scope |
+| `StorageHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `StorageHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `StorageHttp` | `hexDigits` | `string` | Hex digits |
+| `StorageHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `StorageHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `StorageHttp` | `lengthPattern` | `string` | Content length |
+| `StorageHttp` | `maxBody` | `number` | Largest body |
+| `StorageHttp` | `maxHead` | `number` | Largest head |
+| `StorageHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `StorageHttp` | `pool` | `string` | Connection pool |
+| `StorageHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `StorageHttp` | `port` | `number` | Port |
+| `StorageHttp` | `recvBytes` | `number` | Read size |
+| `StorageHttp` | `serverName` | `string` | Server name |
+| `StorageHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `StorageHttp` | `statusLinePattern` | `string` | Status line |
+| `StorageHttp` | `streams` | `[string]` | Streams |
+| `StorageHttp` | `targetPattern` | `string` | Target |
+| `StorageHttp` | `tls` | `boolean` | TLS |
+| `StorageHttp` | `tokenPattern` | `string` | Token |
+| `StorageHttp` | `valuePattern` | `string` | Header value |
+| `StorageTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `StorageTimeout` | `timeoutMs` | `number` | Deadline (ms) |
+| `StorageRetry` | `baseDelayMs` | `number` | First backoff (ms) |
+| `StorageRetry` | `maxAttempts` | `number` | Maximum attempts |
+| `StorageRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
+| `StorageRetry` | `multiplier` | `number` | Backoff multiplier |
 
 ### `std-ci-run-logs`
 
@@ -835,7 +854,7 @@ Entity: `CiRunLogsRead` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CiLogsGh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `CiLogsGh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `CiRunLogs` | `CI_LOGS_LOAD`, `CI_LOGS_RAN`, `CI_LOGS_NEXT`, `CI_LOGS_GH_FAILED` | `CI_LOGS`, `CI_LOGS_FAILED`, `CI_LOGS_GH`, `CI_LOGS_LOAD`, `CI_LOGS_READING`, `CI_LOGS_SHOWN`, `CI_LOGS_VIEW_FAILED`, `CI_LOGS_NEXT` |
 | `CiRunLogsView` | `CI_LOGS_READING`, `CI_LOGS_SHOWN`, `CI_LOGS_VIEW_FAILED` | none |
 
@@ -847,6 +866,7 @@ Entity: `CiRunLogsRead` (runtime)
 | `CiLogsGh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `CiLogsGh` | `cwd` | `string` | Working directory |
 | `CiLogsGh` | `env` | `Map<string,string>` | Environment |
+| `CiLogsGh` | `lines` | `boolean` | Line events |
 | `CiLogsGh` | `passEnv` | `[string]` | Host variables passed through |
 | `CiLogsGh` | `priority` | `string` | Scheduling priority |
 | `CiLogsGh` | `stdio` | `string` | Standard streams |
@@ -873,7 +893,7 @@ Entity: `CiStatusBoard` (runtime)
 | `CiRetry` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ATTEMPT`, `RETRY_SCHEDULED`, `COMPLETED`, `GAVE_UP`, `TIMER_DUE` |
 | `CiBoard` | `BOARD_OPEN`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `BOARD_LOADING`, `BOARD_SHOW`, `BOARD_FAILED`, `BOARD_DETAIL`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED`, `ROW_ACTION_CLICKED` | `BOARD_LOAD`, `BOARD_REFRESH`, `BOARD_ROW_OPENED`, `BOARD_ROW_ACTION`, `ROW_ACTION_CLICKED`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED` |
 | `CiRunLogs` | `CI_LOGS_LOAD`, `CI_LOGS_RAN`, `CI_LOGS_NEXT`, `CI_LOGS_GH_FAILED` | `CI_LOGS`, `CI_LOGS_FAILED`, `CI_LOGS_GH`, `CI_LOGS_LOAD`, `CI_LOGS_READING`, `CI_LOGS_SHOWN`, `CI_LOGS_VIEW_FAILED`, `CI_LOGS_NEXT` |
-| `CiLogsGh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `CiLogsGh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `CiStatus` | `CI_STATUS_LOAD`, `CI_STATUS_REFRESH`, `CI_ANSWER`, `CI_ATTEMPT`, `CI_GQL_ANSWERED`, `CI_GQL_FAILED`, `CI_GAVE_UP`, `CI_READ_FAILED` | `CI_STATUS`, `CI_GQL`, `CI_RETRY_START`, `CI_RETRY_SUCCEEDED`, `CI_RETRY_FAILED`, `CI_RETRY_CANCEL`, `CI_BOARD_LOADING`, `CI_BOARD_SHOW`, `CI_BOARD_FAILED`, `CI_DETAIL_ROWS`, `CI_ANSWER`, `CI_READ_FAILED` |
 | `CiDetail` | `CI_DETAIL_ROWS`, `CI_DETAIL_OPEN`, `CI_DETAIL_NEXT`, `CI_JOBS_READ`, `CI_JOBS_FAILED`, `CI_LOGS`, `CI_LOGS_FAILED` | `CI_JOBS`, `CI_BOARD_DETAIL`, `CI_LOGS_LOAD`, `CI_DETAIL_NEXT` |
 
@@ -941,6 +961,7 @@ Entity: `CiStatusBoard` (runtime)
 | `CiLogsGh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `CiLogsGh` | `cwd` | `string` | Working directory |
 | `CiLogsGh` | `env` | `Map<string,string>` | Environment |
+| `CiLogsGh` | `lines` | `boolean` | Line events |
 | `CiLogsGh` | `passEnv` | `[string]` | Host variables passed through |
 | `CiLogsGh` | `priority` | `string` | Scheduling priority |
 | `CiLogsGh` | `stdio` | `string` | Standard streams |
@@ -963,7 +984,7 @@ Entity: `CliCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CliRunner` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `CliRunner` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 
 **Config knobs**
 
@@ -973,6 +994,7 @@ Entity: `CliCall` (runtime)
 | `CliRunner` | `commands` | `[CliCommand]` | Commands |
 | `CliRunner` | `cwd` | `string` | Working directory |
 | `CliRunner` | `env` | `Map<string,string>` | Environment |
+| `CliRunner` | `lines` | `boolean` | Line events |
 | `CliRunner` | `passEnv` | `[string]` | Host variables passed through |
 | `CliRunner` | `priority` | `string` | Scheduling priority |
 | `CliRunner` | `stdio` | `string` | Standard streams |
@@ -992,7 +1014,7 @@ Entity: `KeyedRun` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `CliKeyed` | `CLI_RUN`, `CLI_CANCEL`, `KEY_REFUSED` | `CLI_FAILED`, `DELIVERY_REJECTED`, `KEYED_RUN`, `KEYED_CANCEL` |
-| `KeyedCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `KeyedCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 
 **Config knobs**
 
@@ -1002,6 +1024,7 @@ Entity: `KeyedRun` (runtime)
 | `KeyedCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `KeyedCli` | `cwd` | `string` | Working directory |
 | `KeyedCli` | `env` | `Map<string,string>` | Environment |
+| `KeyedCli` | `lines` | `boolean` | Line events |
 | `KeyedCli` | `passEnv` | `[string]` | Host variables passed through |
 | `KeyedCli` | `priority` | `string` | Scheduling priority |
 | `KeyedCli` | `stdio` | `string` | Standard streams |
@@ -1020,8 +1043,8 @@ Entity: `CloudRunBoard` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CrGcloud` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `CrBq` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `CrGcloud` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `CrBq` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `CrMonitoringFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `CrMonitoring` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `CR_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `CR_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `CrToken` | `GCLOUD_TOKEN_ENSURE`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` | `CR_TOKEN_READY`, `CR_TOKEN_MISSING`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` |
@@ -1036,6 +1059,7 @@ Entity: `CloudRunBoard` (runtime)
 | `CrGcloud` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `CrGcloud` | `cwd` | `string` | Working directory |
 | `CrGcloud` | `env` | `Map<string,string>` | Environment |
+| `CrGcloud` | `lines` | `boolean` | Line events |
 | `CrGcloud` | `passEnv` | `[string]` | Host variables passed through |
 | `CrGcloud` | `priority` | `string` | Scheduling priority |
 | `CrGcloud` | `stdio` | `string` | Standard streams |
@@ -1043,6 +1067,7 @@ Entity: `CloudRunBoard` (runtime)
 | `CrBq` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `CrBq` | `cwd` | `string` | Working directory |
 | `CrBq` | `env` | `Map<string,string>` | Environment |
+| `CrBq` | `lines` | `boolean` | Line events |
 | `CrBq` | `passEnv` | `[string]` | Host variables passed through |
 | `CrBq` | `priority` | `string` | Scheduling priority |
 | `CrBq` | `stdio` | `string` | Standard streams |
@@ -1140,6 +1165,266 @@ Entity: `DaemonProcess` (runtime)
 | `Daemon` | `readyPort` | `number` | Ready port |
 | `Daemon` | `readyTimeoutMs` | `number` | Ready timeout |
 
+### `std-db-backup`
+
+a nightly dump of each Postgres database in the databases knob to S3-compatible storage through std-storage, kept for a number of days, and a restore. Every hour a tick checks the UTC hour against the hourUtc knob and, once a UTC day at that hour (or on BACKUP_RUN at any time), it takes the databases one after another: pg_dump (a plain SQL dump over host, port and user, run by a std-cli runner) is gzipped and uploaded as <prefix><box>/<database>/<YYYY-MM-DD>.sql.gz, BACKUP_DONE { database, key, bytes } answers it, and the keys under <prefix><box>/<database>/ whose day is keepDays or more days before today are deleted. A database whose dump or upload fails answers BACKUP_FAILED { database, error } and the next database still runs; a failed retention delete answers BACKUP_FAILED with an error starting retention: after the BACKUP_DONE of that database. An operator reaches it only over the inbound hook db-backup (POST /api/hooks/db-backup), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (an unverified request answers 401 and runs nothing): { op: "run" } starts BACKUP_RUN and answers 202, or 409 while another backup or restore runs or before the box is named; { op: "restore", database, key } starts RESTORE and answers 202, 409 while busy, or 400 without both fields; { op: "status" } answers 200 { box, phase, lastDay, database, key, outcomes }, outcomes being the BACKUP_DONE, BACKUP_FAILED, RESTORE_DONE and RESTORE_FAILED payloads of the last run or restore, each with its event name; any other op answers 400. No client event starts a backup or a restore. RESTORE { database, key } downloads the object, gunzips it and pipes it into psql (ON_ERROR_STOP on) against the named database, which must exist, answering RESTORE_DONE { database, key } or RESTORE_FAILED { database, key, error }. One backup or restore runs at a time; a request that arrives while another runs is skipped (BACKUP_RUN) or answers RESTORE_FAILED (RESTORE). The box name is the ORB_BOX environment variable. The database password is never read by the program: the children read the .pgpass file the passFile knob names, through PGPASSFILE. The bucket is StorageClient's bucket knob, which the composer sets; the store's host, region and access key id are the DB_BACKUP_S3_HOST, DB_BACKUP_S3_REGION and DB_BACKUP_S3_ACCESS_KEY_ID environment variables and its secret the DB_BACKUP_S3_SECRET_ACCESS_KEY credential. The dump is held in memory whole. Subject-agnostic: it knows nothing of what the databases hold.
+
+```clojure
+uses DbBackup from "std/behaviors/std-db-backup"
+```
+
+Entity: `DbBackupRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `DumpCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `PsqlCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `DbBackup` | `DB_BOX`, `DB_BOX_UNREAD`, `BACKUP_ASKED`, `BACKUP_RUN`, `DB_NEXT`, `DB_DUMPED`, `DB_DUMP_REFUSED`, `DB_UPLOADED`, `DB_CLEAN`, `DB_LISTED`, `DB_DELETE`, `DB_DELETED`, `DB_STORE_FAILED`, `RESTORE`, `DB_DOWNLOADED`, `DB_UNPACKED`, `DB_RESTORED`, `DB_RESTORE_REFUSED` | `BACKUP_DONE`, `BACKUP_FAILED`, `RESTORE_DONE`, `RESTORE_FAILED`, `BACKUP_RUN`, `RESTORE`, `BACKUP_ANSWERED`, `DB_UNPACKED`, `DB_NEXT`, `DB_CLEAN`, `DB_DELETE`, `DB_DUMP_EXEC`, `DB_PSQL_EXEC`, `STORAGE_UPLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_DOWNLOAD` |
+| `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_UPLOAD_MANY`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL`, `STORAGE_DO_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_UPLOAD`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL`, `STORAGE_REQUEST` |
+| `StorageGate` | `STORAGE_ENV_HOST`, `STORAGE_ENV_HOST_UNREAD`, `STORAGE_ENV_REGION`, `STORAGE_ENV_REGION_UNREAD`, `STORAGE_ENV_KEY_ID`, `STORAGE_ENV_KEY_ID_UNREAD`, `STORAGE_ENV_PUBLIC`, `STORAGE_ENV_PUBLIC_UNREAD`, `STORAGE_REQUEST` | `STORAGE_FAILED`, `STORAGE_READY` |
+| `StorageCall` | `STORAGE_CALL_READY`, `STORAGE_ATTEMPT`, `STORAGE_GAVE_UP`, `STORAGE_PUT_REPLIED`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_DOWNLOAD_REPLIED`, `STORAGE_LIST_REPLIED`, `STORAGE_DELETE_REPLIED`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_HTTP_FAILED`, `STORAGE_SIGN_FAILED`, `STORAGE_CLEAR`, `STORAGE_SIGN`, `STORAGE_SIGNED`, `STORAGE_SIGV4_FAILED` | `STORAGE_UPLOADED`, `STORAGE_DOWNLOADED`, `STORAGE_LISTED`, `STORAGE_DELETED`, `STORAGE_SIGNED_URL`, `STORAGE_FAILED`, `STORAGE_BATCH_DONE`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_SIGN_FAILED`, `STORAGE_SIGN`, `STORAGE_SIGV4`, `STORAGE_HTTP_SEND`, `STORAGE_RETRY_START`, `STORAGE_RETRY_FAILED`, `STORAGE_RETRY_END`, `STORAGE_CLEAR` |
+| `StorageSigner` | `SIGV4_SIGN` | `SIGV4_SIGNED`, `SIGV4_FAILED` |
+| `StorageKeyed` | `STORAGE_NET_SEND`, `STORAGE_NET_CANCEL`, `KEY_REFUSED` | `STORAGE_NET_KEY_FAILED`, `DELIVERY_REJECTED`, `KEYED_SEND`, `KEYED_CANCEL` |
+| `StorageHttp` | `HC_CLOSED`, `STORAGE_NET_ROW_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `STORAGE_NET_ROW_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `STORAGE_NET_REPLIED`, `HTTP_STREAM_EVENT`, `STORAGE_NET_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `StorageTimeout` | `STORAGE_CLOCK_START`, `STORAGE_CLOCK_SUCCEEDED`, `STORAGE_CLOCK_FAILED`, `STORAGE_CLOCK_CANCEL`, `STORAGE_CLOCK_TIMER_DUE` | `STORAGE_CLOCK_STARTED`, `STORAGE_CLOCK_COMPLETED`, `STORAGE_CLOCK_ASK_FAILED`, `STORAGE_CLOCK_TIMED_OUT`, `STORAGE_CLOCK_TIMER_DUE` |
+| `StorageRetry` | `STORAGE_RUN_START`, `STORAGE_RUN_SUCCEEDED`, `STORAGE_RUN_FAILED`, `STORAGE_RUN_CANCEL`, `STORAGE_RUN_TIMER_DUE` | `STORAGE_RUN_ATTEMPT`, `STORAGE_RUN_SCHEDULED`, `STORAGE_RUN_COMPLETED`, `STORAGE_RUN_GAVE_UP`, `STORAGE_RUN_TIMER_DUE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `DumpCli` | `binaryOutput` | `boolean` | Binary output |
+| `DumpCli` | `commands` | `[std-cli::CliCommand]` | Commands |
+| `DumpCli` | `cwd` | `string` | Working directory |
+| `DumpCli` | `env` | `Map<string,string>` | Environment |
+| `DumpCli` | `lines` | `boolean` | Line events |
+| `DumpCli` | `passEnv` | `[string]` | Host variables passed through |
+| `DumpCli` | `priority` | `string` | Scheduling priority |
+| `DumpCli` | `stdio` | `string` | Standard streams |
+| `PsqlCli` | `binaryOutput` | `boolean` | Binary output |
+| `PsqlCli` | `commands` | `[std-cli::CliCommand]` | Commands |
+| `PsqlCli` | `cwd` | `string` | Working directory |
+| `PsqlCli` | `env` | `Map<string,string>` | Environment |
+| `PsqlCli` | `lines` | `boolean` | Line events |
+| `PsqlCli` | `passEnv` | `[string]` | Host variables passed through |
+| `PsqlCli` | `priority` | `string` | Scheduling priority |
+| `PsqlCli` | `stdio` | `string` | Standard streams |
+| `DbBackup` | `databases` | `[string]` | Databases |
+| `DbBackup` | `dumpArgs` | `[string]` | Extra pg_dump arguments |
+| `DbBackup` | `host` | `string` | Postgres host |
+| `DbBackup` | `hourUtc` | `number` | Hour of the nightly run |
+| `DbBackup` | `keepDays` | `number` | Days kept in the bucket |
+| `DbBackup` | `maxRestoreBytes` | `number` | Largest restore |
+| `DbBackup` | `passFile` | `string` | Password file |
+| `DbBackup` | `port` | `number` | Postgres port |
+| `DbBackup` | `prefix` | `string` | Key prefix |
+| `DbBackup` | `sslmode` | `string` | SSL mode |
+| `DbBackup` | `user` | `string` | Postgres user |
+| `DbBackup` | `userPerDatabase` | `boolean` | One role per database |
+| `StorageClient` | `bucket` | `string` | Default bucket |
+| `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
+| `StorageClient` | `clientOps` | `[string]` | What a client may do |
+| `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
+| `StorageGate` | `hostEnv` | `string` | Host variable |
+| `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
+| `StorageGate` | `port` | `number` | Port |
+| `StorageGate` | `publicUrlEnv` | `string` | Public url variable |
+| `StorageGate` | `region` | `string` | Signing region |
+| `StorageGate` | `regionEnv` | `string` | Region variable |
+| `StorageGate` | `tls` | `boolean` | TLS |
+| `StorageCall` | `bucketPublic` | `boolean` | Is the bucket itself publicly readable? |
+| `StorageCall` | `pathPrefix` | `string` | Path prefix |
+| `StorageCall` | `pathStyle` | `boolean` | Bucket in the path |
+| `StorageSigner` | `secretAccessKey` | `secret` | Secret access key credential |
+| `StorageHttp` | `alpn` | `[string]` | ALPN |
+| `StorageHttp` | `bodyMethods` | `[string]` | Body methods |
+| `StorageHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `StorageHttp` | `credential` | `secret` | Credential |
+| `StorageHttp` | `credentialEncode` | `string` | Credential encode |
+| `StorageHttp` | `credentialHeader` | `string` | Credential header |
+| `StorageHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `StorageHttp` | `credentialIn` | `string` | Credential placement |
+| `StorageHttp` | `credentialName` | `string` | Credential name |
+| `StorageHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `StorageHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `StorageHttp` | `credentialScope` | `string` | Credential scope |
+| `StorageHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `StorageHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `StorageHttp` | `hexDigits` | `string` | Hex digits |
+| `StorageHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `StorageHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `StorageHttp` | `lengthPattern` | `string` | Content length |
+| `StorageHttp` | `maxBody` | `number` | Largest body |
+| `StorageHttp` | `maxHead` | `number` | Largest head |
+| `StorageHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `StorageHttp` | `pool` | `string` | Connection pool |
+| `StorageHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `StorageHttp` | `port` | `number` | Port |
+| `StorageHttp` | `recvBytes` | `number` | Read size |
+| `StorageHttp` | `serverName` | `string` | Server name |
+| `StorageHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `StorageHttp` | `statusLinePattern` | `string` | Status line |
+| `StorageHttp` | `streams` | `[string]` | Streams |
+| `StorageHttp` | `targetPattern` | `string` | Target |
+| `StorageHttp` | `tls` | `boolean` | TLS |
+| `StorageHttp` | `tokenPattern` | `string` | Token |
+| `StorageHttp` | `valuePattern` | `string` | Header value |
+| `StorageTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `StorageTimeout` | `timeoutMs` | `number` | Deadline (ms) |
+| `StorageRetry` | `baseDelayMs` | `number` | First backoff (ms) |
+| `StorageRetry` | `maxAttempts` | `number` | Maximum attempts |
+| `StorageRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
+| `StorageRetry` | `multiplier` | `number` | Backoff multiplier |
+
+### `std-db-board`
+
+explore the Postgres databases of the central orb boxes, each answering std-db-explore's db-explore hook: the local box (127.0.0.1:8088) and, when its host is set, the remote box, each read by its own std-http-client whose credential knob puts the box's fleet key in the x-fleet-key header (the program never holds it). Pick a box and its databases list (name and size); pick a database and its schema draws as a graph-canvas, one node per table (its estimated row count as the badge, grouped by schema) and one edge per foreign key from the referencing table to the referenced one, labelled with its column and delete rule, an edge whose key is not validated drawn in the warning colour and marked not validated. Pick a table (a node or the table list) for its columns, keys and a page of its rows (pageSize rows, Next and Previous page through them); the Query section runs an operator's own read-only statement on the database and shows its rows. Every ask is a std-db-explore job: start, then poll every pollMs on the composed std-delay until it is done or failed; an ask made while one is in flight waits and replaces any other waiting ask. Nothing it sends can write: the box checks each statement and runs it in a read-only session.
+
+```clojure
+uses DbBoard from "std/behaviors/std-db-board"
+```
+
+Entity: `DbBoardRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `DbbLocalHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `DbbLocalHttp` | `HC_CLOSED`, `DBB_LOCAL_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `DBB_LOCAL_REPLIED`, `HTTP_STREAM_EVENT`, `DBB_LOCAL_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `DbbRemoteHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `DbbRemoteHttp` | `HC_CLOSED`, `DBB_REMOTE_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `DBB_REMOTE_REPLIED`, `HTTP_STREAM_EVENT`, `DBB_REMOTE_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `DbbDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
+| `DbBoard` | `DBB_ASK`, `DBB_START`, `DBB_SEND`, `DBB_REPLIED`, `DBB_UNREACHED`, `DBB_ELAPSED` | `DBB_LOCAL_SEND`, `DBB_REMOTE_SEND`, `DBB_START`, `DBB_SEND`, `DBB_WAIT`, `DBB_SHOW_RUNNING`, `DBB_SHOW_DONE`, `DBB_SHOW_FAILED` |
+| `DbBoardView` | `BOARD_OPEN`, `REFRESH_CLICKED`, `BOX_PICKED`, `DATABASE_PICKED`, `SECTION_PICKED`, `TABLE_PICKED`, `KEY_PICKED`, `TABLE_ROW_PICKED`, `QUERY_ROW_PICKED`, `NODE_PICKED`, `PAGE_NEXT`, `PAGE_PREV`, `PAGE_ASKED`, `SQL_CHANGED`, `QUERY_CLICKED`, `SHOW_RUNNING`, `SHOW_FAILED`, `SHOW_DONE` | `DBB_ASK`, `PAGE_ASKED`, `REFRESH_CLICKED`, `SQL_CHANGED`, `QUERY_CLICKED`, `PAGE_NEXT`, `PAGE_PREV`, `DBB_COLUMN_OPENED`, `DBB_ROW_OPENED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `DbbLocalHttp` | `alpn` | `[string]` | ALPN |
+| `DbbLocalHttp` | `bodyMethods` | `[string]` | Body methods |
+| `DbbLocalHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `DbbLocalHttp` | `credential` | `secret` | Credential |
+| `DbbLocalHttp` | `credentialEncode` | `string` | Credential encode |
+| `DbbLocalHttp` | `credentialHeader` | `string` | Credential header |
+| `DbbLocalHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `DbbLocalHttp` | `credentialIn` | `string` | Credential placement |
+| `DbbLocalHttp` | `credentialName` | `string` | Credential name |
+| `DbbLocalHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `DbbLocalHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `DbbLocalHttp` | `credentialScope` | `string` | Credential scope |
+| `DbbLocalHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `DbbLocalHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `DbbLocalHttp` | `hexDigits` | `string` | Hex digits |
+| `DbbLocalHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `DbbLocalHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `DbbLocalHttp` | `lengthPattern` | `string` | Content length |
+| `DbbLocalHttp` | `maxBody` | `number` | Largest body |
+| `DbbLocalHttp` | `maxHead` | `number` | Largest head |
+| `DbbLocalHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `DbbLocalHttp` | `pool` | `string` | Connection pool |
+| `DbbLocalHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `DbbLocalHttp` | `port` | `number` | Port |
+| `DbbLocalHttp` | `recvBytes` | `number` | Read size |
+| `DbbLocalHttp` | `serverName` | `string` | Server name |
+| `DbbLocalHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `DbbLocalHttp` | `statusLinePattern` | `string` | Status line |
+| `DbbLocalHttp` | `streams` | `[string]` | Streams |
+| `DbbLocalHttp` | `targetPattern` | `string` | Target |
+| `DbbLocalHttp` | `tls` | `boolean` | TLS |
+| `DbbLocalHttp` | `tokenPattern` | `string` | Token |
+| `DbbLocalHttp` | `valuePattern` | `string` | Header value |
+| `DbbRemoteHttp` | `alpn` | `[string]` | ALPN |
+| `DbbRemoteHttp` | `bodyMethods` | `[string]` | Body methods |
+| `DbbRemoteHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `DbbRemoteHttp` | `credential` | `secret` | Credential |
+| `DbbRemoteHttp` | `credentialEncode` | `string` | Credential encode |
+| `DbbRemoteHttp` | `credentialHeader` | `string` | Credential header |
+| `DbbRemoteHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `DbbRemoteHttp` | `credentialIn` | `string` | Credential placement |
+| `DbbRemoteHttp` | `credentialName` | `string` | Credential name |
+| `DbbRemoteHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `DbbRemoteHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `DbbRemoteHttp` | `credentialScope` | `string` | Credential scope |
+| `DbbRemoteHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `DbbRemoteHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `DbbRemoteHttp` | `hexDigits` | `string` | Hex digits |
+| `DbbRemoteHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `DbbRemoteHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `DbbRemoteHttp` | `lengthPattern` | `string` | Content length |
+| `DbbRemoteHttp` | `maxBody` | `number` | Largest body |
+| `DbbRemoteHttp` | `maxHead` | `number` | Largest head |
+| `DbbRemoteHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `DbbRemoteHttp` | `pool` | `string` | Connection pool |
+| `DbbRemoteHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `DbbRemoteHttp` | `port` | `number` | Port |
+| `DbbRemoteHttp` | `recvBytes` | `number` | Read size |
+| `DbbRemoteHttp` | `serverName` | `string` | Server name |
+| `DbbRemoteHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `DbbRemoteHttp` | `statusLinePattern` | `string` | Status line |
+| `DbbRemoteHttp` | `streams` | `[string]` | Streams |
+| `DbbRemoteHttp` | `targetPattern` | `string` | Target |
+| `DbbRemoteHttp` | `tls` | `boolean` | TLS |
+| `DbbRemoteHttp` | `tokenPattern` | `string` | Token |
+| `DbbRemoteHttp` | `valuePattern` | `string` | Header value |
+| `DbbDelay` | `delayMs` | `number` | Delay (ms) |
+| `DbBoard` | `pollMs` | `number` | Poll interval |
+| `DbBoardView` | `bodyContent` | `node` | Body content tree |
+| `DbBoardView` | `boxes` | `[string]` | Boxes |
+| `DbBoardView` | `columnOpenEvent` | `event` | On column click |
+| `DbBoardView` | `pageSize` | `number` | Rows per page |
+| `DbBoardView` | `rowOpenEvent` | `event` | On row click |
+| `DbBoardView` | `title` | `string` |  |
+
+### `std-db-explore`
+
+read-only exploration of the databases on one Postgres server, as jobs an operator starts and polls over the inbound hook db-explore (POST /api/hooks/db-explore), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (unset answers 401 and runs nothing). `{ op: "start", kind, database, table, schema, sql, limit, offset }` queues a job and answers 202 { job }: kind databases lists the server's databases (name, bytes) from the database in the database knob; schema answers one row per table (kind table, its estimated row count), per column (kind column, its type, nullability and position) and per primary or foreign key (kind key: name, columns, the referenced table and columns, validated, and the delete rule as Postgres codes it: a no action, r restrict, c cascade, n set null, d set default) of the named database; rows answers a page of a table (limit rows from offset, ordered by its first column); query runs the operator's own statement. `{ op: "poll", job }` answers 200 with the job: status queued, running, done or failed, the error and SQLSTATE of a failed one, and the rows, columns and row count of a done one; an unknown job answers 404. One job runs at a time through std-postgres, the rest wait in order; every statement is checked by std-sql-select-guard (one SELECT or WITH, no writing keyword) and runs in a read-only session with the session's statement timeout, so nothing a job runs can write. Postgres health is sampled, not polled: every healthMs (0 never samples) the atom queues five internal statements of its own on the same runner, behind any operator job and never reachable from the hook (they are not in the job list, so a poll for them answers 404), on the catalog database: the sizes of the databases, the client connections by database and state, the server's max_connections, the statements running longer than five seconds, and the top fifteen statements by total execution time from pg_stat_statements (that last one needs the extension: without it topError carries the message and the rest of the sample stands). When the last statement ends the sample is committed whole; a failed statement sets error and the previous sample's values for it stay. `{ op: "health" }` answers 200 at once with the last sample { sampledAt, databases: [{ name, bytes }], connections: [{ database, state, count }], maxConnections, longRunning: [{ pid, database, state, seconds, query }], top: [{ database, calls, totalMs, meanMs, rows, query }], topError, error } (sampledAt null before the first). A finished job is kept for jobTtlMs after it ends. A database is named into the connection URL percent-encoded; the login is the user in urlBase with the password credential of the Postgres session.
+
+```clojure
+uses DbExplore from "std/behaviors/std-db-explore"
+```
+
+Entity: `DbExploreRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `DbExplore` | `DB_ASKED`, `HEALTH_SAMPLE`, `HEALTH_STEP`, `DB_NEXT`, `DB_RESULT`, `DB_FAILED` | `HEALTH_SAMPLE`, `HEALTH_STEP`, `DB_ANSWERED`, `DB_NEXT`, `PG_QUERY` |
+| `PostgresClient` | `PG_QUERY`, `SQL_GUARD_CHECKED`, `SQL_ROWS`, `SQL_FAILED`, `STORE_FAILED` | `PG_RESULT`, `PG_FAILED`, `SQL_GUARD_CHECK`, `ROWS_SQL` |
+| `PostgresSession` | `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_BROKEN`, `REPLY_TIMER_ELAPSED`, `REPLY_SHUT`, `PG_CLOSED`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_TERMINATED`, `ROWS_QUERY`, `ROWS_WRITE`, `ROWS_ENSURE_INDEXES`, `ROW_READ`, `ROW_LIST`, `ROWS_SQL`, `PG_FINISH`, `PG_CONNECTED`, `PG_IO_FAILED`, `PG_OPEN`, `PG_POOL_LISTED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_PING_SENT`, `PG_PONG`, `PG_PING_FAILED`, `PG_RECEIVED`, `PG_PROOF_FAILED`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_FRAME`, `PG_FLUSH`, `PG_PLAN`, `PG_KINDS`, `PG_KINDED`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_BUILD`, `PG_COMPOSE`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_RECORD` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `ROWS_INDEXES_ENSURED`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `SQL_ROWS`, `SQL_FAILED`, `PG_WIRE_SENT`, `PG_BROKEN`, `PG_BUILD`, `PG_CLOSED`, `PG_TERMINATED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_OPEN`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_PING_SENT`, `PG_PING_FAILED`, `PG_PONG`, `PG_COMPOSE`, `PG_CONNECTED`, `PG_FINISH`, `PG_FLUSH`, `PG_FRAME`, `PG_IO_FAILED`, `PG_KINDED`, `PG_KINDS`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_PLAN`, `PG_PROOF_FAILED`, `PG_RECEIVED`, `PG_RECORD`, `REPLY_WAIT`, `REPLY_WAIT_DONE`, `REPLY_SHUT` |
+| `PostgresReplyTimer` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
+| `PostgresGuard` | `SQL_GUARD_CHECK` | `SQL_GUARD_CHECKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `DbExplore` | `database` | `string` | Catalog database |
+| `DbExplore` | `healthMs` | `number` | Health interval |
+| `DbExplore` | `jobTtlMs` | `number` | Job lifetime |
+| `DbExplore` | `pageSize` | `number` | Rows per page |
+| `DbExplore` | `urlBase` | `string` | Server URL |
+| `PostgresSession` | `host` | `string` | Host |
+| `PostgresSession` | `password` | `secret` | Password |
+| `PostgresSession` | `pool` | `string` | Connection pool |
+| `PostgresSession` | `poolIdleMs` | `number` | Pooled session idle limit (ms) |
+| `PostgresSession` | `poolUses` | `number` | Asks per pooled session |
+| `PostgresSession` | `port` | `number` | Port |
+| `PostgresSession` | `queryCapabilities` | `std-row-store-postgres::QueryCapabilities` |  |
+| `PostgresSession` | `readCacheMs` | `number` | Read cache time |
+| `PostgresSession` | `readOnly` | `boolean` | Read-only sessions |
+| `PostgresSession` | `recvBytes` | `number` | Read size |
+| `PostgresSession` | `replyTimeoutMs` | `number` | Reply wait (ms) |
+| `PostgresSession` | `sslmode` | `string` | SSL mode |
+| `PostgresSession` | `statementTimeoutMs` | `number` | Statement timeout (ms) |
+| `PostgresSession` | `url` | `string` | Connection URL |
+| `PostgresSession` | `writeCapabilities` | `std-row-store-postgres::WriteCapabilities` |  |
+| `PostgresReplyTimer` | `delayMs` | `number` | Delay (ms) |
+
 ### `std-dependency-audit`
 
 audits the dependencies of one or more projects under the root knob's directory. AUDIT names the projects (paths relative to root); each one is a Node project when it has a package.json and a Python project when it has a requirements.txt, pyproject.toml or setup.py. A Node project runs its package manager's audit and outdated checks (pnpm when a pnpm-lock.yaml or pnpm-workspace.yaml is present, npm otherwise) and checks its .npmrc, lock file, audit script and the node version; a Python project runs safety over its requirements file, pip's outdated list, and checks pinning, a virtual environment, Bandit config, pyproject security tools and the python3 version. Every command runs through std-cli under the exec grant. AUDIT_DONE answers once with the run's progress lines (the scanned, skipped and failed projects) and the report as console text (ANSI colours), compact JSON and SARIF 2.1.0, the counts, and the exit code a CI step would use for the failOn level; AUDIT_FAILED answers a run asked for while another is in flight. A missing path or an unrecognised project is logged and skipped.
@@ -1154,12 +1439,12 @@ Entity: `AuditRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `PnpmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `NpmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `NodeCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `SafetyCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `PipCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `PythonCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `PnpmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `NpmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `NodeCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `SafetyCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `PipCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `PythonCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `DependencyAuditor` | `AUDIT`, `AUD_REPORT`, `AUD_STARTED`, `AUD_CLOCK_FAILED`, `AUD_NEXT`, `AUD_PROJECT_CHECKED`, `AUD_PROJECT_MISSING`, `AUD_CHECK`, `AUD_CHECKED`, `AUD_CHECK_FAILED`, `AUD_DETECT`, `AUD_PACKAGE_READ`, `AUD_PACKAGE_UNREAD`, `AUD_NODE_CONFIG`, `AUD_NPMRC_READ`, `AUD_NPMRC_UNREAD`, `AUD_NODE_AUDIT`, `AUD_RAN`, `AUD_RUN_FAILED`, `AUD_NODE_OUTDATED`, `AUD_NODE_VERSION`, `AUD_PY_START`, `AUD_PYPROJECT_READ`, `AUD_SETUP_READ`, `AUD_PY_META_UNREAD`, `AUD_PY_REQUIREMENTS`, `AUD_REQUIREMENTS_READ`, `AUD_REQUIREMENTS_UNREAD`, `AUD_PY_SAFETY`, `AUD_PY_OUTDATED`, `AUD_PY_CONFIG`, `AUD_PACKAGE_DONE`, `AUD_ENDED`, `AUD_END_CLOCK_FAILED` | `AUDIT_DONE`, `AUDIT_FAILED`, `AUD_PNPM_RUN`, `AUD_NPM_RUN`, `AUD_NODE_RUN`, `AUD_SAFETY_RUN`, `AUD_PIP_RUN`, `AUD_PYTHON_RUN`, `AUD_STARTED`, `AUD_CLOCK_FAILED`, `AUD_ENDED`, `AUD_END_CLOCK_FAILED`, `AUD_NEXT`, `AUD_PROJECT_CHECKED`, `AUD_PROJECT_MISSING`, `AUD_CHECK`, `AUD_CHECKED`, `AUD_CHECK_FAILED`, `AUD_DETECT`, `AUD_PACKAGE_READ`, `AUD_PACKAGE_UNREAD`, `AUD_NODE_CONFIG`, `AUD_NPMRC_READ`, `AUD_NPMRC_UNREAD`, `AUD_NODE_AUDIT`, `AUD_NODE_OUTDATED`, `AUD_NODE_VERSION`, `AUD_PY_START`, `AUD_PYPROJECT_READ`, `AUD_SETUP_READ`, `AUD_PY_META_UNREAD`, `AUD_PY_REQUIREMENTS`, `AUD_REQUIREMENTS_READ`, `AUD_REQUIREMENTS_UNREAD`, `AUD_PY_SAFETY`, `AUD_PY_OUTDATED`, `AUD_PY_CONFIG`, `AUD_PACKAGE_DONE`, `AUD_REPORT` |
 
 **Config knobs**
@@ -1170,6 +1455,7 @@ Entity: `AuditRun` (runtime)
 | `PnpmCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `PnpmCli` | `cwd` | `string` | Working directory |
 | `PnpmCli` | `env` | `Map<string,string>` | Environment |
+| `PnpmCli` | `lines` | `boolean` | Line events |
 | `PnpmCli` | `passEnv` | `[string]` | Host variables passed through |
 | `PnpmCli` | `priority` | `string` | Scheduling priority |
 | `PnpmCli` | `stdio` | `string` | Standard streams |
@@ -1177,6 +1463,7 @@ Entity: `AuditRun` (runtime)
 | `NpmCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `NpmCli` | `cwd` | `string` | Working directory |
 | `NpmCli` | `env` | `Map<string,string>` | Environment |
+| `NpmCli` | `lines` | `boolean` | Line events |
 | `NpmCli` | `passEnv` | `[string]` | Host variables passed through |
 | `NpmCli` | `priority` | `string` | Scheduling priority |
 | `NpmCli` | `stdio` | `string` | Standard streams |
@@ -1184,6 +1471,7 @@ Entity: `AuditRun` (runtime)
 | `NodeCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `NodeCli` | `cwd` | `string` | Working directory |
 | `NodeCli` | `env` | `Map<string,string>` | Environment |
+| `NodeCli` | `lines` | `boolean` | Line events |
 | `NodeCli` | `passEnv` | `[string]` | Host variables passed through |
 | `NodeCli` | `priority` | `string` | Scheduling priority |
 | `NodeCli` | `stdio` | `string` | Standard streams |
@@ -1191,6 +1479,7 @@ Entity: `AuditRun` (runtime)
 | `SafetyCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `SafetyCli` | `cwd` | `string` | Working directory |
 | `SafetyCli` | `env` | `Map<string,string>` | Environment |
+| `SafetyCli` | `lines` | `boolean` | Line events |
 | `SafetyCli` | `passEnv` | `[string]` | Host variables passed through |
 | `SafetyCli` | `priority` | `string` | Scheduling priority |
 | `SafetyCli` | `stdio` | `string` | Standard streams |
@@ -1198,6 +1487,7 @@ Entity: `AuditRun` (runtime)
 | `PipCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `PipCli` | `cwd` | `string` | Working directory |
 | `PipCli` | `env` | `Map<string,string>` | Environment |
+| `PipCli` | `lines` | `boolean` | Line events |
 | `PipCli` | `passEnv` | `[string]` | Host variables passed through |
 | `PipCli` | `priority` | `string` | Scheduling priority |
 | `PipCli` | `stdio` | `string` | Standard streams |
@@ -1205,6 +1495,7 @@ Entity: `AuditRun` (runtime)
 | `PythonCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `PythonCli` | `cwd` | `string` | Working directory |
 | `PythonCli` | `env` | `Map<string,string>` | Environment |
+| `PythonCli` | `lines` | `boolean` | Line events |
 | `PythonCli` | `passEnv` | `[string]` | Host variables passed through |
 | `PythonCli` | `priority` | `string` | Scheduling priority |
 | `PythonCli` | `stdio` | `string` | Standard streams |
@@ -1214,7 +1505,7 @@ Entity: `AuditRun` (runtime)
 
 ### `std-deploy-host`
 
-deploys resolved apps and the orb runtime to one server over ssh and rsync, or to this machine when the host knob is local. The knobs are host (the ssh target, e.g. deploy@box, or local to run every server command here through sh -c), root (default /srv/orb), runtime (docker or systemd), service (the systemd unit), image (the docker image name), healthUrl, keep (releases kept per app and docker images kept, default 3) and systemctlArgs. Apps deploy concurrently, one row of AppRelease per app (`per @payload.app`, EXEC-STEP-1a): DEPLOY_APP { app, localDir } asks the server for the highest number under <root>/apps/<app>/releases (the release folders are the app's history) and takes the next one, n, rsyncs localDir/ to <root>/apps/<app>/releases/<n>/, then on the server moves a plain current directory left by an older deploy to releases/0, points current at releases/<n> with a relative link swapped in by one rename (so a reader sees the old release or the new one, never neither), removes releases beyond keep, and answers APP_DEPLOYED { app, version }, or DEPLOY_FAILED { app, step, error } naming the failed step (config, busy, number, rsync, link); a failed rsync or link leaves current where it was, and an app deploy restarts nothing: the central host serves the new release when it sees the link change. A second DEPLOY_APP for an app in flight answers DEPLOY_FAILED step busy; other apps are not held. The exclusive calls run only while no app deploy is in flight and refuse as busy otherwise: DEPLOY_RUNTIME { contextDir, stackDir, tag } (runtime docker) rsyncs the build context to <root>/build/ and the stack files to <root>/stack/ (its .env is never touched), builds <image>:<tag> on the server, puts the context's central/ folder (the host program the image serves), when it has one, in place of <root>/central (the one before is kept as central.prev), reads the ORB_IMAGE the stack ran, writes the call's env (each key one KEY=value line, the .env before kept as .env.prev; nothing when env is empty) and ORB_IMAGE=<image>:<tag> into <root>/stack/.env, links <root>/stack/srv to .. (the root, so a relative local root works too), makes each ownedDirs folder under root and hands it to the owner knob's uid:gid when both are set (a folder another user made since is writable again), runs docker compose up -d and checks healthUrl with curl; a failed health check or start puts central.prev, .env.prev (when env was written) and the previous ORB_IMAGE back, starts it again and answers RUNTIME_ROLLED_BACK { error }, success removes the image's tags beyond keep and answers RUNTIME_DEPLOYED { image }. DEPLOY_BINARY { localPath } (runtime systemd) rsyncs the binary to <root>/bin/orb.new, keeps orb.prev, moves orb.new over orb, restarts the unit and checks healthUrl, rolling back to orb.prev on failure (BINARY_DEPLOYED, BINARY_ROLLED_BACK). ROLLBACK_APP { app, version } points current at that release folder (APP_ROLLED_BACK). SET_STACK_ENV { name, value, apply } replaces the name's line in <root>/stack/.env and, when apply, runs docker compose up -d so the container takes it (STACK_ENV_SET). Every command is an argument array built from knobs and payload fields; paths and values inside a server command are single-quoted, an app name is letters, digits, dot, dash and underscore (not starting with a dot) so no name reaches a server shell or path as syntax, and every run is its own child on its own std-cli-keyed row, named by stage <app>|<step> or #<op>|<step>.
+deploys resolved apps and the orb runtime to one server over ssh and rsync, or to this machine when the host knob is local. The knobs are host (the ssh target, e.g. deploy@box, or local to run every server command here through sh -c), root (default /srv/orb), runtime (docker or systemd), service (the systemd unit), image (the docker image name), healthUrl, keep (releases kept per app and docker images kept, default 3) and systemctlArgs. Apps deploy concurrently, one row of AppRelease per app (`per @payload.app`, EXEC-STEP-1a): DEPLOY_APP { app, localDir } asks the server for the highest number under <root>/apps/<app>/releases (the release folders are the app's history) and takes the next one, n, rsyncs localDir/ to <root>/apps/<app>/releases/<n>/, then on the server moves a plain current directory left by an older deploy to releases/0, points current at releases/<n> with a relative link swapped in by one rename (so a reader sees the old release or the new one, never neither), removes releases beyond keep, and answers APP_DEPLOYED { app, version }, or DEPLOY_FAILED { app, step, error } naming the failed step (config, busy, number, rsync, link); a failed rsync or link leaves current where it was, and an app deploy restarts nothing: the central host serves the new release when it sees the link change. A second DEPLOY_APP for an app in flight answers DEPLOY_FAILED step busy; other apps are not held. The exclusive calls run only while no app deploy is in flight and refuse as busy otherwise: DEPLOY_RUNTIME { contextDir, stackDir, tag } (runtime docker) rsyncs the build context to <root>/build/ and the stack files to <root>/stack/ (its .env is never touched), builds <image>:<tag> on the server, puts the context's central/ folder (the host program the image serves), when it has one, in place of <root>/central (the one before is kept as central.prev), reads the ORB_IMAGE the stack ran, writes the call's env (each key one KEY=value line, the .env before kept as .env.prev; nothing when env is empty) and ORB_IMAGE=<image>:<tag> into <root>/stack/.env, links <root>/stack/srv to .. (the root, so a relative local root works too), makes each ownedDirs folder under root and hands it to the owner knob's uid:gid when both are set (a folder another user made since is writable again), runs docker compose up -d and checks healthUrl with curl; a failed health check or start puts central.prev, .env.prev (when env was written) and the previous ORB_IMAGE back, starts it again and answers RUNTIME_ROLLED_BACK { error }, success removes the image's tags beyond keep and answers RUNTIME_DEPLOYED { image }. DEPLOY_BINARY { localPath } (runtime systemd) rsyncs the binary to <root>/bin/orb.new, keeps orb.prev, moves orb.new over orb, restarts the unit and checks healthUrl, rolling back to orb.prev on failure (BINARY_DEPLOYED, BINARY_ROLLED_BACK). An app spec with database { name } makes DEPLOY_APP first ensure a Postgres database and role of that name in <root>/stack's postgres service (created when absent, left alone when present, the role's password the stack's POSTGRES_PASSWORD, a line for it in <root>/stack/pgpass.d/pgpass owned by the owner knob; a failure answers DEPLOY_FAILED step database and ships nothing). A fleet app with no program is a prebuilt site: its clientBuild runs with sh -c, the shell origin as $1 and its client origin as $2 (step build), and <clientDir>/web-client is published with <clientDir>/web-shell as its shell build, with no server release. PUBLISH_CLIENT { app, dir, shellDir, authIssuer, googleClientId, authApp } copies the shell builds in shellDir, when given, to <root>/public/_shell/ (never replacing a published file: a build folder is named by its content), then a built web client to <root>/public/<app>/releases/<n>, writes __/auth.json { issuer, app, googleClientId } when authIssuer is set (app is authApp, the issuer client from the app spec's auth.app, else the app's own name) (else __/firebase/init.json from the clientFirebaseInit knob when that is set), swaps <root>/public/<app>/current by one rename and answers CLIENT_RELEASED { app, version } or CLIENT_RELEASE_FAILED { app, step, error } (config, busy, number, shell, rsync, publish). ROLLBACK_APP { app, version } points current at that release folder (APP_ROLLED_BACK). SET_STACK_ENV { name, value, apply } replaces the name's line in <root>/stack/.env and, when apply, runs docker compose up -d so the container takes it (STACK_ENV_SET). Every command is an argument array built from knobs and payload fields; paths and values inside a server command are single-quoted, an app name is letters, digits, dot, dash and underscore (not starting with a dot) so no name reaches a server shell or path as syntax, and every run is its own child on its own std-cli-keyed row, named by stage <app>|<step> or #<op>|<step>.
 
 ```clojure
 uses DeployHost from "std/behaviors/std-deploy-host"
@@ -1226,15 +1517,19 @@ Entity: `DeployHostRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `HostRsync` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `HostSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `HostSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `HostCurl` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `HostRsync` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `HostSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `HostSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `HostCurl` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `HostRemote` | `REMOTE_RUN` | `REMOTE_SSH`, `REMOTE_SH` |
 | `AppRelease` | `AR_START`, `AR_REMOTE_DONE`, `AR_REMOTE_FAILED`, `AR_RSYNC_DONE`, `AR_RSYNC_FAILED` | `AR_DONE`, `AR_FAILED`, `AR_RSYNC_RUN`, `AR_REMOTE` |
-| `DeployHost` | `DEPLOY_FLEET`, `DEPLOY_APP`, `AR_DONE`, `AR_FAILED`, `DEPLOY_RUNTIME`, `DEPLOY_BINARY`, `ROLLBACK_APP`, `SET_STACK_ENV`, `DH_RSYNC_DONE`, `DH_RSYNC_FAILED`, `DH_REMOTE_DONE`, `DH_REMOTE_FAILED`, `DH_CURL_DONE`, `DH_CURL_FAILED` | `APP_DEPLOYED`, `DEPLOY_FAILED`, `RUNTIME_DEPLOYED`, `RUNTIME_ROLLED_BACK`, `BINARY_DEPLOYED`, `BINARY_ROLLED_BACK`, `APP_ROLLED_BACK`, `STACK_ENV_SET`, `DH_FLEET`, `DH_APP_FAILED`, `DH_APP_START`, `DH_RSYNC_RUN`, `DH_REMOTE`, `DH_CURL_RUN` |
-| `FleetSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `FleetOrb` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `DeployHost` | `DEPLOY_FLEET`, `DEPLOY_APP`, `PUBLISH_CLIENT`, `CR_DONE`, `CR_FAILED`, `AR_DONE`, `AR_FAILED`, `DEPLOY_RUNTIME`, `DEPLOY_BINARY`, `ROLLBACK_APP`, `SET_STACK_ENV`, `DH_RSYNC_DONE`, `DH_RSYNC_FAILED`, `DH_REMOTE_DONE`, `DH_REMOTE_FAILED`, `DH_CURL_DONE`, `DH_CURL_FAILED` | `APP_DEPLOYED`, `DEPLOY_FAILED`, `RUNTIME_DEPLOYED`, `RUNTIME_ROLLED_BACK`, `BINARY_DEPLOYED`, `BINARY_ROLLED_BACK`, `APP_ROLLED_BACK`, `STACK_ENV_SET`, `CLIENT_RELEASED`, `CLIENT_RELEASE_FAILED`, `DH_CLIENT_START`, `DH_FLEET`, `DH_APP_FAILED`, `DH_APP_START`, `DH_RSYNC_RUN`, `DH_REMOTE`, `DH_CURL_RUN` |
+| `ClientRsync` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `ClientSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `ClientSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `ClientRelease` | `CR_START`, `CR_REMOTE_DONE`, `CR_REMOTE_FAILED`, `CR_RSYNC_DONE`, `CR_RSYNC_FAILED` | `CR_DONE`, `CR_FAILED`, `CR_RSYNC_RUN`, `CR_SSH_RUN`, `CR_SH_RUN` |
+| `FleetSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FleetOrb` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `FleetPlan` | `PLAN`, `FL_NEXT`, `CLIENT_PUBLISHED`, `INDEXES_PUBLISHED`, `CLIENT_PUBLISH_FAILED`, `INDEXES_PUBLISH_FAILED`, `FL_APP_DONE` | `FLEET_DONE`, `FL_NEXT`, `FL_PART_OK`, `FL_PART_BAD`, `FL_APP_START` |
 | `FleetApp` | `FL_START`, `FL_SH_DONE`, `FL_SH_FAILED`, `FL_ORB_DONE`, `FL_ORB_FAILED`, `FL_SERVER_DONE`, `FL_SERVER_FAILED`, `FL_PART_DONE`, `FL_PART_FAILED` | `FL_DONE`, `FL_SH_RUN`, `FL_ORB_RUN`, `FL_DEPLOY_APP`, `CLIENT_PUBLISH`, `INDEXES_PUBLISH` |
 
@@ -1246,6 +1541,7 @@ Entity: `DeployHostRun` (runtime)
 | `HostRsync` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `HostRsync` | `cwd` | `string` | Working directory |
 | `HostRsync` | `env` | `Map<string,string>` | Environment |
+| `HostRsync` | `lines` | `boolean` | Line events |
 | `HostRsync` | `passEnv` | `[string]` | Host variables passed through |
 | `HostRsync` | `priority` | `string` | Scheduling priority |
 | `HostRsync` | `stdio` | `string` | Standard streams |
@@ -1253,6 +1549,7 @@ Entity: `DeployHostRun` (runtime)
 | `HostSsh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `HostSsh` | `cwd` | `string` | Working directory |
 | `HostSsh` | `env` | `Map<string,string>` | Environment |
+| `HostSsh` | `lines` | `boolean` | Line events |
 | `HostSsh` | `passEnv` | `[string]` | Host variables passed through |
 | `HostSsh` | `priority` | `string` | Scheduling priority |
 | `HostSsh` | `stdio` | `string` | Standard streams |
@@ -1260,6 +1557,7 @@ Entity: `DeployHostRun` (runtime)
 | `HostSh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `HostSh` | `cwd` | `string` | Working directory |
 | `HostSh` | `env` | `Map<string,string>` | Environment |
+| `HostSh` | `lines` | `boolean` | Line events |
 | `HostSh` | `passEnv` | `[string]` | Host variables passed through |
 | `HostSh` | `priority` | `string` | Scheduling priority |
 | `HostSh` | `stdio` | `string` | Standard streams |
@@ -1267,10 +1565,13 @@ Entity: `DeployHostRun` (runtime)
 | `HostCurl` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `HostCurl` | `cwd` | `string` | Working directory |
 | `HostCurl` | `env` | `Map<string,string>` | Environment |
+| `HostCurl` | `lines` | `boolean` | Line events |
 | `HostCurl` | `passEnv` | `[string]` | Host variables passed through |
 | `HostCurl` | `priority` | `string` | Scheduling priority |
 | `HostCurl` | `stdio` | `string` | Standard streams |
 | `DeployHost` | `apiOrigin` | `string` | API origin |
+| `DeployHost` | `appExtensions` | `[string]` |  |
+| `DeployHost` | `clientFirebaseInit` | `string` | Client Firebase init |
 | `DeployHost` | `healthUrl` | `string` | Health URL |
 | `DeployHost` | `host` | `string` | SSH target |
 | `DeployHost` | `image` | `string` | Image name |
@@ -1278,15 +1579,42 @@ Entity: `DeployHostRun` (runtime)
 | `DeployHost` | `ownedDirs` | `[string]` | Owned folders |
 | `DeployHost` | `owner` | `string` | Server user |
 | `DeployHost` | `pruneBuildCache` | `boolean` | Clear build cache |
+| `DeployHost` | `reloads` | `[StackReload]` | Reloads after start |
 | `DeployHost` | `root` | `string` | Remote root |
 | `DeployHost` | `runtime` | `string` | Runtime |
 | `DeployHost` | `service` | `string` | Service |
+| `DeployHost` | `shellOrigin` | `string` | Shell origin |
 | `DeployHost` | `systemctlArgs` | `[string]` | systemctl arguments |
 | `DeployHost` | `workDir` | `string` | Work folder |
+| `ClientRsync` | `binaryOutput` | `boolean` | Binary output |
+| `ClientRsync` | `commands` | `[std-cli::CliCommand]` | Commands |
+| `ClientRsync` | `cwd` | `string` | Working directory |
+| `ClientRsync` | `env` | `Map<string,string>` | Environment |
+| `ClientRsync` | `lines` | `boolean` | Line events |
+| `ClientRsync` | `passEnv` | `[string]` | Host variables passed through |
+| `ClientRsync` | `priority` | `string` | Scheduling priority |
+| `ClientRsync` | `stdio` | `string` | Standard streams |
+| `ClientSsh` | `binaryOutput` | `boolean` | Binary output |
+| `ClientSsh` | `commands` | `[std-cli::CliCommand]` | Commands |
+| `ClientSsh` | `cwd` | `string` | Working directory |
+| `ClientSsh` | `env` | `Map<string,string>` | Environment |
+| `ClientSsh` | `lines` | `boolean` | Line events |
+| `ClientSsh` | `passEnv` | `[string]` | Host variables passed through |
+| `ClientSsh` | `priority` | `string` | Scheduling priority |
+| `ClientSsh` | `stdio` | `string` | Standard streams |
+| `ClientSh` | `binaryOutput` | `boolean` | Binary output |
+| `ClientSh` | `commands` | `[std-cli::CliCommand]` | Commands |
+| `ClientSh` | `cwd` | `string` | Working directory |
+| `ClientSh` | `env` | `Map<string,string>` | Environment |
+| `ClientSh` | `lines` | `boolean` | Line events |
+| `ClientSh` | `passEnv` | `[string]` | Host variables passed through |
+| `ClientSh` | `priority` | `string` | Scheduling priority |
+| `ClientSh` | `stdio` | `string` | Standard streams |
 | `FleetSh` | `binaryOutput` | `boolean` | Binary output |
 | `FleetSh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `FleetSh` | `cwd` | `string` | Working directory |
 | `FleetSh` | `env` | `Map<string,string>` | Environment |
+| `FleetSh` | `lines` | `boolean` | Line events |
 | `FleetSh` | `passEnv` | `[string]` | Host variables passed through |
 | `FleetSh` | `priority` | `string` | Scheduling priority |
 | `FleetSh` | `stdio` | `string` | Standard streams |
@@ -1294,6 +1622,7 @@ Entity: `DeployHostRun` (runtime)
 | `FleetOrb` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `FleetOrb` | `cwd` | `string` | Working directory |
 | `FleetOrb` | `env` | `Map<string,string>` | Environment |
+| `FleetOrb` | `lines` | `boolean` | Line events |
 | `FleetOrb` | `passEnv` | `[string]` | Host variables passed through |
 | `FleetOrb` | `priority` | `string` | Scheduling priority |
 | `FleetOrb` | `stdio` | `string` | Standard streams |
@@ -1321,6 +1650,40 @@ Entity: `Deployment` (persistent)
 | `DeploymentRegistrar` | `maxRetries` | `number` | Retries after a lost race |
 | `DeploymentRegistrar` | `maxRows` | `number` | Deployments per history |
 
+### `std-disk-board`
+
+what fills this machine's disk, from `orb disk` (std-orb-disk), which owns the measuring and the safety rule. Opening the board scans the whole disk once with `<orb> disk --top --json` (a few minutes; the folders of at least the scan's min size, as a tree) and shows the volume's used, free and total space, a breadcrumb from the scanned folder to the folder in view, and that folder's subfolders largest first with their size and share of it. Clicking a row opens its card: Open shows its subfolders (when the scan listed any), Look inside scans just that folder again with the folderMin knob (`<orb> disk --top <folder> --min <folderMin> --json`), and Delete asks `<orb> disk --delete <folder> --json` first: a folder the safety rule refuses (anything but a folder at least two levels inside the home folder or inside /tmp) shows why, and an allowed one opens a confirm with its size; confirming runs `<orb> disk --delete <folder> --yes --json`, drops the folder and its subfolders from the tree, takes its size off every folder above it, shows the volume as df read it after, and notifies the space freed. Scan whole disk scans again. One orb command runs at a time; an answer that cannot be read shows its text as the error. The trait that runs the commands runs on the server only.
+
+```clojure
+uses DiskBoard from "std/behaviors/std-disk-board"
+```
+
+Entity: `DiskBoardRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `DbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `DiskBoardView` | `VIEW_OPEN`, `SCAN_CLICKED`, `LOOK_CLICKED`, `VIEW_LOADING`, `VIEW_SHOW`, `VIEW_FAILED`, `ROW_PICKED`, `OPEN_CLICKED`, `CRUMB_PICKED`, `PICK_CLOSED`, `DELETE_CLICKED`, `VIEW_CHECK`, `CHECK_CLOSED`, `DELETE_CONFIRMED`, `VIEW_DELETED` | `DB_SCAN`, `DB_CHECK`, `DB_DELETE`, `SCAN_CLICKED`, `LOOK_CLICKED`, `OPEN_CLICKED`, `PICK_CLOSED`, `DELETE_CLICKED`, `DELETE_CONFIRMED`, `CHECK_CLOSED` |
+| `DiskBoard` | `DB_SCAN_ASKED`, `DB_CHECK_ASKED`, `DB_DELETE_ASKED`, `DB_RAN`, `DB_RUN_FAILED` | `DB_VIEW_LOADING`, `DB_VIEW_SHOW`, `DB_VIEW_FAILED`, `DB_VIEW_CHECK`, `DB_VIEW_DELETED`, `DB_CLI_RUN` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `DbCli` | `binaryOutput` | `boolean` | Binary output |
+| `DbCli` | `commands` | `[std-cli::CliCommand]` | Commands |
+| `DbCli` | `cwd` | `string` | Working directory |
+| `DbCli` | `env` | `Map<string,string>` | Environment |
+| `DbCli` | `lines` | `boolean` | Line events |
+| `DbCli` | `passEnv` | `[string]` | Host variables passed through |
+| `DbCli` | `priority` | `string` | Scheduling priority |
+| `DbCli` | `stdio` | `string` | Standard streams |
+| `DiskBoardView` | `bodyContent` | `node` | Body content tree |
+| `DiskBoardView` | `folderMin` | `string` | Look inside min size |
+| `DiskBoardView` | `title` | `string` | Title |
+
 ### `std-docker`
 
 drives the real docker CLI through std-cli. BUILD, RUN, STOP, REMOVE, LOGS, STATUS and LIST each run one or two docker commands (std-cli pipes stdout and stderr, reads both to the end and waits for the exit), parse the --format '{{json .}}' output with json/parse into typed records, and answer BUILD_DONE, RUN_DONE, STOP_DONE, REMOVE_DONE, LOGS_DONE, STATUS_DONE or LIST_DONE. A non-zero exit answers DOCKER_FAILED with the stderr text. One call at a time: a call made while another runs answers DOCKER_FAILED code docker_busy. Needs the exec grant for docker The child runs with exactly the environment the env knob names; it should carry PATH (an empty one does not find a docker outside the host's default search path) and DOCKER_HOST when the daemon is not on the default socket.
@@ -1335,7 +1698,7 @@ Entity: `DockerCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `DockerCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `DockerCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `DockerDriver` | `BUILD`, `RUN`, `STOP`, `REMOVE`, `LOGS`, `STATUS`, `LIST`, `DOCKER_EXEC`, `DOCKER_CLI_FAILED`, `DOCKER_HOST_FAILED`, `DOCKER_RAN`, `DOCKER_CLOCK`, `DOCKER_BUILD_ENDED` | `BUILD_DONE`, `RUN_DONE`, `STOP_DONE`, `REMOVE_DONE`, `LOGS_DONE`, `STATUS_DONE`, `LIST_DONE`, `DOCKER_FAILED`, `DOCKER_EXEC`, `DOCKER_CLOCK`, `DOCKER_BUILD_ENDED`, `DOCKER_HOST_FAILED` |
 
 **Config knobs**
@@ -1346,6 +1709,7 @@ Entity: `DockerCall` (runtime)
 | `DockerCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `DockerCli` | `cwd` | `string` | Working directory |
 | `DockerCli` | `env` | `Map<string,string>` | Environment |
+| `DockerCli` | `lines` | `boolean` | Line events |
 | `DockerCli` | `passEnv` | `[string]` | Host variables passed through |
 | `DockerCli` | `priority` | `string` | Scheduling priority |
 | `DockerCli` | `stdio` | `string` | Standard streams |
@@ -1365,7 +1729,7 @@ Entity: `FinderRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `FinderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FinderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `FileFinder` | `FINDER_OPEN`, `CLI_DONE`, `CLI_FAILED`, `FINDER_QUERY`, `FINDER_GREP`, `FINDER_PICK` | `FINDER_LIST`, `FINDER_READY`, `FINDER_RESULTS`, `GREP_RESULTS`, `FILE_PICKED`, `FINDER_FAILED` |
 
 **Config knobs**
@@ -1376,6 +1740,7 @@ Entity: `FinderRun` (runtime)
 | `FinderCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `FinderCli` | `cwd` | `string` | Working directory |
 | `FinderCli` | `env` | `Map<string,string>` | Environment |
+| `FinderCli` | `lines` | `boolean` | Line events |
 | `FinderCli` | `passEnv` | `[string]` | Host variables passed through |
 | `FinderCli` | `priority` | `string` | Scheduling priority |
 | `FinderCli` | `stdio` | `string` | Standard streams |
@@ -1397,8 +1762,8 @@ Entity: `FirebaseDeployRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `FbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `FbSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FbSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `FirebaseDeploy` | `CLIENT_PUBLISH`, `INDEXES_PUBLISH`, `FD_HOSTING_DONE`, `FD_HOSTING_FAILED`, `FD_INDEXES_DONE`, `FD_INDEXES_FAILED` | `CLIENT_PUBLISHED`, `CLIENT_PUBLISH_FAILED`, `INDEXES_PUBLISHED`, `INDEXES_PUBLISH_FAILED`, `FD_HOSTING_START`, `FD_INDEXES_START` |
 | `HostingPublish` | `HP_START`, `HP_FB_DONE`, `HP_FB_FAILED`, `HP_SH_DONE`, `HP_SH_FAILED` | `HP_DONE`, `HP_FAILED`, `HP_FB_RUN`, `HP_SH_RUN` |
 | `IndexesPublish` | `IP_START`, `IP_SH_DONE`, `IP_SH_FAILED`, `IP_FB_DONE`, `IP_FB_FAILED` | `IP_DONE`, `IP_FAILED`, `IP_FB_RUN`, `IP_SH_RUN` |
@@ -1411,6 +1776,7 @@ Entity: `FirebaseDeployRun` (runtime)
 | `FbCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `FbCli` | `cwd` | `string` | Working directory |
 | `FbCli` | `env` | `Map<string,string>` | Environment |
+| `FbCli` | `lines` | `boolean` | Line events |
 | `FbCli` | `passEnv` | `[string]` | Host variables passed through |
 | `FbCli` | `priority` | `string` | Scheduling priority |
 | `FbCli` | `stdio` | `string` | Standard streams |
@@ -1418,6 +1784,7 @@ Entity: `FirebaseDeployRun` (runtime)
 | `FbSh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `FbSh` | `cwd` | `string` | Working directory |
 | `FbSh` | `env` | `Map<string,string>` | Environment |
+| `FbSh` | `lines` | `boolean` | Line events |
 | `FbSh` | `passEnv` | `[string]` | Host variables passed through |
 | `FbSh` | `priority` | `string` | Scheduling priority |
 | `FbSh` | `stdio` | `string` | Standard streams |
@@ -1426,7 +1793,7 @@ Entity: `FirebaseDeployRun` (runtime)
 
 ### `std-firebase-emulators`
 
-starts the local Firebase emulator suite (Firestore on 127.0.0.1:8080, Auth on 127.0.0.1:9099) a development host stores rows and signs personas in against. EMULATORS_START reuses a suite already listening on both ports, refuses when only one of them is taken (emulators_port_split), refuses under NODE_ENV=production (emulators_production) and a project that does not start with demo- (emulators_not_demo). Otherwise it finds Java 21 (JAVA21_HOME, else the first of the usual install locations that has bin/java; emulators_no_java when none), writes firebase.json and open Firestore rules under ~/.almadar/emulator-data/, starts `firebase emulators:start` detached through std-daemon (so the suite outlives the program and every host on the machine reuses it; its data is exported there on exit and imported on the next start; the daemon waits for the Firestore port), then polls both ports until they listen (emulators_timeout after 120 seconds). The answer is EMULATORS_READY { projectId, firestoreHost, authHost, reused }, or EMULATORS_FAILED { code, message }.
+starts the local Firebase emulator suite (Firestore on 127.0.0.1:8080) a development host stores rows against; sign-in is the development issuer (std-auth-issuer), never an emulator. EMULATORS_START reuses a suite already listening, refuses under NODE_ENV=production (emulators_production) and a project that does not start with demo- (emulators_not_demo). Otherwise it finds Java 21 (JAVA21_HOME, else the first of the usual install locations that has bin/java; emulators_no_java when none), writes firebase.json and open Firestore rules under ~/.almadar/emulator-data/, starts `firebase emulators:start` detached through std-daemon (so the suite outlives the program and every host on the machine reuses it; its data is exported there on exit and imported on the next start; the daemon waits for the Firestore port), then polls the port until it listens (emulators_timeout after 120 seconds). The answer is EMULATORS_READY { projectId, firestoreHost, authHost, reused }, or EMULATORS_FAILED { code, message }.
 
 ```clojure
 uses FirebaseEmulators from "std/behaviors/std-firebase-emulators"
@@ -1439,7 +1806,7 @@ Entity: `EmulatorSuite` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `EmulatorDaemon` | `DAEMON_STOP`, `DAEMON_START`, `DAEMON_PROBE`, `DAEMON_PORT_UP`, `DAEMON_PORT_DOWN`, `DAEMON_SPAWN_NEXT`, `DAEMON_SPAWNED`, `DAEMON_SPAWN_FAILED`, `DAEMON_POLL`, `DAEMON_HOST_FAILED`, `DAEMON_KILLED` | `DAEMON_READY`, `DAEMON_FAILED`, `DAEMON_STOPPED`, `DAEMON_PROBE`, `DAEMON_POLL`, `DAEMON_SPAWN_NEXT`, `DAEMON_PORT_UP`, `DAEMON_PORT_DOWN`, `DAEMON_SPAWNED`, `DAEMON_SPAWN_FAILED`, `DAEMON_KILLED`, `DAEMON_HOST_FAILED` |
-| `FirebaseEmulators` | `EMULATORS_START`, `EMULATORS_NODE_ENV`, `EMULATORS_PROBE`, `EMULATORS_FIRESTORE_UP`, `EMULATORS_FIRESTORE_DOWN`, `EMULATORS_AUTH_UP`, `EMULATORS_AUTH_DOWN`, `EMULATORS_PROBED`, `EMULATORS_JAVA_HOME`, `EMULATORS_JAVA_NEXT`, `EMULATORS_JAVA_CHECKED`, `EMULATORS_PATH`, `EMULATORS_DIR_READY`, `EMULATORS_CONFIG_WRITTEN`, `EMULATORS_RULES_WRITTEN`, `EMULATORS_EXPORT_CHECKED`, `EMULATORS_DAEMON_START`, `EMULATORS_DAEMON_READY`, `EMULATORS_DAEMON_FAILED`, `EMULATORS_POLL`, `EMULATORS_HOST_FAILED` | `EMULATORS_READY`, `EMULATORS_FAILED`, `EMULATORS_PROBE`, `EMULATORS_PROBED`, `EMULATORS_JAVA_NEXT`, `EMULATORS_POLL`, `EMULATORS_NODE_ENV`, `EMULATORS_FIRESTORE_UP`, `EMULATORS_FIRESTORE_DOWN`, `EMULATORS_AUTH_UP`, `EMULATORS_AUTH_DOWN`, `EMULATORS_JAVA_HOME`, `EMULATORS_JAVA_CHECKED`, `EMULATORS_PATH`, `EMULATORS_DIR_READY`, `EMULATORS_CONFIG_WRITTEN`, `EMULATORS_RULES_WRITTEN`, `EMULATORS_EXPORT_CHECKED`, `EMULATORS_DAEMON_START`, `EMULATORS_HOST_FAILED` |
+| `FirebaseEmulators` | `EMULATORS_START`, `EMULATORS_NODE_ENV`, `EMULATORS_PROBE`, `EMULATORS_FIRESTORE_UP`, `EMULATORS_FIRESTORE_DOWN`, `EMULATORS_PROBED`, `EMULATORS_JAVA_HOME`, `EMULATORS_JAVA_NEXT`, `EMULATORS_JAVA_CHECKED`, `EMULATORS_PATH`, `EMULATORS_DIR_READY`, `EMULATORS_CONFIG_WRITTEN`, `EMULATORS_RULES_WRITTEN`, `EMULATORS_EXPORT_CHECKED`, `EMULATORS_DAEMON_START`, `EMULATORS_DAEMON_READY`, `EMULATORS_DAEMON_FAILED`, `EMULATORS_POLL`, `EMULATORS_HOST_FAILED` | `EMULATORS_READY`, `EMULATORS_FAILED`, `EMULATORS_PROBE`, `EMULATORS_PROBED`, `EMULATORS_JAVA_NEXT`, `EMULATORS_POLL`, `EMULATORS_NODE_ENV`, `EMULATORS_FIRESTORE_UP`, `EMULATORS_FIRESTORE_DOWN`, `EMULATORS_JAVA_HOME`, `EMULATORS_JAVA_CHECKED`, `EMULATORS_PATH`, `EMULATORS_DIR_READY`, `EMULATORS_CONFIG_WRITTEN`, `EMULATORS_RULES_WRITTEN`, `EMULATORS_EXPORT_CHECKED`, `EMULATORS_DAEMON_START`, `EMULATORS_HOST_FAILED` |
 
 **Config knobs**
 
@@ -1457,7 +1824,7 @@ Entity: `EmulatorSuite` (runtime)
 
 ### `std-fleet-board`
 
-the fleet of central orbs at a glance: for the local box and, when its host is set, the remote box, each box's memory, cpu, load and disk as figures, its hosted apps (release, current or retired, memory held, live instances and cached entities, release disk, last use; a preview app links to its page), its processes by resident memory and its log files by level and day, read from each box's std-host-report hook (POST /api/hooks/fleet-report) by one std-http-client per box, the boxes read one after another (local, then remote) because std-http-client carries one call per frame and every client of a composing program shares the HttpFlight frame, and whose credential knob puts the box's fleet key in the x-fleet-key header, so the program never holds it. Opening a log row reads that whole file through the same hook, asking again at once while the box answers 202 (reading), up to 30 times; a load while a read is in flight (younger than 30 seconds) is ignored, and a log asked for during a read is asked again when the read ends; the trait runs on the server only, so the browser never starts a call of its own on the clients' frame; FB_PREVIEW_ASKED { behavior, value } finds the behavior's file (behavior/resolve path) and runs `<orb> fleet preview <file> --name <name> --target local`, answering FB_PREVIEW_ANSWERED with the page from previewOrigin or the error, one deploy at a time; opening a local preview app row offers Stop preview, which runs `<orb> fleet stop <name>` (the orb ORB_BIN names, else orb on PATH) and reads the board again. A box that cannot be reached or refuses the key is named in the board's note and its figures are left out. Drawn by its own client view as a dashboard: per box a status line, figure cards (memory, cpu, running apps, each disk), an apps table (release, state Running/Idle/Loading/Draining, memory, instances, disk, last use), an Orb kernel card (the host program's own instances and held bytes), a processes table (each process the box measured, largest first: name, pid, resident memory, command, with the count and total) and a log files table, with a side panel for the picked app (its instances by trait with their sessions; Open and Stop preview for a local preview) or log file; the composer sends VIEW_OPEN when it brings the board into view.
+the fleet of central orbs at a glance: for the local box and, when its host is set, the remote box, each box's memory, cpu, load and disk as figures, its hosted apps (release, current or retired, memory held, live instances and cached entities, release disk, last use; a preview app links to its page), its processes by resident memory and its log files by level and day, read from each box's std-host-report hook (POST /api/hooks/fleet-report) by one std-http-client per box, together with the report's containers (state, health, restarts), the box's Postgres health (std-db-explore hook db-explore {op: health}: database sizes, connections used of max, long-running queries, top statements), its backup status (std-db-backup hook db-backup {op: status}: last day, phase, failures), its log shipping (std-log-ship hook log-ship {op: status}: last shipped time, last error) and the report round trip in ms, each part asked one call at a time (report, health, backup, ship) and a part that fails is named beside the box while the rest are still read; the remoteTls knob says whether the remote box is reached over TLS, shown as TLS verified; the boxes read one after another (local, then remote) because std-http-client carries one call per frame and every client of a composing program shares the HttpFlight frame, and whose credential knob puts the box's fleet key in the x-fleet-key header, so the program never holds it. Opening a log row reads that whole file through the same hook, asking again at once while the box answers 202 (reading), up to 30 times; a load while a read is in flight (younger than 30 seconds) is ignored, and a log asked for during a read is asked again when the read ends; the trait runs on the server only, so the browser never starts a call of its own on the clients' frame; FB_PREVIEW_ASKED { behavior, value } finds the behavior's file (behavior/resolve path) and runs `<orb> fleet preview <file> --name <name> --target local`, answering FB_PREVIEW_ANSWERED with the page from previewOrigin or the error, one deploy at a time; opening a local preview app row offers Stop preview, which runs `<orb> fleet stop <name>` (the orb ORB_BIN names, else orb on PATH) and reads the board again. A box that cannot be reached or refuses the key is named in the board's note and its figures are left out. Drawn by its own client view as a dashboard: per box a status line, figure cards (memory, cpu, running apps, each disk), an apps table (release, state Running/Idle/Loading/Draining, memory, instances, disk, last use), an Orb kernel card (the host program's own instances and held bytes), a processes table (each process the box measured, largest first: name, pid, resident memory, command, with the count and total) and a log files table, preceded by a status line (latency, TLS, last backup, log shipping), a containers table and a Postgres card (databases size, connections, long-running queries, top statements with the whole query), with a side panel for the picked app (its instances by trait with their sessions; Open and Stop preview for a local preview) or log file; the composer sends VIEW_OPEN when it brings the board into view. A compact summary view (FleetSummaryView, its own page /fleet-summary, linked from the board) draws one card per box (status dot, latency, TLS, memory, cpu, worst disk, containers running of total, Postgres connections, last backup day, last log shipped time, and any errors in one line), reads the boxes when it renders and has a Refresh button; the launchpad Home embeds it.
 
 ```clojure
 uses FleetBoard from "std/behaviors/std-fleet-board"
@@ -1473,9 +1840,10 @@ Entity: `FleetBoardRun` (runtime)
 | `FbLocalHttp` | `HC_CLOSED`, `FB_LOCAL_HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `FB_LOCAL_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `FB_LOCAL_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `FbRemoteHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `FbRemoteHttp` | `HC_CLOSED`, `FB_REMOTE_HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `FB_REMOTE_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `FB_REMOTE_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `FbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `FleetBoardView` | `VIEW_OPEN`, `REFRESH_CLICKED`, `VIEW_LOADING`, `VIEW_SHOW`, `APP_PICKED`, `LOG_PICKED`, `VIEW_LOG`, `PICK_CLOSED`, `STOP_CLICKED` | `FB_LOAD`, `FB_LOG_OPEN`, `FB_STOP`, `REFRESH_CLICKED`, `PICK_CLOSED`, `STOP_CLICKED` |
-| `FleetBoard` | `FB_LOAD`, `FB_READ`, `FB_REPORTED`, `FB_UNREACHED`, `FB_NEXT_BOX`, `FB_SHOW`, `FB_LOG_OPENED`, `FB_LOG_ASK`, `FB_LOG_REPLIED`, `FB_LOG_UNREACHED`, `FB_STOP_ASKED`, `FB_PREVIEW_ASKED`, `FB_PREVIEW_PATH`, `FB_PREVIEW_UNRESOLVED`, `FB_STOPPED`, `FB_STOP_FAILED` | `FB_VIEW_LOADING`, `FB_VIEW_SHOW`, `FB_VIEW_LOG`, `FB_LOCAL_SEND`, `FB_REMOTE_SEND`, `FB_CLI_RUN`, `FB_READ`, `FB_NEXT_BOX`, `FB_SHOW`, `FB_LOG_ASK`, `FB_PREVIEW_ANSWERED` |
+| `FbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FleetBoardView` | `VIEW_OPEN`, `REFRESH_CLICKED`, `VIEW_LOADING`, `VIEW_SHOW`, `APP_PICKED`, `LOG_PICKED`, `VIEW_LOG`, `PICK_CLOSED`, `STOP_CLICKED` | `FB_LOAD`, `FB_LOG_OPEN`, `FB_STOP`, `FB_CONTAINER_OPENED`, `FB_STATEMENT_OPENED`, `FB_PROCESS_OPENED`, `FB_TRAIT_OPENED`, `REFRESH_CLICKED`, `PICK_CLOSED`, `STOP_CLICKED` |
+| `FleetSummaryView` | `REFRESH_CLICKED`, `VIEW_LOADING`, `VIEW_SHOW` | `FB_LOAD`, `REFRESH_CLICKED` |
+| `FleetBoard` | `FB_LOAD`, `FB_READ`, `FB_REPORTED`, `FB_UNREACHED`, `FB_NEXT_PART`, `FB_PART`, `FB_PART_UNREACHED`, `FB_NEXT_BOX`, `FB_SHOW`, `FB_LOG_OPENED`, `FB_LOG_ASK`, `FB_LOG_REPLIED`, `FB_LOG_UNREACHED`, `FB_STOP_ASKED`, `FB_PREVIEW_ASKED`, `FB_PREVIEW_PATH`, `FB_PREVIEW_UNRESOLVED`, `FB_STOPPED`, `FB_STOP_FAILED` | `FB_VIEW_LOADING`, `FB_VIEW_SHOW`, `FB_VIEW_LOG`, `FB_LOCAL_SEND`, `FB_REMOTE_SEND`, `FB_CLI_RUN`, `FB_READ`, `FB_NEXT_BOX`, `FB_NEXT_PART`, `FB_SHOW`, `FB_LOG_ASK`, `FB_PREVIEW_ANSWERED` |
 
 **Config knobs**
 
@@ -1551,20 +1919,28 @@ Entity: `FleetBoardRun` (runtime)
 | `FbCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `FbCli` | `cwd` | `string` | Working directory |
 | `FbCli` | `env` | `Map<string,string>` | Environment |
+| `FbCli` | `lines` | `boolean` | Line events |
 | `FbCli` | `passEnv` | `[string]` | Host variables passed through |
 | `FbCli` | `priority` | `string` | Scheduling priority |
 | `FbCli` | `stdio` | `string` | Standard streams |
 | `FleetBoardView` | `bodyContent` | `node` | Body content tree |
+| `FleetBoardView` | `containerOpenEvent` | `event` | On container click |
+| `FleetBoardView` | `processOpenEvent` | `event` | On process click |
+| `FleetBoardView` | `statementOpenEvent` | `event` | On statement click |
 | `FleetBoardView` | `title` | `string` | Title |
+| `FleetBoardView` | `traitOpenEvent` | `event` | On trait click |
+| `FleetSummaryView` | `bodyContent` | `node` | Body content tree |
+| `FleetSummaryView` | `title` | `string` | Title |
 | `FleetBoard` | `localLabel` | `string` | Local box label |
 | `FleetBoard` | `previewOrigin` | `string` | Preview page |
 | `FleetBoard` | `previewPrefix` | `string` | Preview app prefix |
 | `FleetBoard` | `remote` | `boolean` | Read the remote box |
 | `FleetBoard` | `remoteLabel` | `string` | Remote box label |
+| `FleetBoard` | `remoteTls` | `boolean` | Remote box over TLS |
 
 ### `std-fleet-cli`
 
-a deploy command over std-deploy-host fleets: `orb <command> deploy [--target <name>] [--only <app>[,<app>…]] [--runtime]`. The apps knob lists every app the command deploys ({ name, program, site, staticDir, env, firestoreDatabase, origins, secrets }; an app's secrets map env names to files under secretDir, read at deploy time and laid into that app's env only, so its app.env holds them and no program does, std-deploy-host's FleetAppSpec), and the targets knob the places it deploys to ({ name, env, indexes, stackEnv }): a target's env is laid over each app's env (a target name wins), and a target with indexes false deploys no store indexes (an emulator needs none). FLEET_CALLED { rawBody } (the cli hook, `{ argv, cwd }`) parses the words with std-args; a first word other than deploy, an unknown flag, an unknown target or an --only name the apps knob does not list answers the usage or the error (status 400). Otherwise it emits FLEET_DEPLOY { target, apps, only } once, which the composer routes to the std-deploy-host of that target as DEPLOY_FLEET, and answers when that host's FLEET_DONE arrives: one line per app (`ok <app> release <n>` or `failed <app>: <step error>; …`), status 200 when every app is ok, else 500. With --runtime the target's runtime record ({ steps, context, stack }) is built first: FLEET_RUNTIME_BUILD runs its steps as sh -c through std-step-runner (the first step prints the image tag), FLEET_RUNTIME_DEPLOY then starts that image on the target (std-deploy-host DEPLOY_RUNTIME from context, stack and env: CORS_ORIGIN, every app's origins in apps order without duplicates joined with a comma, under the target's stackEnv, which wins on a shared key), and the apps deploy only once FLEET_RUNTIME_UP arrives; a failed step or a runtime that did not come up answers status 500 and deploys no app. A target's secrets ({ NAME: file }) are read from secretDir under HOME after the build and written with the stack env (a file that cannot be read fails the runtime, status 500); no secret is kept in the manifest. A target without a runtime record refuses --runtime (400). The target defaults to the defaultTarget knob. Two more words run previews on a target whose record declares preview ({ orb, stage, origin, server, env, stopSteps }): `preview <file> [--name <name>]` names the preview (--name, else the file name before its first dot; lower-case letters, digits and dashes, else 400), resolves the file and, when an orbital of it declares an http page, deploys the file itself (so the deploy resolves and compiles it with its lazy behaviors, as any app); otherwise runs `<orb> compose --app-name preview-<name> --resolve <file> <server> -o <stage>/preview-<name>.orb` (an atom is wrapped into an app with the preview record's server program, a std-http-server whose originFromEnv gives the web client its API origin; file and name reach the shell only as arguments) and deploys that program; either way as the app preview-<name> with its web client on the hosting site of the same name and the env of the target, then of the preview record, then FIRESTORE_DATABASE_ID preview-<name> (each preview its own database), and answers the deploy lines plus `preview <origin with {name} replaced>`; `stop <name>` runs the preview record's stopSteps as sh -c with preview-<name> as $1 and answers `stopped preview-<name>`. A target with no preview record refuses both (400). One call at a time: a call while one runs answers status 409.
+a deploy command over std-deploy-host fleets: `orb <command> deploy [--target <name>] [--only <app>[,<app>…]] [--runtime]`. The apps knob lists every app the command deploys ({ name, program, site, clientBuild, clientDir, staticDir, dataDir, env, firestoreDatabase, database, clientOrigin, auth, origins, secrets }; a prebuilt site has no program and names clientBuild (a sh -c command run from the working directory, the shell origin as $1 and its client origin as $2) and clientDir (its output, web-client/ and web-shell/), published to disk under its clientOrigin with no server release; database names a Postgres database and role ensured on the server before the release goes live, clientOrigin the origin its web client is compiled against instead of <apiOrigin>/apps/<name>, auth { issuer, googleClientId } the auth the client is published with; an app's secrets map env names to files under secretDir, read at deploy time and laid into that app's env only, so its app.env holds them and no program does, std-deploy-host's FleetAppSpec), and the targets knob the places it deploys to ({ name, env, indexes, stackEnv }): a target's env is laid over each app's env (a target name wins), and a target with indexes false deploys no store indexes (an emulator needs none). FLEET_CALLED { rawBody } (the cli hook, `{ argv, cwd }`) parses the words with std-args; a first word other than deploy, an unknown flag, an unknown target or an --only name the apps knob does not list answers the usage or the error (status 400). Otherwise it emits FLEET_DEPLOY { target, apps, only } once, which the composer routes to the std-deploy-host of that target as DEPLOY_FLEET, and answers when that host's FLEET_DONE arrives: one line per app (`ok <app> release <n>` or `failed <app>: <step error>; …`), status 200 when every app is ok, else 500. With --runtime the target's runtime record ({ steps, context, stack }) is built first: FLEET_RUNTIME_BUILD runs its steps as sh -c through std-step-runner (the first step prints the image tag), FLEET_RUNTIME_DEPLOY then starts that image on the target (std-deploy-host DEPLOY_RUNTIME from context, stack and env: CORS_ORIGIN, every app's origins in apps order without duplicates joined with a comma, under the target's stackEnv, which wins on a shared key), and the apps deploy only once FLEET_RUNTIME_UP arrives; a failed step or a runtime that did not come up answers status 500 and deploys no app. A target's secrets ({ NAME: file }) are read from secretDir under HOME after the build and written with the stack env (a file that cannot be read fails the runtime, status 500); no secret is kept in the manifest. A target without a runtime record refuses --runtime (400). The target defaults to the defaultTarget knob. Two more words run previews on a target whose record declares preview ({ orb, stage, origin, server, env, stopSteps }): `preview <file> [--name <name>] [--app <app>]` names the preview (--name, else the file name before its first dot; lower-case letters, digits and dashes, else 400), resolves the file and, when an orbital of it declares an http page, deploys the file itself (so the deploy resolves and compiles it with its lazy behaviors, as any app); otherwise runs `<orb> compose --app-name preview-<name> --resolve <file> <server> -o <stage>/preview-<name>.orb` (an atom is wrapped into an app with the preview record's server program, a std-http-server whose originFromEnv gives the web client its API origin; file and name reach the shell only as arguments) and deploys that program; either way as the app preview-<name> with its web client on the hosting site of the same name. With --app <app> the preview takes that fleet app as placed on the target (its env, secrets, database, auth and static folder, laid out exactly as a deploy of it would be, the auth naming that app as the issuer client its web client signs in as), then the preview record's env, so a program that names its own Postgres store reaches that app's data and signs in on its issuer, and no Firestore database is named; an --app the apps knob does not list is refused (400). Without --app it takes the env of the target, then of the preview record, then FIRESTORE_DATABASE_ID preview-<name> (each preview its own database). A preview reads its app's secrets as a deploy does before it deploys, and answers the deploy lines plus `preview <origin with {name} replaced>`; `stop <name>` runs the preview record's stopSteps as sh -c with preview-<name> as $1 and answers `stopped preview-<name>`. A target with no preview record refuses both (400). One call at a time: a call while one runs answers status 409.
 
 ```clojure
 uses FleetCli from "std/behaviors/std-fleet-cli"
@@ -1628,7 +2004,7 @@ Entity: `GitRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `GitCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `GitCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `GitSteps` | `STEPS_RUN`, `STEP_NEXT`, `STEP_EXEC`, `STEP_RAN`, `STEP_CLI_FAILED` | `STEPS_DONE`, `STEPS_FAILED`, `STEP_NEXT`, `STEP_EXEC`, `STEP_CLI_RUN` |
 | `GitStepRunner` | `GIT_STEP`, `GIT_STEPS_DONE`, `GIT_STEPS_FAILED` | `GIT_DONE`, `GIT_FAILED`, `GIT_STEPS_RUN` |
 
@@ -1640,6 +2016,7 @@ Entity: `GitRun` (runtime)
 | `GitCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `GitCli` | `cwd` | `string` | Working directory |
 | `GitCli` | `env` | `Map<string,string>` | Environment |
+| `GitCli` | `lines` | `boolean` | Line events |
 | `GitCli` | `passEnv` | `[string]` | Host variables passed through |
 | `GitCli` | `priority` | `string` | Scheduling priority |
 | `GitCli` | `stdio` | `string` | Standard streams |
@@ -1648,7 +2025,7 @@ Entity: `GitRun` (runtime)
 
 ### `std-host-report`
 
-what a central host reports about itself to its operator, sampled on an interval and answered at once over the inbound hook fleet-report (POST /api/hooks/fleet-report), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (an unset credential answers 401 and runs nothing, EXEC-INBOUND-1). Each sample takes the machine's memory, cpu, load and uptime through the composed std-system-stats, then os/disk-usage of every path the diskPaths knob lists, then os/process-list for every process the host lets this program see, keeping each one it measures as { pid, name, command, rssBytes } in descending resident memory (inside a container that is the container's own processes, the orb among them; the machine figures stay host-wide), then reads this program's own kernel with program/inputs { stats: true } as host { heldBytes, instances, cachedEntities, traits } (a refusal named in problems), then asks the composer for the hosted apps (APPS_LIST { key }, which std-program-host's ProgramApps answers as APPS_LISTED { key, apps }), reads each open guest's held bytes with program/inputs { stats: true, guest } (EXEC-COST-2, rows + frames + guests + arenas) its live trait instances and cached entity rows (instances, cachedEntities) and the instances of each trait that holds one (traits: { trait, instances, sessions, entities, states: [{ state, instances }] }, most instances first), then globs <appsDir>/*/releases/*/* and <logDir>/*/*.jsonl and stats each file: a release file's size counts toward its app's diskBytes (every release of the app), an app deployed there but not loaded is listed too (loaded false, its highest release, no guest or memory), and a log file is one row { level, day, bytes } (the layout the orb's log file writer keeps: <logDir>/<level>/<YYYY-MM-DD>.jsonl). An app the program host holds down after repeated crashes is named in problems (<app>: down after repeated crashes) and listed with loaded false. A read the host refuses is named in problems (what: why) and the rest of the sample is still taken; the previous sample's values stay until a new one replaces them. The hook's body is {} for the report or { log: { level, day } } for one log file: the report answers 200 with { sampledAt, machine, disks, processes, host, apps, logs, problems } as JSON; a log file already read since its size last changed answers 200 { level, day, bytes, text } with the whole file, one not yet read answers 202 { pending: true } and is read now, so the caller asks again; a log the last sample does not list answers 404; an unverified request answers 401. Subject-agnostic: it knows nothing of which apps or what box.
+what a central host reports about itself to its operator, sampled on an interval and answered at once over the inbound hook fleet-report (POST /api/hooks/fleet-report), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (an unset credential answers 401 and runs nothing, EXEC-INBOUND-1). Each sample takes the machine's memory, cpu, load and uptime through the composed std-system-stats, then os/disk-usage of every path the diskPaths knob lists, then, when the dockerHost knob is not empty, the containers through the read-only Docker API proxy at dockerHost:dockerPort (only GET: /containers/json?all=1, then /containers/<Id>/json for each), kept as { name, image, state, status, health, restarts, startedAt } (health is empty when the container has no healthcheck; an empty dockerHost reads none and containers is []; a reply that fails or is not 200 is named in problems as containers: <reason> and the sample goes on), then os/process-list for every process the host lets this program see, keeping each one it measures as { pid, name, command, rssBytes } in descending resident memory (inside a container that is the container's own processes, the orb among them; the machine figures stay host-wide), then reads this program's own kernel with program/inputs { stats: true } as host { heldBytes, instances, cachedEntities, traits } (a refusal named in problems), then asks the composer for the hosted apps (APPS_LIST { key }, which std-program-host's ProgramApps answers as APPS_LISTED { key, apps }), reads each open guest's held bytes with program/inputs { stats: true, guest } (EXEC-COST-2, rows + frames + guests + arenas) its live trait instances and cached entity rows (instances, cachedEntities) and the instances of each trait that holds one (traits: { trait, instances, sessions, entities, states: [{ state, instances }] }, most instances first), then globs <appsDir>/*/releases/*/* and <logDir>/*/*.jsonl and stats each file: a release file's size counts toward its app's diskBytes (every release of the app), an app deployed there but not loaded is listed too (loaded false, its highest release, no guest or memory), and a log file is one row { level, day, bytes } (the layout the orb's log file writer keeps: <logDir>/<level>/<YYYY-MM-DD>.jsonl). An app the program host holds down after repeated crashes is named in problems (<app>: down after repeated crashes) and listed with loaded false. A read the host refuses is named in problems (what: why) and the rest of the sample is still taken; the previous sample's values stay until a new one replaces them. The hook's body is {} for the report or { log: { level, day } } for one log file: the report answers 200 with { sampledAt, machine, disks, processes, containers, host, apps, logs, problems } as JSON; a log file already read since its size last changed answers 200 { level, day, bytes, text } with the whole file, one not yet read answers 202 { pending: true } and is read now, so the caller asks again; a log the last sample does not list answers 404; an unverified request answers 401. An ask whose body says { turns: true } is answered with turns and steps (program/inputs { turns } of this kernel) and appTurns (each loaded app's guest), read at that moment: what each owner's dispatch turns have cost (EXEC-CONC-10). Subject-agnostic: it knows nothing of which apps or what box.
 
 ```clojure
 uses HostReport from "std/behaviors/std-host-report"
@@ -1661,15 +2038,52 @@ Entity: `HostReportRun` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `HostReportMeter` | `STATS_START`, `STATS_STOP`, `STATS_WATCH`, `STATS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED`, `STATS_PROCESSES`, `STATS_PROCESSES_READ`, `STATS_PROCESSES_FAILED`, `STATS_FINISH` | `STATS_READ`, `STATS_FAILED`, `STATS_SAMPLE`, `STATS_PROCESSES`, `STATS_FINISH`, `STATS_PROCESS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED` |
-| `HostReport` | `STATS_READ`, `HOST_DISK_NEXT`, `HOST_PROCESSES_LISTED`, `HOST_PROCESSES_REFUSED`, `HOST_SELF_READ`, `HOST_SELF_FAILED`, `HOST_DISK_READ`, `HOST_DISK_FAILED`, `APPS_LISTED`, `HOST_HELD_NEXT`, `HOST_HELD_READ`, `HOST_HELD_FAILED`, `HOST_RELEASES_GLOBBED`, `HOST_RELEASES_UNGLOBBED`, `HOST_LOGS_GLOB`, `HOST_LOGS_GLOBBED`, `HOST_LOGS_UNGLOBBED`, `HOST_STAT_NEXT`, `HOST_STAT_READ`, `HOST_STAT_FAILED`, `REPORT_ASKED`, `REPORT_HOST_TURNS`, `REPORT_HOST_TURNS_FAILED`, `REPORT_TURNS_NEXT`, `REPORT_APP_TURNS`, `REPORT_APP_TURNS_FAILED`, `HOST_LOG_READ`, `HOST_LOG_UNREAD` | `HOST_REPORT_START`, `APPS_LIST`, `REPORT_ANSWERED`, `HOST_DISK_NEXT`, `HOST_HELD_NEXT`, `REPORT_TURNS_NEXT`, `HOST_LOGS_GLOB`, `HOST_STAT_NEXT` |
+| `HrDockerHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `HrDockerHttp` | `HC_CLOSED`, `HR_DOCKER_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HR_DOCKER_REPLIED`, `HTTP_STREAM_EVENT`, `HR_DOCKER_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `HostReport` | `STATS_READ`, `HOST_DISK_NEXT`, `HOST_DOCKER_REPLIED`, `HOST_DOCKER_FAILED`, `HOST_DOCKER_NEXT`, `HOST_DOCKER_DONE`, `HOST_PROCESSES_LISTED`, `HOST_PROCESSES_REFUSED`, `HOST_SELF_READ`, `HOST_SELF_FAILED`, `HOST_DISK_READ`, `HOST_DISK_FAILED`, `APPS_LISTED`, `HOST_HELD_NEXT`, `HOST_HELD_READ`, `HOST_HELD_FAILED`, `HOST_RELEASES_GLOBBED`, `HOST_RELEASES_UNGLOBBED`, `HOST_LOGS_GLOB`, `HOST_LOGS_GLOBBED`, `HOST_LOGS_UNGLOBBED`, `HOST_STAT_NEXT`, `HOST_STAT_READ`, `HOST_STAT_FAILED`, `REPORT_ASKED`, `REPORT_HOST_TURNS`, `REPORT_HOST_TURNS_FAILED`, `REPORT_TURNS_NEXT`, `REPORT_APP_TURNS`, `REPORT_APP_TURNS_FAILED`, `HOST_LOG_READ`, `HOST_LOG_UNREAD` | `HOST_REPORT_START`, `APPS_LIST`, `REPORT_ANSWERED`, `HOST_DISK_NEXT`, `HOST_HELD_NEXT`, `REPORT_TURNS_NEXT`, `HOST_LOGS_GLOB`, `HOST_STAT_NEXT`, `HR_DOCKER_SEND`, `HOST_DOCKER_NEXT`, `HOST_DOCKER_DONE` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `HostReportMeter` | `intervalMs` | `number` | Sample interval |
+| `HrDockerHttp` | `alpn` | `[string]` | ALPN |
+| `HrDockerHttp` | `bodyMethods` | `[string]` | Body methods |
+| `HrDockerHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `HrDockerHttp` | `credential` | `secret` | Credential |
+| `HrDockerHttp` | `credentialEncode` | `string` | Credential encode |
+| `HrDockerHttp` | `credentialHeader` | `string` | Credential header |
+| `HrDockerHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `HrDockerHttp` | `credentialIn` | `string` | Credential placement |
+| `HrDockerHttp` | `credentialName` | `string` | Credential name |
+| `HrDockerHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `HrDockerHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `HrDockerHttp` | `credentialScope` | `string` | Credential scope |
+| `HrDockerHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `HrDockerHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `HrDockerHttp` | `hexDigits` | `string` | Hex digits |
+| `HrDockerHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `HrDockerHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `HrDockerHttp` | `lengthPattern` | `string` | Content length |
+| `HrDockerHttp` | `maxBody` | `number` | Largest body |
+| `HrDockerHttp` | `maxHead` | `number` | Largest head |
+| `HrDockerHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `HrDockerHttp` | `pool` | `string` | Connection pool |
+| `HrDockerHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `HrDockerHttp` | `port` | `number` | Port |
+| `HrDockerHttp` | `recvBytes` | `number` | Read size |
+| `HrDockerHttp` | `serverName` | `string` | Server name |
+| `HrDockerHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `HrDockerHttp` | `statusLinePattern` | `string` | Status line |
+| `HrDockerHttp` | `streams` | `[string]` | Streams |
+| `HrDockerHttp` | `targetPattern` | `string` | Target |
+| `HrDockerHttp` | `tls` | `boolean` | TLS |
+| `HrDockerHttp` | `tokenPattern` | `string` | Token |
+| `HrDockerHttp` | `valuePattern` | `string` | Header value |
 | `HostReport` | `appsDir` | `string` | Apps folder |
 | `HostReport` | `diskPaths` | `[string]` | Disk paths |
+| `HostReport` | `dockerHost` | `string` | Docker API host |
+| `HostReport` | `dockerPort` | `number` | Docker API port |
 | `HostReport` | `logDir` | `string` | Log folder |
 
 ### `std-infra-projection`
@@ -2190,7 +2604,7 @@ Entity: `LogSearchRun` (runtime)
 
 ### `std-log-ship`
 
-copies a folder of daily log files to S3-compatible storage through std-storage, piece by piece, and keeps the copies to a number of days. The folder (the dir knob, ending in /) holds one subfolder per level with one <YYYY-MM-DD>.jsonl per UTC day, the layout the orb's ALMADAR_LOG_DIR writer keeps. At INIT, then every ten minutes, it globs <dir>*/*.jsonl and, for each file, reads what was written since its last piece (at most pieceBytes at a time), gzips it and uploads it as <prefix><box>/<level>/<day>/<offset, 15 digits>.jsonl.gz, so the pieces of a day concatenated in key order are its file byte for byte. How far each file was shipped is kept in <dir><stateFile> as { <level>/<day>.jsonl: bytes shipped }, written after every piece, so a restart resumes where it stopped; a failed upload ends the pass and the next pass retries from there. Once a UTC day, after a pass, it lists <prefix><box>/ and deletes every piece whose day is keepDays or more days before today. The box name is the ORB_BOX environment variable. The bucket is StorageClient's bucket knob, which the composer sets; the store's host, region and access key id are the LOGS_S3_HOST, LOGS_S3_REGION and LOGS_S3_ACCESS_KEY_ID environment variables and its secret the LOGS_S3_SECRET_ACCESS_KEY credential, names of its own so no hosted app shares them. Subject-agnostic: it knows nothing of what writes the files. A composer keeps each local file until it is shipped (std-log-retention keeping at least two days).
+copies a folder of daily log files to S3-compatible storage through std-storage, piece by piece, and keeps the copies to a number of days. The folder (the dir knob, ending in /) holds one subfolder per level with one <YYYY-MM-DD>.jsonl per UTC day, the layout the orb's ALMADAR_LOG_DIR writer keeps. At INIT, then every ten minutes, it globs <dir>*/*.jsonl and, for each file, reads what was written since its last piece (at most pieceBytes at a time), gzips it and uploads it as <prefix><box>/<level>/<day>/<offset, 15 digits>.jsonl.gz, so the pieces of a day concatenated in key order are its file byte for byte. How far each file was shipped is kept in <dir><stateFile> as { <level>/<day>.jsonl: bytes shipped }, written after every piece, so a restart resumes where it stopped; a failed upload ends the pass and the next pass retries from there. Once a UTC day, after a pass, it lists <prefix><box>/ and deletes every piece whose day is keepDays or more days before today. The box name is the ORB_BOX environment variable. The bucket is StorageClient's bucket knob, which the composer sets; the store's host, region and access key id are the LOGS_S3_HOST, LOGS_S3_REGION and LOGS_S3_ACCESS_KEY_ID environment variables and its secret the LOGS_S3_SECRET_ACCESS_KEY credential, names of its own so no hosted app shares them. Subject-agnostic: it knows nothing of what writes the files. A composer keeps each local file until it is shipped (std-log-retention keeping at least two days). An operator reads whether shipping is current over the inbound hook log-ship (POST /api/hooks/log-ship), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (an unverified request answers 401): { op: "status" } answers 200 { box, ready, shipping, lastPassAt, lastShippedAt, lastError, cleanedDay, shipped }, and any other op answers 400.
 
 ```clojure
 uses LogShip from "std/behaviors/std-log-ship"
@@ -2202,8 +2616,8 @@ Entity: `LogShipRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `LogShip` | `SHIP_BOX`, `SHIP_BOX_UNREAD`, `SHIP_STATE_READ`, `SHIP_STATE_MISSING`, `SHIP_PASS`, `SHIP_GLOBBED`, `SHIP_UNGLOBBED`, `SHIP_FILE`, `SHIP_OPENED`, `SHIP_SOUGHT`, `SHIP_READ`, `SHIP_UPLOADED`, `SHIP_STATE_WRITTEN`, `SHIP_STATE_UNWRITTEN`, `SHIP_STORE_FAILED`, `SHIP_FILE_FAILED`, `SHIP_FILE_DONE`, `SHIP_CLOSED`, `SHIP_CLEAN`, `SHIP_LISTED`, `SHIP_DELETE`, `SHIP_DELETED` | `SHIP_PASS`, `SHIP_FILE`, `SHIP_FILE_DONE`, `SHIP_CLEAN`, `SHIP_DELETE`, `STORAGE_UPLOAD`, `STORAGE_LIST`, `STORAGE_DELETE` |
-| `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_REQUEST` |
+| `LogShip` | `SHIP_ASKED`, `SHIP_BOX`, `SHIP_BOX_UNREAD`, `SHIP_STATE_READ`, `SHIP_STATE_MISSING`, `SHIP_PASS`, `SHIP_GLOBBED`, `SHIP_UNGLOBBED`, `SHIP_FILE`, `SHIP_OPENED`, `SHIP_SOUGHT`, `SHIP_READ`, `SHIP_UPLOADED`, `SHIP_STATE_WRITTEN`, `SHIP_STATE_UNWRITTEN`, `SHIP_STORE_FAILED`, `SHIP_FILE_FAILED`, `SHIP_FILE_DONE`, `SHIP_CLOSED`, `SHIP_CLEAN`, `SHIP_LISTED`, `SHIP_DELETE`, `SHIP_DELETED` | `SHIP_PASS`, `SHIP_FILE`, `SHIP_FILE_DONE`, `SHIP_CLEAN`, `SHIP_DELETE`, `SHIP_ANSWERED`, `STORAGE_UPLOAD`, `STORAGE_LIST`, `STORAGE_DELETE` |
+| `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_UPLOAD_MANY`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL`, `STORAGE_DO_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_UPLOAD`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL`, `STORAGE_REQUEST` |
 | `StorageGate` | `STORAGE_ENV_HOST`, `STORAGE_ENV_HOST_UNREAD`, `STORAGE_ENV_REGION`, `STORAGE_ENV_REGION_UNREAD`, `STORAGE_ENV_KEY_ID`, `STORAGE_ENV_KEY_ID_UNREAD`, `STORAGE_ENV_PUBLIC`, `STORAGE_ENV_PUBLIC_UNREAD`, `STORAGE_REQUEST` | `STORAGE_FAILED`, `STORAGE_READY` |
 | `StorageCall` | `STORAGE_CALL_READY`, `STORAGE_ATTEMPT`, `STORAGE_GAVE_UP`, `STORAGE_PUT_REPLIED`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_DOWNLOAD_REPLIED`, `STORAGE_LIST_REPLIED`, `STORAGE_DELETE_REPLIED`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_HTTP_FAILED`, `STORAGE_SIGN_FAILED`, `STORAGE_CLEAR`, `STORAGE_SIGN`, `STORAGE_SIGNED`, `STORAGE_SIGV4_FAILED` | `STORAGE_UPLOADED`, `STORAGE_DOWNLOADED`, `STORAGE_LISTED`, `STORAGE_DELETED`, `STORAGE_SIGNED_URL`, `STORAGE_FAILED`, `STORAGE_BATCH_DONE`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_SIGN_FAILED`, `STORAGE_SIGN`, `STORAGE_SIGV4`, `STORAGE_HTTP_SEND`, `STORAGE_RETRY_START`, `STORAGE_RETRY_FAILED`, `STORAGE_RETRY_END`, `STORAGE_CLEAR` |
 | `StorageSigner` | `SIGV4_SIGN` | `SIGV4_SIGNED`, `SIGV4_FAILED` |
@@ -2222,6 +2636,9 @@ Entity: `LogShipRun` (runtime)
 | `LogShip` | `prefix` | `string` | Key prefix |
 | `LogShip` | `stateFile` | `string` | State file |
 | `StorageClient` | `bucket` | `string` | Default bucket |
+| `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
+| `StorageClient` | `clientOps` | `[string]` | What a client may do |
+| `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
 | `StorageGate` | `hostEnv` | `string` | Host variable |
 | `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
 | `StorageGate` | `port` | `number` | Port |
@@ -2527,7 +2944,7 @@ Entity: `SamplyRun` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `Samply` | `SAMPLY_RECORD`, `SAMPLY_START`, `SAMPLY_DIR_MADE`, `SAMPLY_DIR_RESOLVED`, `SAMPLY_SPAWNED`, `SAMPLY_STOP`, `SAMPLY_SIGNALLED`, `SAMPLY_ATTACH_ENDED`, `SAMPLY_DONE`, `SAMPLY_PROFILE_READ`, `SAMPLY_SYMS_READ`, `SAMPLY_FAILED_RUN`, `SAMPLY_HOST_FAILED` | `SAMPLY_HOT`, `SAMPLY_FAILED`, `SAMPLY_RUN`, `SAMPLY_STARTED` |
-| `SamplyRunner` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `SamplyRunner` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 
 **Config knobs**
 
@@ -2538,6 +2955,7 @@ Entity: `SamplyRun` (runtime)
 | `SamplyRunner` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `SamplyRunner` | `cwd` | `string` | Working directory |
 | `SamplyRunner` | `env` | `Map<string,string>` | Environment |
+| `SamplyRunner` | `lines` | `boolean` | Line events |
 | `SamplyRunner` | `passEnv` | `[string]` | Host variables passed through |
 | `SamplyRunner` | `priority` | `string` | Scheduling priority |
 | `SamplyRunner` | `stdio` | `string` | Standard streams |
@@ -2556,7 +2974,7 @@ Entity: `StepRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `StepCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `StepCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `StepRunner` | `STEPS_RUN`, `STEP_NEXT`, `STEP_EXEC`, `STEP_RAN`, `STEP_CLI_FAILED` | `STEPS_DONE`, `STEPS_FAILED`, `STEP_NEXT`, `STEP_EXEC`, `STEP_CLI_RUN` |
 
 **Config knobs**
@@ -2567,6 +2985,7 @@ Entity: `StepRun` (runtime)
 | `StepCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `StepCli` | `cwd` | `string` | Working directory |
 | `StepCli` | `env` | `Map<string,string>` | Environment |
+| `StepCli` | `lines` | `boolean` | Line events |
 | `StepCli` | `passEnv` | `[string]` | Host variables passed through |
 | `StepCli` | `priority` | `string` | Scheduling priority |
 | `StepCli` | `stdio` | `string` | Standard streams |
@@ -2608,8 +3027,8 @@ Entity: `TrainingBoard` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `TrAws` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `TrSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `TrAws` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `TrSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `TrainingView` | `BOARD_OPEN`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `BOARD_LOADING`, `BOARD_SHOW`, `BOARD_FAILED`, `BOARD_DETAIL`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED`, `ROW_ACTION_CLICKED` | `BOARD_LOAD`, `BOARD_REFRESH`, `BOARD_ROW_OPENED`, `BOARD_ROW_ACTION`, `ROW_ACTION_CLICKED`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED` |
 | `TrainingStatus` | `TR_SHOW`, `TR_ROW_OPENED`, `TRAINING_LOAD`, `TRAINING_REFRESH`, `TR_RAN`, `TR_CLI_FAILED`, `TR_NEXT`, `TR_SKIP` | `TRAINING_BOARD`, `TR_BOARD_LOADING`, `TR_BOARD_SHOW`, `TR_BOARD_FAILED`, `TR_BOARD_DETAIL`, `TR_SHOW`, `TR_AWS`, `TR_SSH`, `TR_NEXT`, `TR_SKIP` |
 
@@ -2621,6 +3040,7 @@ Entity: `TrainingBoard` (runtime)
 | `TrAws` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `TrAws` | `cwd` | `string` | Working directory |
 | `TrAws` | `env` | `Map<string,string>` | Environment |
+| `TrAws` | `lines` | `boolean` | Line events |
 | `TrAws` | `passEnv` | `[string]` | Host variables passed through |
 | `TrAws` | `priority` | `string` | Scheduling priority |
 | `TrAws` | `stdio` | `string` | Standard streams |
@@ -2628,6 +3048,7 @@ Entity: `TrainingBoard` (runtime)
 | `TrSsh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `TrSsh` | `cwd` | `string` | Working directory |
 | `TrSsh` | `env` | `Map<string,string>` | Environment |
+| `TrSsh` | `lines` | `boolean` | Line events |
 | `TrSsh` | `passEnv` | `[string]` | Host variables passed through |
 | `TrSsh` | `priority` | `string` | Scheduling priority |
 | `TrSsh` | `stdio` | `string` | Standard streams |
@@ -2667,10 +3088,10 @@ Entity: `WorkspaceJob` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `WorkspaceGit` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `WorkspaceGit` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `WorkspaceSteps` | `STEPS_RUN`, `STEP_NEXT`, `STEP_EXEC`, `STEP_RAN`, `STEP_CLI_FAILED` | `STEPS_DONE`, `STEPS_FAILED`, `STEP_NEXT`, `STEP_EXEC`, `STEP_CLI_RUN` |
 | `WorkspaceClient` | `WORKSPACE_TREE`, `WORKSPACE_READ_FILE`, `WORKSPACE_WRITE_FILE`, `WORKSPACE_REMOVE_FILE`, `WORKSPACE_SNAPSHOT`, `WORKSPACE_HISTORY`, `WORKSPACE_CHANGES`, `WORKSPACE_RESTORE`, `WORKSPACE_UNDO`, `WORKSPACE_REDO`, `WS_NEXT`, `WS_BEGIN`, `WS_ROOT_READY`, `WS_START`, `WS_STEPS_DONE`, `WS_STEPS_FAILED`, `WS_STEP_ERROR`, `WS_FAIL`, `WS_SCRIPT_DONE`, `WS_OPENED`, `WS_TARGET`, `WS_STAGE`, `WS_APPLY`, `WS_B_START`, `WS_B_RUN`, `WS_B_UPLOADED`, `WS_B_DELETED`, `WS_B_DOWNLOADED`, `WS_B_LISTED`, `WS_B_ADVANCE`, `WS_B_FAILED`, `WS_B_DONE`, `WS_FINISH`, `WS_ARCH`, `WS_SYNC_DONE`, `WS_R_NEXT`, `WS_R_GOT`, `WS_R_ERR`, `WS_R_DONE`, `WS_W_NEXT`, `WS_W_MKDIR_OK`, `WS_W_WROTE`, `WS_W_ERR`, `WS_W_DONE`, `WS_RM_OK`, `WS_RM_ERR`, `WS_WALK_INIT`, `WS_WALK_START`, `WS_WALK_LISTED`, `WS_WALK_ERR`, `WS_WALK_NEXT`, `WS_WALK_STATED`, `WS_WALK_DONE`, `WS_INIT`, `WS_SYNC` | `WORKSPACE_TREE_LOADED`, `WORKSPACE_FILE_READ`, `WORKSPACE_FILE_WRITTEN`, `WORKSPACE_FILE_REMOVED`, `WORKSPACE_SNAPSHOT_TAKEN`, `WORKSPACE_HISTORY_LOADED`, `WORKSPACE_CHANGES_LOADED`, `WORKSPACE_HISTORY_STEPPED`, `WORKSPACE_TREE_FAILED`, `WORKSPACE_READ_FAILED`, `WORKSPACE_WRITE_FAILED`, `WORKSPACE_REMOVE_FAILED`, `WORKSPACE_SNAPSHOT_FAILED`, `WORKSPACE_HISTORY_FAILED`, `WORKSPACE_CHANGES_FAILED`, `WORKSPACE_STEP_FAILED`, `WS_NEXT`, `WS_BEGIN`, `WS_START`, `WS_STEPS_RUN`, `WS_SCRIPT_DONE`, `WS_ROOT_READY`, `WS_STEP_ERROR`, `STORAGE_UPLOAD`, `STORAGE_DOWNLOAD`, `STORAGE_DELETE`, `STORAGE_LIST`, `WS_INIT`, `WS_FINISH`, `WS_SYNC`, `WS_SYNC_DONE`, `WS_ARCH`, `WS_B_START`, `WS_B_RUN`, `WS_B_ADVANCE`, `WS_B_DONE`, `WS_WALK_INIT`, `WS_WALK_START`, `WS_WALK_NEXT`, `WS_WALK_DONE`, `WS_R_NEXT`, `WS_R_DONE`, `WS_W_NEXT`, `WS_W_DONE`, `WS_R_GOT`, `WS_R_ERR`, `WS_W_MKDIR_OK`, `WS_W_WROTE`, `WS_W_ERR`, `WS_RM_OK`, `WS_RM_ERR`, `WS_WALK_LISTED`, `WS_WALK_STATED`, `WS_WALK_ERR`, `WS_OPENED`, `WS_TARGET`, `WS_STAGE`, `WS_APPLY`, `WS_FAIL` |
-| `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_REQUEST` |
+| `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_UPLOAD_MANY`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL`, `STORAGE_DO_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_UPLOAD`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL`, `STORAGE_REQUEST` |
 | `StorageGate` | `STORAGE_ENV_HOST`, `STORAGE_ENV_HOST_UNREAD`, `STORAGE_ENV_REGION`, `STORAGE_ENV_REGION_UNREAD`, `STORAGE_ENV_KEY_ID`, `STORAGE_ENV_KEY_ID_UNREAD`, `STORAGE_ENV_PUBLIC`, `STORAGE_ENV_PUBLIC_UNREAD`, `STORAGE_REQUEST` | `STORAGE_FAILED`, `STORAGE_READY` |
 | `StorageCall` | `STORAGE_CALL_READY`, `STORAGE_ATTEMPT`, `STORAGE_GAVE_UP`, `STORAGE_PUT_REPLIED`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_DOWNLOAD_REPLIED`, `STORAGE_LIST_REPLIED`, `STORAGE_DELETE_REPLIED`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_HTTP_FAILED`, `STORAGE_SIGN_FAILED`, `STORAGE_CLEAR`, `STORAGE_SIGN`, `STORAGE_SIGNED`, `STORAGE_SIGV4_FAILED` | `STORAGE_UPLOADED`, `STORAGE_DOWNLOADED`, `STORAGE_LISTED`, `STORAGE_DELETED`, `STORAGE_SIGNED_URL`, `STORAGE_FAILED`, `STORAGE_BATCH_DONE`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_SIGN_FAILED`, `STORAGE_SIGN`, `STORAGE_SIGV4`, `STORAGE_HTTP_SEND`, `STORAGE_RETRY_START`, `STORAGE_RETRY_FAILED`, `STORAGE_RETRY_END`, `STORAGE_CLEAR` |
 | `StorageSigner` | `SIGV4_SIGN` | `SIGV4_SIGNED`, `SIGV4_FAILED` |
@@ -2687,6 +3108,7 @@ Entity: `WorkspaceJob` (runtime)
 | `WorkspaceGit` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `WorkspaceGit` | `cwd` | `string` | Working directory |
 | `WorkspaceGit` | `env` | `Map<string,string>` | Environment |
+| `WorkspaceGit` | `lines` | `boolean` | Line events |
 | `WorkspaceGit` | `passEnv` | `[string]` | Host variables passed through |
 | `WorkspaceGit` | `priority` | `string` | Scheduling priority |
 | `WorkspaceGit` | `stdio` | `string` | Standard streams |
@@ -2699,6 +3121,9 @@ Entity: `WorkspaceJob` (runtime)
 | `WorkspaceClient` | `scope` | `string` | Who may open what |
 | `WorkspaceClient` | `store` | `string` | Workspace store |
 | `StorageClient` | `bucket` | `string` | Default bucket |
+| `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
+| `StorageClient` | `clientOps` | `[string]` | What a client may do |
+| `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
 | `StorageGate` | `hostEnv` | `string` | Host variable |
 | `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
 | `StorageGate` | `port` | `number` | Port |

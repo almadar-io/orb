@@ -32,7 +32,7 @@ Entity: `AnimTickItem` (runtime)
 
 ### `std-approval-gate`
 
-generic approval gate / approver workflow. Use when a user voices that an action must be reviewed, approved, signed off, or authorized by a privileged role before it proceeds (admin approval, supervisor sign-off, manager approval, gatekeeper review, editor approval, senior editor approval, reviewer approval, publishing approval, draft approval, content review, submit drafts then editors review and approve or reject, needs approval before going live, requires sign-off before publish). Persists ApprovalRequest rows + surfaces the PENDING ones in a review queue showing what is being approved and who asked, with Approve / Deny actions — Deny captures a written reason. approverRoles is ENFORCED by the review transitions themselves: an APPROVE/DENY from a viewer whose role is not listed does not fire. blockSelfApproval additionally stops a reviewer approving their own request (four-eyes) — DENY stays allowed as self-withdrawal. On approval emits ApprovalGranted; on denial emits ApprovalDenied (with the reason). Hosts that replay the gated action MUST route a failed replay back via APPROVAL_REPLAY_FAILED so the request reopens instead of being silently consumed. Compose onto any orbital whose action you want to gate: the target orbital emits an external event, an ApprovalRequest row is created (stamp subjectLabel/subjectId/requestedBy so reviewers see what they are judging), and downstream effects wait on ApprovalGranted. Differs from std-mod-queue, which is content-moderation-specific.
+generic approval gate / approver workflow, split into a model, a web view and a Rasm view. Use when a user voices that an action must be reviewed, approved, signed off, or authorized by a privileged role before it proceeds (admin approval, supervisor sign-off, manager approval, gatekeeper review, editor approval, senior editor approval, reviewer approval, publishing approval, draft approval, content review, submit drafts then editors review and approve or reject, needs approval before going live, requires sign-off before publish). ApprovalGateModel persists ApprovalRequest rows, reads the PENDING ones and announces every change as APPROVAL_SCENE { scene }; ApprovalGateReview draws the scene as the web review queue (what is being approved and who asked, with Approve / Deny actions, Deny capturing a written reason); ApprovalGateRasm paints it on the Rasm canvas through the Rasm kit's data events (an overlay holding a state block, a selectable row list, Approve / Deny / View buttons, a pager and the deny form). approverRoles is ENFORCED by the model's review transitions themselves: an APPROVE/DENY from a viewer whose role is not listed does not fire, whichever view sent it. blockSelfApproval additionally stops a reviewer approving their own request (four-eyes) — DENY stays allowed as self-withdrawal. On approval emits ApprovalGranted; on denial emits ApprovalDenied (with the reason). Hosts that replay the gated action MUST route a failed replay back via APPROVAL_REPLAY_FAILED so the request reopens instead of being silently consumed. Compose onto any orbital whose action you want to gate: the target orbital emits an external event, an ApprovalRequest row is created (stamp subjectLabel/subjectId/requestedBy so reviewers see what they are judging), and downstream effects wait on ApprovalGranted. Differs from std-mod-queue, which is content-moderation-specific.
 
 ```clojure
 uses ApprovalGate from "std/behaviors/std-approval-gate"
@@ -54,7 +54,9 @@ Entity: `ApprovalRequest` (persistent)
 | `CloseButton` | none | `CLOSE` |
 | `ApprovalDivider` | none | none |
 | `ErrorAlert` | none | none |
-| `ApprovalGateReview` | `ApprovalRequestLoaded`, `ApprovalRequestLoadFailed`, `APPROVAL_REPLAY_FAILED`, `ApprovalRequestReviewFailed`, `OPEN`, `CLOSE`, `REFETCH_PAGE`, `APPROVE`, `DENY`, `ApprovalRequestReviewed`, `CONFIRM_DENY`, `CANCEL_DENY` | `APPROVE`, `DENY`, `OPEN_SUBJECT`, `CONFIRM_DENY`, `CANCEL_DENY`, `CLOSE`, `ApprovalGranted`, `ApprovalDenied`, `ApprovalRequestLoaded`, `ApprovalRequestLoadFailed`, `ApprovalRequestReviewed`, `ApprovalRequestReviewFailed` |
+| `ApprovalGateModel` | `ApprovalRequestLoaded`, `ApprovalRequestLoadFailed`, `APPROVAL_REPLAY_FAILED`, `ApprovalRequestReviewFailed`, `OPEN`, `CLOSE`, `REFETCH_PAGE`, `OPEN_SUBJECT_PRESSED`, `APPROVE`, `DENY`, `ApprovalRequestReviewed`, `CONFIRM_DENY`, `CANCEL_DENY` | `OPEN_SUBJECT`, `ApprovalGranted`, `ApprovalDenied`, `ApprovalRequestLoaded`, `ApprovalRequestLoadFailed`, `ApprovalRequestReviewed`, `ApprovalRequestReviewFailed`, `APPROVAL_SCENE` |
+| `ApprovalGateReview` | `APPROVAL_SCENE`, `REFETCH_PAGE`, `APPROVE`, `DENY`, `OPEN_SUBJECT_CLICK`, `CONFIRM_DENY`, `CANCEL_DENY`, `CLOSE` | `APPROVE`, `DENY`, `CONFIRM_DENY`, `CANCEL_DENY`, `CLOSE`, `REFETCH_PAGE_PRESSED`, `APPROVE_PRESSED`, `DENY_PRESSED`, `OPEN_SUBJECT_PRESSED`, `CONFIRM_DENY_PRESSED`, `CANCEL_DENY_PRESSED`, `CLOSE_PRESSED` |
+| `ApprovalGateRasm` | `APPROVAL_SCENE`, `APPROVAL_ROW_TAPPED`, `APPROVE_TAPPED`, `DENY_TAPPED`, `VIEW_TAPPED`, `APPROVAL_PAGE_TAPPED`, `APPROVAL_NOTES_CHANGED`, `CONFIRM_DENY_TAPPED`, `CANCEL_DENY_TAPPED`, `RASM_OVERLAY_DISMISSED` | `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `RASM_PRESS_SET`, `RASM_PAGER_SET`, `RASM_TEXT_SET`, `RASM_TEXTFIELD_SET`, `REFETCH_PAGE_PRESSED`, `APPROVE_PRESSED`, `DENY_PRESSED`, `OPEN_SUBJECT_PRESSED`, `CONFIRM_DENY_PRESSED`, `CANCEL_DENY_PRESSED`, `CLOSE_PRESSED` |
 
 **Config knobs**
 
@@ -330,19 +332,35 @@ Entity: `ApprovalRequest` (persistent)
 | `ErrorAlert` | `tabIndex` | `number` | Tab Index |
 | `ErrorAlert` | `title` | `string` | Title |
 | `ErrorAlert` | `variant` | `string` | Variant |
-| `ApprovalGateReview` | `approverRoles` | `[string]` | Who can approve requests? |
-| `ApprovalGateReview` | `blockSelfApproval` | `boolean` | Block approving your own requests? |
-| `ApprovalGateReview` | `enabled` | `boolean` | Require approval |
+| `ApprovalGateModel` | `approverRoles` | `[string]` | Who can approve requests? |
+| `ApprovalGateModel` | `blockSelfApproval` | `boolean` | Block approving your own requests? |
+| `ApprovalGateModel` | `enabled` | `boolean` | Require approval |
+| `ApprovalGateModel` | `pageSize` | `number` | How many approval request rows to fetch per page? |
 | `ApprovalGateReview` | `itemActions` | `[ItemAction]` | Row actions |
 | `ApprovalGateReview` | `itemClickEvent` | `event` | Row click |
-| `ApprovalGateReview` | `pageSize` | `number` | How many approval request rows to fetch per page? |
 | `ApprovalGateReview` | `reviewSlot` | `slot` | Review slot |
 | `ApprovalGateReview` | `tableLook` | `string` | Review queue table style |
 | `ApprovalGateReview` | `viewerRole` | `string` | Viewer's role |
+| `ApprovalGateRasm` | `approveId` | `string` | Approve button id |
+| `ApprovalGateRasm` | `approveRoles` | `[string]` | Roles that see Approve |
+| `ApprovalGateRasm` | `cancelDenyId` | `string` | Cancel deny button id |
+| `ApprovalGateRasm` | `confirmDenyId` | `string` | Confirm deny button id |
+| `ApprovalGateRasm` | `denyId` | `string` | Deny button id |
+| `ApprovalGateRasm` | `denyRoles` | `[string]` | Roles that see Deny |
+| `ApprovalGateRasm` | `denyTitleId` | `string` | Deny title id |
+| `ApprovalGateRasm` | `listId` | `string` | List id |
+| `ApprovalGateRasm` | `notesFieldId` | `string` | Reason field id |
+| `ApprovalGateRasm` | `overlayId` | `string` | Overlay id |
+| `ApprovalGateRasm` | `pagerId` | `string` | Pager id |
+| `ApprovalGateRasm` | `showView` | `boolean` | Show View |
+| `ApprovalGateRasm` | `stateId` | `string` | State id |
+| `ApprovalGateRasm` | `viewId` | `string` | View button id |
+| `ApprovalGateRasm` | `viewRoles` | `[string]` | Roles that may view the subject |
+| `ApprovalGateRasm` | `viewerRole` | `string` | Viewer's role |
 
 ### `std-circuit-breaker`
 
-flow atom — std-circuit-breaker (states: closed, halfOpen, open)
+std-circuit-breaker as a Function: a circuit breaker split into a model and two views. ServiceNodeModel holds the closed, open and halfOpen states, the failure and success counts, the cooldown tick and the TIMEOUT emit, and announces every change as CIRCUIT_SCENE { scene }. ServiceNodeCircuitBreaker draws the scene as the web card; ServiceNodeRasm drives the Rasm kit blocks (alert, count texts, meter, reset button) from it. Both views hand a reset back as RESET_PRESSED.
 
 ```clojure
 uses CircuitBreaker from "std/behaviors/std-circuit-breaker"
@@ -367,10 +385,12 @@ Entity: `ServiceNode` (runtime)
 | `FailuresStat` | none | none |
 | `SuccessesStat` | none | none |
 | `FailuresMeter` | none | none |
-| `ResetButton` | none | `RESET` |
+| `ResetButton` | none | `RESET_CLICK` |
 | `CircuitDivider` | none | none |
 | `StatsGrid` | none | none |
-| `ServiceNodeCircuitBreaker` | `FAILURE`, `SUCCESS`, `TIMEOUT`, `RESET` | `TIMEOUT` |
+| `ServiceNodeModel` | `FAILURE`, `SUCCESS`, `TIMEOUT`, `RESET` | `TIMEOUT`, `CIRCUIT_SCENE` |
+| `ServiceNodeCircuitBreaker` | `CIRCUIT_SCENE`, `RESET_CLICK` | `RESET_PRESSED` |
+| `ServiceNodeRasm` | `CIRCUIT_SCENE`, `RESET_TAPPED` | `RASM_STATE_SET`, `RASM_TEXT_SET`, `RASM_PROGRESS_SET`, `RASM_PRESS_SET`, `RESET_PRESSED` |
 
 **Config knobs**
 
@@ -745,7 +765,7 @@ Entity: `ServiceNode` (runtime)
 | `FailuresMeter` | `variant` | `string` | Variant |
 | `FailuresMeter` | `viewerRole` | `string` | Viewer's role |
 | `ResetButton` | `action` | `event` | Action |
-| `ResetButton` | `actionPayload` | `ResetPayload` | Action Payload |
+| `ResetButton` | `actionPayload` | `ResetClickPayload` | Action Payload |
 | `ResetButton` | `ariaBusy` | `boolean` | Aria-busy |
 | `ResetButton` | `ariaCurrent` | `string` | Aria-current |
 | `ResetButton` | `ariaDescribedby` | `string` | Aria-describedby |
@@ -820,9 +840,20 @@ Entity: `ServiceNode` (runtime)
 | `StatsGrid` | `role` | `string` | Role |
 | `StatsGrid` | `skeleton` | `string` | Skeleton |
 | `StatsGrid` | `tabIndex` | `number` | Tab Index |
-| `ServiceNodeCircuitBreaker` | `cooldownMs` | `number` | Cooldown (ms) |
-| `ServiceNodeCircuitBreaker` | `failureThreshold` | `number` | Failure threshold |
+| `ServiceNodeModel` | `cooldownMs` | `number` | Cooldown (ms) |
+| `ServiceNodeModel` | `failureThreshold` | `number` | Failure threshold |
 | `ServiceNodeCircuitBreaker` | `statLook` | `string` | Stat display look |
+| `ServiceNodeRasm` | `alertId` | `string` | Alert id |
+| `ServiceNodeRasm` | `closedBody` | `MessageKey` | Closed message |
+| `ServiceNodeRasm` | `closedTitle` | `MessageKey` | Closed title |
+| `ServiceNodeRasm` | `failuresTextId` | `string` | Failures text id |
+| `ServiceNodeRasm` | `halfOpenBody` | `MessageKey` | Half-open message |
+| `ServiceNodeRasm` | `halfOpenTitle` | `MessageKey` | Half-open title |
+| `ServiceNodeRasm` | `meterId` | `string` | Meter id |
+| `ServiceNodeRasm` | `openBody` | `MessageKey` | Open message |
+| `ServiceNodeRasm` | `openTitle` | `MessageKey` | Open title |
+| `ServiceNodeRasm` | `resetId` | `string` | Reset id |
+| `ServiceNodeRasm` | `successesTextId` | `string` | Successes text id |
 
 ### `std-cooldown`
 
@@ -1349,7 +1380,7 @@ Entity: `LifecycleRunLog` (persistent)
 
 ### `std-mod-queue`
 
-moderation queue for content review. Owns a ModQueueItem entity (one row per flagged target) and a single review trait that loads pending items, renders them in a data-grid with Approve / Reject / Escalate actions, and persists the reviewer's verdict back to the row.
+moderation queue for content review, split into a model and a web view. Owns a ModQueueItem entity (one row per flagged target). ModQueueItemModel loads pending items, auto-escalates, persists the reviewer verdict back to the row and announces every change as MOD_QUEUE_SCENE { scene }; ModQueueItemReview draws that scene as the data-grid with Approve / Reject / Escalate actions and hands the presses back to the model.
 
 ```clojure
 uses ModQueue from "std/behaviors/std-mod-queue"
@@ -1369,7 +1400,8 @@ Entity: `ModQueueItem` (persistent)
 | `CloseButton` | none | `CLOSE` |
 | `ModQueueDivider` | none | none |
 | `ErrorAlert` | none | none |
-| `ModQueueItemReview` | `ModQueueItemLoaded`, `ModQueueItemLoadFailed`, `OPEN`, `ModQueueEscalationScanned`, `ModQueueItemReviewed`, `ModQueueItemReviewFailed`, `CLOSE`, `APPROVE`, `REJECT`, `ESCALATE`, `REFETCH_PAGE` | `APPROVE`, `REJECT`, `ESCALATE`, `CLOSE`, `ModQueueItemLoaded`, `ModQueueEscalationScanned`, `ModQueueItemLoadFailed`, `ModQueueItemReviewed`, `ModQueueItemReviewFailed` |
+| `ModQueueItemModel` | `ModQueueItemLoaded`, `ModQueueItemLoadFailed`, `OPEN`, `ModQueueEscalationScanned`, `ModQueueItemReviewed`, `ModQueueItemReviewFailed`, `CLOSE`, `APPROVE`, `REJECT`, `ESCALATE`, `REFETCH_PAGE` | `ModQueueItemLoaded`, `ModQueueEscalationScanned`, `ModQueueItemLoadFailed`, `ModQueueItemReviewed`, `ModQueueItemReviewFailed`, `MOD_QUEUE_SCENE` |
+| `ModQueueItemReview` | `CLOSE`, `MOD_QUEUE_SCENE` | `MOD_QUEUE_ITEM_OPENED`, `APPROVE`, `REJECT`, `ESCALATE`, `CLOSE`, `REFETCH_PAGE` |
 
 **Config knobs**
 
@@ -1583,12 +1615,14 @@ Entity: `ModQueueItem` (persistent)
 | `ErrorAlert` | `tabIndex` | `number` | Tab Index |
 | `ErrorAlert` | `title` | `string` | Title |
 | `ErrorAlert` | `variant` | `string` | Variant |
-| `ModQueueItemReview` | `autoEscalateThreshold` | `number` | Auto-escalate at |
-| `ModQueueItemReview` | `batchSize` | `number` | Items read per escalation pass |
-| `ModQueueItemReview` | `enabled` | `boolean` | Enable moderation queue |
+| `ModQueueItemModel` | `autoEscalateThreshold` | `number` | Auto-escalate at |
+| `ModQueueItemModel` | `batchSize` | `number` | Items read per escalation pass |
+| `ModQueueItemModel` | `enabled` | `boolean` | Enable moderation queue |
+| `ModQueueItemModel` | `pageSize` | `number` | How many items to fetch per page? |
 | `ModQueueItemReview` | `itemActions` | `[ItemAction]` | Row actions |
 | `ModQueueItemReview` | `pageSize` | `number` | How many items to fetch per page? |
 | `ModQueueItemReview` | `reviewSlot` | `slot` | Review slot |
+| `ModQueueItemReview` | `rowOpenEvent` | `event` | On row click |
 | `ModQueueItemReview` | `tableLook` | `string` | Table look |
 | `ModQueueItemReview` | `title` | `string` | Section title |
 | `ModQueueItemReview` | `viewerRole` | `string` | Viewer's role |
@@ -1778,7 +1812,7 @@ Entity: `SequenceRun` (runtime)
 
 ### `std-share-link-review`
 
-approval by shared link, for a reviewer with no account (a client signing off a design, a draft or a video). The link's token is a std-opaque-token (LinkMint mints it, LinkResolve finds its link): a signed-in person issues a link for one item with ISSUE_LINK { targetId, title, mediaUrl, mediaType, days }, which mints a token, stores only its SHA-256 as the link's id with the item and an expiry `days` from now, and answers LINK_ISSUED { targetId, url } once. Opening `/review-link/:token` (a public route) runs the guest trait on the server: LinkResolve reads exactly the link the token hashes to (the entity is `@read server`, so no visitor can list links), and the guest shows the item with its title, and lets the reviewer approve it or request changes with their name and a note; an expired, revoked or already-decided link says so and takes no decision. The decision is stored on the link and announced as LINK_DECIDED { targetId, decision, reviewerName, note }, for the host app to act on (mark the asset approved, notify its owner).
+approval by shared link, for a reviewer with no account (a client signing off a design, a draft or a video). The link's token is a std-opaque-token (LinkMint mints it, LinkResolve finds its link): a signed-in person issues a link for one item with ISSUE_LINK { targetId, title, mediaUrl, mediaType, days }, which mints a token, stores only its SHA-256 as the link's id with the item and an expiry `days` from now, and answers LINK_ISSUED { targetId, url } once. Opening `/review-link/:token` (a public route) runs the guest trait on the server: LinkResolve reads exactly the link the token hashes to (the entity is `@read server`, so no visitor can list links), and the guest shows the item with its title, and lets the reviewer approve it or request changes with their name and a note; an expired, revoked or already-decided link says so and takes no decision. The decision is stored on the link and announced as LINK_DECIDED { targetId, decision, reviewerName, note, scopeId, version }, for the host app to act on (mark the asset approved, notify its owner). A link may point at a hub instead of one item (ISSUE_HUB_LINK { scopeId, title, days }): its public page lists the requests of that scope (ReviewRequest rows added with ADD_REQUEST: kind, title, description, due, status, and for an item its body text, image or video and publish time) as Waiting for you, Done and Coming up, each request opens its own item page under the same token (`/review-link/:token/:itemId`, same scope, no second sign-in), and the holder can invite a colleague by e-mail (COLLEAGUE_INVITED { email, url }), which mints a second token for the same scope. Every public handler resolves the token hash first and refuses anything outside the token scope. On an item page the reviewer leaves pins with the typed name (an image x, y; a video at a second) through the std-review-pins link-holder author (ReviewLinkPins), compares a version with the one before (which pins were resolved), reads the decision history of the item (ReviewDecision rows per version), and approves or requests changes with a note.
 
 ```clojure
 uses ShareLinkReview from "std/behaviors/std-share-link-review"
@@ -1790,21 +1824,22 @@ Entity: `ReviewLink` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `ReviewLinkIssuer` | `ISSUE_LINK`, `REVOKE_LINK`, `LINK_WRITE_FAILED`, `LINK_TOKEN_MINTED`, `LINK_TOKEN_REFUSED` | `LINK_ISSUED`, `LINK_REVOKED`, `LINK_FAILED`, `LINK_TOKEN_MINT`, `LINK_WRITE_FAILED` |
-| `ReviewLinkGuest` | `LINK_FOUND`, `LINK_REFUSED`, `NAME_TYPED`, `NOTE_TYPED`, `APPROVE`, `REQUEST_CHANGES`, `DecisionSaved`, `DecisionFailed` | `LINK_DECIDED`, `LINK_TOKEN_RESOLVE`, `DecisionSaved`, `DecisionFailed` |
+| `ReviewLinkIssuer` | `ISSUE_LINK`, `ISSUE_HUB_LINK`, `ADD_REQUEST`, `REQUEST_ADDED`, `REQUEST_NOT_ADDED`, `REVOKE_LINK`, `LINK_WRITE_FAILED`, `LINK_TOKEN_MINTED`, `LINK_TOKEN_REFUSED` | `LINK_ISSUED`, `REQUEST_ADDED`, `REQUEST_NOT_ADDED`, `LINK_REVOKED`, `LINK_FAILED`, `LINK_TOKEN_MINT`, `LINK_WRITE_FAILED` |
+| `ReviewLinkGuest` | `LINK_FOUND`, `LINK_REFUSED`, `REQUESTS_READ`, `REQUESTS_UNREAD`, `HUB_PAINT`, `ROW_OPEN`, `DECISIONS_READ`, `DECISIONS_UNREAD`, `ROW_EXPAND`, `ROW_CLOSE`, `ROW_PAINT`, `INVITE_EMAIL_TYPED`, `INVITE_COLLEAGUE`, `OPEN_REQUEST`, `SHORTCUT_OPEN`, `COLLEAGUE_MINTED`, `COLLEAGUE_REFUSED`, `COLLEAGUE_DENIED`, `NAME_TYPED`, `NOTE_TYPED`, `PAINT`, `LINK_PINS`, `LINK_PIN_REFUSED`, `PIN_START`, `PIN_PLACE`, `PIN_BODY_TYPED`, `PIN_SAVE`, `PIN_CANCEL`, `VERSION_PICK`, `FILE_PICK`, `FILE_BACK`, `HISTORY_OPEN`, `HISTORY_PAINT`, `HISTORY_CLOSE`, `MOMENT_APPLY`, `COMPARE_TOGGLE`, `BACK_TO_HUB`, `APPROVE`, `APPROVE_CANCEL`, `APPROVE_CONFIRM`, `REQUEST_CHANGES`, `DecisionSaved`, `DecisionFailed` | `LINK_DECIDED`, `COLLEAGUE_INVITED`, `LINK_TOKEN_RESOLVE`, `COLLEAGUE_ASK`, `LINK_PINS_ASK`, `LINK_PIN_ADD`, `PAINT`, `HUB_PAINT`, `ROW_PAINT`, `MOMENT_APPLY`, `HISTORY_PAINT`, `DecisionSaved`, `DecisionFailed` |
+| `ColleagueGate` | `COLLEAGUE_ASK`, `MINT_SEEN`, `MINT_REFUSED_SEEN`, `HOLDER_FOUND`, `HOLDER_ABSENT` | `COLLEAGUE_LINK_MINTED`, `COLLEAGUE_LINK_REFUSED`, `COLLEAGUE_MINT_ASK`, `COLLEAGUE_DENIED`, `HOLDER_FOUND`, `HOLDER_ABSENT` |
+| `ColleagueMint` | `MINT_TOKEN`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` | `TOKEN_MINTED`, `TOKEN_REFUSED`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` |
 | `LinkMint` | `MINT_TOKEN`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` | `TOKEN_MINTED`, `TOKEN_REFUSED`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` |
+| `LinkScope` | `SCOPE_ASK`, `SCOPE_RESOLVED`, `SCOPE_REFUSED` | `LINK_SCOPE_RESOLVE`, `LINK_SCOPE_FOUND`, `LINK_SCOPE_REFUSED` |
+| `HubDesk` | `HUB_CHECK_FAILED`, `ENSURE_HUB_LINK`, `COMPLETE_REQUEST`, `HUB_CHECKED`, `REQUESTS_FOUND` | `HUB_LINK_EXISTS`, `HUB_LINK_NEEDED`, `HUB_LINK_FAILED`, `REQUEST_COMPLETED`, `HUB_CHECKED`, `REQUESTS_FOUND`, `HUB_CHECK_FAILED` |
 | `LinkResolve` | `RESOLVE_TOKEN`, `TOKEN_WRITE_FAILED`, `TOKEN_ROW_ABSENT`, `TOKEN_ROW_FOUND`, `TOKEN_SPENT`, `TOKEN_NOT_SPENT`, `TOKEN_ROW_CLAIMED` | `TOKEN_RESOLVED`, `TOKEN_REFUSED`, `TOKEN_REVOKE_FAILED`, `TOKEN_WRITE_FAILED`, `TOKEN_ROW_FOUND`, `TOKEN_ROW_ABSENT`, `TOKEN_SPENT`, `TOKEN_ROW_CLAIMED`, `TOKEN_NOT_SPENT` |
+| `LinkPins` | `LINK_PINS_ASK`, `LINK_PIN_ADD`, `LINK_PIN_WRITTEN`, `LINK_PINS_READ`, `LINK_PINS_UNREAD`, `LINK_PIN_NOT_WRITTEN` | `LINK_PINS`, `LINK_PIN_REFUSED`, `LINK_PINS_READ`, `LINK_PINS_UNREAD`, `LINK_PIN_WRITTEN`, `LINK_PIN_NOT_WRITTEN` |
 | `ReviewLinkGuestInlineTypographyRender1` | none | none |
-| `ReviewLinkGuestInlineButtonRender2` | none | `APPROVE` |
-| `ReviewLinkGuestInlineButtonRender3` | none | `REQUEST_CHANGES` |
+| `ReviewLinkGuestInlineTypographyRender2` | none | none |
+| `ReviewLinkGuestInlineTypographyRender3` | none | none |
 | `ReviewLinkGuestInlineTypographyRender4` | none | none |
-| `ReviewLinkGuestInlineButtonRender5` | none | `APPROVE` |
-| `ReviewLinkGuestInlineButtonRender6` | none | `REQUEST_CHANGES` |
+| `ReviewLinkGuestInlineTypographyRender5` | none | none |
+| `ReviewLinkGuestInlineTypographyRender6` | none | none |
 | `ReviewLinkGuestInlineTypographyRender7` | none | none |
-| `ReviewLinkGuestInlineTypographyRender8` | none | none |
-| `ReviewLinkGuestInlineTypographyRender9` | none | none |
-| `ReviewLinkGuestInlineTypographyRender10` | none | none |
-| `ReviewLinkGuestInlineTypographyRender11` | none | none |
 
 **Config knobs**
 
@@ -1812,11 +1847,42 @@ Entity: `ReviewLink` (persistent)
 |---|---|---|---|
 | `ReviewLinkIssuer` | `baseUrl` | `string` | Address of the app |
 | `ReviewLinkIssuer` | `defaultDays` | `number` | Days a review link works |
+| `ReviewLinkGuest` | `approveConfirmLabel` | `string` | Approval confirm button |
+| `ReviewLinkGuest` | `approveMessage` | `string` | Approval confirmation message |
+| `ReviewLinkGuest` | `approveTitle` | `string` | Approval confirmation title |
+| `ReviewLinkGuest` | `backLabel` | `string` | Label of the button back to the hub |
+| `ReviewLinkGuest` | `baseUrl` | `string` | Address of the app |
+| `ReviewLinkGuest` | `changesNoteRequired` | `boolean` | Is a note needed to ask for changes? |
+| `ReviewLinkGuest` | `commentsHeading` | `string` | Heading over the holder's comments |
+| `ReviewLinkGuest` | `confirmApprove` | `boolean` | Ask to confirm an approval? |
+| `ReviewLinkGuest` | `duePrefix` | `string` | Word before the due date |
+| `ReviewLinkGuest` | `historyOpensIn` | `string` | Where a decision-history row opens |
+| `ReviewLinkGuest` | `hubIntro` | `string` | Intro line of the hub |
+| `ReviewLinkGuest` | `hubTitleSuffix` | `string` | Words after the hub's title |
+| `ReviewLinkGuest` | `requestChangesLabel` | `string` | Label of the ask-for-changes button |
+| `ReviewLinkGuest` | `requestLimit` | `number` | Requests read |
+| `ReviewLinkGuest` | `reviewLabel` | `string` | Button of a request with no page of its own |
+| `ReviewLinkGuest` | `rowsOpenIn` | `string` | Where a Done or Coming up row opens |
+| `ReviewLinkGuest` | `shortcuts` | `boolean` | Shortcut links under a waiting request |
+| `ReviewLinkGuest` | `thanksApproved` | `string` | Thank-you heading after an approval |
+| `ReviewLinkGuest` | `thanksChanges` | `string` | Thank-you heading after asking for changes |
+| `ReviewLinkGuest` | `toldApproved` | `string` | Line naming who was told of the approval |
+| `ReviewLinkGuest` | `toldChanges` | `string` | Line naming who got the comments |
+| `ReviewLinkGuest` | `versionButtons` | `boolean` | Version buttons on the review page |
+| `ReviewLinkGuest` | `waitingCount` | `boolean` | Count in the Waiting group |
+| `ColleagueGate` | `colleagueDays` | `number` | Days a colleague link works |
+| `ColleagueMint` | `expiresAtField` | `string` | Expiry field |
+| `ColleagueMint` | `tokenEntity` | `entity` | Token rows |
 | `LinkMint` | `expiresAtField` | `string` | Expiry field |
 | `LinkMint` | `tokenEntity` | `entity` | Token rows |
+| `HubDesk` | `defaultDays` | `number` | Days a hub link works |
 | `LinkResolve` | `expiresAtField` | `string` | Expiry field |
 | `LinkResolve` | `singleUse` | `boolean` | Single use |
 | `LinkResolve` | `tokenEntity` | `entity` | Token rows |
+| `LinkPins` | `pinLimit` | `number` | Pins read |
+| `LinkPins` | `refusedText` | `string` |  |
+| `LinkPins` | `unreadText` | `string` |  |
+| `LinkPins` | `unwrittenText` | `string` |  |
 | `ReviewLinkGuestInlineTypographyRender1` | `align` | `string` | Align |
 | `ReviewLinkGuestInlineTypographyRender1` | `ariaBusy` | `boolean` | Aria-busy |
 | `ReviewLinkGuestInlineTypographyRender1` | `ariaCurrent` | `string` | Aria-current |
@@ -1848,70 +1914,68 @@ Entity: `ReviewLink` (persistent)
 | `ReviewLinkGuestInlineTypographyRender1` | `truncate` | `boolean` | Truncate |
 | `ReviewLinkGuestInlineTypographyRender1` | `variant` | `string` | Variant |
 | `ReviewLinkGuestInlineTypographyRender1` | `weight` | `string` | Weight |
-| `ReviewLinkGuestInlineButtonRender2` | `action` | `event` | Action |
-| `ReviewLinkGuestInlineButtonRender2` | `actionPayload` | `ApprovePayload` | Action Payload |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaBusy` | `boolean` | Aria-busy |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaCurrent` | `string` | Aria-current |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaDescribedby` | `string` | Aria-describedby |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaHidden` | `boolean` | Aria-hidden |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaLabel` | `string` | Aria-label |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaLive` | `string` | Aria-live |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaPressed` | `string` | Aria-pressed |
-| `ReviewLinkGuestInlineButtonRender2` | `ariaSelected` | `boolean` | Aria-selected |
-| `ReviewLinkGuestInlineButtonRender2` | `className` | `string` | Class Name |
-| `ReviewLinkGuestInlineButtonRender2` | `dir` | `string` | Dir |
-| `ReviewLinkGuestInlineButtonRender2` | `disabled` | `boolean` | Disabled |
-| `ReviewLinkGuestInlineButtonRender2` | `enter` | `string` | Enter |
-| `ReviewLinkGuestInlineButtonRender2` | `enterDelay` | `number` | Enter Delay |
-| `ReviewLinkGuestInlineButtonRender2` | `href` | `string` | Href |
-| `ReviewLinkGuestInlineButtonRender2` | `htmlType` | `string` | HTML Type |
-| `ReviewLinkGuestInlineButtonRender2` | `icon` | `icon` | Icon |
-| `ReviewLinkGuestInlineButtonRender2` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
-| `ReviewLinkGuestInlineButtonRender2` | `iconRight` | `icon` | Icon Right |
-| `ReviewLinkGuestInlineButtonRender2` | `isLoading` | `boolean` | Is Loading |
-| `ReviewLinkGuestInlineButtonRender2` | `label` | `string` | Label |
-| `ReviewLinkGuestInlineButtonRender2` | `lang` | `string` | Lang |
-| `ReviewLinkGuestInlineButtonRender2` | `leftIcon` | `icon` | Left Icon |
-| `ReviewLinkGuestInlineButtonRender2` | `rightIcon` | `icon` | Right Icon |
-| `ReviewLinkGuestInlineButtonRender2` | `role` | `string` | Role |
-| `ReviewLinkGuestInlineButtonRender2` | `size` | `string` | Size |
-| `ReviewLinkGuestInlineButtonRender2` | `skeleton` | `string` | Skeleton |
-| `ReviewLinkGuestInlineButtonRender2` | `tabIndex` | `number` | Tab Index |
-| `ReviewLinkGuestInlineButtonRender2` | `variant` | `string` | Variant |
-| `ReviewLinkGuestInlineButtonRender3` | `action` | `event` | Action |
-| `ReviewLinkGuestInlineButtonRender3` | `actionPayload` | `RequestChangesPayload` | Action Payload |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaBusy` | `boolean` | Aria-busy |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaCurrent` | `string` | Aria-current |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaDescribedby` | `string` | Aria-describedby |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaHidden` | `boolean` | Aria-hidden |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaLabel` | `string` | Aria-label |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaLive` | `string` | Aria-live |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaPressed` | `string` | Aria-pressed |
-| `ReviewLinkGuestInlineButtonRender3` | `ariaSelected` | `boolean` | Aria-selected |
-| `ReviewLinkGuestInlineButtonRender3` | `className` | `string` | Class Name |
-| `ReviewLinkGuestInlineButtonRender3` | `dir` | `string` | Dir |
-| `ReviewLinkGuestInlineButtonRender3` | `disabled` | `boolean` | Disabled |
-| `ReviewLinkGuestInlineButtonRender3` | `enter` | `string` | Enter |
-| `ReviewLinkGuestInlineButtonRender3` | `enterDelay` | `number` | Enter Delay |
-| `ReviewLinkGuestInlineButtonRender3` | `href` | `string` | Href |
-| `ReviewLinkGuestInlineButtonRender3` | `htmlType` | `string` | HTML Type |
-| `ReviewLinkGuestInlineButtonRender3` | `icon` | `icon` | Icon |
-| `ReviewLinkGuestInlineButtonRender3` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
-| `ReviewLinkGuestInlineButtonRender3` | `iconRight` | `icon` | Icon Right |
-| `ReviewLinkGuestInlineButtonRender3` | `isLoading` | `boolean` | Is Loading |
-| `ReviewLinkGuestInlineButtonRender3` | `label` | `string` | Label |
-| `ReviewLinkGuestInlineButtonRender3` | `lang` | `string` | Lang |
-| `ReviewLinkGuestInlineButtonRender3` | `leftIcon` | `icon` | Left Icon |
-| `ReviewLinkGuestInlineButtonRender3` | `rightIcon` | `icon` | Right Icon |
-| `ReviewLinkGuestInlineButtonRender3` | `role` | `string` | Role |
-| `ReviewLinkGuestInlineButtonRender3` | `size` | `string` | Size |
-| `ReviewLinkGuestInlineButtonRender3` | `skeleton` | `string` | Skeleton |
-| `ReviewLinkGuestInlineButtonRender3` | `tabIndex` | `number` | Tab Index |
-| `ReviewLinkGuestInlineButtonRender3` | `variant` | `string` | Variant |
+| `ReviewLinkGuestInlineTypographyRender2` | `align` | `string` | Align |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaBusy` | `boolean` | Aria-busy |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaCurrent` | `string` | Aria-current |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaDescribedby` | `string` | Aria-describedby |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaHidden` | `boolean` | Aria-hidden |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaLabel` | `string` | Aria-label |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaLive` | `string` | Aria-live |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaPressed` | `string` | Aria-pressed |
+| `ReviewLinkGuestInlineTypographyRender2` | `ariaSelected` | `boolean` | Aria-selected |
+| `ReviewLinkGuestInlineTypographyRender2` | `asProp` | `string` | As |
+| `ReviewLinkGuestInlineTypographyRender2` | `children` | `node` | Children |
+| `ReviewLinkGuestInlineTypographyRender2` | `className` | `string` | Class Name |
+| `ReviewLinkGuestInlineTypographyRender2` | `color` | `string` | Color |
+| `ReviewLinkGuestInlineTypographyRender2` | `content` | `node` | Content |
+| `ReviewLinkGuestInlineTypographyRender2` | `dir` | `string` | Dir |
+| `ReviewLinkGuestInlineTypographyRender2` | `enter` | `string` | Enter |
+| `ReviewLinkGuestInlineTypographyRender2` | `enterDelay` | `number` | Enter Delay |
+| `ReviewLinkGuestInlineTypographyRender2` | `format` | `string` | Format |
+| `ReviewLinkGuestInlineTypographyRender2` | `lang` | `string` | Lang |
+| `ReviewLinkGuestInlineTypographyRender2` | `level` | `number` | Level |
+| `ReviewLinkGuestInlineTypographyRender2` | `overflow` | `string` | Overflow |
+| `ReviewLinkGuestInlineTypographyRender2` | `role` | `string` | Role |
+| `ReviewLinkGuestInlineTypographyRender2` | `size` | `string` | Size |
+| `ReviewLinkGuestInlineTypographyRender2` | `skeleton` | `string` | Skeleton |
+| `ReviewLinkGuestInlineTypographyRender2` | `style` | `Map<string,string>` | Style |
+| `ReviewLinkGuestInlineTypographyRender2` | `tabIndex` | `number` | Tab Index |
+| `ReviewLinkGuestInlineTypographyRender2` | `truncate` | `boolean` | Truncate |
+| `ReviewLinkGuestInlineTypographyRender2` | `variant` | `string` | Variant |
+| `ReviewLinkGuestInlineTypographyRender2` | `weight` | `string` | Weight |
+| `ReviewLinkGuestInlineTypographyRender3` | `align` | `string` | Align |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaBusy` | `boolean` | Aria-busy |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaCurrent` | `string` | Aria-current |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaDescribedby` | `string` | Aria-describedby |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaHidden` | `boolean` | Aria-hidden |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaLabel` | `string` | Aria-label |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaLive` | `string` | Aria-live |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaPressed` | `string` | Aria-pressed |
+| `ReviewLinkGuestInlineTypographyRender3` | `ariaSelected` | `boolean` | Aria-selected |
+| `ReviewLinkGuestInlineTypographyRender3` | `asProp` | `string` | As |
+| `ReviewLinkGuestInlineTypographyRender3` | `children` | `node` | Children |
+| `ReviewLinkGuestInlineTypographyRender3` | `className` | `string` | Class Name |
+| `ReviewLinkGuestInlineTypographyRender3` | `color` | `string` | Color |
+| `ReviewLinkGuestInlineTypographyRender3` | `content` | `node` | Content |
+| `ReviewLinkGuestInlineTypographyRender3` | `dir` | `string` | Dir |
+| `ReviewLinkGuestInlineTypographyRender3` | `enter` | `string` | Enter |
+| `ReviewLinkGuestInlineTypographyRender3` | `enterDelay` | `number` | Enter Delay |
+| `ReviewLinkGuestInlineTypographyRender3` | `format` | `string` | Format |
+| `ReviewLinkGuestInlineTypographyRender3` | `lang` | `string` | Lang |
+| `ReviewLinkGuestInlineTypographyRender3` | `level` | `number` | Level |
+| `ReviewLinkGuestInlineTypographyRender3` | `overflow` | `string` | Overflow |
+| `ReviewLinkGuestInlineTypographyRender3` | `role` | `string` | Role |
+| `ReviewLinkGuestInlineTypographyRender3` | `size` | `string` | Size |
+| `ReviewLinkGuestInlineTypographyRender3` | `skeleton` | `string` | Skeleton |
+| `ReviewLinkGuestInlineTypographyRender3` | `style` | `Map<string,string>` | Style |
+| `ReviewLinkGuestInlineTypographyRender3` | `tabIndex` | `number` | Tab Index |
+| `ReviewLinkGuestInlineTypographyRender3` | `truncate` | `boolean` | Truncate |
+| `ReviewLinkGuestInlineTypographyRender3` | `variant` | `string` | Variant |
+| `ReviewLinkGuestInlineTypographyRender3` | `weight` | `string` | Weight |
 | `ReviewLinkGuestInlineTypographyRender4` | `align` | `string` | Align |
 | `ReviewLinkGuestInlineTypographyRender4` | `ariaBusy` | `boolean` | Aria-busy |
 | `ReviewLinkGuestInlineTypographyRender4` | `ariaCurrent` | `string` | Aria-current |
@@ -1943,70 +2007,68 @@ Entity: `ReviewLink` (persistent)
 | `ReviewLinkGuestInlineTypographyRender4` | `truncate` | `boolean` | Truncate |
 | `ReviewLinkGuestInlineTypographyRender4` | `variant` | `string` | Variant |
 | `ReviewLinkGuestInlineTypographyRender4` | `weight` | `string` | Weight |
-| `ReviewLinkGuestInlineButtonRender5` | `action` | `event` | Action |
-| `ReviewLinkGuestInlineButtonRender5` | `actionPayload` | `ApprovePayload` | Action Payload |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaBusy` | `boolean` | Aria-busy |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaCurrent` | `string` | Aria-current |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaDescribedby` | `string` | Aria-describedby |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaHidden` | `boolean` | Aria-hidden |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaLabel` | `string` | Aria-label |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaLive` | `string` | Aria-live |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaPressed` | `string` | Aria-pressed |
-| `ReviewLinkGuestInlineButtonRender5` | `ariaSelected` | `boolean` | Aria-selected |
-| `ReviewLinkGuestInlineButtonRender5` | `className` | `string` | Class Name |
-| `ReviewLinkGuestInlineButtonRender5` | `dir` | `string` | Dir |
-| `ReviewLinkGuestInlineButtonRender5` | `disabled` | `boolean` | Disabled |
-| `ReviewLinkGuestInlineButtonRender5` | `enter` | `string` | Enter |
-| `ReviewLinkGuestInlineButtonRender5` | `enterDelay` | `number` | Enter Delay |
-| `ReviewLinkGuestInlineButtonRender5` | `href` | `string` | Href |
-| `ReviewLinkGuestInlineButtonRender5` | `htmlType` | `string` | HTML Type |
-| `ReviewLinkGuestInlineButtonRender5` | `icon` | `icon` | Icon |
-| `ReviewLinkGuestInlineButtonRender5` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
-| `ReviewLinkGuestInlineButtonRender5` | `iconRight` | `icon` | Icon Right |
-| `ReviewLinkGuestInlineButtonRender5` | `isLoading` | `boolean` | Is Loading |
-| `ReviewLinkGuestInlineButtonRender5` | `label` | `string` | Label |
-| `ReviewLinkGuestInlineButtonRender5` | `lang` | `string` | Lang |
-| `ReviewLinkGuestInlineButtonRender5` | `leftIcon` | `icon` | Left Icon |
-| `ReviewLinkGuestInlineButtonRender5` | `rightIcon` | `icon` | Right Icon |
-| `ReviewLinkGuestInlineButtonRender5` | `role` | `string` | Role |
-| `ReviewLinkGuestInlineButtonRender5` | `size` | `string` | Size |
-| `ReviewLinkGuestInlineButtonRender5` | `skeleton` | `string` | Skeleton |
-| `ReviewLinkGuestInlineButtonRender5` | `tabIndex` | `number` | Tab Index |
-| `ReviewLinkGuestInlineButtonRender5` | `variant` | `string` | Variant |
-| `ReviewLinkGuestInlineButtonRender6` | `action` | `event` | Action |
-| `ReviewLinkGuestInlineButtonRender6` | `actionPayload` | `RequestChangesPayload` | Action Payload |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaBusy` | `boolean` | Aria-busy |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaCurrent` | `string` | Aria-current |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaDescribedby` | `string` | Aria-describedby |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaHidden` | `boolean` | Aria-hidden |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaLabel` | `string` | Aria-label |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaLive` | `string` | Aria-live |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaPressed` | `string` | Aria-pressed |
-| `ReviewLinkGuestInlineButtonRender6` | `ariaSelected` | `boolean` | Aria-selected |
-| `ReviewLinkGuestInlineButtonRender6` | `className` | `string` | Class Name |
-| `ReviewLinkGuestInlineButtonRender6` | `dir` | `string` | Dir |
-| `ReviewLinkGuestInlineButtonRender6` | `disabled` | `boolean` | Disabled |
-| `ReviewLinkGuestInlineButtonRender6` | `enter` | `string` | Enter |
-| `ReviewLinkGuestInlineButtonRender6` | `enterDelay` | `number` | Enter Delay |
-| `ReviewLinkGuestInlineButtonRender6` | `href` | `string` | Href |
-| `ReviewLinkGuestInlineButtonRender6` | `htmlType` | `string` | HTML Type |
-| `ReviewLinkGuestInlineButtonRender6` | `icon` | `icon` | Icon |
-| `ReviewLinkGuestInlineButtonRender6` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
-| `ReviewLinkGuestInlineButtonRender6` | `iconRight` | `icon` | Icon Right |
-| `ReviewLinkGuestInlineButtonRender6` | `isLoading` | `boolean` | Is Loading |
-| `ReviewLinkGuestInlineButtonRender6` | `label` | `string` | Label |
-| `ReviewLinkGuestInlineButtonRender6` | `lang` | `string` | Lang |
-| `ReviewLinkGuestInlineButtonRender6` | `leftIcon` | `icon` | Left Icon |
-| `ReviewLinkGuestInlineButtonRender6` | `rightIcon` | `icon` | Right Icon |
-| `ReviewLinkGuestInlineButtonRender6` | `role` | `string` | Role |
-| `ReviewLinkGuestInlineButtonRender6` | `size` | `string` | Size |
-| `ReviewLinkGuestInlineButtonRender6` | `skeleton` | `string` | Skeleton |
-| `ReviewLinkGuestInlineButtonRender6` | `tabIndex` | `number` | Tab Index |
-| `ReviewLinkGuestInlineButtonRender6` | `variant` | `string` | Variant |
+| `ReviewLinkGuestInlineTypographyRender5` | `align` | `string` | Align |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaBusy` | `boolean` | Aria-busy |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaCurrent` | `string` | Aria-current |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaDescribedby` | `string` | Aria-describedby |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaHidden` | `boolean` | Aria-hidden |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaLabel` | `string` | Aria-label |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaLive` | `string` | Aria-live |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaPressed` | `string` | Aria-pressed |
+| `ReviewLinkGuestInlineTypographyRender5` | `ariaSelected` | `boolean` | Aria-selected |
+| `ReviewLinkGuestInlineTypographyRender5` | `asProp` | `string` | As |
+| `ReviewLinkGuestInlineTypographyRender5` | `children` | `node` | Children |
+| `ReviewLinkGuestInlineTypographyRender5` | `className` | `string` | Class Name |
+| `ReviewLinkGuestInlineTypographyRender5` | `color` | `string` | Color |
+| `ReviewLinkGuestInlineTypographyRender5` | `content` | `node` | Content |
+| `ReviewLinkGuestInlineTypographyRender5` | `dir` | `string` | Dir |
+| `ReviewLinkGuestInlineTypographyRender5` | `enter` | `string` | Enter |
+| `ReviewLinkGuestInlineTypographyRender5` | `enterDelay` | `number` | Enter Delay |
+| `ReviewLinkGuestInlineTypographyRender5` | `format` | `string` | Format |
+| `ReviewLinkGuestInlineTypographyRender5` | `lang` | `string` | Lang |
+| `ReviewLinkGuestInlineTypographyRender5` | `level` | `number` | Level |
+| `ReviewLinkGuestInlineTypographyRender5` | `overflow` | `string` | Overflow |
+| `ReviewLinkGuestInlineTypographyRender5` | `role` | `string` | Role |
+| `ReviewLinkGuestInlineTypographyRender5` | `size` | `string` | Size |
+| `ReviewLinkGuestInlineTypographyRender5` | `skeleton` | `string` | Skeleton |
+| `ReviewLinkGuestInlineTypographyRender5` | `style` | `Map<string,string>` | Style |
+| `ReviewLinkGuestInlineTypographyRender5` | `tabIndex` | `number` | Tab Index |
+| `ReviewLinkGuestInlineTypographyRender5` | `truncate` | `boolean` | Truncate |
+| `ReviewLinkGuestInlineTypographyRender5` | `variant` | `string` | Variant |
+| `ReviewLinkGuestInlineTypographyRender5` | `weight` | `string` | Weight |
+| `ReviewLinkGuestInlineTypographyRender6` | `align` | `string` | Align |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaBusy` | `boolean` | Aria-busy |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaCurrent` | `string` | Aria-current |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaDescribedby` | `string` | Aria-describedby |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaHidden` | `boolean` | Aria-hidden |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaLabel` | `string` | Aria-label |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaLive` | `string` | Aria-live |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaPressed` | `string` | Aria-pressed |
+| `ReviewLinkGuestInlineTypographyRender6` | `ariaSelected` | `boolean` | Aria-selected |
+| `ReviewLinkGuestInlineTypographyRender6` | `asProp` | `string` | As |
+| `ReviewLinkGuestInlineTypographyRender6` | `children` | `node` | Children |
+| `ReviewLinkGuestInlineTypographyRender6` | `className` | `string` | Class Name |
+| `ReviewLinkGuestInlineTypographyRender6` | `color` | `string` | Color |
+| `ReviewLinkGuestInlineTypographyRender6` | `content` | `node` | Content |
+| `ReviewLinkGuestInlineTypographyRender6` | `dir` | `string` | Dir |
+| `ReviewLinkGuestInlineTypographyRender6` | `enter` | `string` | Enter |
+| `ReviewLinkGuestInlineTypographyRender6` | `enterDelay` | `number` | Enter Delay |
+| `ReviewLinkGuestInlineTypographyRender6` | `format` | `string` | Format |
+| `ReviewLinkGuestInlineTypographyRender6` | `lang` | `string` | Lang |
+| `ReviewLinkGuestInlineTypographyRender6` | `level` | `number` | Level |
+| `ReviewLinkGuestInlineTypographyRender6` | `overflow` | `string` | Overflow |
+| `ReviewLinkGuestInlineTypographyRender6` | `role` | `string` | Role |
+| `ReviewLinkGuestInlineTypographyRender6` | `size` | `string` | Size |
+| `ReviewLinkGuestInlineTypographyRender6` | `skeleton` | `string` | Skeleton |
+| `ReviewLinkGuestInlineTypographyRender6` | `style` | `Map<string,string>` | Style |
+| `ReviewLinkGuestInlineTypographyRender6` | `tabIndex` | `number` | Tab Index |
+| `ReviewLinkGuestInlineTypographyRender6` | `truncate` | `boolean` | Truncate |
+| `ReviewLinkGuestInlineTypographyRender6` | `variant` | `string` | Variant |
+| `ReviewLinkGuestInlineTypographyRender6` | `weight` | `string` | Weight |
 | `ReviewLinkGuestInlineTypographyRender7` | `align` | `string` | Align |
 | `ReviewLinkGuestInlineTypographyRender7` | `ariaBusy` | `boolean` | Aria-busy |
 | `ReviewLinkGuestInlineTypographyRender7` | `ariaCurrent` | `string` | Aria-current |
@@ -2038,130 +2100,6 @@ Entity: `ReviewLink` (persistent)
 | `ReviewLinkGuestInlineTypographyRender7` | `truncate` | `boolean` | Truncate |
 | `ReviewLinkGuestInlineTypographyRender7` | `variant` | `string` | Variant |
 | `ReviewLinkGuestInlineTypographyRender7` | `weight` | `string` | Weight |
-| `ReviewLinkGuestInlineTypographyRender8` | `align` | `string` | Align |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaBusy` | `boolean` | Aria-busy |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaCurrent` | `string` | Aria-current |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaDescribedby` | `string` | Aria-describedby |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaHidden` | `boolean` | Aria-hidden |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaLabel` | `string` | Aria-label |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaLive` | `string` | Aria-live |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaPressed` | `string` | Aria-pressed |
-| `ReviewLinkGuestInlineTypographyRender8` | `ariaSelected` | `boolean` | Aria-selected |
-| `ReviewLinkGuestInlineTypographyRender8` | `asProp` | `string` | As |
-| `ReviewLinkGuestInlineTypographyRender8` | `children` | `node` | Children |
-| `ReviewLinkGuestInlineTypographyRender8` | `className` | `string` | Class Name |
-| `ReviewLinkGuestInlineTypographyRender8` | `color` | `string` | Color |
-| `ReviewLinkGuestInlineTypographyRender8` | `content` | `node` | Content |
-| `ReviewLinkGuestInlineTypographyRender8` | `dir` | `string` | Dir |
-| `ReviewLinkGuestInlineTypographyRender8` | `enter` | `string` | Enter |
-| `ReviewLinkGuestInlineTypographyRender8` | `enterDelay` | `number` | Enter Delay |
-| `ReviewLinkGuestInlineTypographyRender8` | `format` | `string` | Format |
-| `ReviewLinkGuestInlineTypographyRender8` | `lang` | `string` | Lang |
-| `ReviewLinkGuestInlineTypographyRender8` | `level` | `number` | Level |
-| `ReviewLinkGuestInlineTypographyRender8` | `overflow` | `string` | Overflow |
-| `ReviewLinkGuestInlineTypographyRender8` | `role` | `string` | Role |
-| `ReviewLinkGuestInlineTypographyRender8` | `size` | `string` | Size |
-| `ReviewLinkGuestInlineTypographyRender8` | `skeleton` | `string` | Skeleton |
-| `ReviewLinkGuestInlineTypographyRender8` | `style` | `Map<string,string>` | Style |
-| `ReviewLinkGuestInlineTypographyRender8` | `tabIndex` | `number` | Tab Index |
-| `ReviewLinkGuestInlineTypographyRender8` | `truncate` | `boolean` | Truncate |
-| `ReviewLinkGuestInlineTypographyRender8` | `variant` | `string` | Variant |
-| `ReviewLinkGuestInlineTypographyRender8` | `weight` | `string` | Weight |
-| `ReviewLinkGuestInlineTypographyRender9` | `align` | `string` | Align |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaBusy` | `boolean` | Aria-busy |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaCurrent` | `string` | Aria-current |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaDescribedby` | `string` | Aria-describedby |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaHidden` | `boolean` | Aria-hidden |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaLabel` | `string` | Aria-label |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaLive` | `string` | Aria-live |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaPressed` | `string` | Aria-pressed |
-| `ReviewLinkGuestInlineTypographyRender9` | `ariaSelected` | `boolean` | Aria-selected |
-| `ReviewLinkGuestInlineTypographyRender9` | `asProp` | `string` | As |
-| `ReviewLinkGuestInlineTypographyRender9` | `children` | `node` | Children |
-| `ReviewLinkGuestInlineTypographyRender9` | `className` | `string` | Class Name |
-| `ReviewLinkGuestInlineTypographyRender9` | `color` | `string` | Color |
-| `ReviewLinkGuestInlineTypographyRender9` | `content` | `node` | Content |
-| `ReviewLinkGuestInlineTypographyRender9` | `dir` | `string` | Dir |
-| `ReviewLinkGuestInlineTypographyRender9` | `enter` | `string` | Enter |
-| `ReviewLinkGuestInlineTypographyRender9` | `enterDelay` | `number` | Enter Delay |
-| `ReviewLinkGuestInlineTypographyRender9` | `format` | `string` | Format |
-| `ReviewLinkGuestInlineTypographyRender9` | `lang` | `string` | Lang |
-| `ReviewLinkGuestInlineTypographyRender9` | `level` | `number` | Level |
-| `ReviewLinkGuestInlineTypographyRender9` | `overflow` | `string` | Overflow |
-| `ReviewLinkGuestInlineTypographyRender9` | `role` | `string` | Role |
-| `ReviewLinkGuestInlineTypographyRender9` | `size` | `string` | Size |
-| `ReviewLinkGuestInlineTypographyRender9` | `skeleton` | `string` | Skeleton |
-| `ReviewLinkGuestInlineTypographyRender9` | `style` | `Map<string,string>` | Style |
-| `ReviewLinkGuestInlineTypographyRender9` | `tabIndex` | `number` | Tab Index |
-| `ReviewLinkGuestInlineTypographyRender9` | `truncate` | `boolean` | Truncate |
-| `ReviewLinkGuestInlineTypographyRender9` | `variant` | `string` | Variant |
-| `ReviewLinkGuestInlineTypographyRender9` | `weight` | `string` | Weight |
-| `ReviewLinkGuestInlineTypographyRender10` | `align` | `string` | Align |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaBusy` | `boolean` | Aria-busy |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaCurrent` | `string` | Aria-current |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaDescribedby` | `string` | Aria-describedby |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaHidden` | `boolean` | Aria-hidden |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaLabel` | `string` | Aria-label |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaLive` | `string` | Aria-live |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaPressed` | `string` | Aria-pressed |
-| `ReviewLinkGuestInlineTypographyRender10` | `ariaSelected` | `boolean` | Aria-selected |
-| `ReviewLinkGuestInlineTypographyRender10` | `asProp` | `string` | As |
-| `ReviewLinkGuestInlineTypographyRender10` | `children` | `node` | Children |
-| `ReviewLinkGuestInlineTypographyRender10` | `className` | `string` | Class Name |
-| `ReviewLinkGuestInlineTypographyRender10` | `color` | `string` | Color |
-| `ReviewLinkGuestInlineTypographyRender10` | `content` | `node` | Content |
-| `ReviewLinkGuestInlineTypographyRender10` | `dir` | `string` | Dir |
-| `ReviewLinkGuestInlineTypographyRender10` | `enter` | `string` | Enter |
-| `ReviewLinkGuestInlineTypographyRender10` | `enterDelay` | `number` | Enter Delay |
-| `ReviewLinkGuestInlineTypographyRender10` | `format` | `string` | Format |
-| `ReviewLinkGuestInlineTypographyRender10` | `lang` | `string` | Lang |
-| `ReviewLinkGuestInlineTypographyRender10` | `level` | `number` | Level |
-| `ReviewLinkGuestInlineTypographyRender10` | `overflow` | `string` | Overflow |
-| `ReviewLinkGuestInlineTypographyRender10` | `role` | `string` | Role |
-| `ReviewLinkGuestInlineTypographyRender10` | `size` | `string` | Size |
-| `ReviewLinkGuestInlineTypographyRender10` | `skeleton` | `string` | Skeleton |
-| `ReviewLinkGuestInlineTypographyRender10` | `style` | `Map<string,string>` | Style |
-| `ReviewLinkGuestInlineTypographyRender10` | `tabIndex` | `number` | Tab Index |
-| `ReviewLinkGuestInlineTypographyRender10` | `truncate` | `boolean` | Truncate |
-| `ReviewLinkGuestInlineTypographyRender10` | `variant` | `string` | Variant |
-| `ReviewLinkGuestInlineTypographyRender10` | `weight` | `string` | Weight |
-| `ReviewLinkGuestInlineTypographyRender11` | `align` | `string` | Align |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaBusy` | `boolean` | Aria-busy |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaCurrent` | `string` | Aria-current |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaDescribedby` | `string` | Aria-describedby |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaHidden` | `boolean` | Aria-hidden |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaLabel` | `string` | Aria-label |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaLive` | `string` | Aria-live |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaPressed` | `string` | Aria-pressed |
-| `ReviewLinkGuestInlineTypographyRender11` | `ariaSelected` | `boolean` | Aria-selected |
-| `ReviewLinkGuestInlineTypographyRender11` | `asProp` | `string` | As |
-| `ReviewLinkGuestInlineTypographyRender11` | `children` | `node` | Children |
-| `ReviewLinkGuestInlineTypographyRender11` | `className` | `string` | Class Name |
-| `ReviewLinkGuestInlineTypographyRender11` | `color` | `string` | Color |
-| `ReviewLinkGuestInlineTypographyRender11` | `content` | `node` | Content |
-| `ReviewLinkGuestInlineTypographyRender11` | `dir` | `string` | Dir |
-| `ReviewLinkGuestInlineTypographyRender11` | `enter` | `string` | Enter |
-| `ReviewLinkGuestInlineTypographyRender11` | `enterDelay` | `number` | Enter Delay |
-| `ReviewLinkGuestInlineTypographyRender11` | `format` | `string` | Format |
-| `ReviewLinkGuestInlineTypographyRender11` | `lang` | `string` | Lang |
-| `ReviewLinkGuestInlineTypographyRender11` | `level` | `number` | Level |
-| `ReviewLinkGuestInlineTypographyRender11` | `overflow` | `string` | Overflow |
-| `ReviewLinkGuestInlineTypographyRender11` | `role` | `string` | Role |
-| `ReviewLinkGuestInlineTypographyRender11` | `size` | `string` | Size |
-| `ReviewLinkGuestInlineTypographyRender11` | `skeleton` | `string` | Skeleton |
-| `ReviewLinkGuestInlineTypographyRender11` | `style` | `Map<string,string>` | Style |
-| `ReviewLinkGuestInlineTypographyRender11` | `tabIndex` | `number` | Tab Index |
-| `ReviewLinkGuestInlineTypographyRender11` | `truncate` | `boolean` | Truncate |
-| `ReviewLinkGuestInlineTypographyRender11` | `variant` | `string` | Variant |
-| `ReviewLinkGuestInlineTypographyRender11` | `weight` | `string` | Weight |
 
 ### `std-status-lifecycle`
 

@@ -49,7 +49,7 @@ Entity: `BrotliRun` (runtime)
 
 ### `std-document-text`
 
-the one owner for turning a file into text by pages, composing std-pdf-text, std-ocr and the file read. DOC_TEXT_READ { key, path } chooses by the path's extension, compared case-insensitively against three declared lists: a path in pdfExtensions is read by pdftotext through std-pdf-text and answers DOC_TEXT with method pdftotext, and when the PDF carries no text layer it is read by OCR through std-ocr and answers method ocr; a path in imageExtensions is read by OCR and answers method ocr; a path in textExtensions is read as UTF-8 text and answers one page with method text; a path in docxExtensions (Word documents) is read by the pandoc command through std-cli as `pandoc --to plain --wrap none <path>` and answers one page, the command's stdout, with method docx. DOC_TEXT { key, pages, method } numbers the pages from 1 in document order, nothing truncated. DOC_TEXT_FAILED { key, error, code } answers doc_unsupported (the extension is in no list), doc_not_text (a text file that is not valid UTF-8), doc_unreadable (a text file that could not be read), doc_no_text (OCR found no text on any page) and doc_busy (a read while another is in flight); a Word document pandoc could not read (it exited non-zero, could not be run, or the path starts with a dash) answers doc_unreadable with the command error; a failure of the composed readers passes through with its own pdf_unreadable, pdf_command_failed, ocr_unreadable, ocr_command_failed or ocr_unsupported code. The pdftotext, pdftoppm, tesseract and pandoc exec grants and the OCR work directory grant are this atom's own; the path is opened by the child or by the host relative to the working directory, so the composer decides which files it can name and may narrow the cwd read grant.
+the one owner for turning a file into text by pages, composing std-pdf-text, std-ocr and the file read. DOC_TEXT_READ { key, path } chooses by the path's extension, compared case-insensitively against three declared lists: a path in pdfExtensions is read by pdftotext through std-pdf-text and answers DOC_TEXT with method pdftotext, and when the PDF carries no text layer it is read by OCR through std-ocr and answers method ocr; a path in imageExtensions is read by OCR and answers method ocr; a path in textExtensions is read as UTF-8 text and answers one page with method text; a path in docxExtensions (Word documents) is read by the pandoc command through std-cli as `pandoc --to plain --wrap none <path>` and answers one page, the command's stdout, with method docx; a path in sheetExtensions (spreadsheets) is read the same way and answers method sheet. DOC_TEXT { key, pages, method } numbers the pages from 1 in document order, nothing truncated. DOC_TEXT_FAILED { key, error, code } answers doc_unsupported (the extension is in no list), doc_not_text (a text file that is not valid UTF-8), doc_unreadable (a text file that could not be read), doc_no_text (OCR found no text on any page) and doc_busy (a read while another is in flight); a Word document pandoc could not read (it exited non-zero, could not be run, or the path starts with a dash) answers doc_unreadable with the command error; a failure of the composed readers passes through with its own pdf_unreadable, pdf_command_failed, ocr_unreadable, ocr_command_failed or ocr_unsupported code. The pdftotext, pdftoppm, tesseract and pandoc exec grants and the OCR work directory grant are this atom's own; the path is opened by the child or by the host relative to the working directory, so the composer decides which files it can name and may narrow the cwd read grant.
 
 ```clojure
 uses DocumentText from "std/behaviors/std-document-text"
@@ -61,21 +61,21 @@ Entity: `DocRead` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `PdfCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `PdfCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `PdfText` | `PDF_READ`, `PDF_RAN`, `PDF_CLI_FAILED` | `PDF_TEXT`, `PDF_NO_TEXT`, `PDF_FAILED`, `PDF_EXEC` |
-| `OcrRenderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `OcrCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `OcrRenderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `OcrCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `OcrReader` | `OCR_RELEASE`, `OCR_READ`, `OCR_DIR_MADE`, `OCR_DIR_REAL`, `OCR_HOST_FAILED`, `OCR_RENDER_RAN`, `OCR_RENDER_CLI_FAILED`, `OCR_LISTED`, `OCR_LISTED_NEXT`, `OCR_LIST_WRITTEN`, `OCR_RAN`, `OCR_CLI_FAILED`, `OCR_CLEAN_NEXT`, `OCR_REMOVED` | `OCR_TEXT`, `OCR_NO_TEXT`, `OCR_PAGES`, `OCR_RELEASED`, `OCR_FAILED`, `OCR_RENDER_EXEC`, `OCR_EXEC`, `OCR_LISTED_NEXT`, `OCR_CLEAN_NEXT` |
-| `PageRenderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `PageRenderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `PageRenderer` | `OCR_RELEASE`, `OCR_READ`, `OCR_DIR_MADE`, `OCR_DIR_REAL`, `OCR_HOST_FAILED`, `OCR_RENDER_RAN`, `OCR_RENDER_CLI_FAILED`, `OCR_LISTED`, `OCR_LISTED_NEXT`, `OCR_LIST_WRITTEN`, `OCR_RAN`, `OCR_CLI_FAILED`, `OCR_CLEAN_NEXT`, `OCR_REMOVED` | `OCR_TEXT`, `OCR_NO_TEXT`, `OCR_PAGES`, `OCR_RELEASED`, `OCR_FAILED`, `OCR_RENDER_EXEC`, `OCR_EXEC`, `OCR_LISTED_NEXT`, `OCR_CLEAN_NEXT` |
-| `VisionLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `VisionLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
 | `VisionRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `VisionRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `VisionRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `VisionHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `VisionHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `DocxCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `DocumentText` | `DOC_TEXT_READ`, `DOC_DOCX_RAN`, `DOC_DOCX_CLI_FAILED`, `DOC_PDF_TEXT`, `DOC_PDF_NO_TEXT`, `DOC_PDF_FAILED`, `DOC_OCR_TEXT`, `DOC_OCR_NO_TEXT`, `DOC_OCR_FAILED`, `DOC_RENDER_PAGES`, `DOC_RENDER_FAILED`, `DOC_FILE_READ`, `DOC_FILE_FAILED`, `DOC_VISION_TEXT`, `DOC_VISION_FAILED`, `DOC_RENDER_RELEASED` | `DOC_TEXT`, `DOC_TEXT_FAILED`, `DOC_PDF_REQUEST`, `DOC_OCR_REQUEST`, `DOC_RENDER_REQUEST`, `DOC_RENDER_RELEASE`, `DOCX_EXEC`, `LLM_GENERATE` |
+| `DocxCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `DocumentText` | `DOC_TEXT_UPLOAD`, `DOC_TEXT_READ`, `DOC_UPLOAD_DIR`, `DOC_UPLOAD_WROTE`, `DOC_UPLOAD_RESOLVED`, `DOC_UPLOAD_FAILED`, `DOC_DOCX_RAN`, `DOC_DOCX_CLI_FAILED`, `DOC_PDF_TEXT`, `DOC_PDF_NO_TEXT`, `DOC_PDF_FAILED`, `DOC_OCR_TEXT`, `DOC_OCR_NO_TEXT`, `DOC_OCR_FAILED`, `DOC_RENDER_PAGES`, `DOC_RENDER_FAILED`, `DOC_FILE_READ`, `DOC_FILE_FAILED`, `DOC_VISION_TEXT`, `DOC_VISION_FAILED`, `DOC_RENDER_RELEASED` | `DOC_TEXT_READ`, `DOC_TEXT`, `DOC_TEXT_FAILED`, `DOC_PDF_REQUEST`, `DOC_OCR_REQUEST`, `DOC_RENDER_REQUEST`, `DOC_RENDER_RELEASE`, `DOCX_EXEC`, `LLM_GENERATE` |
 
 **Config knobs**
 
@@ -85,6 +85,7 @@ Entity: `DocRead` (runtime)
 | `PdfCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `PdfCli` | `cwd` | `string` | Working directory |
 | `PdfCli` | `env` | `Map<string,string>` | Environment |
+| `PdfCli` | `lines` | `boolean` | Line events |
 | `PdfCli` | `passEnv` | `[string]` | Host variables passed through |
 | `PdfCli` | `priority` | `string` | Scheduling priority |
 | `PdfCli` | `stdio` | `string` | Standard streams |
@@ -92,6 +93,7 @@ Entity: `DocRead` (runtime)
 | `OcrRenderCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `OcrRenderCli` | `cwd` | `string` | Working directory |
 | `OcrRenderCli` | `env` | `Map<string,string>` | Environment |
+| `OcrRenderCli` | `lines` | `boolean` | Line events |
 | `OcrRenderCli` | `passEnv` | `[string]` | Host variables passed through |
 | `OcrRenderCli` | `priority` | `string` | Scheduling priority |
 | `OcrRenderCli` | `stdio` | `string` | Standard streams |
@@ -99,6 +101,7 @@ Entity: `DocRead` (runtime)
 | `OcrCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `OcrCli` | `cwd` | `string` | Working directory |
 | `OcrCli` | `env` | `Map<string,string>` | Environment |
+| `OcrCli` | `lines` | `boolean` | Line events |
 | `OcrCli` | `passEnv` | `[string]` | Host variables passed through |
 | `OcrCli` | `priority` | `string` | Scheduling priority |
 | `OcrCli` | `stdio` | `string` | Standard streams |
@@ -112,6 +115,7 @@ Entity: `DocRead` (runtime)
 | `PageRenderCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `PageRenderCli` | `cwd` | `string` | Working directory |
 | `PageRenderCli` | `env` | `Map<string,string>` | Environment |
+| `PageRenderCli` | `lines` | `boolean` | Line events |
 | `PageRenderCli` | `passEnv` | `[string]` | Host variables passed through |
 | `PageRenderCli` | `priority` | `string` | Scheduling priority |
 | `PageRenderCli` | `stdio` | `string` | Standard streams |
@@ -125,7 +129,10 @@ Entity: `DocRead` (runtime)
 | `VisionLlm` | `cache` | `boolean` | Response cache |
 | `VisionLlm` | `cacheControl` | `boolean` | Prompt cache control |
 | `VisionLlm` | `cacheTtlMs` | `number` | Cache lifetime (ms) |
+| `VisionLlm` | `contextReserve` | `number` | Room for the next call |
+| `VisionLlm` | `contextTokens` | `number` | Context size |
 | `VisionLlm` | `embedBasePath` | `string` | Embeddings base path |
+| `VisionLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `VisionLlm` | `embedModel` | `string` | Embedding model |
 | `VisionLlm` | `embedProvider` | `string` | Embedding provider |
 | `VisionLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
@@ -138,6 +145,7 @@ Entity: `DocRead` (runtime)
 | `VisionLlm` | `providerSort` | `string` | Provider sort |
 | `VisionLlm` | `reasoning` | `string` | Reasoning switch |
 | `VisionLlm` | `reasoningEffort` | `string` | Reasoning effort |
+| `VisionLlm` | `replayReasoning` | `boolean` | Send reasoning back |
 | `VisionLlm` | `toolMaxTokens` | `number` | Tool call output limit |
 | `VisionLlm` | `toolTemperature` | `number` | Tool-call temperature |
 | `VisionRequest` | `boundaryPattern` | `string` | Multipart boundary |
@@ -191,6 +199,7 @@ Entity: `DocRead` (runtime)
 | `DocxCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `DocxCli` | `cwd` | `string` | Working directory |
 | `DocxCli` | `env` | `Map<string,string>` | Environment |
+| `DocxCli` | `lines` | `boolean` | Line events |
 | `DocxCli` | `passEnv` | `[string]` | Host variables passed through |
 | `DocxCli` | `priority` | `string` | Scheduling priority |
 | `DocxCli` | `stdio` | `string` | Standard streams |
@@ -199,7 +208,9 @@ Entity: `DocRead` (runtime)
 | `DocumentText` | `imageMediaTypes` | `[DocImageType]` | Image media types |
 | `DocumentText` | `pdfExtensions` | `[string]` | PDF extensions |
 | `DocumentText` | `reader` | `string` | Reader |
+| `DocumentText` | `sheetExtensions` | `[string]` | Spreadsheet extensions |
 | `DocumentText` | `textExtensions` | `[string]` | Text extensions |
+| `DocumentText` | `uploadDir` | `string` | Upload directory |
 | `DocumentText` | `visionPrompt` | `string` | Vision prompt |
 | `DocumentText` | `workDir` | `string` | Work directory |
 
@@ -1298,7 +1309,7 @@ Entity: `MermaidRun` (runtime)
 
 ### `std-mp4`
 
-reads the video track of an MP4 (ISO base media) file, in .lolo, so a program can hand its samples to a video decoder (os/video-decode, os/video-feed). MP4_DEMUX { data } walks the boxes to moov, takes the first track whose handler is vide, and answers MP4_TRACK { codec, description, width, height, timescale, samples }: codec is the WebCodecs string (avc1.PPCCLL from the avcC record), description is the avcC record itself, width and height come from the avc1 sample entry, and each sample is { offset, size, timestamp, key } with its absolute byte offset in the file (stsc, stco or co64, stsz), its presentation time in microseconds (stts plus ctts) and whether it is a sync sample (stss; every sample when there is none). A file with no moov, no video track or a video track that is not H.264 (avc1) answers MP4_FAILED { message }. Box sizes of 1 (64-bit) and 0 (to the end) are read; at most 64 boxes are read at each level.
+reads the video track of an MP4 (ISO base media) file, in .lolo, so a program can hand its samples to a video decoder (os/video-decode, os/video-feed). MP4_DEMUX { data } walks the boxes to moov, takes the first track whose handler is vide, and answers MP4_TRACK { codec, description, width, height, timescale, samples }: codec is the WebCodecs string (avc1.PPCCLL from the avcC record), description is the avcC record itself, width and height come from the avc1 sample entry, and each sample is { offset, size, timestamp, key } with its absolute byte offset in the file (stsc, stco or co64, stsz), its presentation time in microseconds (stts plus ctts) and whether it is a sync sample (stss; every sample when there is none). A file with no moov, no video track or a video track that is not H.264 (avc1) answers MP4_FAILED { message }. Box sizes of 1 (64-bit) and 0 (to the end) are read; at most 64 boxes are read at each level. Mp4JpegWriter writes a QuickTime movie (ftyp qt, one jpeg Photo-JPEG video track, millisecond timescale) one frame at a time without holding the frames: MP4_WRITE_OPEN { name, width, height } writes ftyp and a 64-bit mdat header into the dir knob folder, each MP4_WRITE_FRAME { jpeg, atMs } appends the JPEG as one sample (answers MP4_FRAME_WRITTEN; one frame at a time, so the sender waits for it), and MP4_WRITE_CLOSE { lastMs } appends moov (each frame lasts until the next frame's stamp, both rounded to the millisecond, at least 1 ms; the last lasts lastMs; all samples in one chunk) and patches the mdat size, answering MP4_WRITTEN { name, frames, durationMs }; refusals answer MP4_WRITE_FAILED { code }. The composer grants the dir folder read, write and create.
 
 ```clojure
 uses Mp4 from "std/behaviors/std-mp4"
@@ -1311,6 +1322,13 @@ Entity: `Mp4Run` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `Mp4Demuxer` | `MP4_DEMUX` | `MP4_TRACK`, `MP4_FAILED` |
+| `Mp4JpegWriter` | `MP4_WRITE_OPEN`, `MP4_WRITE_FRAME`, `MP4_WRITE_CLOSE`, `MP4_DIR_MADE`, `MP4_IO_FAILED`, `MP4_HEAD_WRITTEN`, `MP4_FRAME_APPENDED`, `MP4_MOOV_BUILT`, `MP4_MOOV_APPENDED`, `MP4_PATCH_OPENED`, `MP4_PATCH_SOUGHT`, `MP4_PATCH_WRITTEN`, `MP4_PATCH_CLOSED` | `MP4_WRITE_OPENED`, `MP4_FRAME_WRITTEN`, `MP4_WRITTEN`, `MP4_WRITE_FAILED`, `MP4_MOOV_BUILT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `Mp4JpegWriter` | `dir` | `string` | Output folder |
 
 ### `std-ocr`
 
@@ -1326,8 +1344,8 @@ Entity: `OcrRead` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `OcrRenderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `OcrCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `OcrRenderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `OcrCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `OcrReader` | `OCR_RELEASE`, `OCR_READ`, `OCR_DIR_MADE`, `OCR_DIR_REAL`, `OCR_HOST_FAILED`, `OCR_RENDER_RAN`, `OCR_RENDER_CLI_FAILED`, `OCR_LISTED`, `OCR_LISTED_NEXT`, `OCR_LIST_WRITTEN`, `OCR_RAN`, `OCR_CLI_FAILED`, `OCR_CLEAN_NEXT`, `OCR_REMOVED` | `OCR_TEXT`, `OCR_NO_TEXT`, `OCR_PAGES`, `OCR_RELEASED`, `OCR_FAILED`, `OCR_RENDER_EXEC`, `OCR_EXEC`, `OCR_LISTED_NEXT`, `OCR_CLEAN_NEXT` |
 
 **Config knobs**
@@ -1338,6 +1356,7 @@ Entity: `OcrRead` (runtime)
 | `OcrRenderCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `OcrRenderCli` | `cwd` | `string` | Working directory |
 | `OcrRenderCli` | `env` | `Map<string,string>` | Environment |
+| `OcrRenderCli` | `lines` | `boolean` | Line events |
 | `OcrRenderCli` | `passEnv` | `[string]` | Host variables passed through |
 | `OcrRenderCli` | `priority` | `string` | Scheduling priority |
 | `OcrRenderCli` | `stdio` | `string` | Standard streams |
@@ -1345,6 +1364,7 @@ Entity: `OcrRead` (runtime)
 | `OcrCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `OcrCli` | `cwd` | `string` | Working directory |
 | `OcrCli` | `env` | `Map<string,string>` | Environment |
+| `OcrCli` | `lines` | `boolean` | Line events |
 | `OcrCli` | `passEnv` | `[string]` | Host variables passed through |
 | `OcrCli` | `priority` | `string` | Scheduling priority |
 | `OcrCli` | `stdio` | `string` | Standard streams |
@@ -1369,7 +1389,7 @@ Entity: `PdfRead` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `PdfCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `PdfCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `PdfText` | `PDF_READ`, `PDF_RAN`, `PDF_CLI_FAILED` | `PDF_TEXT`, `PDF_NO_TEXT`, `PDF_FAILED`, `PDF_EXEC` |
 
 **Config knobs**
@@ -1380,6 +1400,7 @@ Entity: `PdfRead` (runtime)
 | `PdfCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `PdfCli` | `cwd` | `string` | Working directory |
 | `PdfCli` | `env` | `Map<string,string>` | Environment |
+| `PdfCli` | `lines` | `boolean` | Line events |
 | `PdfCli` | `passEnv` | `[string]` | Host variables passed through |
 | `PdfCli` | `priority` | `string` | Scheduling priority |
 | `PdfCli` | `stdio` | `string` | Standard streams |

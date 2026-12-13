@@ -2,7 +2,7 @@
 
 # Games
 
-82 behaviors · std/behaviors
+80 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -267,6 +267,22 @@ Entity: `DungeonCombatData` (runtime)
 | `DungeonCombat` | `running` | `boolean` | Running |
 | `DungeonCombat` | `startHp` | `number` | Start HP |
 | `DungeonCombat` | `tiles` | `[Tile]` | Tiles |
+
+### `std-force-sim`
+
+A deterministic 2D particle-physics step solver, headless and subject-free. FORCE_SIM_REQUEST { key, bodies, springs, charges, wells, bounds, collide, damping, iterations, alphaDecay, seed } answers FORCE_SIM_DONE { key, bodies } with each body's settled { id, x, y }. A body has a position, a mass, a radius and a fixed flag; a fixed body never moves and still acts on the others. A spring between two bodies pulls or pushes them toward its rest length, the lighter end moving further. Charges push the bodies listed together in each scope list apart by an inverse-square force; with collide on, bodies of one scope whose radii overlap are also pushed out of each other. A well pulls its members toward a point (or toward a body when anchor names one, the point then an offset from it). A bounds rect keeps its members inside it (or an offset rect around the anchor body). Each iteration t sums every force on every body from the previous positions (in parallel, with a fixed grouping), adds it to the body's velocity, multiplies the velocity by damping (the share kept each tick) and moves the body; forces scale by alpha, which starts at the alpha of the request (1 when absent) and shrinks by the factor (1 - alphaDecay) every tick. A body that carries vx and vy starts exactly there with that velocity (a warm start: a request with a low alpha and few iterations settles from the given positions without scrambling them); only a body without vx gets the tiny seeded nudge that separates bodies placed on the same point. Same request, same answer.
+
+```clojure
+uses ForceSim from "std/behaviors/std-force-sim"
+```
+
+Entity: `ForceSimRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `ForceSim` | `FORCE_SIM_REQUEST` | `FORCE_SIM_DONE` |
 
 ### `std-fx-narrative`
 
@@ -543,28 +559,6 @@ Entity: `MarketFlowData` (runtime)
 | `MarketFlow` | `running` | `boolean` | Running |
 | `MarketFlow` | `targetServed` | `number` | Target Served |
 
-### `std-mesh-asset-art`
-
-MeshAssetArtCollector — SOLE writer of @entity.meshAssetArt: collects volumetric asset catalogs published on the bus (MESH_ASSET_PUBLISH { kind, states }) into one kind → (state → draw-group items of draw-mesh descriptors) map that 3D board frames select per-row per anim state. INIT seeds from config and emits MESH_ASSET_SYNC so already-mounted catalogs republish regardless of mount order; the SYNC self-hop re-applies the seed after sibling canvas stashes exist (Almadar_Runtime_Gaps.md R-INIT-SEED-REPAINT-RACE). The 3D twin of SvgAssetArtCollector. Renders nothing — render authority stays with the frame.
-
-```clojure
-uses MeshAssetArt from "std/behaviors/std-mesh-asset-art"
-```
-
-Entity: `StdMeshAssetArt` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `MeshAssetArtCollector` | `MESH_ASSET_SYNC`, `MESH_ASSET_PUBLISH` | `MESH_ASSET_SYNC` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `MeshAssetArtCollector` | `seedArt` | `Map<string,Map<string,[node]>>` | Seed Art |
-
 ### `std-motion-body`
 
 Headless continuous-motion authority: the SOLE writer of bodies + gravity + bias on physics boards. Every 50ms motion tick it integrates each body — thrust acceleration plus the board-wide bias field (biasAx/biasAy — the hill-force / wind / conveyor-belt channel, written only through the SET_BIAS intent) plus gravity feed velocity, damping bleeds it, maxSpeed caps it, velocity steps position, and the world walls clamp it (a clamped axis kills that axis's velocity). Intents: THRUST sets a body's acceleration (hold-to-push input: keydown pushes, keyup zeroes), IMPULSE kicks velocity instantly (jumps, d-pad nudges), PLACE teleports (spawns, curve-riding pins), SET_GRAVITY retunes the pull live, SET_BIAS steers the bias field, RESTART reseeds. Emits BODY_MOVED for the lead body (bodies[0]) every tick so boards that subscribe can react — boards that don't subscribe pay nothing. Renders nothing.
@@ -815,6 +809,124 @@ Entity: `ProductionState` (runtime)
 | `Producer` | `spawnY` | `number` | Spawn Y |
 | `Producer` | `startPoints` | `number` | Start Points |
 
+### `std-rasm-asset-sheet`
+
+a game's art bible on its own std-rasm-board, one kind at a time. A character (the terrain kit's `characters`, then the game's own cast from RASM_BOARD_CAST) fills a 3 by 3 sheet: its turnaround (facing right, left, toward and away from the viewer) and its animations (walk, jump, attack, hit, death), the hit and death cells restarting every 1.8 s. A `props` kind shows once, large; a `ground` kind is laid 3 by 3 edge to edge so its seams show. STAGE_UP and STAGE_DOWN step to the previous or next kind; STAGE_GO steps through the projections (`views`: flat, side-on, 2.5D depth, isometric diamonds, hexagons), its name on the `sectionId` text, so tiles and figures are seen the way each kind of game draws them; the terrain switch (RASM_BOARD_TERRAIN) restyles the sheet live and its style name shows on the `styleId` text.
+
+```clojure
+uses RasmAssetSheet from "std/behaviors/std-rasm-asset-sheet"
+```
+
+Entity: `RasmAssetSheetRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAssetSheet` | `RASM_BOOT`, `RASM_BOARD_CAST`, `RASM_BOARD_TERRAIN`, `STAGE_UP`, `STAGE_DOWN`, `STAGE_GO`, `SHEET_PAINT` | `SHEET_PAINT`, `RASM_BOARD`, `RASM_TEXT_KEY` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAssetSheet` | `boardId` | `string` | Board id |
+| `RasmAssetSheet` | `characters` | `[string]` | Kit characters |
+| `RasmAssetSheet` | `fill` | `number` | Cell fill |
+| `RasmAssetSheet` | `ground` | `[string]` | Kit ground |
+| `RasmAssetSheet` | `height` | `number` | Board height |
+| `RasmAssetSheet` | `lift` | `number` | Row baseline |
+| `RasmAssetSheet` | `poses` | `[RasmAssetPose]` | Columns |
+| `RasmAssetSheet` | `props` | `[string]` | Kit props |
+| `RasmAssetSheet` | `sectionId` | `string` | Projection text id |
+| `RasmAssetSheet` | `styleId` | `string` | Style text id |
+| `RasmAssetSheet` | `styleKeys` | `[MessageKey]` | Style names |
+| `RasmAssetSheet` | `terrains` | `[string]` | Terrains |
+| `RasmAssetSheet` | `viewKeys` | `[MessageKey]` | Projection names |
+| `RasmAssetSheet` | `views` | `[string]` | Projections |
+| `RasmAssetSheet` | `width` | `number` | Board width |
+
+### `std-rasm-board-art`
+
+one terrain's shader art kit for a std-rasm-board, by atomic design in WGSL: `parts` are named shader snippets (signed-distance shapes, a palette, shading, a body, eyes, legs), and each entry of `kinds` composes the parts it names, in order, then its own `shade`, into the one shader an actor of that kind is painted with (the way the Orb mascot is one rect painted by a shader). The shader declares `fn shade(px: Pixel) -> vec4<f32>` and reads px.a.x as the actor's state index (the board's `states` knob: idle, walk, attack, hit, death, jump), px.a.y as its facing (1 or -1), px.a.z as its turn toward (1) or away from (-1) the viewer, px.a.w as its rotation in radians (applied by ga_centre, so the quad itself never rotates), px.since as the seconds since it entered the state, px.time for idle motion and px.size for its rect. On RASM_BOOT (when `active`) and on RASM_BOARD_TERRAIN naming this kit's `terrain`, it emits RASM_BOARD_ART { id, terrain, art, ground }. A game composes one kit per terrain and switches by emitting RASM_BOARD_TERRAIN. No images and no vector paths.
+
+```clojure
+uses RasmBoardArt from "std/behaviors/std-rasm-board-art"
+```
+
+Entity: `RasmBoardArtRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmBoardArt` | `RASM_BOOT`, `RASM_BOARD_TERRAIN`, `RASM_BOARD_CAST`, `BOARD_ART_SEND` | `BOARD_ART_SEND`, `RASM_BOARD_ART` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmBoardArt` | `active` | `boolean` | Active |
+| `RasmBoardArt` | `cast` | `[RasmArtKind]` | Cast |
+| `RasmBoardArt` | `ground` | `RasmMaterial` | Ground shader |
+| `RasmBoardArt` | `id` | `string` | Board id |
+| `RasmBoardArt` | `kinds` | `[RasmArtKind]` | Kinds |
+| `RasmBoardArt` | `lens` | `RasmMaterial` | Lens |
+| `RasmBoardArt` | `library` | `Map<string,string>` | Library |
+| `RasmBoardArt` | `parts` | `Map<string,string>` | Parts |
+| `RasmBoardArt` | `terrain` | `string` | Terrain |
+
+### `std-rasm-board-cast`
+
+a game's own subjects for a std-rasm-board, stated once: the `cast` knob lists shader kinds (a snake's head and body, a bird, a wide paddle) in the same shape a terrain kit's kinds have, and RASM_BOOT, then every RASM_BOARD_TERRAIN, sends them as RASM_BOARD_CAST {id, terrain, cast}. Every std-rasm-board-art kit the game composes listens and adds them to its own kinds, so the subject keeps its shape on every terrain and takes each terrain's style through the kit's `style` part.
+
+```clojure
+uses RasmBoardCast from "std/behaviors/std-rasm-board-cast"
+```
+
+Entity: `RasmBoardCastRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmBoardCast` | `RASM_BOOT`, `RASM_BOARD_TERRAIN` | `RASM_BOARD_CAST` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmBoardCast` | `cast` | `[RasmArtKind]` | Cast |
+| `RasmBoardCast` | `id` | `string` | Board id |
+| `RasmBoardCast` | `terrain` | `string` | Opening terrain |
+
+### `std-rasm-game-input`
+
+a game stage's keyboard and terrain switch. A surface RASM_HOTKEY whose code is in one of the `left`, `right`, `up`, `down` or `go` knobs emits the matching STAGE_* intent, the same intents the stage's pad buttons emit. STAGE_TERRAIN_NEXT and STAGE_TERRAIN_PREV step to the next or previous name in `terrains` and emits RASM_BOARD_TERRAIN { id, terrain } for the board's art kits.
+
+```clojure
+uses RasmGameInput from "std/behaviors/std-rasm-game-input"
+```
+
+Entity: `RasmGameInputRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmGameInput` | `RASM_HOTKEY`, `STAGE_TERRAIN_NEXT`, `STAGE_TERRAIN_PREV` | `STAGE_LEFT`, `STAGE_RIGHT`, `STAGE_UP`, `STAGE_DOWN`, `STAGE_GO`, `RASM_BOARD_TERRAIN` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmGameInput` | `down` | `[string]` | Down keys |
+| `RasmGameInput` | `go` | `[string]` | Go keys |
+| `RasmGameInput` | `id` | `string` | Board id |
+| `RasmGameInput` | `left` | `[string]` | Left keys |
+| `RasmGameInput` | `right` | `[string]` | Right keys |
+| `RasmGameInput` | `terrains` | `[string]` | Terrains |
+| `RasmGameInput` | `up` | `[string]` | Up keys |
+
 ### `std-round-flow`
 
 Headless win/lose round-resolution mechanic: derives result (victory/defeat/none) from team survivor counts on each UNITS_CHANGED signal and emits GAME_END. Owns only result; boards own their own phase/turn. Renders nothing.
@@ -1034,119 +1146,12 @@ Entity: `ZoneCardData` (runtime)
 
 ## organism
 
-### `stage-arcade-3d`
-
-3D arcade-hall FRAME: composes hero-nav (free roam) + arcade-play (token/ticket economy) + fx-particles + arcade-flow (win/lose) onto one shared GameState with a single render authority. Games consume this molecule and supply only theme/assets/units/tiles/machines via config.
-
-```clojure
-uses ArcadeBoard3d from "std/behaviors/stage-arcade-3d"
-```
-
-Entity: `GameState` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `HeroAuthority` | `MOVE`, `WANDER`, `RESTART` | `HERO_STEPPED` |
-| `PlayEconomy` | `PLAY_MACHINE`, `RESTART` | `BURST`, `SCORE_CHANGED` |
-| `FxDecay` | `BURST`, `RESTART` | none |
-| `RoundGate` | `SCORE_CHANGED`, `RESTART` | `GAME_END` |
-| `AssetPack` | `PACK_HTTP_REPLIED`, `PACK_FILE_READ`, `PACK_LOAD_FAILED`, `PACK_TEXT`, `ASSET_PACK_PUBLISH`, `ASSET_PACK_REPORT_NEXT` | `ASSET_PACK_MISSING`, `ASSET_PACK_FAILED`, `ASSET_PACK_SETTLED`, `ASSET_PACK_REPORT_NEXT`, `ASSET_PACK_PUBLISH`, `PACK_TEXT`, `PACK_HTTP_SEND` |
-| `AssetPackFetch` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
-| `ArcadeIntent` | `UNIT_CLICK`, `TILE_CLICK`, `CANCEL`, `FEATURE_CLICK`, `PLAY_AGAIN` | `MOVE`, `WANDER`, `PLAY_MACHINE`, `RESTART`, `TILE_CLICK`, `UNIT_CLICK`, `FEATURE_CLICK`, `CANCEL` |
-| `NotFoundNotFoundHero` | `HERO_PRIMARY`, `HERO_SECONDARY` | `CTA_PRIMARY`, `CTA_SECONDARY` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `HeroAuthority` | `gridHeight` | `number` | Grid Height |
-| `HeroAuthority` | `gridWidth` | `number` | Grid Width |
-| `HeroAuthority` | `moveBudget` | `number` | Move Budget |
-| `HeroAuthority` | `running` | `boolean` | Running |
-| `HeroAuthority` | `tiles` | `[std-hero-nav::Tile]` | Tiles |
-| `HeroAuthority` | `units` | `[std-hero-nav::Unit]` | Initial Units |
-| `PlayEconomy` | `machines` | `[std-arcade-play::Machine]` | Machines |
-| `PlayEconomy` | `maxPayout` | `number` | Max Payout |
-| `PlayEconomy` | `minPayout` | `number` | Min Payout |
-| `PlayEconomy` | `running` | `boolean` | Running |
-| `PlayEconomy` | `startTokens` | `number` | Start Tokens |
-| `FxDecay` | `decayRate` | `number` | Decay Rate |
-| `FxDecay` | `fx` | `[std-fx-particles::Fx]` | Initial Fx |
-| `FxDecay` | `running` | `boolean` | Running |
-| `RoundGate` | `running` | `boolean` | Running |
-| `RoundGate` | `ticketsToWin` | `number` | Tickets To Win |
-| `AssetPack` | `assetPack` | `string` | Asset Pack |
-| `AssetPack` | `assetsRoot` | `string` | Assets Root |
-| `AssetPack` | `expectedKeys` | `[string]` | Expected Keys |
-| `AssetPack` | `groups` | `[string]` | Groups |
-| `AssetPack` | `packPath` | `string` | Pack Path |
-| `AssetPack` | `placeholderUrl` | `asset` | Placeholder |
-| `AssetPack` | `transport` | `string` | Transport |
-| `AssetPackFetch` | `credentialHeaders` | `[string]` | Credential headers |
-| `AssetPackFetch` | `framingHeaders` | `[string]` | Framing headers |
-| `AssetPackFetch` | `maxBody` | `number` | Largest body |
-| `AssetPackFetch` | `origin` | `url` | Origin |
-| `AssetPackFetch` | `recvBytes` | `number` | Read size |
-| `AssetPackFetch` | `streams` | `[string]` | Streams |
-| `AssetPackFetch` | `targetPattern` | `string` | Target |
-| `AssetPackFetch` | `timeoutMs` | `number` | Timeout |
-| `AssetPackFetch` | `tokenPattern` | `string` | Token |
-| `AssetPackFetch` | `valuePattern` | `string` | Header value |
-| `ArcadeIntent` | `assetManifest` | `AssetManifest` | Asset Manifest |
-| `ArcadeIntent` | `bgColor` | `string` | Bg Color |
-| `ArcadeIntent` | `cameraMode` | `string` | Camera Mode |
-| `ArcadeIntent` | `features` | `[Feature]` | Features |
-| `ArcadeIntent` | `fxPresets` | `[FxPreset]` | Fx Presets |
-| `ArcadeIntent` | `goalText` | `string` | Goal Text |
-| `ArcadeIntent` | `gridHeight` | `number` | Grid Height |
-| `ArcadeIntent` | `gridWidth` | `number` | Grid Width |
-| `ArcadeIntent` | `howText` | `string` | How Text |
-| `ArcadeIntent` | `movementRange` | `number` | Movement Range |
-| `ArcadeIntent` | `scale` | `number` | Scale |
-| `ArcadeIntent` | `ticketsLabel` | `string` | Tickets Label |
-| `ArcadeIntent` | `tokensLabel` | `string` | Tokens Label |
-| `ArcadeIntent` | `unitPlaceholderFill` | `string` | Unit Placeholder Fill |
-| `ArcadeIntent` | `unitPlaceholderShape` | `string` | Unit Placeholder Shape |
-| `ArcadeIntent` | `unitScale` | `number` | Unit Scale |
-| `NotFoundNotFoundHero` | `alignment` | `string` | Alignment |
-| `NotFoundNotFoundHero` | `backdropContent` | `render-ui` | Backdrop |
-| `NotFoundNotFoundHero` | `backgroundPosition` | `string` | Background photo focus |
-| `NotFoundNotFoundHero` | `backgroundSrc` | `string` | Background photo |
-| `NotFoundNotFoundHero` | `command` | `string` | Command |
-| `NotFoundNotFoundHero` | `copyContent` | `render-ui` | Copy block |
-| `NotFoundNotFoundHero` | `edgeBottom` | `string` | Bottom edge |
-| `NotFoundNotFoundHero` | `edgeColor` | `string` | Edge fill |
-| `NotFoundNotFoundHero` | `edgeTop` | `string` | Top edge |
-| `NotFoundNotFoundHero` | `eyebrow` | `string` | Eyebrow |
-| `NotFoundNotFoundHero` | `headline` | `string` | Headline |
-| `NotFoundNotFoundHero` | `height` | `string` | Height |
-| `NotFoundNotFoundHero` | `illustration` | `string` | Illustration |
-| `NotFoundNotFoundHero` | `illustrationContent` | `render-ui` | Illustration block |
-| `NotFoundNotFoundHero` | `landmark` | `string` | Landmark |
-| `NotFoundNotFoundHero` | `lede` | `string` | Supporting text |
-| `NotFoundNotFoundHero` | `look` | `string` | Look |
-| `NotFoundNotFoundHero` | `mediaAlt` | `string` | Media alt text |
-| `NotFoundNotFoundHero` | `mediaContent` | `render-ui` | Media block |
-| `NotFoundNotFoundHero` | `mediaPosition` | `string` | Media position |
-| `NotFoundNotFoundHero` | `mediaSrc` | `string` | Media image |
-| `NotFoundNotFoundHero` | `primaryHref` | `string` | Primary action link |
-| `NotFoundNotFoundHero` | `primaryLabel` | `string` | Primary action label |
-| `NotFoundNotFoundHero` | `reveal` | `string` | Reveal |
-| `NotFoundNotFoundHero` | `secondaryHref` | `string` | Secondary action link |
-| `NotFoundNotFoundHero` | `secondaryLabel` | `string` | Secondary action label |
-| `NotFoundNotFoundHero` | `sideContent` | `render-ui` | Side-by-side body |
-| `NotFoundNotFoundHero` | `stackedContent` | `render-ui` | Stacked body |
-| `NotFoundNotFoundHero` | `surface` | `string` | Surface |
-| `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
-
 ### `stage-crew-flat`
 
 2D multi-unit crew-management board FRAME: composes hero-nav (unit-by-id move authority, no combat) + fx-particles onto one shared GameState with a canvas-2d render and select/deselect/move intent. Games consume this molecule and supply only theme/assets/units/tiles via config.
 
 ```clojure
-uses CrewBoard2d from "std/behaviors/stage-crew-flat"
+uses StageCrewFlat from "std/behaviors/stage-crew-flat"
 ```
 
 Entity: `GameState` (runtime)
@@ -1250,7 +1255,7 @@ Entity: `GameState` (runtime)
 2D key-move dungeon-crawl board FRAME: composes hero-nav (key-move intent) + dungeon-combat (bump-attack, monster chase, hero HP) + objective-reach (exit/chest) + fx-particles + objective-flow (win) onto one shared GameState with a canvas-2d render. Games consume this molecule and supply only theme/assets/tiles/units/enemies/features via config.
 
 ```clojure
-uses DungeonBoard2d from "std/behaviors/stage-dungeon-flat"
+uses StageDungeonFlat from "std/behaviors/stage-dungeon-flat"
 ```
 
 Entity: `GameState` (runtime)
@@ -1357,318 +1362,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `stage-market-3d`
-
-3D single-hero market-service board FRAME: composes hero-nav (hero movement) + patience (stationary customers + starve timers) + fx-particles + market-flow (win/lose) onto one shared GameState with a single render authority. Games consume this molecule and supply only theme/assets/units/customers via config.
-
-```clojure
-uses MarketBoard3d from "std/behaviors/stage-market-3d"
-```
-
-Entity: `GameState` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `HeroAuthority` | `MOVE`, `WANDER`, `RESTART` | `HERO_STEPPED` |
-| `Patience` | `HERO_STEPPED`, `RESTART` | `BURST`, `SERVICE_CHANGED`, `CUSTOMER_LOST` |
-| `FxDecay` | `BURST`, `RESTART` | none |
-| `RoundGate` | `SERVICE_CHANGED`, `RESTART` | `GAME_END` |
-| `AssetPack` | `PACK_HTTP_REPLIED`, `PACK_FILE_READ`, `PACK_LOAD_FAILED`, `PACK_TEXT`, `ASSET_PACK_PUBLISH`, `ASSET_PACK_REPORT_NEXT` | `ASSET_PACK_MISSING`, `ASSET_PACK_FAILED`, `ASSET_PACK_SETTLED`, `ASSET_PACK_REPORT_NEXT`, `ASSET_PACK_PUBLISH`, `PACK_TEXT`, `PACK_HTTP_SEND` |
-| `AssetPackFetch` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
-| `MarketIntent` | `UNIT_CLICK`, `TILE_CLICK`, `CANCEL`, `PLAY_AGAIN` | `MOVE`, `RESTART`, `TILE_CLICK`, `UNIT_CLICK`, `CANCEL` |
-| `NotFoundNotFoundHero` | `HERO_PRIMARY`, `HERO_SECONDARY` | `CTA_PRIMARY`, `CTA_SECONDARY` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `HeroAuthority` | `gridHeight` | `number` | Grid Height |
-| `HeroAuthority` | `gridWidth` | `number` | Grid Width |
-| `HeroAuthority` | `moveBudget` | `number` | Move Budget |
-| `HeroAuthority` | `running` | `boolean` | Running |
-| `HeroAuthority` | `tiles` | `[std-hero-nav::Tile]` | Tiles |
-| `HeroAuthority` | `units` | `[std-hero-nav::Unit]` | Initial Units |
-| `Patience` | `customers` | `[std-patience::Customer]` | Customers |
-| `Patience` | `running` | `boolean` | Running |
-| `Patience` | `serveRadius` | `number` | Serve Radius |
-| `FxDecay` | `decayRate` | `number` | Decay Rate |
-| `FxDecay` | `fx` | `[std-fx-particles::Fx]` | Initial Fx |
-| `FxDecay` | `running` | `boolean` | Running |
-| `RoundGate` | `maxLost` | `number` | Max Lost |
-| `RoundGate` | `running` | `boolean` | Running |
-| `RoundGate` | `targetServed` | `number` | Target Served |
-| `AssetPack` | `assetPack` | `string` | Asset Pack |
-| `AssetPack` | `assetsRoot` | `string` | Assets Root |
-| `AssetPack` | `expectedKeys` | `[string]` | Expected Keys |
-| `AssetPack` | `groups` | `[string]` | Groups |
-| `AssetPack` | `packPath` | `string` | Pack Path |
-| `AssetPack` | `placeholderUrl` | `asset` | Placeholder |
-| `AssetPack` | `transport` | `string` | Transport |
-| `AssetPackFetch` | `credentialHeaders` | `[string]` | Credential headers |
-| `AssetPackFetch` | `framingHeaders` | `[string]` | Framing headers |
-| `AssetPackFetch` | `maxBody` | `number` | Largest body |
-| `AssetPackFetch` | `origin` | `url` | Origin |
-| `AssetPackFetch` | `recvBytes` | `number` | Read size |
-| `AssetPackFetch` | `streams` | `[string]` | Streams |
-| `AssetPackFetch` | `targetPattern` | `string` | Target |
-| `AssetPackFetch` | `timeoutMs` | `number` | Timeout |
-| `AssetPackFetch` | `tokenPattern` | `string` | Token |
-| `AssetPackFetch` | `valuePattern` | `string` | Header value |
-| `MarketIntent` | `assetManifest` | `AssetManifest` | Asset Manifest |
-| `MarketIntent` | `bgColor` | `string` | Bg Color |
-| `MarketIntent` | `cameraMode` | `string` | Camera Mode |
-| `MarketIntent` | `features` | `[Feature]` | Features |
-| `MarketIntent` | `fxPresets` | `[FxPreset]` | Fx Presets |
-| `MarketIntent` | `goalText` | `string` | Goal Text |
-| `MarketIntent` | `gridHeight` | `number` | Grid Height |
-| `MarketIntent` | `gridWidth` | `number` | Grid Width |
-| `MarketIntent` | `howText` | `string` | How Text |
-| `MarketIntent` | `livesLabel` | `string` | Lives Label |
-| `MarketIntent` | `maxLost` | `number` | Max Lost |
-| `MarketIntent` | `movementRange` | `number` | Movement Range |
-| `MarketIntent` | `scale` | `number` | Scale |
-| `MarketIntent` | `scoreLabel` | `string` | Score Label |
-| `MarketIntent` | `unitPlaceholderFill` | `string` | Unit Placeholder Fill |
-| `MarketIntent` | `unitPlaceholderShape` | `string` | Unit Placeholder Shape |
-| `MarketIntent` | `unitScale` | `number` | Unit Scale |
-| `NotFoundNotFoundHero` | `alignment` | `string` | Alignment |
-| `NotFoundNotFoundHero` | `backdropContent` | `render-ui` | Backdrop |
-| `NotFoundNotFoundHero` | `backgroundPosition` | `string` | Background photo focus |
-| `NotFoundNotFoundHero` | `backgroundSrc` | `string` | Background photo |
-| `NotFoundNotFoundHero` | `command` | `string` | Command |
-| `NotFoundNotFoundHero` | `copyContent` | `render-ui` | Copy block |
-| `NotFoundNotFoundHero` | `edgeBottom` | `string` | Bottom edge |
-| `NotFoundNotFoundHero` | `edgeColor` | `string` | Edge fill |
-| `NotFoundNotFoundHero` | `edgeTop` | `string` | Top edge |
-| `NotFoundNotFoundHero` | `eyebrow` | `string` | Eyebrow |
-| `NotFoundNotFoundHero` | `headline` | `string` | Headline |
-| `NotFoundNotFoundHero` | `height` | `string` | Height |
-| `NotFoundNotFoundHero` | `illustration` | `string` | Illustration |
-| `NotFoundNotFoundHero` | `illustrationContent` | `render-ui` | Illustration block |
-| `NotFoundNotFoundHero` | `landmark` | `string` | Landmark |
-| `NotFoundNotFoundHero` | `lede` | `string` | Supporting text |
-| `NotFoundNotFoundHero` | `look` | `string` | Look |
-| `NotFoundNotFoundHero` | `mediaAlt` | `string` | Media alt text |
-| `NotFoundNotFoundHero` | `mediaContent` | `render-ui` | Media block |
-| `NotFoundNotFoundHero` | `mediaPosition` | `string` | Media position |
-| `NotFoundNotFoundHero` | `mediaSrc` | `string` | Media image |
-| `NotFoundNotFoundHero` | `primaryHref` | `string` | Primary action link |
-| `NotFoundNotFoundHero` | `primaryLabel` | `string` | Primary action label |
-| `NotFoundNotFoundHero` | `reveal` | `string` | Reveal |
-| `NotFoundNotFoundHero` | `secondaryHref` | `string` | Secondary action link |
-| `NotFoundNotFoundHero` | `secondaryLabel` | `string` | Secondary action label |
-| `NotFoundNotFoundHero` | `sideContent` | `render-ui` | Side-by-side body |
-| `NotFoundNotFoundHero` | `stackedContent` | `render-ui` | Stacked body |
-| `NotFoundNotFoundHero` | `surface` | `string` | Surface |
-| `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
-
-### `stage-objective-3d`
-
-3D single-hero objective board FRAME: composes hero-nav (units + move budget) + objective-reach (targets) + fx-particles + objective-flow (win/lose) onto one shared GameState with a single render authority. Games consume this molecule and supply only theme/assets/units/targets via config.
-
-```clojure
-uses ObjectiveBoard3d from "std/behaviors/stage-objective-3d"
-```
-
-Entity: `GameState` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `HeroAuthority` | `MOVE`, `WANDER`, `RESTART` | `HERO_STEPPED` |
-| `Collector` | `HERO_STEPPED`, `RESTART` | `BURST`, `PROGRESS` |
-| `FxDecay` | `BURST`, `RESTART` | none |
-| `RoundGate` | `PROGRESS`, `RESTART` | `GAME_END` |
-| `AssetPack` | `PACK_HTTP_REPLIED`, `PACK_FILE_READ`, `PACK_LOAD_FAILED`, `PACK_TEXT`, `ASSET_PACK_PUBLISH`, `ASSET_PACK_REPORT_NEXT` | `ASSET_PACK_MISSING`, `ASSET_PACK_FAILED`, `ASSET_PACK_SETTLED`, `ASSET_PACK_REPORT_NEXT`, `ASSET_PACK_PUBLISH`, `PACK_TEXT`, `PACK_HTTP_SEND` |
-| `AssetPackFetch` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
-| `HeroIntent` | `UNIT_CLICK`, `TILE_CLICK`, `CANCEL`, `PLAY_AGAIN` | `MOVE`, `WANDER`, `RESTART`, `TILE_CLICK`, `UNIT_CLICK`, `CANCEL` |
-| `NotFoundNotFoundHero` | `HERO_PRIMARY`, `HERO_SECONDARY` | `CTA_PRIMARY`, `CTA_SECONDARY` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `HeroAuthority` | `gridHeight` | `number` | Grid Height |
-| `HeroAuthority` | `gridWidth` | `number` | Grid Width |
-| `HeroAuthority` | `moveBudget` | `number` | Move Budget |
-| `HeroAuthority` | `running` | `boolean` | Running |
-| `HeroAuthority` | `tiles` | `[std-hero-nav::Tile]` | Tiles |
-| `HeroAuthority` | `units` | `[std-hero-nav::Unit]` | Initial Units |
-| `Collector` | `features` | `[std-objective-reach::Feature]` | Features |
-| `Collector` | `pointsPerTarget` | `number` | Points Per Target |
-| `Collector` | `reachRadius` | `number` | Reach Radius |
-| `Collector` | `removeOnReach` | `boolean` | Remove On Reach |
-| `Collector` | `running` | `boolean` | Running |
-| `Collector` | `startScore` | `number` | Start Score |
-| `Collector` | `targetType` | `string` | Target Type |
-| `FxDecay` | `decayRate` | `number` | Decay Rate |
-| `FxDecay` | `fx` | `[std-fx-particles::Fx]` | Initial Fx |
-| `FxDecay` | `running` | `boolean` | Running |
-| `RoundGate` | `running` | `boolean` | Running |
-| `AssetPack` | `assetPack` | `string` | Asset Pack |
-| `AssetPack` | `assetsRoot` | `string` | Assets Root |
-| `AssetPack` | `expectedKeys` | `[string]` | Expected Keys |
-| `AssetPack` | `groups` | `[string]` | Groups |
-| `AssetPack` | `packPath` | `string` | Pack Path |
-| `AssetPack` | `placeholderUrl` | `asset` | Placeholder |
-| `AssetPack` | `transport` | `string` | Transport |
-| `AssetPackFetch` | `credentialHeaders` | `[string]` | Credential headers |
-| `AssetPackFetch` | `framingHeaders` | `[string]` | Framing headers |
-| `AssetPackFetch` | `maxBody` | `number` | Largest body |
-| `AssetPackFetch` | `origin` | `url` | Origin |
-| `AssetPackFetch` | `recvBytes` | `number` | Read size |
-| `AssetPackFetch` | `streams` | `[string]` | Streams |
-| `AssetPackFetch` | `targetPattern` | `string` | Target |
-| `AssetPackFetch` | `timeoutMs` | `number` | Timeout |
-| `AssetPackFetch` | `tokenPattern` | `string` | Token |
-| `AssetPackFetch` | `valuePattern` | `string` | Header value |
-| `HeroIntent` | `assetManifest` | `AssetManifest` | Asset Manifest |
-| `HeroIntent` | `bgColor` | `string` | Bg Color |
-| `HeroIntent` | `cameraMode` | `string` | Camera Mode |
-| `HeroIntent` | `extraStats` | `[HudStat]` | Extra Stats |
-| `HeroIntent` | `fxPresets` | `[FxPreset]` | Fx Presets |
-| `HeroIntent` | `gridHeight` | `number` | Grid Height |
-| `HeroIntent` | `gridWidth` | `number` | Grid Width |
-| `HeroIntent` | `movementRange` | `number` | Movement Range |
-| `HeroIntent` | `objectiveLabel` | `string` | Objective Label |
-| `HeroIntent` | `scale` | `number` | Scale |
-| `HeroIntent` | `scoreLabel` | `string` | Score Label |
-| `HeroIntent` | `unitPlaceholderFill` | `string` | Unit Placeholder Fill |
-| `HeroIntent` | `unitPlaceholderShape` | `string` | Unit Placeholder Shape |
-| `HeroIntent` | `unitScale` | `number` | Unit Scale |
-| `NotFoundNotFoundHero` | `alignment` | `string` | Alignment |
-| `NotFoundNotFoundHero` | `backdropContent` | `render-ui` | Backdrop |
-| `NotFoundNotFoundHero` | `backgroundPosition` | `string` | Background photo focus |
-| `NotFoundNotFoundHero` | `backgroundSrc` | `string` | Background photo |
-| `NotFoundNotFoundHero` | `command` | `string` | Command |
-| `NotFoundNotFoundHero` | `copyContent` | `render-ui` | Copy block |
-| `NotFoundNotFoundHero` | `edgeBottom` | `string` | Bottom edge |
-| `NotFoundNotFoundHero` | `edgeColor` | `string` | Edge fill |
-| `NotFoundNotFoundHero` | `edgeTop` | `string` | Top edge |
-| `NotFoundNotFoundHero` | `eyebrow` | `string` | Eyebrow |
-| `NotFoundNotFoundHero` | `headline` | `string` | Headline |
-| `NotFoundNotFoundHero` | `height` | `string` | Height |
-| `NotFoundNotFoundHero` | `illustration` | `string` | Illustration |
-| `NotFoundNotFoundHero` | `illustrationContent` | `render-ui` | Illustration block |
-| `NotFoundNotFoundHero` | `landmark` | `string` | Landmark |
-| `NotFoundNotFoundHero` | `lede` | `string` | Supporting text |
-| `NotFoundNotFoundHero` | `look` | `string` | Look |
-| `NotFoundNotFoundHero` | `mediaAlt` | `string` | Media alt text |
-| `NotFoundNotFoundHero` | `mediaContent` | `render-ui` | Media block |
-| `NotFoundNotFoundHero` | `mediaPosition` | `string` | Media position |
-| `NotFoundNotFoundHero` | `mediaSrc` | `string` | Media image |
-| `NotFoundNotFoundHero` | `primaryHref` | `string` | Primary action link |
-| `NotFoundNotFoundHero` | `primaryLabel` | `string` | Primary action label |
-| `NotFoundNotFoundHero` | `reveal` | `string` | Reveal |
-| `NotFoundNotFoundHero` | `secondaryHref` | `string` | Secondary action link |
-| `NotFoundNotFoundHero` | `secondaryLabel` | `string` | Secondary action label |
-| `NotFoundNotFoundHero` | `sideContent` | `render-ui` | Side-by-side body |
-| `NotFoundNotFoundHero` | `stackedContent` | `render-ui` | Stacked body |
-| `NotFoundNotFoundHero` | `surface` | `string` | Surface |
-| `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
-
-### `stage-platformer-side`
-
-2D run/jump platformer board FRAME: composes platformer-body (run/jump physics, one-way AABB collision, hazard/goal/fall signals) + fx-particles + objective-flow (win/lose gate) onto one shared GameState with a side-view canvas render. The intent trait owns only game RULES — input forwarding (LEFT/RIGHT/STOP/JUMP → STEER/JUMP intents), goal scoring, hazard/pit lives with respawn, PLAY_AGAIN reset — physics, particles, and the win gate belong to the atoms. Games consume this organism and supply level geometry (platforms, in both BodyAuthority.platforms for collision and the render-side platforms knob), theme/assets, and physics feel via config/traitOverrides.
-
-```clojure
-uses PlatformerBoard2d from "std/behaviors/stage-platformer-side"
-```
-
-Entity: `GameState` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `BodyAuthority` | `PLAT_STEER`, `PLAT_JUMP`, `PLAT_PLACE`, `CURVE_MOD_ADD`, `CURVE_MOD_CLEAR`, `CURVE_MOD_CLEAR_RANGE`, `SET_TUNING`, `SET_PLATFORMS`, `SET_SKATE_CURVE`, `SET_DRIFT_REGIONS`, `PAUSE`, `RESUME`, `RESTART` | `PLAT_MOVED`, `BODY_SKATE_START`, `BODY_SKATE_END`, `PLAT_JUMPED`, `PLAT_LANDED`, `PLAT_HAZARD`, `PLAT_GOAL`, `PLAT_FELL`, `CURVE_MOD_CLEAR` |
-| `FxDecay` | `BURST`, `RESTART` | none |
-| `RoundGate` | `PROGRESS`, `RESTART` | `GAME_END` |
-| `PlatformerIntent` | `LEFT`, `RIGHT`, `STOP`, `JUMP`, `PLAT_GOAL`, `PLAT_HAZARD`, `PLAT_FELL`, `GAME_END`, `PLAY_AGAIN` | `LEFT`, `RIGHT`, `STOP`, `JUMP`, `PLAT_STEER`, `PLAT_JUMP`, `PLAT_PLACE`, `PLAT_GOAL`, `PLAT_HAZARD`, `PLAT_FELL`, `BURST`, `PROGRESS`, `GAME_END`, `RESTART`, `PLAY_AGAIN` |
-| `NotFoundNotFoundHero` | `HERO_PRIMARY`, `HERO_SECONDARY` | `CTA_PRIMARY`, `CTA_SECONDARY` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `BodyAuthority` | `curveModsEnabled` | `boolean` | Curve Mods Enabled |
-| `BodyAuthority` | `driftRegions` | `[std-platformer-body::BodyDriftRegion]` | Drift Regions |
-| `BodyAuthority` | `gravity` | `number` | Gravity |
-| `BodyAuthority` | `jumpStrength` | `number` | Jump Strength |
-| `BodyAuthority` | `killY` | `number` | Kill Y |
-| `BodyAuthority` | `maxFallSpeed` | `number` | Max Fall Speed |
-| `BodyAuthority` | `moveSpeed` | `number` | Move Speed |
-| `BodyAuthority` | `platforms` | `[std-platformer-body::PlatformerPlatform]` | Platforms |
-| `BodyAuthority` | `running` | `boolean` | Running |
-| `BodyAuthority` | `skate` | `boolean` | Curve Skating |
-| `BodyAuthority` | `skateCurve` | `[std-platformer-body::PlatformerCurveSample]` | Skate Curve |
-| `BodyAuthority` | `skateMaxGap` | `number` | Skate Max Gap |
-| `BodyAuthority` | `skateSnap` | `number` | Skate Snap |
-| `BodyAuthority` | `spawn` | `std-platformer-body::PlatformerBody` | Spawn Body |
-| `BodyAuthority` | `startPaused` | `boolean` | Start paused |
-| `BodyAuthority` | `xMax` | `number` | Right Wall |
-| `BodyAuthority` | `xMin` | `number` | Left Wall |
-| `FxDecay` | `decayRate` | `number` | Decay Rate |
-| `FxDecay` | `fx` | `[std-fx-particles::Fx]` | Initial Fx |
-| `FxDecay` | `running` | `boolean` | Running |
-| `RoundGate` | `running` | `boolean` | Running |
-| `PlatformerIntent` | `backgroundAsset` | `Asset` | Background Asset |
-| `PlatformerIntent` | `backgroundImage` | `Asset` | Background Image |
-| `PlatformerIntent` | `bgColor` | `string` | Bg Color |
-| `PlatformerIntent` | `clearTitle` | `string` | Clear Title |
-| `PlatformerIntent` | `directionAssets` | `DirectionAssets` | Direction Assets |
-| `PlatformerIntent` | `fxPresets` | `[FxPreset]` | Fx Presets |
-| `PlatformerIntent` | `goalScore` | `number` | Goal Score |
-| `PlatformerIntent` | `hudBackgroundAsset` | `Asset` | HUD Background Asset |
-| `PlatformerIntent` | `lostTitle` | `string` | Lost Title |
-| `PlatformerIntent` | `platforms` | `[PlatformerPlatform]` | Platforms |
-| `PlatformerIntent` | `playerSprite` | `Asset` | Player Sprite |
-| `PlatformerIntent` | `respawnX` | `number` | Respawn X |
-| `PlatformerIntent` | `respawnY` | `number` | Respawn Y |
-| `PlatformerIntent` | `startLives` | `number` | Start Lives |
-| `PlatformerIntent` | `tileSprites` | `Map<string,Asset>` | Tile Sprites |
-| `PlatformerIntent` | `worldHeight` | `number` | World Height |
-| `PlatformerIntent` | `worldWidth` | `number` | World Width |
-| `NotFoundNotFoundHero` | `alignment` | `string` | Alignment |
-| `NotFoundNotFoundHero` | `backdropContent` | `render-ui` | Backdrop |
-| `NotFoundNotFoundHero` | `backgroundPosition` | `string` | Background photo focus |
-| `NotFoundNotFoundHero` | `backgroundSrc` | `string` | Background photo |
-| `NotFoundNotFoundHero` | `command` | `string` | Command |
-| `NotFoundNotFoundHero` | `copyContent` | `render-ui` | Copy block |
-| `NotFoundNotFoundHero` | `edgeBottom` | `string` | Bottom edge |
-| `NotFoundNotFoundHero` | `edgeColor` | `string` | Edge fill |
-| `NotFoundNotFoundHero` | `edgeTop` | `string` | Top edge |
-| `NotFoundNotFoundHero` | `eyebrow` | `string` | Eyebrow |
-| `NotFoundNotFoundHero` | `headline` | `string` | Headline |
-| `NotFoundNotFoundHero` | `height` | `string` | Height |
-| `NotFoundNotFoundHero` | `illustration` | `string` | Illustration |
-| `NotFoundNotFoundHero` | `illustrationContent` | `render-ui` | Illustration block |
-| `NotFoundNotFoundHero` | `landmark` | `string` | Landmark |
-| `NotFoundNotFoundHero` | `lede` | `string` | Supporting text |
-| `NotFoundNotFoundHero` | `look` | `string` | Look |
-| `NotFoundNotFoundHero` | `mediaAlt` | `string` | Media alt text |
-| `NotFoundNotFoundHero` | `mediaContent` | `render-ui` | Media block |
-| `NotFoundNotFoundHero` | `mediaPosition` | `string` | Media position |
-| `NotFoundNotFoundHero` | `mediaSrc` | `string` | Media image |
-| `NotFoundNotFoundHero` | `primaryHref` | `string` | Primary action link |
-| `NotFoundNotFoundHero` | `primaryLabel` | `string` | Primary action label |
-| `NotFoundNotFoundHero` | `reveal` | `string` | Reveal |
-| `NotFoundNotFoundHero` | `secondaryHref` | `string` | Secondary action link |
-| `NotFoundNotFoundHero` | `secondaryLabel` | `string` | Secondary action label |
-| `NotFoundNotFoundHero` | `sideContent` | `render-ui` | Side-by-side body |
-| `NotFoundNotFoundHero` | `stackedContent` | `render-ui` | Stacked body |
-| `NotFoundNotFoundHero` | `surface` | `string` | Surface |
-| `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
-
 ### `stage-platformer-puzzle-side`
 
 Platformer + puzzle genre substrate organism. Composes the standard authorities — platformer-body, pickup, objective-flow, choice-gate, fx-particles, fx-narrative, tutorial-overlay — as the pillars a level rebinds: agency (body), challenge (choice), goal (objective), reward (pickup), feedback (fx, narrative, tutorial). Levels rebind these authorities locally and add their own geometry, render, and math rules. Math targets and grade levels stay downstream in the domain package; this substrate is domain-agnostic.
 
 ```clojure
-uses PlatformerPuzzle from "std/behaviors/stage-platformer-puzzle-side"
+uses StagePlatformerPuzzleSide from "std/behaviors/stage-platformer-puzzle-side"
 ```
 
 Entity: `PlatformerPuzzleData` (runtime)
@@ -1756,12 +1455,12 @@ Entity: `PlatformerPuzzleData` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `stage-survival-3d`
+### `stage-platformer-side`
 
-3D single-hero survival board FRAME: composes hero-nav (units + move budget as energy) + gather (wood/stone resource nodes) + fx-particles + survival-flow (build-camp win / energy-out loss) onto one shared GameState with a single render authority. Games consume this molecule and supply only theme/assets/units/tiles/features/camp thresholds via config.
+2D run/jump platformer board FRAME: composes platformer-body (run/jump physics, one-way AABB collision, hazard/goal/fall signals) + fx-particles + objective-flow (win/lose gate) onto one shared GameState with a side-view canvas render. The intent trait owns only game RULES — input forwarding (LEFT/RIGHT/STOP/JUMP → STEER/JUMP intents), goal scoring, hazard/pit lives with respawn, PLAY_AGAIN reset — physics, particles, and the win gate belong to the atoms. Games consume this organism and supply level geometry (platforms, in both BodyAuthority.platforms for collision and the render-side platforms knob), theme/assets, and physics feel via config/traitOverrides.
 
 ```clojure
-uses SurvivalBoard3d from "std/behaviors/stage-survival-3d"
+uses StagePlatformerSide from "std/behaviors/stage-platformer-side"
 ```
 
 Entity: `GameState` (runtime)
@@ -1770,67 +1469,54 @@ Entity: `GameState` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `HeroAuthority` | `MOVE`, `WANDER`, `RESTART` | `HERO_STEPPED` |
-| `Gather` | `HERO_STEPPED`, `RESTART` | `BURST`, `RESOURCES` |
+| `BodyAuthority` | `PLAT_STEER`, `PLAT_JUMP`, `PLAT_PLACE`, `CURVE_MOD_ADD`, `CURVE_MOD_CLEAR`, `CURVE_MOD_CLEAR_RANGE`, `SET_TUNING`, `SET_PLATFORMS`, `SET_SKATE_CURVE`, `SET_DRIFT_REGIONS`, `PAUSE`, `RESUME`, `RESTART` | `PLAT_MOVED`, `BODY_SKATE_START`, `BODY_SKATE_END`, `PLAT_JUMPED`, `PLAT_LANDED`, `PLAT_HAZARD`, `PLAT_GOAL`, `PLAT_FELL`, `CURVE_MOD_CLEAR` |
 | `FxDecay` | `BURST`, `RESTART` | none |
-| `Flow` | `RESOURCES`, `BUILD_CAMP`, `RESTART` | `GAME_END` |
-| `AssetPack` | `PACK_HTTP_REPLIED`, `PACK_FILE_READ`, `PACK_LOAD_FAILED`, `PACK_TEXT`, `ASSET_PACK_PUBLISH`, `ASSET_PACK_REPORT_NEXT` | `ASSET_PACK_MISSING`, `ASSET_PACK_FAILED`, `ASSET_PACK_SETTLED`, `ASSET_PACK_REPORT_NEXT`, `ASSET_PACK_PUBLISH`, `PACK_TEXT`, `PACK_HTTP_SEND` |
-| `AssetPackFetch` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
-| `SurvivalIntent` | `UNIT_CLICK`, `TILE_CLICK`, `CANCEL`, `BUILD_CAMP_PRESS`, `PLAY_AGAIN` | `MOVE`, `WANDER`, `RESTART`, `TILE_CLICK`, `UNIT_CLICK`, `CANCEL`, `BUILD_CAMP_PRESS`, `BUILD_CAMP` |
+| `RoundGate` | `PROGRESS`, `RESTART` | `GAME_END` |
+| `PlatformerIntent` | `LEFT`, `RIGHT`, `STOP`, `JUMP`, `PLAT_GOAL`, `PLAT_HAZARD`, `PLAT_FELL`, `GAME_END`, `PLAY_AGAIN` | `LEFT`, `RIGHT`, `STOP`, `JUMP`, `PLAT_STEER`, `PLAT_JUMP`, `PLAT_PLACE`, `PLAT_GOAL`, `PLAT_HAZARD`, `PLAT_FELL`, `BURST`, `PROGRESS`, `GAME_END`, `RESTART`, `PLAY_AGAIN` |
 | `NotFoundNotFoundHero` | `HERO_PRIMARY`, `HERO_SECONDARY` | `CTA_PRIMARY`, `CTA_SECONDARY` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `HeroAuthority` | `gridHeight` | `number` | Grid Height |
-| `HeroAuthority` | `gridWidth` | `number` | Grid Width |
-| `HeroAuthority` | `moveBudget` | `number` | Move Budget |
-| `HeroAuthority` | `running` | `boolean` | Running |
-| `HeroAuthority` | `tiles` | `[std-hero-nav::Tile]` | Tiles |
-| `HeroAuthority` | `units` | `[std-hero-nav::Unit]` | Initial Units |
-| `Gather` | `features` | `[std-gather::Feature]` | Features |
-| `Gather` | `running` | `boolean` | Running |
-| `Gather` | `startStone` | `number` | Start Stone |
-| `Gather` | `startWood` | `number` | Start Wood |
-| `Gather` | `stoneType` | `string` | Stone Type |
-| `Gather` | `woodType` | `string` | Wood Type |
-| `Gather` | `yieldPerNode` | `number` | Yield Per Node |
+| `BodyAuthority` | `curveModsEnabled` | `boolean` | Curve Mods Enabled |
+| `BodyAuthority` | `driftRegions` | `[std-platformer-body::BodyDriftRegion]` | Drift Regions |
+| `BodyAuthority` | `gravity` | `number` | Gravity |
+| `BodyAuthority` | `jumpStrength` | `number` | Jump Strength |
+| `BodyAuthority` | `killY` | `number` | Kill Y |
+| `BodyAuthority` | `maxFallSpeed` | `number` | Max Fall Speed |
+| `BodyAuthority` | `moveSpeed` | `number` | Move Speed |
+| `BodyAuthority` | `platforms` | `[std-platformer-body::PlatformerPlatform]` | Platforms |
+| `BodyAuthority` | `running` | `boolean` | Running |
+| `BodyAuthority` | `skate` | `boolean` | Curve Skating |
+| `BodyAuthority` | `skateCurve` | `[std-platformer-body::PlatformerCurveSample]` | Skate Curve |
+| `BodyAuthority` | `skateMaxGap` | `number` | Skate Max Gap |
+| `BodyAuthority` | `skateSnap` | `number` | Skate Snap |
+| `BodyAuthority` | `spawn` | `std-platformer-body::PlatformerBody` | Spawn Body |
+| `BodyAuthority` | `startPaused` | `boolean` | Start paused |
+| `BodyAuthority` | `xMax` | `number` | Right Wall |
+| `BodyAuthority` | `xMin` | `number` | Left Wall |
 | `FxDecay` | `decayRate` | `number` | Decay Rate |
 | `FxDecay` | `fx` | `[std-fx-particles::Fx]` | Initial Fx |
 | `FxDecay` | `running` | `boolean` | Running |
-| `Flow` | `running` | `boolean` | Running |
-| `AssetPack` | `assetPack` | `string` | Asset Pack |
-| `AssetPack` | `assetsRoot` | `string` | Assets Root |
-| `AssetPack` | `expectedKeys` | `[string]` | Expected Keys |
-| `AssetPack` | `groups` | `[string]` | Groups |
-| `AssetPack` | `packPath` | `string` | Pack Path |
-| `AssetPack` | `placeholderUrl` | `asset` | Placeholder |
-| `AssetPack` | `transport` | `string` | Transport |
-| `AssetPackFetch` | `credentialHeaders` | `[string]` | Credential headers |
-| `AssetPackFetch` | `framingHeaders` | `[string]` | Framing headers |
-| `AssetPackFetch` | `maxBody` | `number` | Largest body |
-| `AssetPackFetch` | `origin` | `url` | Origin |
-| `AssetPackFetch` | `recvBytes` | `number` | Read size |
-| `AssetPackFetch` | `streams` | `[string]` | Streams |
-| `AssetPackFetch` | `targetPattern` | `string` | Target |
-| `AssetPackFetch` | `timeoutMs` | `number` | Timeout |
-| `AssetPackFetch` | `tokenPattern` | `string` | Token |
-| `AssetPackFetch` | `valuePattern` | `string` | Header value |
-| `SurvivalIntent` | `assetManifest` | `AssetManifest` | Asset Manifest |
-| `SurvivalIntent` | `bgColor` | `string` | Bg Color |
-| `SurvivalIntent` | `cameraMode` | `string` | Camera Mode |
-| `SurvivalIntent` | `campStone` | `number` | Camp Stone |
-| `SurvivalIntent` | `campWood` | `number` | Camp Wood |
-| `SurvivalIntent` | `extraStats` | `[HudStat]` | Extra Stats |
-| `SurvivalIntent` | `fxPresets` | `[FxPreset]` | Fx Presets |
-| `SurvivalIntent` | `gridHeight` | `number` | Grid Height |
-| `SurvivalIntent` | `gridWidth` | `number` | Grid Width |
-| `SurvivalIntent` | `movementRange` | `number` | Movement Range |
-| `SurvivalIntent` | `scale` | `number` | Scale |
-| `SurvivalIntent` | `unitPlaceholderFill` | `string` | Unit Placeholder Fill |
-| `SurvivalIntent` | `unitPlaceholderShape` | `string` | Unit Placeholder Shape |
-| `SurvivalIntent` | `unitScale` | `number` | Unit Scale |
+| `RoundGate` | `running` | `boolean` | Running |
+| `PlatformerIntent` | `backgroundAsset` | `Asset` | Background Asset |
+| `PlatformerIntent` | `backgroundImage` | `Asset` | Background Image |
+| `PlatformerIntent` | `bgColor` | `string` | Bg Color |
+| `PlatformerIntent` | `clearTitle` | `string` | Clear Title |
+| `PlatformerIntent` | `directionAssets` | `DirectionAssets` | Direction Assets |
+| `PlatformerIntent` | `fxPresets` | `[FxPreset]` | Fx Presets |
+| `PlatformerIntent` | `goalScore` | `number` | Goal Score |
+| `PlatformerIntent` | `hudBackgroundAsset` | `Asset` | HUD Background Asset |
+| `PlatformerIntent` | `lostTitle` | `string` | Lost Title |
+| `PlatformerIntent` | `platforms` | `[PlatformerPlatform]` | Platforms |
+| `PlatformerIntent` | `playerSprite` | `Asset` | Player Sprite |
+| `PlatformerIntent` | `respawnX` | `number` | Respawn X |
+| `PlatformerIntent` | `respawnY` | `number` | Respawn Y |
+| `PlatformerIntent` | `startLives` | `number` | Start Lives |
+| `PlatformerIntent` | `tileSprites` | `Map<string,Asset>` | Tile Sprites |
+| `PlatformerIntent` | `worldHeight` | `number` | World Height |
+| `PlatformerIntent` | `worldWidth` | `number` | World Width |
 | `NotFoundNotFoundHero` | `alignment` | `string` | Alignment |
 | `NotFoundNotFoundHero` | `backdropContent` | `render-ui` | Backdrop |
 | `NotFoundNotFoundHero` | `backgroundPosition` | `string` | Background photo focus |
@@ -1862,12 +1548,593 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
+### `stage-rasm`
+
+the one page every game plays on: a std-rasm-page in the Ghost HUD design system (a game re-skins it through the looks, palette and pageLooks knobs) holding a stage stack with a HUD row (score and lives texts), a std-rasm-board kept square (fit contain) and a pad row (left, up, the main button, down, right). A game extends this orbital, adds its mechanics traits and a std-rasm-board-art kit per terrain, and wires them in its listens block: its RASM_BOARD, RASM_BOARD_GROUND and RASM_BOARD_ART to Board, RASM_TEXT_VALUE to Score and Lives, RASM_PRESS_KEY to Go, and the stage's STAGE_GO (also Space and Enter) / STAGE_LEFT / STAGE_RIGHT / STAGE_UP / STAGE_DOWN / STAGE_BOARD_PRESSED and Surface.RASM_KEY to its own intents. The stage holds no rules and no art.
+
+```clojure
+uses StageRasm from "std/behaviors/stage-rasm"
+```
+
+Entity: `RasmPageView` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
+| `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
+| `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
+| `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
+| `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
+| `Input` | `RASM_HOTKEY`, `STAGE_TERRAIN_NEXT`, `STAGE_TERRAIN_PREV` | `STAGE_LEFT`, `STAGE_RIGHT`, `STAGE_UP`, `STAGE_DOWN`, `STAGE_GO`, `RASM_BOARD_TERRAIN` |
+| `Stage` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Hud` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Pad` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Score` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Lives` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Stat` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Banner` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Board` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_PAGE_SCROLLED`, `RASM_BOARD`, `RASM_BOARD_GROUND`, `RASM_BOARD_ART`, `RASM_BOARD_CARRY`, `RASM_BOARD_RELEASE`, `RASM_POINTER`, `BOARD_CARRY_PLACE`, `BOARD_PAINT` | `BOARD_PAINT`, `BOARD_CARRY_PLACE`, `RASM_PAINT`, `BOARD_CHILD_PLACED`, `STAGE_BOARD_PRESSED` |
+| `Terrain` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `STAGE_TERRAIN_NEXT` |
+| `Left` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `STAGE_LEFT` |
+| `Up` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `STAGE_UP` |
+| `Go` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `STAGE_GO` |
+| `Down` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `STAGE_DOWN` |
+| `Right` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `STAGE_RIGHT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `Theme` | `base` | `Map<string,std-rasm-theme::RasmLook>` | Base looks |
+| `Theme` | `breakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Breakpoint looks |
+| `Theme` | `breakpoints` | `[std-rasm-theme::RasmBreakpoint]` | Breakpoints |
+| `Theme` | `fonts` | `Map<string,std-rasm-theme::RasmFont>` | Fonts |
+| `Theme` | `gutter` | `number` | Preset gutter |
+| `Theme` | `looks` | `Map<string,std-rasm-theme::RasmLook>` | System looks |
+| `Theme` | `mode` | `string` | Mode |
+| `Theme` | `modes` | `Map<string,std-rasm-theme::RasmSystemMode>` | Modes |
+| `Theme` | `pageLooks` | `Map<string,std-rasm-theme::RasmLook>` | Page looks |
+| `Theme` | `pagePalette` | `Map<string,string>` | Page palette |
+| `Theme` | `palette` | `Map<string,string>` | Palette |
+| `Theme` | `preset` | `string` | Preset |
+| `Theme` | `presets` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Presets |
+| `Theme` | `section` | `number` | Preset section gap |
+| `Theme` | `space` | `Map<string,std-rasm-theme::RasmSpaceStep>` | Spacing scale |
+| `Theme` | `style` | `string` | Style |
+| `Theme` | `styles` | `Map<string,std-rasm-theme::RasmStyle>` | Styles |
+| `Theme` | `system` | `string` | System |
+| `Theme` | `systemBreakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | System breakpoint looks |
+| `Theme` | `toggleA` | `string` | Toggle from |
+| `Theme` | `toggleB` | `string` | Toggle to |
+| `Trend` | `layout` | `std-rasm-trend::RasmLayout` | Layout |
+| `Trend` | `motion` | `std-rasm-trend::RasmMotion` | Motion |
+| `Trend` | `signatures` | `Map<string,std-rasm-trend::RasmEntry>` | Motion signatures |
+| `Trend` | `system` | `string` | System |
+| `Trend` | `trend` | `string` | Trend |
+| `Trend` | `trends` | `Map<string,std-rasm-trend::RasmTrend>` | Trends |
+| `Layers` | `fonts` | `Map<string,std-rasm-system-layers::RasmFont>` | Fonts |
+| `Layers` | `layout` | `std-rasm-system-layers::RasmLayout` | Layout |
+| `Layers` | `looks` | `Map<string,std-rasm-system-layers::RasmLook>` | Looks |
+| `Layers` | `mode` | `string` | Mode |
+| `Layers` | `modes` | `Map<string,std-rasm-system-layers::RasmSystemMode>` | Modes |
+| `Layers` | `motion` | `std-rasm-system-layers::RasmMotion` | Motion |
+| `Layers` | `palette` | `Map<string,string>` | Palette |
+| `Layers` | `soundBase` | `string` | Sound base |
+| `Layers` | `sounds` | `Map<string,std-rasm-system-layers::RasmSound>` | Sounds |
+| `Layers` | `system` | `string` | System |
+| `Layers` | `systemBreakpointLooks` | `Map<string,Map<string,std-rasm-system-layers::RasmLook>>` | Breakpoint looks |
+| `Surface` | `align` | `string` | Align |
+| `Surface` | `fill` | `boolean` | Fill |
+| `Surface` | `fixed` | `[string]` | Fixed paints |
+| `Surface` | `fixedOn` | `[string]` | Fixed on |
+| `Surface` | `height` | `number` | Height |
+| `Surface` | `hotkeys` | `[string]` | Hot keys |
+| `Surface` | `id` | `string` | Id |
+| `Surface` | `landmark` | `string` | Landmark |
+| `Surface` | `margin` | `number` | Margin |
+| `Surface` | `minHeight` | `number` | Least height |
+| `Surface` | `pageScroll` | `boolean` | Page scroll |
+| `Surface` | `rootChild` | `string` | Root child |
+| `Surface` | `rootRect` | `std-rasm-surface::RasmRect` | Root rect |
+| `Surface` | `scrollReportMs` | `number` | Scroll report interval |
+| `Surface` | `targets` | `[std-rasm-surface::RasmTarget]` | Render targets |
+| `Surface` | `transition` | `std-rasm-surface::RasmTransition` | Content transition |
+| `Surface` | `width` | `number` | Width |
+| `Focus` | `order` | `[string]` | Order |
+| `Page` | `axis` | `string` | Axis |
+| `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
+| `Page` | `divider` | `string` | Divider look |
+| `Page` | `fallbackLook` | `string` | Fallback look |
+| `Page` | `gap` | `number` | Gap |
+| `Page` | `headerH` | `number` | Header height |
+| `Page` | `headerText` | `MessageKey` | Header text |
+| `Page` | `hoverChildren` | `[string]` | Hover children |
+| `Page` | `hoverGrow` | `number` | Hover growth |
+| `Page` | `id` | `string` | Id |
+| `Page` | `lead` | `number` | Lead |
+| `Page` | `look` | `string` | Look |
+| `Page` | `padding` | `number` | Padding |
+| `Page` | `shownBy` | `Map<string,string>` | Shown by |
+| `Page` | `variantBy` | `string` | Variant by |
+| `Page` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `Page` | `z` | `number` | Z |
+| `Cycle` | `labelId` | `string` | Label id |
+| `Cycle` | `labels` | `[MessageKey]` | Labels |
+| `Cycle` | `refused` | `MessageKey` | Refused label |
+| `Cycle` | `start` | `string` | Start style |
+| `Cycle` | `styles` | `[string]` | Styles |
+| `Cycle` | `systemLabels` | `[MessageKey]` | System labels |
+| `Cycle` | `systems` | `[string]` | Systems |
+| `Cycle` | `themes` | `[string]` | Themes |
+| `ThemeEnter` | `motion` | `std-rasm-presence::RasmMotion` | Motion |
+| `ThemeEnter` | `onView` | `[std-rasm-presence::RasmPresenceView]` | On view |
+| `ThemeEnter` | `order` | `[string]` | Order |
+| `ThemeEnter` | `staggerMs` | `number` | Stagger |
+| `ThemeEnter` | `viewAt` | `number` | View line |
+| `Pin` | `anchor` | `string` | Anchor |
+| `Pin` | `child` | `string` | Child |
+| `Pin` | `edge` | `string` | Edge |
+| `Pin` | `enabled` | `boolean` | Enabled |
+| `Pin` | `height` | `number` | Height |
+| `Pin` | `inset` | `number` | Inset |
+| `Pin` | `margin` | `number` | Margin |
+| `Pin` | `side` | `string` | Side |
+| `Pin` | `variantBy` | `string` | Vary by |
+| `Pin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
+| `Pin` | `width` | `number` | Width |
+| `ThemeBar` | `axis` | `string` | Axis |
+| `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
+| `ThemeBar` | `divider` | `string` | Divider look |
+| `ThemeBar` | `fallbackLook` | `string` | Fallback look |
+| `ThemeBar` | `gap` | `number` | Gap |
+| `ThemeBar` | `headerH` | `number` | Header height |
+| `ThemeBar` | `headerText` | `MessageKey` | Header text |
+| `ThemeBar` | `hoverChildren` | `[string]` | Hover children |
+| `ThemeBar` | `hoverGrow` | `number` | Hover growth |
+| `ThemeBar` | `id` | `string` | Id |
+| `ThemeBar` | `lead` | `number` | Lead |
+| `ThemeBar` | `look` | `string` | Look |
+| `ThemeBar` | `padding` | `number` | Padding |
+| `ThemeBar` | `shownBy` | `Map<string,string>` | Shown by |
+| `ThemeBar` | `variantBy` | `string` | Variant by |
+| `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `ThemeBar` | `z` | `number` | Z |
+| `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
+| `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
+| `ThemePrev` | `disabled` | `boolean` | Disabled |
+| `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
+| `ThemePrev` | `href` | `string` | Address |
+| `ThemePrev` | `icon` | `string` | Icon |
+| `ThemePrev` | `iconOnly` | `boolean` | Icon only |
+| `ThemePrev` | `iconRtl` | `string` | Icon under rtl |
+| `ThemePrev` | `iconSize` | `number` | Icon size |
+| `ThemePrev` | `id` | `string` | Id |
+| `ThemePrev` | `intent` | `string` | Intent |
+| `ThemePrev` | `label` | `MessageKey` | Label |
+| `ThemePrev` | `link` | `boolean` | Link |
+| `ThemePrev` | `minTarget` | `number` | Smallest hit target |
+| `ThemePrev` | `order` | `number` | Order |
+| `ThemePrev` | `tooltipWidth` | `number` | Tooltip width |
+| `ThemePrev` | `variantBy` | `string` | Variant by |
+| `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `ThemePrev` | `z` | `number` | Z |
+| `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
+| `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
+| `ThemeNext` | `disabled` | `boolean` | Disabled |
+| `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
+| `ThemeNext` | `href` | `string` | Address |
+| `ThemeNext` | `icon` | `string` | Icon |
+| `ThemeNext` | `iconOnly` | `boolean` | Icon only |
+| `ThemeNext` | `iconRtl` | `string` | Icon under rtl |
+| `ThemeNext` | `iconSize` | `number` | Icon size |
+| `ThemeNext` | `id` | `string` | Id |
+| `ThemeNext` | `intent` | `string` | Intent |
+| `ThemeNext` | `label` | `MessageKey` | Label |
+| `ThemeNext` | `link` | `boolean` | Link |
+| `ThemeNext` | `minTarget` | `number` | Smallest hit target |
+| `ThemeNext` | `order` | `number` | Order |
+| `ThemeNext` | `tooltipWidth` | `number` | Tooltip width |
+| `ThemeNext` | `variantBy` | `string` | Variant by |
+| `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `ThemeNext` | `z` | `number` | Z |
+| `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `fit` | `string` | Fit |
+| `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
+| `ThemeLabel` | `headingLevel` | `number` | Heading level |
+| `ThemeLabel` | `id` | `string` | Id |
+| `ThemeLabel` | `intent` | `string` | Intent |
+| `ThemeLabel` | `look` | `string` | Look |
+| `ThemeLabel` | `maxChars` | `number` | Measure |
+| `ThemeLabel` | `minSize` | `number` | Smallest size |
+| `ThemeLabel` | `param` | `string` | Param |
+| `ThemeLabel` | `reveal` | `string` | Reveal |
+| `ThemeLabel` | `revealMs` | `number` | Reveal step |
+| `ThemeLabel` | `text` | `MessageKey` | Text |
+| `ThemeLabel` | `tone` | `string` | Tone |
+| `ThemeLabel` | `value` | `number` | Value |
+| `ThemeLabel` | `vertical` | `boolean` | Vertical |
+| `ThemeLabel` | `z` | `number` | Z |
+| `SoundPin` | `anchor` | `string` | Anchor |
+| `SoundPin` | `child` | `string` | Child |
+| `SoundPin` | `edge` | `string` | Edge |
+| `SoundPin` | `enabled` | `boolean` | Enabled |
+| `SoundPin` | `height` | `number` | Height |
+| `SoundPin` | `inset` | `number` | Inset |
+| `SoundPin` | `margin` | `number` | Margin |
+| `SoundPin` | `side` | `string` | Side |
+| `SoundPin` | `variantBy` | `string` | Vary by |
+| `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
+| `SoundPin` | `width` | `number` | Width |
+| `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
+| `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
+| `SoundToggle` | `disabled` | `boolean` | Disabled |
+| `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
+| `SoundToggle` | `href` | `string` | Address |
+| `SoundToggle` | `icon` | `string` | Icon |
+| `SoundToggle` | `iconOnly` | `boolean` | Icon only |
+| `SoundToggle` | `iconRtl` | `string` | Icon under rtl |
+| `SoundToggle` | `iconSize` | `number` | Icon size |
+| `SoundToggle` | `id` | `string` | Id |
+| `SoundToggle` | `intent` | `string` | Intent |
+| `SoundToggle` | `label` | `MessageKey` | Label |
+| `SoundToggle` | `link` | `boolean` | Link |
+| `SoundToggle` | `minTarget` | `number` | Smallest hit target |
+| `SoundToggle` | `order` | `number` | Order |
+| `SoundToggle` | `tooltipWidth` | `number` | Tooltip width |
+| `SoundToggle` | `variantBy` | `string` | Variant by |
+| `SoundToggle` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `SoundToggle` | `z` | `number` | Z |
+| `ModePin` | `anchor` | `string` | Anchor |
+| `ModePin` | `child` | `string` | Child |
+| `ModePin` | `edge` | `string` | Edge |
+| `ModePin` | `enabled` | `boolean` | Enabled |
+| `ModePin` | `height` | `number` | Height |
+| `ModePin` | `inset` | `number` | Inset |
+| `ModePin` | `margin` | `number` | Margin |
+| `ModePin` | `side` | `string` | Side |
+| `ModePin` | `variantBy` | `string` | Vary by |
+| `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
+| `ModePin` | `width` | `number` | Width |
+| `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
+| `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
+| `ModeToggle` | `disabled` | `boolean` | Disabled |
+| `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
+| `ModeToggle` | `href` | `string` | Address |
+| `ModeToggle` | `icon` | `string` | Icon |
+| `ModeToggle` | `iconOnly` | `boolean` | Icon only |
+| `ModeToggle` | `iconRtl` | `string` | Icon under rtl |
+| `ModeToggle` | `iconSize` | `number` | Icon size |
+| `ModeToggle` | `id` | `string` | Id |
+| `ModeToggle` | `intent` | `string` | Intent |
+| `ModeToggle` | `label` | `MessageKey` | Label |
+| `ModeToggle` | `link` | `boolean` | Link |
+| `ModeToggle` | `minTarget` | `number` | Smallest hit target |
+| `ModeToggle` | `order` | `number` | Order |
+| `ModeToggle` | `tooltipWidth` | `number` | Tooltip width |
+| `ModeToggle` | `variantBy` | `string` | Variant by |
+| `ModeToggle` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `ModeToggle` | `z` | `number` | Z |
+| `Sound` | `baseUrl` | `string` | Base Url |
+| `Sound` | `initialMusic` | `string` | Initial Music |
+| `Sound` | `initialMuted` | `boolean` | Initial Muted |
+| `Sound` | `initialVolume` | `number` | Initial Volume |
+| `Sound` | `manifest` | `Map<string,std-audio-cue::SoundEntry>` | Manifest |
+| `Sound` | `slot` | `slot` | Slot |
+| `Sound` | `stopFadeMs` | `number` | Stop Fade Ms |
+| `Input` | `down` | `[string]` | Down keys |
+| `Input` | `go` | `[string]` | Go keys |
+| `Input` | `id` | `string` | Board id |
+| `Input` | `left` | `[string]` | Left keys |
+| `Input` | `right` | `[string]` | Right keys |
+| `Input` | `terrains` | `[string]` | Terrains |
+| `Input` | `up` | `[string]` | Up keys |
+| `Stage` | `axis` | `string` | Axis |
+| `Stage` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Stage` | `collapseHidden` | `boolean` | Collapse hidden children |
+| `Stage` | `divider` | `string` | Divider look |
+| `Stage` | `fallbackLook` | `string` | Fallback look |
+| `Stage` | `gap` | `number` | Gap |
+| `Stage` | `headerH` | `number` | Header height |
+| `Stage` | `headerText` | `MessageKey` | Header text |
+| `Stage` | `hoverChildren` | `[string]` | Hover children |
+| `Stage` | `hoverGrow` | `number` | Hover growth |
+| `Stage` | `id` | `string` | Id |
+| `Stage` | `lead` | `number` | Lead |
+| `Stage` | `look` | `string` | Look |
+| `Stage` | `padding` | `number` | Padding |
+| `Stage` | `shownBy` | `Map<string,string>` | Shown by |
+| `Stage` | `variantBy` | `string` | Variant by |
+| `Stage` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `Stage` | `z` | `number` | Z |
+| `Hud` | `axis` | `string` | Axis |
+| `Hud` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Hud` | `collapseHidden` | `boolean` | Collapse hidden children |
+| `Hud` | `divider` | `string` | Divider look |
+| `Hud` | `fallbackLook` | `string` | Fallback look |
+| `Hud` | `gap` | `number` | Gap |
+| `Hud` | `headerH` | `number` | Header height |
+| `Hud` | `headerText` | `MessageKey` | Header text |
+| `Hud` | `hoverChildren` | `[string]` | Hover children |
+| `Hud` | `hoverGrow` | `number` | Hover growth |
+| `Hud` | `id` | `string` | Id |
+| `Hud` | `lead` | `number` | Lead |
+| `Hud` | `look` | `string` | Look |
+| `Hud` | `padding` | `number` | Padding |
+| `Hud` | `shownBy` | `Map<string,string>` | Shown by |
+| `Hud` | `variantBy` | `string` | Variant by |
+| `Hud` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `Hud` | `z` | `number` | Z |
+| `Pad` | `axis` | `string` | Axis |
+| `Pad` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Pad` | `collapseHidden` | `boolean` | Collapse hidden children |
+| `Pad` | `divider` | `string` | Divider look |
+| `Pad` | `fallbackLook` | `string` | Fallback look |
+| `Pad` | `gap` | `number` | Gap |
+| `Pad` | `headerH` | `number` | Header height |
+| `Pad` | `headerText` | `MessageKey` | Header text |
+| `Pad` | `hoverChildren` | `[string]` | Hover children |
+| `Pad` | `hoverGrow` | `number` | Hover growth |
+| `Pad` | `id` | `string` | Id |
+| `Pad` | `lead` | `number` | Lead |
+| `Pad` | `look` | `string` | Look |
+| `Pad` | `padding` | `number` | Padding |
+| `Pad` | `shownBy` | `Map<string,string>` | Shown by |
+| `Pad` | `variantBy` | `string` | Variant by |
+| `Pad` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `Pad` | `z` | `number` | Z |
+| `Score` | `decimals` | `number` | Decimals |
+| `Score` | `fit` | `string` | Fit |
+| `Score` | `followAlign` | `boolean` | Follow the style's alignment |
+| `Score` | `headingLevel` | `number` | Heading level |
+| `Score` | `id` | `string` | Id |
+| `Score` | `intent` | `string` | Intent |
+| `Score` | `look` | `string` | Look |
+| `Score` | `maxChars` | `number` | Measure |
+| `Score` | `minSize` | `number` | Smallest size |
+| `Score` | `param` | `string` | Param |
+| `Score` | `reveal` | `string` | Reveal |
+| `Score` | `revealMs` | `number` | Reveal step |
+| `Score` | `text` | `MessageKey` | Text |
+| `Score` | `tone` | `string` | Tone |
+| `Score` | `value` | `number` | Value |
+| `Score` | `vertical` | `boolean` | Vertical |
+| `Score` | `z` | `number` | Z |
+| `Lives` | `decimals` | `number` | Decimals |
+| `Lives` | `fit` | `string` | Fit |
+| `Lives` | `followAlign` | `boolean` | Follow the style's alignment |
+| `Lives` | `headingLevel` | `number` | Heading level |
+| `Lives` | `id` | `string` | Id |
+| `Lives` | `intent` | `string` | Intent |
+| `Lives` | `look` | `string` | Look |
+| `Lives` | `maxChars` | `number` | Measure |
+| `Lives` | `minSize` | `number` | Smallest size |
+| `Lives` | `param` | `string` | Param |
+| `Lives` | `reveal` | `string` | Reveal |
+| `Lives` | `revealMs` | `number` | Reveal step |
+| `Lives` | `text` | `MessageKey` | Text |
+| `Lives` | `tone` | `string` | Tone |
+| `Lives` | `value` | `number` | Value |
+| `Lives` | `vertical` | `boolean` | Vertical |
+| `Lives` | `z` | `number` | Z |
+| `Stat` | `decimals` | `number` | Decimals |
+| `Stat` | `fit` | `string` | Fit |
+| `Stat` | `followAlign` | `boolean` | Follow the style's alignment |
+| `Stat` | `headingLevel` | `number` | Heading level |
+| `Stat` | `id` | `string` | Id |
+| `Stat` | `intent` | `string` | Intent |
+| `Stat` | `look` | `string` | Look |
+| `Stat` | `maxChars` | `number` | Measure |
+| `Stat` | `minSize` | `number` | Smallest size |
+| `Stat` | `param` | `string` | Param |
+| `Stat` | `reveal` | `string` | Reveal |
+| `Stat` | `revealMs` | `number` | Reveal step |
+| `Stat` | `text` | `MessageKey` | Text |
+| `Stat` | `tone` | `string` | Tone |
+| `Stat` | `value` | `number` | Value |
+| `Stat` | `vertical` | `boolean` | Vertical |
+| `Stat` | `z` | `number` | Z |
+| `Banner` | `decimals` | `number` | Decimals |
+| `Banner` | `fit` | `string` | Fit |
+| `Banner` | `followAlign` | `boolean` | Follow the style's alignment |
+| `Banner` | `headingLevel` | `number` | Heading level |
+| `Banner` | `id` | `string` | Id |
+| `Banner` | `intent` | `string` | Intent |
+| `Banner` | `look` | `string` | Look |
+| `Banner` | `maxChars` | `number` | Measure |
+| `Banner` | `minSize` | `number` | Smallest size |
+| `Banner` | `param` | `string` | Param |
+| `Banner` | `reveal` | `string` | Reveal |
+| `Banner` | `revealMs` | `number` | Reveal step |
+| `Banner` | `text` | `MessageKey` | Text |
+| `Banner` | `tone` | `string` | Tone |
+| `Banner` | `value` | `number` | Value |
+| `Banner` | `vertical` | `boolean` | Vertical |
+| `Banner` | `z` | `number` | Z |
+| `Board` | `artBleed` | `number` | Art margin |
+| `Board` | `artScale` | `number` | Art scale |
+| `Board` | `child` | `string` | Child |
+| `Board` | `faceMotion` | `boolean` | Face the way it moves |
+| `Board` | `fit` | `string` | Fit |
+| `Board` | `focusScale` | `number` | Focus scale |
+| `Board` | `height` | `number` | Height |
+| `Board` | `id` | `string` | Id |
+| `Board` | `lensBlur` | `number` | Lens blur |
+| `Board` | `lensFocus` | `string` | Lens focus |
+| `Board` | `paintGround` | `boolean` | Paint the ground |
+| `Board` | `paintLens` | `boolean` | Paint the lens |
+| `Board` | `pressed` | `event` | Pressed event |
+| `Board` | `spring` | `std-rasm-board::RasmSpring` | Actor spring |
+| `Board` | `states` | `[string]` | States |
+| `Board` | `width` | `number` | Width |
+| `Board` | `z` | `number` | Z |
+| `Terrain` | `action` | `event` | Action |
+| `Terrain` | `badgeHeight` | `number` | Badge height |
+| `Terrain` | `chrome` | `boolean` | Chrome |
+| `Terrain` | `disableBy` | `string` | Disabled from |
+| `Terrain` | `disabled` | `boolean` | Disabled |
+| `Terrain` | `family` | `string` | Look family |
+| `Terrain` | `hidden` | `boolean` | Hidden |
+| `Terrain` | `href` | `string` | Address |
+| `Terrain` | `icon` | `string` | Icon |
+| `Terrain` | `iconOnly` | `boolean` | Icon only |
+| `Terrain` | `iconRtl` | `string` | Icon under rtl |
+| `Terrain` | `iconSize` | `number` | Icon size |
+| `Terrain` | `id` | `string` | Id |
+| `Terrain` | `intent` | `string` | Intent |
+| `Terrain` | `label` | `MessageKey` | Label |
+| `Terrain` | `link` | `boolean` | Link |
+| `Terrain` | `minTarget` | `number` | Smallest hit target |
+| `Terrain` | `order` | `number` | Order |
+| `Terrain` | `tooltipWidth` | `number` | Tooltip width |
+| `Terrain` | `variantBy` | `string` | Variant by |
+| `Terrain` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `Terrain` | `z` | `number` | Z |
+| `Left` | `action` | `event` | Action |
+| `Left` | `badgeHeight` | `number` | Badge height |
+| `Left` | `chrome` | `boolean` | Chrome |
+| `Left` | `disableBy` | `string` | Disabled from |
+| `Left` | `disabled` | `boolean` | Disabled |
+| `Left` | `family` | `string` | Look family |
+| `Left` | `hidden` | `boolean` | Hidden |
+| `Left` | `href` | `string` | Address |
+| `Left` | `icon` | `string` | Icon |
+| `Left` | `iconOnly` | `boolean` | Icon only |
+| `Left` | `iconRtl` | `string` | Icon under rtl |
+| `Left` | `iconSize` | `number` | Icon size |
+| `Left` | `id` | `string` | Id |
+| `Left` | `intent` | `string` | Intent |
+| `Left` | `label` | `MessageKey` | Label |
+| `Left` | `link` | `boolean` | Link |
+| `Left` | `minTarget` | `number` | Smallest hit target |
+| `Left` | `order` | `number` | Order |
+| `Left` | `tooltipWidth` | `number` | Tooltip width |
+| `Left` | `variantBy` | `string` | Variant by |
+| `Left` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `Left` | `z` | `number` | Z |
+| `Up` | `action` | `event` | Action |
+| `Up` | `badgeHeight` | `number` | Badge height |
+| `Up` | `chrome` | `boolean` | Chrome |
+| `Up` | `disableBy` | `string` | Disabled from |
+| `Up` | `disabled` | `boolean` | Disabled |
+| `Up` | `family` | `string` | Look family |
+| `Up` | `hidden` | `boolean` | Hidden |
+| `Up` | `href` | `string` | Address |
+| `Up` | `icon` | `string` | Icon |
+| `Up` | `iconOnly` | `boolean` | Icon only |
+| `Up` | `iconRtl` | `string` | Icon under rtl |
+| `Up` | `iconSize` | `number` | Icon size |
+| `Up` | `id` | `string` | Id |
+| `Up` | `intent` | `string` | Intent |
+| `Up` | `label` | `MessageKey` | Label |
+| `Up` | `link` | `boolean` | Link |
+| `Up` | `minTarget` | `number` | Smallest hit target |
+| `Up` | `order` | `number` | Order |
+| `Up` | `tooltipWidth` | `number` | Tooltip width |
+| `Up` | `variantBy` | `string` | Variant by |
+| `Up` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `Up` | `z` | `number` | Z |
+| `Go` | `action` | `event` | Action |
+| `Go` | `badgeHeight` | `number` | Badge height |
+| `Go` | `chrome` | `boolean` | Chrome |
+| `Go` | `disableBy` | `string` | Disabled from |
+| `Go` | `disabled` | `boolean` | Disabled |
+| `Go` | `family` | `string` | Look family |
+| `Go` | `hidden` | `boolean` | Hidden |
+| `Go` | `href` | `string` | Address |
+| `Go` | `icon` | `string` | Icon |
+| `Go` | `iconOnly` | `boolean` | Icon only |
+| `Go` | `iconRtl` | `string` | Icon under rtl |
+| `Go` | `iconSize` | `number` | Icon size |
+| `Go` | `id` | `string` | Id |
+| `Go` | `intent` | `string` | Intent |
+| `Go` | `label` | `MessageKey` | Label |
+| `Go` | `link` | `boolean` | Link |
+| `Go` | `minTarget` | `number` | Smallest hit target |
+| `Go` | `order` | `number` | Order |
+| `Go` | `tooltipWidth` | `number` | Tooltip width |
+| `Go` | `variantBy` | `string` | Variant by |
+| `Go` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `Go` | `z` | `number` | Z |
+| `Down` | `action` | `event` | Action |
+| `Down` | `badgeHeight` | `number` | Badge height |
+| `Down` | `chrome` | `boolean` | Chrome |
+| `Down` | `disableBy` | `string` | Disabled from |
+| `Down` | `disabled` | `boolean` | Disabled |
+| `Down` | `family` | `string` | Look family |
+| `Down` | `hidden` | `boolean` | Hidden |
+| `Down` | `href` | `string` | Address |
+| `Down` | `icon` | `string` | Icon |
+| `Down` | `iconOnly` | `boolean` | Icon only |
+| `Down` | `iconRtl` | `string` | Icon under rtl |
+| `Down` | `iconSize` | `number` | Icon size |
+| `Down` | `id` | `string` | Id |
+| `Down` | `intent` | `string` | Intent |
+| `Down` | `label` | `MessageKey` | Label |
+| `Down` | `link` | `boolean` | Link |
+| `Down` | `minTarget` | `number` | Smallest hit target |
+| `Down` | `order` | `number` | Order |
+| `Down` | `tooltipWidth` | `number` | Tooltip width |
+| `Down` | `variantBy` | `string` | Variant by |
+| `Down` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `Down` | `z` | `number` | Z |
+| `Right` | `action` | `event` | Action |
+| `Right` | `badgeHeight` | `number` | Badge height |
+| `Right` | `chrome` | `boolean` | Chrome |
+| `Right` | `disableBy` | `string` | Disabled from |
+| `Right` | `disabled` | `boolean` | Disabled |
+| `Right` | `family` | `string` | Look family |
+| `Right` | `hidden` | `boolean` | Hidden |
+| `Right` | `href` | `string` | Address |
+| `Right` | `icon` | `string` | Icon |
+| `Right` | `iconOnly` | `boolean` | Icon only |
+| `Right` | `iconRtl` | `string` | Icon under rtl |
+| `Right` | `iconSize` | `number` | Icon size |
+| `Right` | `id` | `string` | Id |
+| `Right` | `intent` | `string` | Intent |
+| `Right` | `label` | `MessageKey` | Label |
+| `Right` | `link` | `boolean` | Link |
+| `Right` | `minTarget` | `number` | Smallest hit target |
+| `Right` | `order` | `number` | Order |
+| `Right` | `tooltipWidth` | `number` | Tooltip width |
+| `Right` | `variantBy` | `string` | Variant by |
+| `Right` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `Right` | `z` | `number` | Z |
+
 ### `stage-tactics-flat`
 
 2D player-controlled grid-tactics board FRAME: composes grid-tactics (units authority) + fx-particles + round-flow + a player-intent/render trait onto one shared GameState with a canvas-2d render. Games consume this molecule and supply only theme/assets/units via config.
 
 ```clojure
-uses TacticsBoard2d from "std/behaviors/stage-tactics-flat"
+uses StageTacticsFlat from "std/behaviors/stage-tactics-flat"
 ```
 
 Entity: `GameState` (runtime)
@@ -1972,111 +2239,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `stage-tactics-3d`
-
-3D player-controlled grid-tactics board FRAME: composes grid-tactics (units authority) + fx-particles + round-flow + a player-intent/render trait onto one shared GameState. Games consume this molecule and supply only theme/assets/units via config.
-
-```clojure
-uses TacticsBoard3d from "std/behaviors/stage-tactics-3d"
-```
-
-Entity: `GameState` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `TacticsAuthority` | `MOVE`, `ATTACK`, `SPAWN`, `HEAL`, `AI_TURN` | `BURST`, `UNITS_CHANGED` |
-| `FxDecay` | `BURST`, `RESTART` | none |
-| `RoundLogic` | `UNITS_CHANGED` | `GAME_END` |
-| `VolumetricArt` | `MESH_ASSET_SYNC`, `MESH_ASSET_PUBLISH` | `MESH_ASSET_SYNC` |
-| `AssetPack` | `PACK_HTTP_REPLIED`, `PACK_FILE_READ`, `PACK_LOAD_FAILED`, `PACK_TEXT`, `ASSET_PACK_PUBLISH`, `ASSET_PACK_REPORT_NEXT` | `ASSET_PACK_MISSING`, `ASSET_PACK_FAILED`, `ASSET_PACK_SETTLED`, `ASSET_PACK_REPORT_NEXT`, `ASSET_PACK_PUBLISH`, `PACK_TEXT`, `PACK_HTTP_SEND` |
-| `AssetPackFetch` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
-| `PlayerIntent` | `UNIT_CLICK`, `TILE_CLICK`, `CANCEL`, `END_TURN` | `UNIT_NOT_FOUND`, `SELECTED_UNIT_NOT_FOUND`, `MOVE`, `ATTACK`, `AI_TURN`, `TILE_CLICK`, `UNIT_CLICK`, `CANCEL` |
-| `NotFoundNotFoundHero` | `HERO_PRIMARY`, `HERO_SECONDARY` | `CTA_PRIMARY`, `CTA_SECONDARY` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `TacticsAuthority` | `attackDamage` | `number` | Attack Damage |
-| `TacticsAuthority` | `gridHeight` | `number` | Grid Height |
-| `TacticsAuthority` | `gridWidth` | `number` | Grid Width |
-| `TacticsAuthority` | `running` | `boolean` | Running |
-| `TacticsAuthority` | `tiles` | `[std-grid-tactics::Tile]` | Tiles |
-| `TacticsAuthority` | `units` | `[std-grid-tactics::Unit]` | Initial Units |
-| `FxDecay` | `decayRate` | `number` | Decay Rate |
-| `FxDecay` | `fx` | `[std-fx-particles::Fx]` | Initial Fx |
-| `FxDecay` | `running` | `boolean` | Running |
-| `RoundLogic` | `running` | `boolean` | Running |
-| `VolumetricArt` | `seedArt` | `Map<string,Map<string,[node]>>` | Seed Art |
-| `AssetPack` | `assetPack` | `string` | Asset Pack |
-| `AssetPack` | `assetsRoot` | `string` | Assets Root |
-| `AssetPack` | `expectedKeys` | `[string]` | Expected Keys |
-| `AssetPack` | `groups` | `[string]` | Groups |
-| `AssetPack` | `packPath` | `string` | Pack Path |
-| `AssetPack` | `placeholderUrl` | `asset` | Placeholder |
-| `AssetPack` | `transport` | `string` | Transport |
-| `AssetPackFetch` | `credentialHeaders` | `[string]` | Credential headers |
-| `AssetPackFetch` | `framingHeaders` | `[string]` | Framing headers |
-| `AssetPackFetch` | `maxBody` | `number` | Largest body |
-| `AssetPackFetch` | `origin` | `url` | Origin |
-| `AssetPackFetch` | `recvBytes` | `number` | Read size |
-| `AssetPackFetch` | `streams` | `[string]` | Streams |
-| `AssetPackFetch` | `targetPattern` | `string` | Target |
-| `AssetPackFetch` | `timeoutMs` | `number` | Timeout |
-| `AssetPackFetch` | `tokenPattern` | `string` | Token |
-| `AssetPackFetch` | `valuePattern` | `string` | Header value |
-| `PlayerIntent` | `assetManifest` | `AssetManifest` | Asset Manifest |
-| `PlayerIntent` | `bgColor` | `string` | Bg Color |
-| `PlayerIntent` | `cameraMode` | `string` | Camera Mode |
-| `PlayerIntent` | `features` | `[Feature]` | Features |
-| `PlayerIntent` | `fxPresets` | `[FxPreset]` | Fx Presets |
-| `PlayerIntent` | `gridHeight` | `number` | Grid Height |
-| `PlayerIntent` | `gridWidth` | `number` | Grid Width |
-| `PlayerIntent` | `lighting` | `Lighting3D` | Lighting |
-| `PlayerIntent` | `meshUnitScale` | `number` | Mesh Unit Scale |
-| `PlayerIntent` | `movementRange` | `number` | Movement Range |
-| `PlayerIntent` | `post` | `Post3D` | Post Effects |
-| `PlayerIntent` | `scale` | `number` | Scale |
-| `PlayerIntent` | `unitScale` | `number` | Unit Scale |
-| `NotFoundNotFoundHero` | `alignment` | `string` | Alignment |
-| `NotFoundNotFoundHero` | `backdropContent` | `render-ui` | Backdrop |
-| `NotFoundNotFoundHero` | `backgroundPosition` | `string` | Background photo focus |
-| `NotFoundNotFoundHero` | `backgroundSrc` | `string` | Background photo |
-| `NotFoundNotFoundHero` | `command` | `string` | Command |
-| `NotFoundNotFoundHero` | `copyContent` | `render-ui` | Copy block |
-| `NotFoundNotFoundHero` | `edgeBottom` | `string` | Bottom edge |
-| `NotFoundNotFoundHero` | `edgeColor` | `string` | Edge fill |
-| `NotFoundNotFoundHero` | `edgeTop` | `string` | Top edge |
-| `NotFoundNotFoundHero` | `eyebrow` | `string` | Eyebrow |
-| `NotFoundNotFoundHero` | `headline` | `string` | Headline |
-| `NotFoundNotFoundHero` | `height` | `string` | Height |
-| `NotFoundNotFoundHero` | `illustration` | `string` | Illustration |
-| `NotFoundNotFoundHero` | `illustrationContent` | `render-ui` | Illustration block |
-| `NotFoundNotFoundHero` | `landmark` | `string` | Landmark |
-| `NotFoundNotFoundHero` | `lede` | `string` | Supporting text |
-| `NotFoundNotFoundHero` | `look` | `string` | Look |
-| `NotFoundNotFoundHero` | `mediaAlt` | `string` | Media alt text |
-| `NotFoundNotFoundHero` | `mediaContent` | `render-ui` | Media block |
-| `NotFoundNotFoundHero` | `mediaPosition` | `string` | Media position |
-| `NotFoundNotFoundHero` | `mediaSrc` | `string` | Media image |
-| `NotFoundNotFoundHero` | `primaryHref` | `string` | Primary action link |
-| `NotFoundNotFoundHero` | `primaryLabel` | `string` | Primary action label |
-| `NotFoundNotFoundHero` | `reveal` | `string` | Reveal |
-| `NotFoundNotFoundHero` | `secondaryHref` | `string` | Secondary action link |
-| `NotFoundNotFoundHero` | `secondaryLabel` | `string` | Secondary action label |
-| `NotFoundNotFoundHero` | `sideContent` | `render-ui` | Side-by-side body |
-| `NotFoundNotFoundHero` | `stackedContent` | `render-ui` | Stacked body |
-| `NotFoundNotFoundHero` | `surface` | `string` | Surface |
-| `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
-
 ### `stage-worldmap-iso`
 
 2D isometric overworld-travel board FRAME: composes grid-tactics (units authority) + round-flow (win/lose) + gold + a player-intent/render trait onto one shared GameState with an isometric canvas-2d render. Games consume this molecule and supply theme/assets/units/tiles/features via config.
 
 ```clojure
-uses WorldmapBoard2d from "std/behaviors/stage-worldmap-iso"
+uses StageWorldmapIso from "std/behaviors/stage-worldmap-iso"
 ```
 
 Entity: `GameState` (runtime)
@@ -2191,10 +2359,8 @@ One `ui-*` behavior per UI pattern, generated 1:1 from the pattern registry: its
 | `ui-draw-emitter` | DrawEmitter |
 | `ui-draw-fx-layer` | DrawFxLayer |
 | `ui-draw-group` | DrawGroup |
-| `ui-draw-mesh` | DrawMesh |
 | `ui-draw-shape` | DrawShape |
 | `ui-draw-shape-layer` | DrawShapeLayer |
-| `ui-draw-skinned-mesh` | DrawSkinnedMesh |
 | `ui-draw-sprite` | DrawSprite |
 | `ui-draw-sprite-layer` | DrawSpriteLayer |
 | `ui-draw-text` | DrawText |

@@ -1,10 +1,12 @@
 # Orb Physics Lab 3D
 
+![Three planets orbiting a star in tilted planes, the view turning.](preview.gif)
+
 Five physics simulations you can turn in your hand. Three bodies orbit a star in planes tilted 0°, 45° and 90°. A projectile flies at the elevation and heading you set. Two sources ripple a water surface and their waves add up. A point charge's electric field stands in space. A small planetary system turns around its sun. Drag any scene to turn it, press **Play**, step it, change the speed, and switch simulations from the tabs at the top.
 
 The lab is a `.lolo` program run by [Orb](https://orb.almadar.io) in your browser, and every scene is drawn in 3D on the GPU by Rasm, Orb's drawing layer.
 
-Try it live on [orb.almadar.io](https://orb.almadar.io).
+Try it live at [orb.almadar.io/physics-orbit-3d](https://orb.almadar.io/physics-orbit-3d).
 
 ## What it shows about Orb
 

@@ -2,7 +2,7 @@
 
 # Networking
 
-26 behaviors · std/behaviors
+28 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -31,6 +31,54 @@ Entity: `AppRouteRequest` (runtime)
 |---|---|---|---|
 | `AppRoute` | `identityTimeoutMs` | `number` | Sign-in wait |
 | `AppRoute` | `prefix` | `string` | App prefix |
+
+### `std-app-session`
+
+a browser program's own session with an app hosted on a central host (std-app-route, std-program-host ProgramApps): the visitor gets a session of their own there, keyed by a client id kept in the browser, so whatever that app keeps per session (a conversation, a tool loop, a quota row) is the visitor's alone. SESSION_OPEN reads the client id from the browser (AppSessionVisitor, stored in the browser), or makes one (two random nine-digit numbers) and keeps it, mounts the route for that session (an EventRequest { mount, route, clientId } whose mount is each of mountTraits with INIT), mints a stream ticket (POST <app path>/api/events/ticket?clientId=<id>) and opens the live stream (GET <app path>/api/events?ticket=<t>, server-sent events) on the sibling fetch trait SessionStream, then answers SESSION_OPENED { clientId }. SESSION_SEND { event, trait, payload } posts the EventRequest { event, targetTrait, payload, clientId, route } to <app path>/api/orbitals/<orbital>/events on SessionCalls (route mounts the app's page for this session on its first request). Every event the app emits for this session is answered as SESSION_HEARD { event, payload }, in order: the events of a request's own answer, then every bus frame the live stream delivers (an app's later answers, such as a model's reply, arrive this way). A request answered 409 (the host ended a quiet session) mounts the route again and sends that request once more. A request answered with another status, a ticket that is not { ticket }, or a failed call answers SESSION_FAILED { error, status }. When the live stream ends (a host restart ends it) it is opened again with a new ticket, as a page reconnects. The app path is /apps/<appName>; the composer sets the origin knob of SessionStream and SessionCalls to the central host's origin and declares it in egress. Opening is the composer's call: nothing connects until SESSION_OPEN.
+
+```clojure
+uses AppSession from "std/behaviors/std-app-session"
+```
+
+Entity: `AppSessionVisitor` (persistent)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `SessionStream` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
+| `SessionStreamFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `SessionCalls` | `HTTP_SEND`, `HF_REPLIED`, `HF_FAILED`, `HF_CLOSED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_IO_FAILED`, `HF_READ`, `HF_FRAMED`, `HF_DRAINED`, `HF_FRAME_EVENT`, `HF_FRAME_FAILED`, `HF_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HF_HEAD`, `HF_HEAD_FAILED`, `HF_READ`, `HF_IO_FAILED`, `HF_FRAMED`, `HF_AFTER`, `HF_FRAME`, `HF_CLOSED`, `HF_REPLIED`, `HF_FAILED` |
+| `AppSession` | `SESSION_OPEN`, `SESSION_SEND`, `VisitorRead`, `VisitorUnread`, `VisitorKept`, `CallReplied`, `CallFailed`, `StreamFrame`, `StreamEnded`, `StreamFailed`, `SESSION_RELAY` | `SESSION_OPENED`, `SESSION_HEARD`, `SESSION_FAILED`, `SESSION_CALL_SEND`, `SESSION_STREAM_SEND`, `SESSION_RELAY` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `SessionStream` | `credentialHeaders` | `[string]` | Credential headers |
+| `SessionStream` | `framingHeaders` | `[string]` | Framing headers |
+| `SessionStream` | `maxBody` | `number` | Largest body |
+| `SessionStream` | `origin` | `url` | Origin |
+| `SessionStream` | `recvBytes` | `number` | Read size |
+| `SessionStream` | `streams` | `[string]` | Streams |
+| `SessionStream` | `targetPattern` | `string` | Target |
+| `SessionStream` | `timeoutMs` | `number` | Timeout |
+| `SessionStream` | `tokenPattern` | `string` | Token |
+| `SessionStream` | `valuePattern` | `string` | Header value |
+| `SessionCalls` | `credentialHeaders` | `[string]` | Credential headers |
+| `SessionCalls` | `framingHeaders` | `[string]` | Framing headers |
+| `SessionCalls` | `maxBody` | `number` | Largest body |
+| `SessionCalls` | `origin` | `url` | Origin |
+| `SessionCalls` | `recvBytes` | `number` | Read size |
+| `SessionCalls` | `streams` | `[string]` | Streams |
+| `SessionCalls` | `targetPattern` | `string` | Target |
+| `SessionCalls` | `timeoutMs` | `number` | Timeout |
+| `SessionCalls` | `tokenPattern` | `string` | Token |
+| `SessionCalls` | `valuePattern` | `string` | Header value |
+| `AppSession` | `appName` | `string` | Hosted app |
+| `AppSession` | `mountTraits` | `[string]` | Traits to mount |
+| `AppSession` | `orbitalName` | `string` | Orbital |
+| `AppSession` | `route` | `string` | Route |
 
 ### `std-cdp`
 
@@ -190,6 +238,83 @@ Entity: `CdpProfileRun` (runtime)
 | `CdpProfile` | `longTaskMs` | `number` | Long task |
 | `CdpProfile` | `topSites` | `number` | Sites listed |
 
+### `std-cdp-screencast`
+
+films a browser page as it paints, over its own Chrome DevTools Protocol connection (a composed std-cdp; the debugging port is the composed ScreencastCdpHttp and ScreencastCdpWs knobs). SCREENCAST_CONNECT { targetId } connects, attaches to that page target with a flat session (Target.attachToTarget; std-chrome's CHROME_READY names the target), enables Page and answers SCREENCAST_READY. SCREENCAST_START { maxWidth, maxHeight } answers SCREENCAST_STARTED and takes the page's region maxWidth by maxHeight from its top left as a JPEG at the quality knob (Page.captureScreenshot, what the page shows now, not Page.startScreencast's damage frames, which can paint a stale picture of an idle page); each one answers SCREENCAST_FRAME { jpeg, atMs, ack } (atMs is when it was taken, in milliseconds; ack counts the frames) and the next is taken only after SCREENCAST_ACK { ack }, so the receiver sets the pace and no frame is dropped on the way. A shot with no JPEG data answers SCREENCAST_FAILED bad-frame. SCREENCAST_STOP stops taking frames and answers SCREENCAST_STOPPED { frames }. Refusals and protocol errors answer SCREENCAST_FAILED { code, error }.
+
+```clojure
+uses CdpScreencast from "std/behaviors/std-cdp-screencast"
+```
+
+Entity: `CdpScreencastRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `ScreencastCdp` | `CDP_CONNECT`, `CDP_COMMAND`, `CDP_DISCONNECT`, `CDP_DRAIN`, `CDP_TIMEOUT`, `CDP_WS_OPENED`, `CDP_WS_MESSAGE`, `CDP_WS_CLOSED`, `CDP_WS_FAILED`, `CDP_VERSION`, `CDP_CONNECT_FAILED`, `CDP_PROBED` | `CDP_CONNECTED`, `CDP_REPLY`, `CDP_ERROR`, `CDP_EVENT`, `CDP_DISCONNECTED`, `CDP_FAILED`, `CDP_STRAY`, `CDP_HTTP_SEND`, `CDP_WS_OPEN`, `CDP_WS_SEND`, `CDP_WS_CLOSE`, `CDP_TIMER_ARM`, `CDP_TIMER_CANCEL`, `CDP_PROBED`, `CDP_CONNECT_FAILED`, `CDP_DRAIN` |
+| `ScreencastCdpHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `ScreencastCdpWs` | `WC_SOCK_CLOSED`, `WC_IO_FAILED`, `WC_SENT`, `WC_READ`, `WC_MASKED`, `WC_RANDOM_FAILED`, `WC_KEYED`, `WS_CLOSE`, `WS_SEND`, `WS_OPEN`, `WC_CONNECTED`, `WC_WANT`, `WC_ADVANCE`, `WC_HEAD`, `WC_HEADER`, `WC_FRAME`, `WC_MESSAGE` | `WS_OPENED`, `WS_MESSAGE`, `WS_CLOSED`, `WS_FAILED`, `WC_RANDOM_FAILED`, `WC_KEYED`, `WC_MASKED`, `WC_CONNECTED`, `WC_SENT`, `WC_READ`, `WC_IO_FAILED`, `WC_SOCK_CLOSED`, `WC_ADVANCE`, `WC_WANT`, `WC_HEAD`, `WC_HEADER`, `WC_FRAME`, `WC_MESSAGE` |
+| `ScreencastCdpDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
+| `CdpScreencast` | `SCREENCAST_CONNECT`, `SCREENCAST_START`, `SCREENCAST_STOP`, `SCREENCAST_ACK`, `SCREENCAST_CDP_CONNECTED`, `SCREENCAST_CDP_REPLY`, `SCREENCAST_CDP_ERROR`, `SCREENCAST_CDP_FAILED` | `SCREENCAST_READY`, `SCREENCAST_STARTED`, `SCREENCAST_FRAME`, `SCREENCAST_STOPPED`, `SCREENCAST_FAILED`, `CDP_CONNECT`, `CDP_COMMAND` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `ScreencastCdp` | `timeoutMs` | `number` | Command timeout (ms) |
+| `ScreencastCdpHttp` | `alpn` | `[string]` | ALPN |
+| `ScreencastCdpHttp` | `bodyMethods` | `[string]` | Body methods |
+| `ScreencastCdpHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `ScreencastCdpHttp` | `credential` | `secret` | Credential |
+| `ScreencastCdpHttp` | `credentialEncode` | `string` | Credential encode |
+| `ScreencastCdpHttp` | `credentialHeader` | `string` | Credential header |
+| `ScreencastCdpHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `ScreencastCdpHttp` | `credentialIn` | `string` | Credential placement |
+| `ScreencastCdpHttp` | `credentialName` | `string` | Credential name |
+| `ScreencastCdpHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `ScreencastCdpHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `ScreencastCdpHttp` | `credentialScope` | `string` | Credential scope |
+| `ScreencastCdpHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `ScreencastCdpHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `ScreencastCdpHttp` | `hexDigits` | `string` | Hex digits |
+| `ScreencastCdpHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `ScreencastCdpHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `ScreencastCdpHttp` | `lengthPattern` | `string` | Content length |
+| `ScreencastCdpHttp` | `maxBody` | `number` | Largest body |
+| `ScreencastCdpHttp` | `maxHead` | `number` | Largest head |
+| `ScreencastCdpHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `ScreencastCdpHttp` | `pool` | `string` | Connection pool |
+| `ScreencastCdpHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `ScreencastCdpHttp` | `port` | `number` | Port |
+| `ScreencastCdpHttp` | `recvBytes` | `number` | Read size |
+| `ScreencastCdpHttp` | `serverName` | `string` | Server name |
+| `ScreencastCdpHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `ScreencastCdpHttp` | `statusLinePattern` | `string` | Status line |
+| `ScreencastCdpHttp` | `streams` | `[string]` | Streams |
+| `ScreencastCdpHttp` | `targetPattern` | `string` | Target |
+| `ScreencastCdpHttp` | `tls` | `boolean` | TLS |
+| `ScreencastCdpHttp` | `tokenPattern` | `string` | Token |
+| `ScreencastCdpHttp` | `valuePattern` | `string` | Header value |
+| `ScreencastCdpWs` | `acceptGuid` | `string` | Accept GUID |
+| `ScreencastCdpWs` | `alpn` | `[string]` | ALPN |
+| `ScreencastCdpWs` | `dynamicHost` | `boolean` | Dynamic host |
+| `ScreencastCdpWs` | `host` | `string` | Host |
+| `ScreencastCdpWs` | `hostPattern` | `string` | Host |
+| `ScreencastCdpWs` | `maxHead` | `number` | Largest head |
+| `ScreencastCdpWs` | `maxMessage` | `number` | Largest message |
+| `ScreencastCdpWs` | `pathPattern` | `string` | Path |
+| `ScreencastCdpWs` | `port` | `number` | Port |
+| `ScreencastCdpWs` | `recvBytes` | `number` | Read size |
+| `ScreencastCdpWs` | `reservedHeaders` | `[string]` | Reserved headers |
+| `ScreencastCdpWs` | `serverName` | `string` | Server name |
+| `ScreencastCdpWs` | `statusLinePattern` | `string` | Status line |
+| `ScreencastCdpWs` | `tls` | `boolean` | TLS |
+| `ScreencastCdpWs` | `tokenPattern` | `string` | Token |
+| `ScreencastCdpWs` | `valuePattern` | `string` | Header value |
+| `ScreencastCdpDelay` | `delayMs` | `number` | Delay (ms) |
+| `CdpScreencast` | `quality` | `number` | JPEG quality |
+
 ### `std-http-boot-gate`
 
 the boot gate of the HTTP server program: what the orbital-server boot path does with boot_env_problems. At INIT it reads the declared variables one at a time with os/getenv (an unset one reads as blank) and, when the last is read, asks std-boot-env-check ENV_CHECK { env, production, mock }: production is NODE_ENV equal to production, mock is the mock knob or ALMADAR_INTEGRATIONS_MODE equal to mock. It hears ENV_CHECKED { problems, ok } and CORS_CONFIGURED; when it has heard both and the deployment is cleared it emits BOOT_CLEARED, which tells std-http1 to bind. Under production a non-empty problems list emits BOOT_REFUSED { problems } and the boot never clears; outside production it emits BOOT_WARNED { problems } and clears. A variable the grant does not let the gate read emits BOOT_REFUSED with the reason. With services called and integrations not mocked it asks credential-list and sends std-credential-admin CRED_ADMIN_BOOT_CHECK: the catalog is the registry services, held is the names the store holds plus the declared names the host environment sets (credential-list env). A required credential of a called service in neither is owed: under production the boot is refused naming it, elsewhere it warns. Bound to spec/net/http-boot-gate.lolo and spec/net/http-boot-gate.replay.goldens.json.
@@ -204,7 +329,7 @@ Entity: `BootRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `BootGate` | `READ_NODE_ENV`, `READ_AUTH_PROVIDER`, `READ_OIDC_ISSUER_URL`, `READ_OIDC_AUDIENCE`, `READ_FIREBASE_PROJECT_ID`, `READ_FIREBASE_SERVICE_ACCOUNT_PATH`, `READ_FIREBASE_AUTH_EMULATOR_HOST`, `READ_FIRESTORE_EMULATOR_HOST`, `READ_ALMADAR_INTEGRATIONS_MODE`, `ENV_COLLECTED`, `CRED_LISTED`, `CRED_UNLISTED`, `CRED_ADMIN_OWED`, `ENV_ASK`, `ENV_UNREAD`, `ENV_CHECKED`, `CORS_CONFIGURED`, `GATE_PID`, `GATE_ENDING`, `GATE_END_FAILED` | `READ_NODE_ENV`, `READ_AUTH_PROVIDER`, `READ_OIDC_ISSUER_URL`, `READ_OIDC_AUDIENCE`, `READ_FIREBASE_PROJECT_ID`, `READ_FIREBASE_SERVICE_ACCOUNT_PATH`, `READ_FIREBASE_AUTH_EMULATOR_HOST`, `READ_FIRESTORE_EMULATOR_HOST`, `READ_ALMADAR_INTEGRATIONS_MODE`, `ENV_COLLECTED`, `CRED_LISTED`, `CRED_UNLISTED`, `ENV_ASK`, `ENV_UNREAD`, `GATE_PID`, `GATE_ENDING`, `GATE_END_FAILED`, `ENV_CHECK`, `CRED_ADMIN_BOOT_CHECK`, `BOOT_CLEARED`, `BOOT_WARNED`, `BOOT_REFUSED` |
+| `BootGate` | `READ_NODE_ENV`, `READ_AUTH_PROVIDER`, `READ_OIDC_ISSUER_URL`, `READ_OIDC_AUDIENCE`, `READ_FIREBASE_PROJECT_ID`, `READ_FIREBASE_SERVICE_ACCOUNT_PATH`, `READ_ALMADAR_INTEGRATIONS_MODE`, `ENV_COLLECTED`, `CRED_LISTED`, `CRED_UNLISTED`, `CRED_ADMIN_OWED`, `ENV_ASK`, `ENV_UNREAD`, `ENV_CHECKED`, `CORS_CONFIGURED`, `GATE_PID`, `GATE_ENDING`, `GATE_END_FAILED` | `READ_NODE_ENV`, `READ_AUTH_PROVIDER`, `READ_OIDC_ISSUER_URL`, `READ_OIDC_AUDIENCE`, `READ_FIREBASE_PROJECT_ID`, `READ_FIREBASE_SERVICE_ACCOUNT_PATH`, `READ_ALMADAR_INTEGRATIONS_MODE`, `ENV_COLLECTED`, `CRED_LISTED`, `CRED_UNLISTED`, `ENV_ASK`, `ENV_UNREAD`, `GATE_PID`, `GATE_ENDING`, `GATE_END_FAILED`, `ENV_CHECK`, `CRED_ADMIN_BOOT_CHECK`, `BOOT_CLEARED`, `BOOT_WARNED`, `BOOT_REFUSED` |
 | `BootGateDemo` | `CATALOG_FAILED` | none |
 
 **Config knobs**
@@ -287,7 +412,7 @@ Entity: `CompressRequest` (runtime)
 
 ### `std-http-dispatch`
 
-the dispatch routes of the HTTP server program that replace orbital-server's events, inputs and hooks routes, bound to spec/net/server-dispatch.lolo. It listens to REQUEST_RECEIVED from std-http1 for paths under dispatchPrefix and hooksPrefix and answers RESPOND { requestId, status, headers, body }; set std-http-router's externalPrefix to dispatchPrefix so the router counts such a request and leaves it here. Routes: POST orbitals/:orbital/events and POST orbitals/:orbital/traits/:trait/entities/:id/events dispatch an EventRequest { event, targetTrait?, entityId?, payload?, clientId?, locale?, traits?, mount?, delivery?, dispatchLog? } through a program/dispatch keyed dispatch-<requestId> (so it runs after the request's dispatch commits and its answer is matched by that key) with the option wire: true and the request’s stream flag, which asks the host for the EventResponse itself (success, transitioned, states, emittedEvents, clientEffectsByTrait, rejections, guardFailed, ...) instead of the model outcome; the body of the answer IS that wire, 200, except a rejection not-an-external-input or inbound-only-event, which is 403 with the same body. A failed dispatch answers { error, code } with 404 ORBITAL_NOT_FOUND, 400 LOCALE_NOT_DECLARED or NO_TRAIT, else 500 EVENT_PROCESSING_ERROR. A request naming no trait (discovery), a traits list (declared) or a mount list is the host's to resolve: the atom passes targetTrait, entityId, traits, mount, clientId and locale as options and does not guess. POST orbitals/:orbital/inputs dispatches only a declared external input (the host refuses the rest as not-an-external-input, 403) and GET orbitals/inputs answers 200 { success: true, inputs } from program/inputs. ?stream=true or an Accept of text/event-stream answers the same dispatch as server-sent events through std-sse: the host’s ordered items unchanged, including their timestamps and terminal { type: complete, data: the response, timestamp }, and { type: error, data: { message } } on failure. Every dispatch route presents its bearer and the clientId of its body (BEARER_VERIFY, answered by std-identity-binding with IDENTITY_BOUND, IDENTITY_ANONYMOUS or IDENTITY_REFUSED { requestId, reason }): a verified one is admitted once std-identity-binding has signed the request's client session in (the request event then runs with @user the identity row; the dispatch carries no viewer, and a request naming no client session cannot carry an identity), a refused one is 401 { error: Unauthorized, code: UNAUTHORIZED }, and a request with no bearer runs anonymous, or is 401 when requireSignIn is on. When the client session has ended (EXEC-DIST-9), the kernel refuses a request that is not a mount and it is answered 409 { error, code: SESSION_ENDED }, so the client mounts again; the bearer binds an ended session like any other, so the mount that revives it runs as that viewer (EXEC-IDENTITY-3). POST hooks/:name, outside the guard, emits HOOK_DELIVERED { name, headers, body } and delivers the body text and headers to the program's inbound handler of that name with a keyed program/dispatch { inbound, body, headers }, which runs after the request's dispatch commits; the answer is the handler's { status, body } as application/json, which is 404 for a hook the program does not serve and 500 inbound-unanswered for a handler that answers nothing in its delivering dispatch, and a failed delivery is 500 { error, code: HOOK_DELIVERY_FAILED }. POST orbitals/resolve-rows reads { ref, clientId? }, emits RESOLVE_ROWS_REQUESTED and resolves that reference with (program/resolve-rows ref { clientId }), so the kernel applies that client session's identity, answering 200 { rows, total }, or the failure the host names (a malformed reference is its 400 INVALID_REQUEST) else 500 RESOLVE_ROWS_ERROR; malformed JSON answers 400. Any other path under dispatchPrefix is 404 { error, code: NOT_FOUND }. Requests are told apart by requestId, and each in-flight request is its own keyed row of DispatchRequest (id req-<requestId>) holding its route, body, answer headers and server-sent frames, reached by a listens per clause on requestId (std-http-server keys REQUEST_RECEIVED, ROUTE_EXTERNAL, REQUEST_ANSWERED and the IDENTITY_* answers that way); a row's own keyed program/dispatch, program/resolve-rows and program/inputs answers return to it, and it returns to its defaults, and is dropped, when its request is answered or its stream closed. No step scans a list of requests, and no request waits for another: the kernel's dispatch lane orders the program/dispatch asks in admission order.
+the dispatch routes of the HTTP server program that replace orbital-server's events, inputs and hooks routes, bound to spec/net/server-dispatch.lolo. It listens to REQUEST_RECEIVED from std-http1 for paths under dispatchPrefix and hooksPrefix and answers RESPOND { requestId, status, headers, body }; set std-http-router's externalPrefix to dispatchPrefix so the router counts such a request and leaves it here. Routes: POST orbitals/:orbital/events and POST orbitals/:orbital/traits/:trait/entities/:id/events dispatch an EventRequest { event, targetTrait?, entityId?, payload?, clientId?, locale?, traits?, mount?, delivery?, dispatchLog? } through a program/dispatch keyed dispatch-<requestId> (so it runs after the request's dispatch commits and its answer is matched by that key) with the option wire: true and the request’s stream flag, which asks the host for the EventResponse itself (success, transitioned, states, emittedEvents, clientEffectsByTrait, rejections, guardFailed, ...) instead of the model outcome; the body of the answer IS that wire, 200, except a rejection not-an-external-input, inbound-only-event or not-client-sendable (an event no client can send, G-CROSS-959), which is 403 with the same body. A failed dispatch answers { error, code } with 404 ORBITAL_NOT_FOUND, 400 LOCALE_NOT_DECLARED or NO_TRAIT, else 500 EVENT_PROCESSING_ERROR. A request naming no trait (discovery), a traits list (declared) or a mount list is the host's to resolve: the atom passes targetTrait, entityId, traits, mount, clientId and locale as options and does not guess. POST orbitals/:orbital/inputs dispatches only a declared external input (the host refuses the rest as not-an-external-input, 403) and GET orbitals/inputs answers 200 { success: true, inputs } from program/inputs. ?stream=true or an Accept of text/event-stream answers the same dispatch as server-sent events through std-sse: the host’s ordered items unchanged, including their timestamps and terminal { type: complete, data: the response, timestamp }, and { type: error, data: { message } } on failure. Every dispatch route presents its bearer and the clientId of its body (BEARER_VERIFY, answered by std-identity-binding with IDENTITY_BOUND, IDENTITY_ANONYMOUS or IDENTITY_REFUSED { requestId, reason }): a verified one is admitted once std-identity-binding has signed the request's client session in (the request event then runs with @user the identity row; the dispatch carries no viewer, and a request naming no client session cannot carry an identity), a refused one is 401 { error: Unauthorized, code: UNAUTHORIZED }, and a request with no bearer runs anonymous, or is 401 when requireSignIn is on. When the client session has ended (EXEC-DIST-9), the kernel refuses a request that is not a mount and it is answered 409 { error, code: SESSION_ENDED }, so the client mounts again; the bearer binds an ended session like any other, so the mount that revives it runs as that viewer (EXEC-IDENTITY-3). POST hooks/:name, outside the guard, emits HOOK_DELIVERED { name, headers, body } and delivers the body text and headers to the program's inbound handler of that name with a keyed program/dispatch { inbound, body, headers }, which runs after the request's dispatch commits; the answer is the handler's { status, body } as application/json, which is 404 for a hook the program does not serve and 500 inbound-unanswered for a handler that answers nothing in its delivering dispatch, and a failed delivery is 500 { error, code: HOOK_DELIVERY_FAILED }. POST orbitals/resolve-rows reads { ref, clientId? }, emits RESOLVE_ROWS_REQUESTED and resolves that reference with (program/resolve-rows ref { clientId }), so the kernel applies that client session's identity, answering 200 { rows, total }, or the failure the host names (a malformed reference is its 400 INVALID_REQUEST) else 500 RESOLVE_ROWS_ERROR; malformed JSON answers 400. Any other path under dispatchPrefix is 404 { error, code: NOT_FOUND }. Requests are told apart by requestId, and each in-flight request is its own keyed row of DispatchRequest (id req-<requestId>) holding its route, body, answer headers and server-sent frames, reached by a listens per clause on requestId (std-http-server keys REQUEST_RECEIVED, ROUTE_EXTERNAL, REQUEST_ANSWERED and the IDENTITY_* answers that way); a row's own keyed program/dispatch, program/resolve-rows and program/inputs answers return to it, and it returns to its defaults, and is dropped, when its request is answered or its stream closed. No step scans a list of requests, and no request waits for another: the kernel's dispatch lane orders the program/dispatch asks in admission order.
 
 ```clojure
 uses HttpDispatch from "std/behaviors/std-http-dispatch"
@@ -715,7 +840,7 @@ Entity: `NpmRegistryAsk` (runtime)
 
 ### `std-rate-limiter`
 
-net atom — std-rate-limiter (states: open, throttled)
+std-rate-limiter as a Function: a fixed-window rate limiter split into a model and two views. RateBucketRateLimiterModel counts requests against the bucket, answers each with ADMITTED or THROTTLED, refuses a non-positive limit, reopens the window on its tick, and announces every change as RATE_SCENE { scene }. RateBucketRateLimiter draws the scene as the web card (title, status dot, requests and window stats, meter, progress bar, Request and Reset buttons); RateBucketRateLimiterRasm drives the Rasm kit atoms by id (status text, count text, window text, meter, throttled alert, Request pressable). Both views hand their presses back as REQUEST_PRESSED and RESET_PRESSED.
 
 ```clojure
 uses RateLimiter from "std/behaviors/std-rate-limiter"
@@ -741,7 +866,9 @@ Entity: `RateBucket` (runtime)
 | `ResetPrimaryButton` | none | `RESET` |
 | `RateBucketDivider` | none | none |
 | `StatsGrid` | none | none |
-| `RateBucketRateLimiter` | `REQUEST`, `RESET`, `WINDOW_ELAPSED`, `CONFIGURE` | `ADMITTED`, `CONFIGURE_REFUSED`, `THROTTLED`, `WINDOW_ELAPSED` |
+| `RateBucketRateLimiterModel` | `REQUEST`, `RESET`, `WINDOW_ELAPSED`, `CONFIGURE` | `ADMITTED`, `CONFIGURE_REFUSED`, `THROTTLED`, `WINDOW_ELAPSED`, `RATE_SCENE` |
+| `RateBucketRateLimiter` | `RATE_SCENE`, `REQUEST`, `RESET` | `REQUEST_PRESSED`, `RESET_PRESSED` |
+| `RateBucketRateLimiterRasm` | `RATE_SCENE`, `RATE_REQUEST_PRESS`, `RATE_RESET_PRESS` | `RASM_TEXT_SET`, `RASM_PROGRESS_SET`, `RASM_STATE_SET`, `RASM_PRESS_SET`, `REQUEST_PRESSED`, `RESET_PRESSED` |
 
 **Config knobs**
 
@@ -1155,10 +1282,19 @@ Entity: `RateBucket` (runtime)
 | `StatsGrid` | `role` | `string` | Role |
 | `StatsGrid` | `skeleton` | `string` | Skeleton |
 | `StatsGrid` | `tabIndex` | `number` | Tab Index |
-| `RateBucketRateLimiter` | `enabled` | `boolean` | Enabled |
-| `RateBucketRateLimiter` | `requestsPerMinute` | `number` | Requests per minute |
+| `RateBucketRateLimiterModel` | `enabled` | `boolean` | Enabled |
+| `RateBucketRateLimiterModel` | `requestsPerMinute` | `number` | Requests per minute |
+| `RateBucketRateLimiterModel` | `windowSeconds` | `number` | Window seconds |
 | `RateBucketRateLimiter` | `statLook` | `string` | Stat display look |
-| `RateBucketRateLimiter` | `windowSeconds` | `number` | Window seconds |
+| `RateBucketRateLimiterRasm` | `alertId` | `string` | Alert id |
+| `RateBucketRateLimiterRasm` | `alertText` | `string` | Alert text |
+| `RateBucketRateLimiterRasm` | `countId` | `string` | Count text id |
+| `RateBucketRateLimiterRasm` | `meterId` | `string` | Meter id |
+| `RateBucketRateLimiterRasm` | `openText` | `string` | Open text |
+| `RateBucketRateLimiterRasm` | `requestId` | `string` | Request pressable id |
+| `RateBucketRateLimiterRasm` | `statusId` | `string` | Status text id |
+| `RateBucketRateLimiterRasm` | `throttledText` | `string` | Throttled text |
+| `RateBucketRateLimiterRasm` | `windowId` | `string` | Window text id |
 
 ### `std-rate-limiter-ip`
 
@@ -1282,7 +1418,7 @@ Entity: `StaticServe` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `StaticFiles` | `ROUTE_CLIENT`, `STATIC_PLAN`, `STATIC_TRY`, `STATIC_STAT`, `STATIC_MISS`, `STATIC_ADVANCE`, `STATIC_UNREAD`, `STATIC_MISSING`, `STATIC_DONE`, `STATIC_GOT` | `RESPOND`, `REQUEST_ANSWERED`, `STATIC_PLAN`, `STATIC_TRY`, `STATIC_STAT`, `STATIC_MISS`, `STATIC_GOT`, `STATIC_UNREAD`, `STATIC_ADVANCE`, `STATIC_DONE`, `STATIC_MISSING` |
+| `StaticFiles` | `ROUTE_CLIENT`, `STATIC_PLAN`, `STATIC_TRY`, `STATIC_STAT`, `STATIC_MISS`, `STATIC_ADVANCE`, `STATIC_UNREAD`, `STATIC_MISSING`, `AUTH_ENV_PROVIDER`, `AUTH_ENV_ISSUER`, `AUTH_ENV_APP`, `AUTH_ENV_GOOGLE`, `STATIC_DONE`, `STATIC_GOT` | `RESPOND`, `REQUEST_ANSWERED`, `STATIC_PLAN`, `STATIC_TRY`, `STATIC_STAT`, `STATIC_MISS`, `STATIC_GOT`, `STATIC_UNREAD`, `STATIC_ADVANCE`, `STATIC_DONE`, `AUTH_ENV_PROVIDER`, `AUTH_ENV_ISSUER`, `AUTH_ENV_APP`, `AUTH_ENV_GOOGLE`, `STATIC_MISSING` |
 
 **Config knobs**
 
@@ -1290,6 +1426,8 @@ Entity: `StaticServe` (runtime)
 |---|---|---|---|
 | `StaticFiles` | `apiPrefix` | `string` | API prefix |
 | `StaticFiles` | `assetsDir` | `string` | Assets directory |
+| `StaticFiles` | `authDeclaration` | `boolean` | Sign-in declaration |
+| `StaticFiles` | `authPath` | `string` | Sign-in declaration path |
 | `StaticFiles` | `clientAnchor` | `string` | Client anchor |
 | `StaticFiles` | `clientDir` | `string` | Client directory |
 | `StaticFiles` | `hostingPrefix` | `string` | Hosting prefix |

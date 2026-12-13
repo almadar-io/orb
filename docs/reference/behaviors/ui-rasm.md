@@ -2,11 +2,33 @@
 
 # Rasm
 
-141 behaviors · std/behaviors
+156 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
 ## atom
+
+### `std-icons-lucide`
+
+the Lucide icon table the Rasm kit draws from, as data. One table `icons` (150 names the repo uses, keyed by the bare lucide name, for example arrow-left or sparkles) maps each name to { d, rtl }: `d` is the SVG path data of the 24 by 24 outline (circle, rect, line, polyline and ellipse elements converted to path commands), `rtl` is the mirrored path of a directional icon (arrow, chevron, undo, rotate, step) that a right-to-left surface draws instead. ICON_PATHS { names } answers ICONS_READY { icons }: the table's entries for the names asked, a name the table lacks is absent from the answer. INIT pushes the whole table once as ICONS_READY. Compose it once beside the icons of a page and route Icons.ICONS_READY to each icon whose paths knob is table. Lucide is licensed ISC: Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2026 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2026. Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. The Feather portions are MIT, Copyright (c) 2013-2026 Cole Bemis. Generated from lucide-react 0.570.0.
+
+```clojure
+uses IconsLucide from "std/behaviors/std-icons-lucide"
+```
+
+Entity: `IconsLucideRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `IconsLucide` | `ICON_PATHS` | `ICONS_READY` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `IconsLucide` | `icons` | `Map<string,LucideIcon>` | Icons |
 
 ### `std-rasm-accordion`
 
@@ -231,18 +253,75 @@ Entity: `RasmBoardRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmBoard` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_PAGE_SCROLLED`, `RASM_BOARD`, `RASM_BOARD_CARRY`, `RASM_BOARD_RELEASE`, `RASM_POINTER`, `BOARD_CARRY_PLACE`, `BOARD_PAINT` | `BOARD_PAINT`, `BOARD_CARRY_PLACE`, `RASM_PAINT`, `BOARD_CHILD_PLACED`, `BOARD_PRESSED` |
+| `RasmBoard` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_PAGE_SCROLLED`, `RASM_BOARD`, `RASM_BOARD_GROUND`, `RASM_BOARD_ART`, `RASM_BOARD_CARRY`, `RASM_BOARD_RELEASE`, `RASM_POINTER`, `BOARD_CARRY_PLACE`, `BOARD_PAINT` | `BOARD_PAINT`, `BOARD_CARRY_PLACE`, `RASM_PAINT`, `BOARD_CHILD_PLACED`, `BOARD_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `RasmBoard` | `artBleed` | `number` | Art margin |
+| `RasmBoard` | `artScale` | `number` | Art scale |
 | `RasmBoard` | `child` | `string` | Child |
+| `RasmBoard` | `faceMotion` | `boolean` | Face the way it moves |
+| `RasmBoard` | `fit` | `string` | Fit |
+| `RasmBoard` | `focusScale` | `number` | Focus scale |
 | `RasmBoard` | `height` | `number` | Height |
 | `RasmBoard` | `id` | `string` | Id |
+| `RasmBoard` | `lensBlur` | `number` | Lens blur |
+| `RasmBoard` | `lensFocus` | `string` | Lens focus |
+| `RasmBoard` | `paintGround` | `boolean` | Paint the ground |
+| `RasmBoard` | `paintLens` | `boolean` | Paint the lens |
 | `RasmBoard` | `pressed` | `event` | Pressed event |
+| `RasmBoard` | `spring` | `RasmSpring` | Actor spring |
+| `RasmBoard` | `states` | `[string]` | States |
 | `RasmBoard` | `width` | `number` | Width |
 | `RasmBoard` | `z` | `number` | Z |
+
+### `std-rasm-calendar`
+
+a week or month calendar grid on the Rasm canvas, also the kit's date picker. RASM_CALENDAR_SET for its id hands it { mode: week | month, anchor (any day in the shown week or month), events [{ id, title, titleKey?, day, start, end, tone }], from?, to?, today? }; config carries the initial mode, anchor and events, applied on INIT, and the catalog keys of every label. start and end are HH:MM (empty start = all-day); tone names a look suffix. Week view paints a title row (calendar.week with from and to as DD.MM, or in month view calendar.month.<1-12> with year), prev, today and next controls (calendar.prev, calendar.today, calendar.next), a weekday and day-number header per day, a time gutter with one label per slot, an all-day band, one pressable cell per day and slot, and timed event plates from their start slot to their end slot (events outside the slot range clamp to the first or last slot). Month view paints the title row, a weekday header and 6 x 7 pressable day cells with the day number at the start corner, up to maxPerDay event chips and a +N text (calendar.more) for the rest; days outside the month take the outside look. Presses emit `slotPress` { day, time } for a week cell, `dayPress` { day } for a month cell or a week day header, `eventPress` { id, day } for a plate or chip, and `navigate` { direction: prev | next | today, anchor } for a control, where anchor is the new anchor (7 days in week view, one month in month view, today from the data or the current anchor when none); the atom also moves its own anchor and repaints. Release over the id that got the pointer down fires, RASM_ACTIVATE fires the same. The program owns the date: today, from and to come from it, the atom never reads the clock. Looks read: calendar/title/idle, calendar/header/idle, calendar/gutter/idle, calendar/cell/idle, hovered, focused and pressed, calendar/day/outside, today and selected, calendar/event/<tone> with calendar/event/idle as the fallback plus calendar/event/hovered and pressed, calendar/control/idle, hovered and pressed, text/eyebrow/idle for weekday and slot labels, text/body/idle for event titles and numbers. RASM_EXTENT is the full height. Under rtl the day columns run right to left, the gutter sits at the right, the title starts at the right edge and the controls at the left.
+
+```clojure
+uses RasmCalendar from "std/behaviors/std-rasm-calendar"
+```
+
+Entity: `RasmCalendarRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmCalendar` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_DIRECTION`, `RASM_CALENDAR_SET`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `CAL_PRESS`, `CAL_PAINT` | `CAL_PAINT`, `CAL_PRESS`, `RASM_CALENDAR_SLOT`, `RASM_CALENDAR_DAY`, `RASM_CALENDAR_EVENT`, `RASM_CALENDAR_NAVIGATE`, `RASM_PAINT`, `RASM_EXTENT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmCalendar` | `anchor` | `date` | Anchor |
+| `RasmCalendar` | `dayH` | `number` | Day cell height |
+| `RasmCalendar` | `dayPress` | `event` | Day press |
+| `RasmCalendar` | `eventPress` | `event` | Event press |
+| `RasmCalendar` | `events` | `[RasmCalendarEvent]` | Events |
+| `RasmCalendar` | `gutter` | `number` | Gutter width |
+| `RasmCalendar` | `headerH` | `number` | Header height |
+| `RasmCalendar` | `id` | `string` | Id |
+| `RasmCalendar` | `maxPerDay` | `number` | Events per day |
+| `RasmCalendar` | `mode` | `string` | Mode |
+| `RasmCalendar` | `monthKeys` | `[MessageKey]` | Month titles |
+| `RasmCalendar` | `moreKey` | `MessageKey` | More label |
+| `RasmCalendar` | `navigate` | `event` | Navigate |
+| `RasmCalendar` | `nextKey` | `MessageKey` | Next label |
+| `RasmCalendar` | `order` | `number` | Order |
+| `RasmCalendar` | `padding` | `number` | Padding |
+| `RasmCalendar` | `prevKey` | `MessageKey` | Previous label |
+| `RasmCalendar` | `slotH` | `number` | Slot height |
+| `RasmCalendar` | `slotPress` | `event` | Slot press |
+| `RasmCalendar` | `slots` | `[string]` | Time slots |
+| `RasmCalendar` | `todayKey` | `MessageKey` | Today label |
+| `RasmCalendar` | `weekKey` | `MessageKey` | Week title |
+| `RasmCalendar` | `weekStartsOn` | `number` | Week starts on |
+| `RasmCalendar` | `weekdayKeys` | `[MessageKey]` | Weekday labels |
+| `RasmCalendar` | `z` | `number` | Z |
 
 ### `std-rasm-camera`
 
@@ -351,7 +430,7 @@ Entity: `RasmChatRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmChat` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_ENTER`, `RASM_MEASURED`, `RASM_CHAT_MESSAGES`, `RASM_CHAT_LOADING`, `RASM_CHAT_TITLE`, `CHAT_PAINT`, `RASM_WHEEL`, `RASM_POINTER` | `CHAT_PAINT`, `RASM_PAINT`, `CHAT_AUDIO`, `CHAT_RETRY`, `CHAT_MESSAGE_PRESSED`, `CHAT_IMAGE_OPENED`, `CHAT_AUDIO_TOGGLE`, `CHAT_AUDIO_SEEK`, `CHAT_AUDIO_RATE` |
+| `RasmChat` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_ENTER`, `RASM_MEASURED`, `RASM_CHAT_MESSAGES`, `RASM_CHAT_LOADING`, `RASM_CHAT_TITLE`, `CHAT_PAINT`, `RASM_WHEEL`, `RASM_POINTER` | `CHAT_PAINT`, `RASM_PAINT`, `CHAT_AUDIO`, `CHAT_RETRY`, `CHAT_MESSAGE_PRESSED`, `CHAT_IMAGE_OPENED`, `CHAT_PIN_PRESSED`, `CHAT_LINK_PRESSED`, `CHAT_AUDIO_TOGGLE`, `CHAT_AUDIO_SEEK`, `CHAT_AUDIO_RATE` |
 
 **Config knobs**
 
@@ -376,8 +455,12 @@ Entity: `RasmChatRun` (runtime)
 | `RasmChat` | `padX` | `number` | Side padding |
 | `RasmChat` | `padY` | `number` | Bubble padding |
 | `RasmChat` | `paintInput` | `boolean` | Paint the input box |
+| `RasmChat` | `pinSize` | `number` | Pin size |
+| `RasmChat` | `pinnable` | `boolean` | Pin toggle |
 | `RasmChat` | `placeholder` | `MessageKey` | Placeholder |
 | `RasmChat` | `pressMessages` | `boolean` | Press messages |
+| `RasmChat` | `repliesKey` | `MessageKey` | Replies label |
+| `RasmChat` | `replyKey` | `MessageKey` | One reply label |
 | `RasmChat` | `resetOn` | `string` | Reset on |
 | `RasmChat` | `retryLabel` | `MessageKey` | Resend label |
 | `RasmChat` | `showSender` | `boolean` | Show senders |
@@ -390,7 +473,7 @@ Entity: `RasmChatRun` (runtime)
 
 ### `std-rasm-choice`
 
-a Rasm single-choice list painted on the orbital canvas: a combobox that is closed (idle, hovered, focused) or open. A press, RASM_ACTIVATE for its id or Enter opens a popup of the configured options, placed below the control through std-rasm-anchor (RASM_ANCHOR in, RASM_PLACE back) and painted above the other controls; arrows, Home and End move the active option, a printable key jumps to the next option starting with that letter, Enter, Space or a press on an option selects it and closes, Escape or a press elsewhere closes. A closed focused control steps its selection with RASM_STEP. Selecting a different option emits the configured changed event with { value }. Nodes carry combobox and option semantics. Looks are keyed choice/default/<idle|hovered|focused|open|label>, choice/popup/idle and choice/option/<idle|active>.
+a Rasm single-choice list painted on the orbital canvas: a combobox that is closed (idle, hovered, focused) or open. A press, RASM_ACTIVATE for its id or Enter opens a popup of the configured options, placed below the control through std-rasm-anchor (RASM_ANCHOR in, RASM_PLACE back) and painted above the other controls; arrows, Home and End move the active option, a printable key jumps to the next option starting with that letter, Enter, Space or a press on an option selects it and closes, Escape or a press elsewhere closes. A closed focused control steps its selection with RASM_STEP. Selecting a different option emits the configured changed event with { value }; RASM_CHOICE_SET for its id selects the option with that value from the program's data without emitting. RASM_CHOICE_OPTIONS, or options on RASM_CHOICE_SET, replace the configured options with rows the program supplies ({ value, label } with the label as plain text), so a relation field can offer its target rows. Nodes carry combobox and option semantics. Looks are keyed choice/default/<idle|hovered|focused|open|label>, choice/popup/idle and choice/option/<idle|active>.
 
 ```clojure
 uses RasmChoice from "std/behaviors/std-rasm-choice"
@@ -402,7 +485,7 @@ Entity: `RasmChoiceItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmChoice` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PAGE_ORIGINS`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP`, `REPAINT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `RASM_ANCHOR`, `RASM_CHOICE_CHANGED` |
+| `RasmChoice` | `RASM_CHOICE_SET`, `RASM_CHOICE_OPTIONS`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PAGE_ORIGINS`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP`, `REPAINT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `RASM_ANCHOR`, `RASM_CHOICE_CHANGED` |
 
 **Config knobs**
 
@@ -622,7 +705,7 @@ Entity: `RasmDiagramRun` (runtime)
 
 ### `std-rasm-dock`
 
-docks one placed child to an edge of the viewport. On RASM_RESIZE it takes the canvas size and emits RASM_PLACE for `child`: along the top or bottom edge (`edge`), stretched across the width, or `width` px wide at the start, centre or end (start and end follow the reading direction), `height` px tall, `margin` px in from the edges. The rect is the one the child has at scroll offset 0, so a child listed as fixed on the surface keeps it while the page scrolls: a floating bar at the top, or a footer waiting at the bottom for the page to lift away. On the breakpoints in `idleOn` it places nothing, so the page's own layout can place the child there.
+docks one placed child to an edge of the viewport. On RASM_RESIZE it takes the canvas size and emits RASM_PLACE for `child`: along the top or bottom edge (`edge`), stretched across the width, or `width` px wide at the start, centre or end (start and end follow the reading direction), `height` px tall (0 fills the viewport's height, for a backdrop), `margin` px in from the edges. The rect is the one the child has at scroll offset 0, so a child listed as fixed on the surface keeps it while the page scrolls: a floating bar at the top, or a footer waiting at the bottom for the page to lift away. On the breakpoints in `idleOn` it places nothing, so the page's own layout can place the child there.
 
 ```clojure
 uses RasmDock from "std/behaviors/std-rasm-dock"
@@ -707,6 +790,96 @@ Entity: `RasmEmojiPickerRun` (runtime)
 | `RasmEmojiPicker` | `pickAction` | `event` | Pick event |
 | `RasmEmojiPicker` | `z` | `number` | Z |
 
+### `std-rasm-facets`
+
+a wrapping group of filter chips with counts on the Rasm canvas, the native twin of std-filter's facet row. RASM_FACETS_SET for its id hands it the chips { id, label, labelKey?, count?, selected, group, groupKey?, disabled } (label is the program's literal text, labelKey a catalog key the surface translates and which wins; group names the facet the chip belongs to, empty for none); config `chips` declares the first set on INIT. Chips flow from the start edge and wrap to a new row inside the placed width; a group label (text/eyebrow/idle, the literal group or its groupKey) takes its own row whenever a chip's group differs from the previous chip's, and an empty group has no label. A chip is a pill plate in facets/chip/<state> where state is disabled, pressed, focused, hovered, selected or idle (selected wins only over idle), its label drawn in the chip look's textColor and font, and when `count` is set the number follows the label in facets/count/<selected|idle> (its textColor and font). Chip widths are estimated: padX twice plus label characters times charW plus, with a count, countGap and the digits times charW; the text is drawn centred in its estimated slot without wrapping. A release over the chip that got the press, or RASM_ACTIVATE, on a chip that is not disabled emits `toggle` with { id, group, selected } carrying the flipped value: the program owns selection (single or multi) and sends the chips back. Each chip is a focusable control with role checkbox, checked by `selected`, named by its label. With `clearable` and any chip selected a final chip with the key facets.clear (role button) emits `clear`. RASM_EXTENT reports the wrapped height. Under rtl chips and rows flow from the right edge.
+
+```clojure
+uses RasmFacets from "std/behaviors/std-rasm-facets"
+```
+
+Entity: `RasmFacetsRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFacets` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_DIRECTION`, `RASM_FACETS_SET`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `FACETS_PAINT` | `FACETS_PAINT`, `RASM_FACETS_TOGGLE`, `RASM_FACETS_CLEAR`, `RASM_PAINT`, `RASM_EXTENT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFacets` | `charW` | `number` | Character width |
+| `RasmFacets` | `chipH` | `number` | Chip height |
+| `RasmFacets` | `chips` | `[RasmFacetChip]` | Chips |
+| `RasmFacets` | `clear` | `event` | Clear |
+| `RasmFacets` | `clearLabel` | `MessageKey` | Clear label |
+| `RasmFacets` | `clearable` | `boolean` | Clearable |
+| `RasmFacets` | `countGap` | `number` | Count gap |
+| `RasmFacets` | `gap` | `number` | Gap |
+| `RasmFacets` | `id` | `string` | Id |
+| `RasmFacets` | `order` | `number` | Order |
+| `RasmFacets` | `padX` | `number` | Padding |
+| `RasmFacets` | `rowGap` | `number` | Row gap |
+| `RasmFacets` | `toggle` | `event` | Toggle |
+| `RasmFacets` | `z` | `number` | Z |
+
+### `std-rasm-field-gate`
+
+keeps one control disabled while one text field is empty. It follows the field's text, the text the program sets (RASM_TEXTFIELD_SET naming `fieldId`) and each committed edit (the field's changed event), and tells the control `pressId` through RASM_PRESS_SET, so a Save button cannot be pressed on an empty answer. Mount it once per sheet, route the field's set and changed events in, and route its RASM_PRESS_SET to the control.
+
+```clojure
+uses RasmFieldGate from "std/behaviors/std-rasm-field-gate"
+```
+
+Entity: `RasmFieldGateRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFieldGate` | `RASM_TEXTFIELD_SET`, `FIELD_CHANGED` | `RASM_PRESS_SET` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFieldGate` | `fieldId` | `string` | Field id |
+| `RasmFieldGate` | `pressId` | `string` | Control id |
+
+### `std-rasm-fields`
+
+a labelled key/value detail list on the Rasm canvas, the Rasm counterpart of a detail panel's fields, fed by data and not virtualized (detail lists are short). RASM_FIELDS_SET for its id hands it the fields { id, label, value, tone?, section?, link? } (literal text: the program's own words, already formatted by the program; a field may instead carry labelKey, valueKey or sectionKey, a catalog key the surface translates; a key wins over the literal); `fields` in config declares the initial ones, shown from INIT. A section header row (text/eyebrow/idle) is painted whenever a field's section differs from the previous field's; an empty section paints no header. Each field is a row plate (fields/row/idle) with its label in text/eyebrow/idle and its value in text/body/idle; with a `tone` the value is written in fields/value/<tone> (text/body/idle when the theme has none) and, when the theme has fields/pill/<tone>, a pill plate is painted behind it. `layout` side puts the label at the start and the value after it on one line of `rowH`; stacked puts the label above a wrapping value on a row of 1.6 times `rowH`. `columns` (1 or 2) flows the fields into that many columns, a section header spanning the full width. A field with `link` true is a focusable, activatable control (hovered, focused and pressed looks fields/row/hovered, fields/row/focused, fields/row/pressed, role link, its label as its name): a release over it or keyboard activation emits `fieldPress` with { id, index }; other rows are plain and press nothing. Its RASM_EXTENT is the whole list's height, so a parent stack grows. Under rtl the label sits at the right edge, the value after it towards the left, and a second column starts at the right.
+
+```clojure
+uses RasmFields from "std/behaviors/std-rasm-fields"
+```
+
+Entity: `RasmFieldsRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFields` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_DIRECTION`, `RASM_FIELDS_SET`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `FIELDS_PAINT` | `FIELDS_PAINT`, `RASM_FIELDS_PRESS`, `RASM_PAINT`, `RASM_EXTENT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFields` | `columns` | `number` | Columns |
+| `RasmFields` | `fieldPress` | `event` | Field press |
+| `RasmFields` | `fields` | `[RasmField]` | Fields |
+| `RasmFields` | `gap` | `number` | Gap |
+| `RasmFields` | `id` | `string` | Id |
+| `RasmFields` | `labelWidth` | `number` | Label width |
+| `RasmFields` | `layout` | `string` | Layout |
+| `RasmFields` | `order` | `number` | Order |
+| `RasmFields` | `padding` | `number` | Padding |
+| `RasmFields` | `rowH` | `number` | Row height |
+| `RasmFields` | `z` | `number` | Z |
+
 ### `std-rasm-flow`
 
 a node canvas on the Rasm surface, read the way a flow editor is read: nodes as cards on a grid, joined by curved wires that leave a node at its end side and enter the next at its start side, or, for an edge declared `down`, leave at the foot and enter at the head, with a handle drawn where each wire meets a node, on a ground the reader pans by dragging and zooms with the wheel, a pinch or Ctrl/Command with the wheel, or the three controls (zoom in, zoom out, fit). The composer declares the nodes (a message key label, an optional note under it, a kind that picks its accent, and the grid cell it stands in: `col` and `row`) and the edges (source and target node ids, and whether the wire runs down); nothing is laid out for it. On its first placement the canvas fits the whole flow in its rect; after the reader pans or zooms it keeps their view. Every node is a control with the role button, named by its label: a press released on it, or RASM_ACTIVATE for it, selects it and emits FLOW_NODE_PICKED { flow, id }. FLOW_MARK { flow, id, mark } sets one node's mark (idle, running, waiting, done, failed), FLOW_CLEAR { flow } clears every mark and FLOW_SELECT { flow, id } selects a node from outside. FLOW_SHOW { flow, shown } hides or shows the whole canvas (the `hidden` knob says how it starts), so two canvases can share one rect and swap; hidden, it paints nothing. A mark is shown by the node's look and by a word under its label (the `markLabels` message keys), never by colour alone. A wire whose source node is running or done is drawn dashed and its dashes travel toward the target; under reduced motion (RASM_MOTION { reduced: true }) the dashes stand still. Labels are painted at the canvas zoom, built from the labelWeight, labelSize and labelFamily knobs, and shown only for nodes that lie wholly inside the canvas rect; a node outside it keeps its name for assistive technology. Not mirrored under rtl. A pressed node with a `popovers` entry opens a card beside it (title and body), which follows the pan and zoom and closes on a second press or a tap on the ground. FLOW_PLAY_BUILD plays the build from the first step to the current one, one step every buildStepMs, and FLOW_PAUSE pauses and resumes it; with `playControls` both are controls on the canvas. A story can build the flow in steps: a node, an edge or a frame may name the `step` it arrives at, FLOW_STEP { flow, step } sets the step the canvas stands at, everything whose step is at or under it is drawn, and what arrives at that very step when the story moves forward fades and settles in, one after the other; moving back removes it again, and the view always fits the whole declared flow, so nothing moves when a part arrives. With `spy` naming a std-rasm-spy that reports ranges (RASM_SPY_RANGES) and `spySteps` giving the step each of its items brings, the parts of a step are drawn on the scroll instead: over the scroll range that leads to the item first bringing that step they rise and fade in and their wires stroke on, and scrolling back plays it in reverse; a node or frame with `from` (a side) slides in from that side instead, and `scrollTravels` and `scrollMarks` stage set pieces over an item's range: a token running along named edges, nodes lighting one after the other. With `variants` the cells of nodes and frames and the sides of edges change by breakpoint (RASM_BREAKPOINT), and with `readableZoom` a canvas too small for the whole flow frames the parts FLOW_FOCUS names. A `frame` is a labelled outline drawn behind the cells it spans (an orbital around its parts). A node or a frame may carry an `icon` (a path in a 24 by 24 box, with an optional dash pattern) drawn before its label in its kind's colour, so one symbol stands for one concept everywhere. A node may carry a `name` (code, set in the code family and never translated) under its label and `lines` of code under that, which FLOW_LINES { flow, id, lines } replaces while the flow runs (a field taking a value); it may span several cells (`colSpan`, `rowSpan`) and may host another atom: a node with a `slot` emits FLOW_SLOT_PLACE (a RASM_PLACE payload) for that id, in the origin the canvas itself was placed in, with the room under its heading every time the view changes (route it to the hosted atom's and to the surface's RASM_PLACE), and FLOW_SLOT_VISIBLE (a RASM_VISIBLE payload, routed to the surface) shows that id while its node has arrived, lies wholly inside the canvas rect and no popover is open, and hides it otherwise, sent whenever that set changes. An edge may name the side it leaves and the side it enters (`sourceSide`, `targetSide`: left, right, top, bottom); the wire meets each node at the middle of the stretch the two nodes share. FLOW_TRAVEL { flow, edges, delayMs } sends a token along the named edges one after the other, starting after the delay (a disc, or the edge's own `token`, a filled path in a 24 by 24 box, so an event can travel as the event symbol); FLOW_FOCUS { flow, ids } draws a ring around the named nodes and frames, an empty list none; the ring fades in once and then holds still, and the same list again changes nothing. With `pan` off the ground takes no drag, and with `controls` off the three zoom controls are not drawn. Looks (prefix `lookSet`, default flow): flow/ground/idle, flow/node/idle|running|waiting|done|failed|selected|hovered, flow/kind-<kind>/idle (the accent strip's fill), flow/handle/idle, flow/edge/idle and flow/edge/live, flow/note/idle, flow/mark/idle, flow/control/idle and flow/control/hovered, flow/frame/idle (the outline, its fill and its label colour), flow/name/idle and flow/line/idle (code colours), flow/token/idle and flow/ring/idle.
@@ -721,13 +894,16 @@ Entity: `RasmFlowRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmFlow` | `FLOW_PLAY_BUILD`, `FLOW_PAUSE`, `RASM_SPY_RANGES`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_MOTION`, `RASM_PLACE`, `FLOW_FIT`, `RASM_POINTER`, `RASM_ACTIVATE`, `RASM_FOCUS`, `FLOW_PRESSED`, `RASM_WHEEL`, `FLOW_ZOOM`, `FLOW_MARK`, `FLOW_CLEAR`, `FLOW_SELECT`, `FLOW_SHOW`, `FLOW_STEP`, `FLOW_REPLAY`, `FLOW_LINES`, `FLOW_TRAVEL`, `FLOW_FOCUS`, `FLOW_PAINT` | `FLOW_PAINT`, `FLOW_FIT`, `FLOW_PRESSED`, `FLOW_ZOOM`, `FLOW_NODE_PICKED`, `RASM_PAINT`, `FLOW_SLOT_PLACE`, `FLOW_SLOT_VISIBLE` |
+| `RasmFlow` | `FLOW_PLAY_BUILD`, `FLOW_PAUSE`, `RASM_SPY_RANGES`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_MOTION`, `RASM_PLACE`, `FLOW_FIT`, `RASM_POINTER`, `RASM_ACTIVATE`, `RASM_FOCUS`, `FLOW_PRESSED`, `RASM_WHEEL`, `FLOW_ZOOM`, `FLOW_MARK`, `FLOW_CLEAR`, `FLOW_SELECT`, `FLOW_SHOW`, `FLOW_STEP`, `FLOW_REPLAY`, `FLOW_LINES`, `FLOW_TRAVEL`, `FLOW_FOCUS`, `FLOW_PAINT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `MAP_SCENE` | `FLOW_PAINT`, `FLOW_FIT`, `FLOW_PRESSED`, `FLOW_ZOOM`, `MAP_POINTER`, `MAP_KEY`, `MAP_ZOOM`, `MAP_PAN`, `MAP_RESIZE`, `FLOW_NODE_PICKED`, `RASM_PAINT`, `FLOW_SLOT_PLACE`, `FLOW_SLOT_VISIBLE` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `RasmFlow` | `arriveDistance` | `number` | Arrival distance |
+| `RasmFlow` | `badgeMastery` | `string` | Mastery badge kind |
+| `RasmFlow` | `badgeReady` | `string` | Ready badge kind |
+| `RasmFlow` | `badgeSuggest` | `string` | Suggestion badge kind |
 | `RasmFlow` | `buildLabel` | `MessageKey` | Build label |
 | `RasmFlow` | `buildStepMs` | `number` | Build step time |
 | `RasmFlow` | `clip` | `boolean` | Clip to the rect |
@@ -750,6 +926,38 @@ Entity: `RasmFlowRun` (runtime)
 | `RasmFlow` | `lineSize` | `number` | Line size |
 | `RasmFlow` | `lineStep` | `number` | Line step |
 | `RasmFlow` | `lookSet` | `string` | Look set |
+| `RasmFlow` | `map` | `boolean` | Map |
+| `RasmFlow` | `mapAiMs` | `number` | Companion marker duration |
+| `RasmFlow` | `mapAiSource` | `string` | Companion source |
+| `RasmFlow` | `mapArriveMs` | `number` | Arrive duration |
+| `RasmFlow` | `mapArriveOvershoot` | `number` | Arrive overshoot |
+| `RasmFlow` | `mapArrow` | `number` | Arrowhead length |
+| `RasmFlow` | `mapCloseMs` | `number` | Region close duration |
+| `RasmFlow` | `mapCurve` | `number` | Edge curve |
+| `RasmFlow` | `mapDotR` | `number` | Indicator size |
+| `RasmFlow` | `mapGlideMs` | `number` | Glide duration |
+| `RasmFlow` | `mapHandleR` | `number` | Handle radius |
+| `RasmFlow` | `mapHandles` | `boolean` | Link handles |
+| `RasmFlow` | `mapHeaderH` | `number` | Region header height |
+| `RasmFlow` | `mapLeaveMs` | `number` | Leave duration |
+| `RasmFlow` | `mapLeaveScale` | `number` | Leave scale |
+| `RasmFlow` | `mapLinkMs` | `number` | Link draw-on duration |
+| `RasmFlow` | `mapMenuItemR` | `number` | Menu item radius |
+| `RasmFlow` | `mapMenuRadius` | `number` | Menu radius |
+| `RasmFlow` | `mapMergeMs` | `number` | Merge flight duration |
+| `RasmFlow` | `mapOpenFrom` | `number` | Region start scale |
+| `RasmFlow` | `mapOpenMs` | `number` | Region open duration |
+| `RasmFlow` | `mapPeekBtnH` | `number` | Peek button height |
+| `RasmFlow` | `mapPeekBtnW` | `number` | Peek button width |
+| `RasmFlow` | `mapPeekH` | `number` | Peek card height |
+| `RasmFlow` | `mapPeekLineH` | `number` | Peek detail line height |
+| `RasmFlow` | `mapPeekW` | `number` | Peek card width |
+| `RasmFlow` | `mapPulseMs` | `number` | Pulse duration |
+| `RasmFlow` | `mapPulseReach` | `number` | Pulse reach |
+| `RasmFlow` | `mapRingGap` | `number` | Ring gap |
+| `RasmFlow` | `mapSquishMs` | `number` | Squish duration |
+| `RasmFlow` | `mapSquishScale` | `number` | Squish scale |
+| `RasmFlow` | `mapUnlinkMs` | `number` | Unlink retract duration |
 | `RasmFlow` | `markLabels` | `FlowMarkLabels` | Mark words |
 | `RasmFlow` | `maxZoom` | `number` | Largest zoom |
 | `RasmFlow` | `minZoom` | `number` | Smallest zoom |
@@ -759,6 +967,7 @@ Entity: `RasmFlowRun` (runtime)
 | `RasmFlow` | `nodes` | `[FlowNode]` | Nodes |
 | `RasmFlow` | `noteSize` | `number` | Note size |
 | `RasmFlow` | `noteWeight` | `string` | Note weight |
+| `RasmFlow` | `openLessonLabel` | `MessageKey` | Open lesson label |
 | `RasmFlow` | `order` | `number` | Focus order |
 | `RasmFlow` | `pad` | `number` | Padding |
 | `RasmFlow` | `pan` | `boolean` | Pan by dragging |
@@ -785,7 +994,7 @@ Entity: `RasmFlowRun` (runtime)
 | `RasmFlow` | `tokenRadius` | `number` | Token radius |
 | `RasmFlow` | `travelMs` | `number` | Travel time |
 | `RasmFlow` | `variants` | `Map<string,FlowShape>` | Layouts by breakpoint |
-| `RasmFlow` | `wheelZoom` | `boolean` | Zoom with the wheel |
+| `RasmFlow` | `wheelZoom` | `string` | Zoom with the wheel |
 | `RasmFlow` | `z` | `number` | Z |
 | `RasmFlow` | `zoomInLabel` | `MessageKey` | Zoom in |
 | `RasmFlow` | `zoomOutLabel` | `MessageKey` | Zoom out |
@@ -813,6 +1022,37 @@ Entity: `RasmFocusItem` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `RasmFocus` | `order` | `[string]` | Order |
+
+### `std-rasm-form`
+
+a record form on the Rasm canvas, composed of the kit's own controls: it paints nothing. It keeps the form's field list (each field names the std-rasm-textfield, std-rasm-choice, std-rasm-toggle or std-rasm-range that edits it, its kind, whether it is required, and the std-rasm-text that shows its error), the values typed into those controls (each control's changed event carries its id), and the form's validity. RASM_FORM_SET for its id replaces the field list (absent keeps it), the values and the errors from the program's data: it sets each control's value (RASM_TEXTFIELD_SET, RASM_CHOICE_SET, RASM_TOGGLE_SET, RASM_RANGE_SET), shows the active fields' controls and hides the rest (RASM_VISIBLE, owner the form's id), and shows each error the program gave. RASM_FORM_SUBMIT for its id, or Enter in one of its single-line text fields, checks the form: a required text, choice, email, date, datetime or number left empty, a text shorter than its field's minLength, a number that does not read as one, an email that is not an address, a date that is not a YYYY-MM-DD calendar date, a datetime that is not an ISO 8601 date-time with a zone, or a required toggle left off marks that field's error (the requiredKey, numberKey, emailKey, dateKey or datetimeKey catalog message) and emits the invalid event with the names; a valid form emits the submitted event with the active fields' values typed by kind: texts (text, choice, email, and date and datetime as their ISO text, which time/parse reads), numbers (number, range) and flags (toggle). An enum field is a choice whose std-rasm-choice lists the entity's declared values; a relation field is a choice whose rows the program gives with RASM_FORM_OPTIONS ({ value, label } with a plain-text label), sent to its std-rasm-choice with the field's value; a money field is a number. An edit hides that field's error.
+
+```clojure
+uses RasmForm from "std/behaviors/std-rasm-form"
+```
+
+Entity: `RasmFormRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmForm` | `RASM_BOOT`, `RASM_FORM_SET`, `RASM_FORM_OPTIONS`, `FORM_PUSH`, `RASM_TEXT_CHANGED`, `RASM_CHOICE_CHANGED`, `RASM_TOGGLE_CHANGED`, `RASM_RANGE_CHANGED`, `RASM_FORM_SUBMIT`, `RASM_TEXT_SUBMITTED`, `FORM_CHECK`, `FORM_MARK` | `FORM_PUSH`, `FORM_MARK`, `FORM_CHECK`, `RASM_TEXTFIELD_SET`, `RASM_CHOICE_SET`, `RASM_TOGGLE_SET`, `RASM_RANGE_SET`, `RASM_TEXT_SET`, `RASM_VISIBLE`, `RASM_FORM_SUBMITTED`, `RASM_FORM_INVALID` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmForm` | `dateKey` | `MessageKey` | Date message |
+| `RasmForm` | `datetimeKey` | `MessageKey` | Date-time message |
+| `RasmForm` | `emailKey` | `MessageKey` | Email message |
+| `RasmForm` | `fields` | `[RasmFormField]` | Fields |
+| `RasmForm` | `id` | `string` | Id |
+| `RasmForm` | `invalid` | `event` | Invalid |
+| `RasmForm` | `minLengthKey` | `MessageKey` | Too-short message |
+| `RasmForm` | `numberKey` | `MessageKey` | Number message |
+| `RasmForm` | `requiredKey` | `MessageKey` | Required message |
+| `RasmForm` | `submitted` | `event` | Submitted |
 
 ### `std-rasm-frames`
 
@@ -986,7 +1226,7 @@ Entity: `RasmHscrollRun` (runtime)
 
 ### `std-rasm-icon`
 
-one icon in its placed rect, centred or at the `align` start or end edge of the reading direction. The icon is a name `set:name` from Iconify (lucide when no set is given), fetched as the SVG https://api.iconify.design/<set>/<name>.svg and painted as a sprite recoloured to the textColor of the look icon/<intent>/idle (default, accent, inverse), so every style and theme recolours it. With a `label` key it announces that text as an image to assistive technology, through a transparent keyed text in the active locale; with no label, or `decorative` on, it is decorative and announces nothing. `mirrorRtl` flips a directional icon (an arrow, a chevron) under a right-to-left surface. An icon whose id is in a RASM_ENTER order fades and rises in with its section, like a text or a stack.
+one icon in its placed rect, centred or at the `align` start or end edge of the reading direction. The icon is `set:name` from Iconify (lucide when no set is given). With `paths` table a Lucide name is drawn as a vector path from the std-icons-lucide table: the icon asks ICON_PATHS { names } on INIT and on RASM_ICON_SET and repaints on ICONS_READY { icons }, then strokes the 24 by 24 outline scaled to its side with round caps in the textColor of the look icon/<intent>/idle (default, accent, inverse), so every style and theme recolours it. RASM_ICON_SET { id, name } for its id switches the shown icon at runtime. With the `paths` knob on network (the default) every set, lucide included, is fetched and painted as the sprite and no ICON_PATHS is asked. With `paths` on table only lucide names read the bundled table: a lucide name the table lacks paints no icon (the accessible name still paints) and nothing is fetched, and the opting-in program mounts std-icons-lucide and routes `Icons.ICONS_READY -> ICONS_READY` to the icon. Any other set (simple-icons, tabler, ph, mdi, pixelarticons, game-icons) is fetched as the SVG https://api.iconify.design/<set>/<name>.svg and painted as a tinted sprite flipped by `mirrorRtl`, as before. With a `label` key it announces that text as an image to assistive technology, through a transparent keyed text in the active locale; with no label, or `decorative` on, it is decorative and announces nothing. `mirrorRtl` draws the mirrored `rtl` path of a directional icon (an arrow, a chevron, undo) under a right-to-left surface. An icon whose id is in a RASM_ENTER order fades and rises in with its section, like a text or a stack.
 
 ```clojure
 uses RasmIcon from "std/behaviors/std-rasm-icon"
@@ -998,7 +1238,7 @@ Entity: `RasmIconView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmIcon` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_STYLE`, `RASM_PLACE`, `RASM_ENTER`, `ICON_PAINT` | `ICON_PAINT`, `RASM_PAINT` |
+| `RasmIcon` | `RASM_ICON_SET`, `ICONS_READY`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_STYLE`, `RASM_PLACE`, `RASM_ENTER`, `ICON_PAINT` | `ICON_PAINT`, `ICON_PATHS`, `RASM_PAINT` |
 
 **Config knobs**
 
@@ -1012,6 +1252,7 @@ Entity: `RasmIconView` (runtime)
 | `RasmIcon` | `label` | `MessageKey` | Label |
 | `RasmIcon` | `look` | `string` | Look |
 | `RasmIcon` | `mirrorRtl` | `boolean` | Mirror in RTL |
+| `RasmIcon` | `paths` | `string` | Paths |
 | `RasmIcon` | `size` | `number` | Size |
 | `RasmIcon` | `z` | `number` | Z |
 
@@ -1076,9 +1317,101 @@ Entity: `RasmImageCycleRun` (runtime)
 | `RasmImageCycle` | `seconds` | `number` | Seconds per shot |
 | `RasmImageCycle` | `tablet` | `[string]` | Tablet pictures |
 
+### `std-rasm-link`
+
+a labelled arrow from one placed rect to another, painted in the origin the first was placed in, for showing that one thing talks to another (one machine emits, the other listens). It keeps the rects RASM_PLACE gives its `source` and `target` ids and draws an orthogonal wire between them: from the side of `source` that faces `target` to the facing side of `target`, across when they stand side by side, down or up when one stands over the other, with an arrowhead at `target` and its `label` beside the middle of the wire. LINK_FIRE says something just travelled it: a token runs from `source` to `target` and the wire lights for the run. Looks are the machine wire looks (machine/wire/idle, machine/wire/lit, machine/token/idle, machine/event/idle), so a link beside a std-rasm-machine reads as one of its wires. Reduced motion lights the wire without the token.
+
+```clojure
+uses RasmLink from "std/behaviors/std-rasm-link"
+```
+
+Entity: `RasmLinkRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmLink` | `RASM_THEME`, `RASM_MOTION`, `RASM_PLACE`, `LINK_FIRE`, `LINK_PAINT` | `LINK_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmLink` | `beatMs` | `number` | Beat time |
+| `RasmLink` | `headSize` | `number` | Arrowhead size |
+| `RasmLink` | `id` | `string` | Id |
+| `RasmLink` | `label` | `MessageKey` | Label |
+| `RasmLink` | `source` | `string` | Source |
+| `RasmLink` | `target` | `string` | Target |
+| `RasmLink` | `tokenRadius` | `number` | Token size |
+| `RasmLink` | `z` | `number` | Z |
+
+### `std-rasm-list`
+
+a long vertical list of records on the Rasm canvas, fed by data and virtualized. RASM_LIST_ROWS for its id hands it the rows { id, title, subtitle?, mark?, trailing?, selected? } (literal text: the program's own words; a row may instead carry titleKey, subtitleKey or trailKey, a catalog key the surface translates, with titleParams, subtitleParams or trailParams filling its placeholders; a key wins over the literal); hundreds are fine, because only the rows inside the view are painted: the rows whose span crosses the page's visible band (the canvas height from RASM_RESIZE against the page scroll from RASM_PAGE_SCROLLED, or its placed rect's height when no canvas height was announced), plus `overscan` rows each side. Its RASM_EXTENT is the whole list's height, so a parent stack grows and the page scrolls. A row is a focusable, activatable control (list/row/idle, hovered, focused, pressed and selected looks, the `role`, its title as its name): a release over it or keyboard activation emits `action` with { index, id }. With `selectable` each row starts with a check box (list/check/off or on by the row's `selected`, role checkbox) whose release emits `select` with { index, id, selected } carrying the flipped value: the program owns the selection and sends the rows back with the new flag. `mark` is a status tone painted as a dot after the check box in list/mark/<tone> (list/mark/idle when the theme has no such look); `trailing` is a short action text at the row's end in text/eyebrow/idle, its own control: a release emits `trailAction` with { index, id }. A row may carry `actions` [{ id, label or labelKey (+ labelParams), intent?, disabled?, hidden? }], the record's own actions with visibility already decided by the program: each one not hidden is a button (looks pressable/<intent or actionIntent>/<state>, `actionWidth` wide) laid out from the row's end before the trailing text, and a release or activation of one that is not disabled emits `rowAction` with { index, id, action }; a disabled one paints its disabled look and emits nothing. A row may carry `depth` (levels, 0 when absent), `expandable` and `expanded`: everything it draws from its start edge shifts by depth times `indent` toward the reading end (leftward under rtl), and a row that carries `expandable` (true or false) reserves a caret slot of `caretSize` plus the mark gap at the start of its indented area, before the check box, holding a button (`<row>:caret`) with the `caretOpen` glyph when expanded, else `caretClosed` (`caretClosedRtl` under rtl), in text/eyebrow/idle; a release over it or its activation emits `toggle` (RASM_LIST_TOGGLE) with { index, id, expanded } carrying the flipped value, and the program, which owns expansion, sends back the visible flattened rows with their depth. With `connector` each row that has a `mark` also paints a vertical line through its dot, from the row's top (the dot for the first row) to the next row's top (the dot for the last row), as wide as list/connector/idle strokeWidth (2 by default) in its stroke (else its fill), just under the dot. When the painted window comes within `nearEndAhead` rows of the last row, `nearEnd` is emitted once per new row count with { length, last }, so a program pages by sending a longer list and never hears it twice for the same length. Titles are text/card/idle, subtitles text/body/idle. Under rtl the check box, dot and text start at the right edge, the trailing text sits at the left. With sortable on (or RASM_LIST_SORTABLE { id, sortable } for its id, which overrides the knob from then on) each row has a drag handle at its end that trailing text and actions leave room for: pressing it, or holding a row on touch, lifts the row, which floats over a gap that follows the pointer while the other rows make room, and releasing emits reorder. With the handle focused, Space lifts the row, ArrowUp and ArrowDown move it, Space or Enter drops it and Escape puts it back; the handle's accessible name is the gripKey text with the row's title, position and the row count.
+
+```clojure
+uses RasmList from "std/behaviors/std-rasm-list"
+```
+
+Entity: `RasmListRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmList` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_DIRECTION`, `RASM_PAGE_SCROLLED`, `RASM_LIST_ROWS`, `RASM_POINTER`, `LIST_NUDGE`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_LIST_SORTABLE`, `RASM_KEYPRESS`, `LIST_PAINT` | `LIST_PAINT`, `LIST_NUDGE`, `LIST_FLING_START`, `LIST_FLING_STOP`, `RASM_LIST_ACTION`, `RASM_LIST_TRAIL`, `RASM_LIST_ROW_ACTION`, `RASM_LIST_TOGGLE`, `RASM_LIST_SCROLL_BY`, `RASM_LIST_REORDER`, `RASM_LIST_SELECT`, `RASM_LIST_NEAR_END`, `RASM_PAINT`, `RASM_EXTENT` |
+| `RasmListFling` | `FLING_START`, `FLING_STOP`, `FLING_TICK`, `RASM_WHEEL` | `FLING_TICK`, `LIST_FLING_NUDGE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmList` | `action` | `event` | Action |
+| `RasmList` | `actionInset` | `number` | Action inset |
+| `RasmList` | `actionIntent` | `string` | Action intent |
+| `RasmList` | `actionWidth` | `number` | Action width |
+| `RasmList` | `caretClosed` | `string` | Caret closed glyph |
+| `RasmList` | `caretClosedRtl` | `string` | Caret closed glyph rtl |
+| `RasmList` | `caretOpen` | `string` | Caret open glyph |
+| `RasmList` | `caretSize` | `number` | Caret size |
+| `RasmList` | `checkSize` | `number` | Check box size |
+| `RasmList` | `connector` | `boolean` | Connector |
+| `RasmList` | `flingGain` | `number` | Fling gain |
+| `RasmList` | `gap` | `number` | Gap |
+| `RasmList` | `gripKey` | `MessageKey` | Handle name |
+| `RasmList` | `gripSize` | `number` | Handle size |
+| `RasmList` | `id` | `string` | Id |
+| `RasmList` | `indent` | `number` | Indent |
+| `RasmList` | `markGap` | `number` | Gap after marks |
+| `RasmList` | `markSize` | `number` | Mark size |
+| `RasmList` | `nearEnd` | `event` | Near end event |
+| `RasmList` | `nearEndAhead` | `number` | Near end |
+| `RasmList` | `order` | `number` | Order |
+| `RasmList` | `overscan` | `number` | Overscan |
+| `RasmList` | `padding` | `number` | Padding |
+| `RasmList` | `reorder` | `event` | Reorder |
+| `RasmList` | `role` | `string` | Role |
+| `RasmList` | `rowAction` | `event` | Row action |
+| `RasmList` | `rowH` | `number` | Row height |
+| `RasmList` | `rows` | `[RasmListRow]` | Rows |
+| `RasmList` | `scrollBy` | `event` | Drag-scroll event |
+| `RasmList` | `scrollMode` | `string` | Scroll mode |
+| `RasmList` | `scrollSlop` | `number` | Drag-scroll slop |
+| `RasmList` | `select` | `event` | Select |
+| `RasmList` | `selectable` | `boolean` | Selectable |
+| `RasmList` | `sortable` | `boolean` | Sortable |
+| `RasmList` | `toggle` | `event` | Toggle |
+| `RasmList` | `trailAction` | `event` | Trailing action |
+| `RasmList` | `trailWidth` | `number` | Trailing width |
+| `RasmList` | `z` | `number` | Z |
+| `RasmListFling` | `friction` | `number` | Friction |
+| `RasmListFling` | `id` | `string` | Id |
+| `RasmListFling` | `stopSpeed` | `number` | Stop speed |
+
 ### `std-rasm-loader`
 
-a Rasm page's boot loader: one full-viewport loading-state (untilReady) in the center slot showing the `quotes` knob's lines one at a time in the active locale, each up for `messageMs`, over the `background` colour in the `foreground` colour, with the optional `title` above them and, under them, pulsing dots with the `label` message as its visible loading status. It paints once on INIT and is never cleared: the prerendered page carries it as static HTML, so it shows before any script runs, and it fades by CSS once every scene canvas reports it is laid out (data-orb-ready). The lines rotate by CSS alone. An empty `quotes` knob renders nothing.
+a Rasm page's boot loader: one full-viewport loading-state (untilReady) in the center slot showing the `quotes` knob's lines one at a time in the active locale, each up for `messageMs`, over the `background` colour in the `foreground` colour, with the optional `image` (a picture such as an animated mascot) and the optional `title` above them and, under them, pulsing dots with the `label` message as its visible loading status. It paints once on INIT and is never cleared: the prerendered page carries it as static HTML, so it shows before any script runs, and it fades by CSS once every scene canvas reports it is laid out (data-orb-ready). The lines rotate by CSS alone. An empty `quotes` knob renders nothing.
 
 ```clojure
 uses RasmLoader from "std/behaviors/std-rasm-loader"
@@ -1098,6 +1431,7 @@ Entity: `RasmLoaderRun` (runtime)
 |---|---|---|---|
 | `RasmLoader` | `background` | `string` |  |
 | `RasmLoader` | `foreground` | `string` |  |
+| `RasmLoader` | `image` | `string` |  |
 | `RasmLoader` | `label` | `MessageKey` |  |
 | `RasmLoader` | `messageMs` | `number` |  |
 | `RasmLoader` | `quotes` | `[MessageKey]` |  |
@@ -1117,7 +1451,7 @@ Entity: `RasmMachineRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmMachine` | `RASM_BOOT`, `MACHINE_DESCRIBED`, `RASM_THEME`, `RASM_PLACE`, `RASM_DIRECTION`, `RASM_MOTION`, `MACHINE_PAINT`, `RASM_MEASURED`, `LAYOUT_READY`, `LAYOUT_REJECTED`, `MACHINE_AT`, `MACHINE_REFUSED`, `RASM_POINTER`, `RASM_ACCESS`, `MACHINE_DRAW` | `MACHINE_PAINT`, `MACHINE_DRAW`, `MACHINE_DESCRIBED`, `RASM_PAINT`, `RASM_EXTENT`, `LAYOUT_REQUEST`, `MACHINE_PICK` |
+| `RasmMachine` | `RASM_BOOT`, `MACHINE_DESCRIBED`, `RASM_THEME`, `RASM_PLACE`, `RASM_DIRECTION`, `RASM_MOTION`, `MACHINE_PAINT`, `RASM_MEASURED`, `LAYOUT_READY`, `LAYOUT_REJECTED`, `MACHINE_AT`, `MACHINE_REFUSED`, `RASM_POINTER`, `RASM_ACCESS`, `MACHINE_DRAW` | `MACHINE_PAINT`, `MACHINE_DRAW`, `MACHINE_DESCRIBED`, `RASM_PAINT`, `RASM_EXTENT`, `LAYOUT_REQUEST`, `MACHINE_SOLVED`, `MACHINE_PICK` |
 
 **Config knobs**
 
@@ -1127,13 +1461,20 @@ Entity: `RasmMachineRun` (runtime)
 | `RasmMachine` | `chipGap` | `number` | Glyph gap |
 | `RasmMachine` | `chipRadius` | `number` | Glyph size |
 | `RasmMachine` | `fit` | `string` | Fit |
+| `RasmMachine` | `goal` | `MachineGoal` | Puzzle goal |
 | `RasmMachine` | `guardRadius` | `number` | Guard size |
+| `RasmMachine` | `headSize` | `number` | Arrowhead size |
 | `RasmMachine` | `id` | `string` | Id |
+| `RasmMachine` | `legend` | `MachineLegend` | Legend |
+| `RasmMachine` | `legendRowWidth` | `number` | Legend row width |
 | `RasmMachine` | `maxScale` | `number` | Largest scale |
+| `RasmMachine` | `minScale` | `number` | Smallest scale |
 | `RasmMachine` | `nowLabel` | `MessageKey` | Now label |
 | `RasmMachine` | `omit` | `[string]` | Left out |
+| `RasmMachine` | `passive` | `[string]` | Not pressable |
 | `RasmMachine` | `pillHeight` | `number` | Label height |
 | `RasmMachine` | `pillPad` | `number` | Label padding |
+| `RasmMachine` | `quietEmits` | `[string]` | Quiet emits |
 | `RasmMachine` | `segGap` | `number` | Event gap |
 | `RasmMachine` | `showEffects` | `boolean` | Show effects firing |
 | `RasmMachine` | `showLines` | `boolean` | Show lines |
@@ -1145,6 +1486,40 @@ Entity: `RasmMachineRun` (runtime)
 | `RasmMachine` | `subject` | `trait` | Subject |
 | `RasmMachine` | `tokenRadius` | `number` | Token size |
 | `RasmMachine` | `z` | `number` | Z |
+
+### `std-rasm-markdown`
+
+markdown painted on the Rasm canvas from the blocks a parser already made (std-markdown-blocks); it never parses. RASM_MARKDOWN { id, blocks } hands it the blocks of its id. Each heading, paragraph, list item and quote is ONE literal text entry (the spans' text joined) whose styled `runs` come from the spans: bold is weight 700, italic is italic, code is the mono family in the markdown/code/idle colour, and a link is the markdown/link/idle colour with a pointer region <id>:link:<n> and its href, so assistive technology announces it as a link. A heading announces role heading and its level. A code block is a mono, non-wrapping text on a backing rect in the markdown/code/idle look. A quote has a bar on the start edge. A rule is a thin rect. A list item is indented by its depth, with a bullet or its number as its own small text. Blocks are laid out vertically from RASM_MEASURED (every text is measured) and the total height is announced as RASM_EXTENT. A pointer up on a link, or RASM_ACTIVATE for its id, emits MARKDOWN_LINK_PRESSED { href }. An action block (a program inserts it; the parser never makes one: kind action with labelKey, labelParams and href) is its own row: one text entry with the catalog `key` and `params`, translated by the surface, in the link look, over a pointer region <id>:action:<n> that carries the href and announces a link; a pointer up or RASM_ACTIVATE on it emits the same MARKDOWN_LINK_PRESSED { href }. Text blocks are selectable inside ONE block: a mouse press-drag, or on touch a hold then a drag (a drag without a hold selects nothing, so the page still scrolls), paints the range with the markdown/selection/idle look and a release emits MARKDOWN_SELECTED { id, block, from, to, text }; a press elsewhere clears it and emits MARKDOWN_SELECTION_CLEARED { id }. There is no keyboard selection and no selection across blocks. Mirrored under rtl. Looks (prefix `lookSet`, default markdown): markdown/heading-<level>/idle, markdown/body/idle, markdown/code/idle, markdown/link/idle, markdown/quote/idle, markdown/rule/idle, each falling back to the text/body/idle look.
+
+```clojure
+uses RasmMarkdown from "std/behaviors/std-rasm-markdown"
+```
+
+Entity: `RasmMarkdownRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmMarkdown` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MARKDOWN`, `RASM_MEASURED`, `RASM_POINTER`, `RASM_ACTIVATE`, `MARKDOWN_PAINT` | `MARKDOWN_PAINT`, `RASM_PAINT`, `RASM_EXTENT`, `MARKDOWN_SELECTED`, `MARKDOWN_SELECTION_CLEARED`, `MARKDOWN_LINK_PRESSED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmMarkdown` | `barW` | `number` | Quote bar |
+| `RasmMarkdown` | `buttonPadY` | `number` | Button padding |
+| `RasmMarkdown` | `cardPad` | `number` | Card padding |
+| `RasmMarkdown` | `codePad` | `number` | Code padding |
+| `RasmMarkdown` | `gap` | `number` | Block gap |
+| `RasmMarkdown` | `id` | `string` | Id |
+| `RasmMarkdown` | `indent` | `number` | Indent |
+| `RasmMarkdown` | `lineH` | `number` | Line height |
+| `RasmMarkdown` | `lookSet` | `string` | Look set |
+| `RasmMarkdown` | `markerW` | `number` | Marker width |
+| `RasmMarkdown` | `quotePad` | `number` | Quote padding |
+| `RasmMarkdown` | `ruleH` | `number` | Rule height |
+| `RasmMarkdown` | `z` | `number` | Z |
 
 ### `std-rasm-marquee`
 
@@ -1354,6 +1729,41 @@ Entity: `RasmOverlayRun` (runtime)
 | `RasmOverlay` | `width` | `number` | Width |
 | `RasmOverlay` | `z` | `number` | Z |
 
+### `std-rasm-pager`
+
+a page-number pager painted on the Rasm canvas by one trait: a Previous button, a window of numbered page buttons and a Next button, laid out from the reading start (mirrored under rtl) inside the pager's placed rect. RASM_PAGER_SET for its id hands it the current page and the page count from the program's data (the config `page` and `pages` show before any); the window holds at most `window` numbers and keeps the current page centred where it can. Each button is a focusable control: a release over it or keyboard activation emits `change` with { id, page } carrying the page it leads to, and only a page inside 1..pages that is not the current one is ever emitted, so Previous on the first page, Next on the last and the current number are inert (Previous and Next paint disabled, the current number paints selected and is checked for assistive technology). The pager never moves its own page: the program answers `change` by fetching and sends RASM_PAGER_SET back. Looks are the theme's button looks: pressable/<intent>/<idle|hovered|pressed|focused|disabled> for Previous, Next and the other numbers, and pressable/<intent>/selected-<state> for the current number (pressable/<currentIntent>/<state> when the theme declares no selected look).
+
+```clojure
+uses RasmPager from "std/behaviors/std-rasm-pager"
+```
+
+Entity: `RasmPagerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmPager` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_PAGER_SET`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `PAGER_PAINT` | `PAGER_PAINT`, `RASM_PAGER_PAGE`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmPager` | `btnW` | `number` | Number width |
+| `RasmPager` | `change` | `event` | Change |
+| `RasmPager` | `currentIntent` | `string` | Current intent |
+| `RasmPager` | `currentPage` | `number` | Page |
+| `RasmPager` | `edgeW` | `number` | Edge width |
+| `RasmPager` | `gap` | `number` | Gap |
+| `RasmPager` | `id` | `string` | Id |
+| `RasmPager` | `intent` | `string` | Intent |
+| `RasmPager` | `nextLabel` | `MessageKey` | Next label |
+| `RasmPager` | `order` | `number` | Order |
+| `RasmPager` | `pageCount` | `number` | Pages |
+| `RasmPager` | `prevLabel` | `MessageKey` | Previous label |
+| `RasmPager` | `window` | `number` | Window |
+| `RasmPager` | `z` | `number` | Z |
+
 ### `std-rasm-particles`
 
 particles on the orbital canvas clock. Once placed it paints one draw-emitter at a point of its rect, from config: rate, burst, lifetime, spread, speed, gravity, seed and a template (a plain dot in the particles/<intent>/idle look when none is given). With a rate above zero it emits from placement; with rate zero it paints nothing until RASM_PARTICLES_BURST for its id, which restarts the emitter at the dispatch time. The frame is a function of the clock, so the life is the canvas's and the logic runs only at event rate.
@@ -1509,7 +1919,7 @@ Entity: `RasmPresenceItem` (runtime)
 
 ### `std-rasm-pressable`
 
-a Rasm button painted on the orbital canvas. It stores the theme looks and its placed rect, and paints a body, a centred label and the look's decor as one RASM_PAINT. States idle, hovered, pressed, focused and disabled (disabled from config); a release over the control while pressed emits the configured action, a release after the pointer left does not, and RASM_ACTIVATE for its id emits it from the keyboard. Looks are keyed pressable/<intent>/<state>.
+a Rasm button painted on the orbital canvas. It stores the theme looks and its placed rect, and paints a body, a centred label and the look's decor as one RASM_PAINT. States idle, hovered, pressed, focused and disabled (disabled from config); a release over the control while pressed emits the configured action, a release after the pointer left does not, and RASM_ACTIVATE for its id emits it from the keyboard. Looks are keyed pressable/<intent>/<state>. RASM_PRESS_SET for its id sets its literal label or a catalog key with params, disabled state, selected state, badge pill and hidden state from data.
 
 ```clojure
 uses RasmPressable from "std/behaviors/std-rasm-pressable"
@@ -1521,16 +1931,19 @@ Entity: `RasmPressableItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmPressable` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `RasmPressable` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `RasmPressable` | `action` | `event` | Action |
+| `RasmPressable` | `badgeHeight` | `number` | Badge height |
 | `RasmPressable` | `chrome` | `boolean` | Chrome |
+| `RasmPressable` | `disableBy` | `string` | Disabled from |
 | `RasmPressable` | `disabled` | `boolean` | Disabled |
 | `RasmPressable` | `family` | `string` | Look family |
+| `RasmPressable` | `hidden` | `boolean` | Hidden |
 | `RasmPressable` | `href` | `string` | Address |
 | `RasmPressable` | `icon` | `string` | Icon |
 | `RasmPressable` | `iconOnly` | `boolean` | Icon only |
@@ -1549,7 +1962,7 @@ Entity: `RasmPressableItem` (runtime)
 
 ### `std-rasm-progress`
 
-a bar bound to the page scroll: the fraction the reader has scrolled through the page, painted as a track with a fill from the reading start to that fraction of the placed rect (the right end under rtl). It reads the scroll range RASM_PAGE_SCROLLED reports (so the surface needs pageScroll on). Once the surface reports motion allowed (RASM_MOTION reduced false), it paints the fill once on the page-scroll clock, sliding inside the clipped track, and repaints only when the rect, looks, direction or range change; until then, and under reduced motion, it repaints the fill at the reported offset on every report. A page that does not scroll paints an empty track. Place it in a grid or stack cell and list its id in the page's `fixed` knob to keep it in view as a reading-progress bar. Looks are range/default/track and range/default/fill unless the knobs name others.
+a bar bound to the page scroll: the fraction the reader has scrolled through the page, painted as a track with a fill from the reading start to that fraction of the placed rect (the right end under rtl). It reads the scroll range RASM_PAGE_SCROLLED reports (so the surface needs pageScroll on). Once the surface reports motion allowed (RASM_MOTION reduced false), it paints the fill once on the page-scroll clock, sliding inside the clipped track, and repaints only when the rect, looks, direction or range change; until then, and under reduced motion, it repaints the fill at the reported offset on every report. A page that does not scroll paints an empty track. With the source knob data, the fill paints only the fraction RASM_PROGRESS_SET gives (value over max) and ignores the scroll; with scroll, RASM_PROGRESS_SET is ignored. Place it in a grid or stack cell and list its id in the page's `fixed` knob to keep it in view as a reading-progress bar. Looks are range/default/track and range/default/fill unless the knobs name others.
 
 ```clojure
 uses RasmProgress from "std/behaviors/std-rasm-progress"
@@ -1561,7 +1974,7 @@ Entity: `RasmProgressRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmProgress` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MOTION`, `RASM_PAGE_SCROLLED`, `PROGRESS_PAINT` | `PROGRESS_PAINT`, `RASM_PAINT` |
+| `RasmProgress` | `RASM_PROGRESS_SET`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MOTION`, `RASM_PAGE_SCROLLED`, `PROGRESS_PAINT` | `PROGRESS_PAINT`, `RASM_PAINT` |
 
 **Config knobs**
 
@@ -1569,6 +1982,7 @@ Entity: `RasmProgressRun` (runtime)
 |---|---|---|---|
 | `RasmProgress` | `fillLook` | `string` | Fill look |
 | `RasmProgress` | `id` | `string` | Id |
+| `RasmProgress` | `source` | `string` | Source |
 | `RasmProgress` | `trackLook` | `string` | Track look |
 | `RasmProgress` | `z` | `number` | Z |
 
@@ -1646,7 +2060,7 @@ Entity: `RasmRailRun` (runtime)
 
 ### `std-rasm-range`
 
-a Rasm slider painted on the orbital canvas. States idle, hovered, dragging and focused. A press on the thumb or track starts a drag and sets the value from the pointer x, moves while dragging update it clamped and stepped, and the release ends the drag and emits the configured changed event with { value }; RASM_STEP for its id changes the value by step times delta. Paints a label, track, fill to the value and a thumb (an eight-point star when the look's decor is star8, else a circle). A read-only range is a meter. Looks are range/default/track, fill and thumb-<state>.
+a Rasm slider painted on the orbital canvas. States idle, hovered, dragging and focused. A press on the thumb or track starts a drag and sets the value from the pointer x, moves while dragging update it clamped and stepped, and the release ends the drag and emits the configured changed event with { value }; RASM_STEP for its id changes the value by step times delta; RASM_RANGE_SET for its id sets the value (clamped to min..max) from the program's data without emitting. Paints a label, track, fill to the value and a thumb (an eight-point star when the look's decor is star8, else a circle). A read-only range is a meter. Looks are range/default/track, fill and thumb-<state>.
 
 ```clojure
 uses RasmRange from "std/behaviors/std-rasm-range"
@@ -1658,7 +2072,7 @@ Entity: `RasmRangeItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmRange` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_RANGE_CHANGED` |
+| `RasmRange` | `RASM_RANGE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_RANGE_CHANGED` |
 
 **Config knobs**
 
@@ -1734,6 +2148,44 @@ Entity: `RasmRibbonRun` (runtime)
 | `RasmRibbon` | `periodMs` | `number` | Period |
 | `RasmRibbon` | `spacing` | `number` | Spacing |
 | `RasmRibbon` | `z` | `number` | Z |
+
+### `std-rasm-scene`
+
+a 3D scene drawn on the Rasm canvas with no meshes: an orbiting camera projects declared objects into the placed rect each paint. A sphere is one rect shaded by a lit-sphere material (lit from the scene's point light, or glowing when its glow is above 0), an arrow and every trail are SVG paths through the projected points, a surface is a height grid drawn as filled quads coloured by the band its height falls in, a label is text beside its point, and an optional ground grid shows the x-y plane. Objects paint far to near, so nearer spheres cover farther ones. RASM_SCENE replaces the objects, trails and surfaces for its id; dragging on the rect turns the camera (azimuth and elevation), and a click without a drag emits RASM_SCENE_PICK with the object nearest the pointer. Coordinates are scene units with z up.
+
+```clojure
+uses RasmScene from "std/behaviors/std-rasm-scene"
+```
+
+Entity: `RasmSceneRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmScene` | `RASM_PLACE`, `RASM_SCENE`, `RASM_POINTER`, `SCENE_PICK`, `SCENE_PAINT` | `SCENE_PAINT`, `SCENE_PICK`, `RASM_SCENE_PICK`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmScene` | `azimuth` | `number` | Azimuth |
+| `RasmScene` | `distance` | `number` | Distance |
+| `RasmScene` | `dragRate` | `number` | Drag rate |
+| `RasmScene` | `elevation` | `number` | Elevation |
+| `RasmScene` | `fill` | `string` | Fill |
+| `RasmScene` | `fov` | `number` | Field of view |
+| `RasmScene` | `gridHalf` | `number` | Grid half-size |
+| `RasmScene` | `gridStep` | `number` | Grid step |
+| `RasmScene` | `gridTone` | `string` | Grid colour |
+| `RasmScene` | `id` | `string` | Id |
+| `RasmScene` | `labelFont` | `string` | Label font |
+| `RasmScene` | `labelTone` | `string` | Label colour |
+| `RasmScene` | `light` | `RasmScenePoint` | Light |
+| `RasmScene` | `pickRadius` | `number` | Pick radius |
+| `RasmScene` | `radius` | `number` | Corner radius |
+| `RasmScene` | `sphereWgsl` | `string` | Sphere material |
+| `RasmScene` | `z` | `number` | Z |
 
 ### `std-rasm-scroll`
 
@@ -2056,7 +2508,7 @@ Entity: `RasmStackRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `RasmStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 
 **Config knobs**
 
@@ -2064,6 +2516,7 @@ Entity: `RasmStackRun` (runtime)
 |---|---|---|---|
 | `RasmStack` | `axis` | `string` | Axis |
 | `RasmStack` | `children` | `[RasmChild]` | Children |
+| `RasmStack` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `RasmStack` | `divider` | `string` | Divider look |
 | `RasmStack` | `fallbackLook` | `string` | Fallback look |
 | `RasmStack` | `gap` | `number` | Gap |
@@ -2080,9 +2533,55 @@ Entity: `RasmStackRun` (runtime)
 | `RasmStack` | `variants` | `Map<string,RasmStackShape>` | Variants |
 | `RasmStack` | `z` | `number` | Z |
 
+### `std-rasm-state`
+
+the Rasm kit's page state block: what a page paints in place of its content while it loads, when it has nothing to show, when something failed and when it has a notice. One `kind` (loading, empty, error, notice or hidden) set by the knob and, at runtime, by RASM_STATE_SET {id, kind, title, body, action}. loading paints pulsing skeleton bars in the state/skeleton/idle look. empty, error and notice paint an icon mark (state/mark/<kind>), a title, a body and an optional action button (state/action/idle, state/action/focused). hidden paints nothing and reports a height of 0. The title, the body and the action label RASM_STATE_SET carries are the program's own literal text; one it leaves empty falls back to the kind's catalog key (emptyTitle, errorBody, noticeTitle and so on, loadingLabel for the loading status) and the action button shows only when a literal action label exists or the `actionShown` knob is on (labelled by `actionKey`). Pressing the button (pointer release, or RASM_ACTIVATE from the keyboard) emits the `action` event (for example RETRY); RASM_FOCUS gives it the focused look and the focused flag. The region is announced to assistive technology as `status`, or `alert` for an error. RASM_MEASURED hands back the title, body and label sizes, so the block reports its whole height on RASM_EXTENT after every paint and its parent stack can size it. `align` center centres the block, start puts it on the reading edge; under rtl the bars, the mark, the text and the button mirror. RASM_ENTER plays its entry choreography.
+
+```clojure
+uses RasmState from "std/behaviors/std-rasm-state"
+```
+
+Entity: `RasmStateRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmState` | `RASM_DIRECTION`, `RASM_THEME`, `RASM_PLACE`, `RASM_STATE_SET`, `RASM_ENTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_POINTER`, `RASM_MEASURED`, `STATE_PAINT` | `STATE_PAINT`, `RASM_PAINT`, `RASM_EXTENT`, `STATE_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmState` | `action` | `event` | Action |
+| `RasmState` | `actionH` | `number` | Button height |
+| `RasmState` | `actionKey` | `MessageKey` | Action label key |
+| `RasmState` | `actionMinW` | `number` | Button minimum width |
+| `RasmState` | `actionPadX` | `number` | Button padding |
+| `RasmState` | `actionShown` | `boolean` | Show action |
+| `RasmState` | `align` | `string` | Align |
+| `RasmState` | `barGap` | `number` | Bar gap |
+| `RasmState` | `barH` | `number` | Bar height |
+| `RasmState` | `barWidths` | `[number]` | Bar widths |
+| `RasmState` | `emptyBody` | `MessageKey` | Empty body |
+| `RasmState` | `emptyTitle` | `MessageKey` | Empty title |
+| `RasmState` | `errorBody` | `MessageKey` | Error body |
+| `RasmState` | `errorTitle` | `MessageKey` | Error title |
+| `RasmState` | `gap` | `number` | Gap |
+| `RasmState` | `id` | `string` | Id |
+| `RasmState` | `kind` | `string` | Kind |
+| `RasmState` | `loadingLabel` | `MessageKey` | Loading label |
+| `RasmState` | `markSize` | `number` | Mark size |
+| `RasmState` | `noticeBody` | `MessageKey` | Notice body |
+| `RasmState` | `noticeTitle` | `MessageKey` | Notice title |
+| `RasmState` | `padX` | `number` | Side padding |
+| `RasmState` | `padY` | `number` | Vertical padding |
+| `RasmState` | `textGap` | `number` | Text gap |
+| `RasmState` | `z` | `number` | Z |
+
 ### `std-rasm-stepper`
 
-a horizontal progress stepper painted by one trait: a row of numbered circles joined by lines, each with its label, where the steps before the current one are done (filled, with a check mark), the current one is filled with its number, and the rest are outlined. The composer declares the steps, each with a message key label and the id whose RASM_ENTER (from a std-rasm-stream line or a std-rasm-presence group) makes it the current step, and the step current from the start. A step that becomes current fades in. Mirrored under rtl. Looks (prefix `lookSet`, default stepper): stepper/done/idle and stepper/current/idle (circle fill, mark and number colour, font), stepper/todo/idle (circle stroke, number colour, font), stepper/line/idle (stroke of the joining line before the current step) and stepper/line-todo/idle, and stepper/label/idle (label colour and font).
+a horizontal progress stepper painted by one trait: a row of numbered circles joined by lines, each with its label, where the steps before the current one are done (filled, with a check mark), the current one is filled with its number, and the rest are outlined. The composer declares the steps, each with a message key label (or a literal `text`, which wins), an optional number key (without one the circle shows its position), the id `on` whose RASM_ENTER (from a std-rasm-stream line or a std-rasm-presence group) makes it the current step, and an optional `id` naming it for presses, and the step current from the start. RASM_STEPPER_SET { id, current, steps? } for its id sets the current step and, with a non-empty list, replaces the steps. With `pressable` each step is a button (circle and label, role button, ordered from `order`, a `<lookSet>/focused/idle` outline when focused): a release over it or keyboard activation emits `stepPress` { index, id }; the stepper never moves its own current step, the program answers with RASM_STEPPER_SET. A step that becomes current fades in. Mirrored under rtl. Looks (prefix `lookSet`, default stepper): stepper/done/idle and stepper/current/idle (circle fill, mark and number colour, font), stepper/todo/idle (circle stroke, number colour, font), stepper/line/idle (stroke of the joining line before the current step) and stepper/line-todo/idle, and stepper/label/idle (label colour and font).
 
 ```clojure
 uses RasmStepper from "std/behaviors/std-rasm-stepper"
@@ -2094,7 +2593,7 @@ Entity: `RasmStepperRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmStepper` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_ENTER`, `STEPPER_PAINT` | `STEPPER_PAINT`, `RASM_PAINT` |
+| `RasmStepper` | `RASM_STEPPER_SET`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_ENTER`, `STEPPER_PAINT` | `STEPPER_PAINT`, `RASM_STEPPER_PRESS`, `RASM_PAINT` |
 
 **Config knobs**
 
@@ -2103,9 +2602,12 @@ Entity: `RasmStepperRun` (runtime)
 | `RasmStepper` | `doneMark` | `MessageKey` | Done mark |
 | `RasmStepper` | `id` | `string` | Id |
 | `RasmStepper` | `lookSet` | `string` | Look set |
+| `RasmStepper` | `order` | `number` | Order |
+| `RasmStepper` | `pressable` | `boolean` | Pressable |
 | `RasmStepper` | `resetOn` | `string` | Reset on |
 | `RasmStepper` | `size` | `number` | Circle size |
 | `RasmStepper` | `start` | `number` | Start |
+| `RasmStepper` | `stepPress` | `event` | Step press |
 | `RasmStepper` | `steps` | `[RasmStepperStep]` | Steps |
 | `RasmStepper` | `z` | `number` | Z |
 
@@ -2150,7 +2652,7 @@ Entity: `RasmSurfaceRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmSurface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `RasmSurface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 
 **Config knobs**
 
@@ -2208,7 +2710,7 @@ Entity: `RasmSystemLayersRun` (runtime)
 
 ### `std-rasm-table`
 
-a data table painted by one trait: a frame, a header band with each column's label, and one row per record with a divider, its cells written as text or as a pill (a rounded badge whose look follows the cell's tone, such as pending or approved). The composer declares the columns (a key, a message key label, a share of the width, a kind, and whether it is a wide column shown only from `wideAt`) and the rows (an id and its cells, each a column key, a message key and a pill tone). Steps change it over time: each step names the id whose RASM_ENTER (from a std-rasm-stream line or a std-rasm-presence group) triggers it and sets one cell of one row, optionally with a new tone; the row that changed is washed in the table/changed/idle look as it fades in, so a running system can be seen updating a record. Columns lay out from the reading start (mirrored under rtl). Looks (prefix `lookSet`, default table): table/frame/idle, table/header/idle (fill, text colour and font of the labels), table/row/idle (divider stroke, text colour and font of the cells), table/pill-<tone>/idle (pill fill, text colour and font) and table/changed/idle.
+a data table painted by one trait: a frame, a header band with each column's label, and one row per record with a divider, its cells written as text or as a pill (a rounded badge whose look follows the cell's tone, such as pending or approved). The composer declares the columns (a key, a message key label, a share of the width, a kind, and whether it is a wide column shown only from `wideAt`) and the rows (an id and its cells, each a column key, a message key and a pill tone). Steps change it over time: each step names the id whose RASM_ENTER (from a std-rasm-stream line or a std-rasm-presence group) triggers it and sets one cell of one row, optionally with a new tone; the row that changed is washed in the table/changed/idle look as it fades in, so a running system can be seen updating a record. A cell may carry literal text (`literal`, the programs own data) instead of a message key; a step still overrides it. RASM_TABLE_ROWS {id, rows} replaces the rows with delivered ones, repaints and reports the new height by RASM_EXTENT; RASM_TABLE_LOADING {id} drops the rows and, with `skeleton` on, paints placeholder rows until they arrive. Columns lay out from the reading start (mirrored under rtl); a column's `align` (start, end or center, default start) places its header and text cells, so number and money columns (the program formats the literal with format/number or format/currency) sit at the end. With `pressable` each row is a focusable button plate whose release or keyboard activation emits `rowPress` with { index, id }. Looks (prefix `lookSet`, default table): table/frame/idle, table/header/idle (fill, text colour and font of the labels), table/row/idle (divider stroke, text colour and font of the cells), table/pill-<tone>/idle (pill fill, text colour and font) and table/changed/idle.
 
 ```clojure
 uses RasmTable from "std/behaviors/std-rasm-table"
@@ -2220,7 +2722,7 @@ Entity: `RasmTableRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmTable` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_ENTER`, `TABLE_PAINT` | `TABLE_PAINT`, `RASM_PAINT` |
+| `RasmTable` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_TABLE_ROWS`, `RASM_TABLE_LOADING`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_ENTER`, `TABLE_PAINT` | `TABLE_PAINT`, `RASM_TABLE_ROW_PRESS`, `RASM_EXTENT`, `RASM_PAINT` |
 
 **Config knobs**
 
@@ -2231,19 +2733,24 @@ Entity: `RasmTableRun` (runtime)
 | `RasmTable` | `headerH` | `number` | Header height |
 | `RasmTable` | `id` | `string` | Id |
 | `RasmTable` | `lookSet` | `string` | Look set |
+| `RasmTable` | `order` | `number` | Order |
 | `RasmTable` | `padX` | `number` | Side padding |
 | `RasmTable` | `pillH` | `number` | Pill height |
 | `RasmTable` | `pillW` | `number` | Pill width |
+| `RasmTable` | `pressable` | `boolean` | Pressable rows |
 | `RasmTable` | `resetOn` | `string` | Reset on |
 | `RasmTable` | `rowH` | `number` | Row height |
+| `RasmTable` | `rowPress` | `event` | Row press |
 | `RasmTable` | `rows` | `[RasmTableRow]` | Rows |
+| `RasmTable` | `skeleton` | `boolean` | Skeleton |
+| `RasmTable` | `skeletonCount` | `number` | Skeleton rows |
 | `RasmTable` | `steps` | `[RasmTableStep]` | Steps |
 | `RasmTable` | `wideAt` | `number` | Wide at |
 | `RasmTable` | `z` | `number` | Z |
 
 ### `std-rasm-text`
 
-the Rasm kit's paragraph. Once it has a rect wider than zero and looks it paints one measured, wrapping draw-text in the text/<intent>/idle look (text/<intent>/inverse with tone inverse), so its parent stack can size it from RASM_MEASURED. RASM_ENTER plays its entry choreography. A title, display or poster paragraph is a heading node (level 1 for display and poster, 2 for title, or `headingLevel`). With `maxChars` the paragraph is capped at that many average characters wide. A look whose `backing` is `plate` paints a rounded rect of its fill, padded 8px, behind the paragraph. A numeral stays on one line. With fit shrink the paragraph steps its font size down until it fits its placed rect; with reveal type it types out glyph by glyph. A zero-width rect (a child the active shape leaves out) paints an empty layer, so what it painted before is cleared.
+the Rasm kit's paragraph. Once it has a rect wider than zero and looks it paints one measured, wrapping draw-text in the text/<intent>/idle look (text/<intent>/inverse with tone inverse), so its parent stack can size it from RASM_MEASURED. RASM_ENTER plays its entry choreography. A title, display or poster paragraph is a heading node (level 1 for display and poster, 2 for title, or `headingLevel`). With `maxChars` the paragraph is capped at that many average characters wide. A look whose `backing` is `plate` paints a rounded rect of its fill, padded 8px, behind the paragraph. A numeral stays on one line. With fit shrink the paragraph steps its font size down until it fits its placed rect; with reveal type it types out glyph by glyph. RASM_TEXT_SET paints a literal text of the program own data in place of the key (empty returns to the key), or with `key` and `params` a catalog key the surface translates. A zero-width rect (a child the active shape leaves out) paints an empty layer, so what it painted before is cleared.
 
 ```clojure
 uses RasmText from "std/behaviors/std-rasm-text"
@@ -2255,7 +2762,7 @@ Entity: `RasmTextRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `RasmText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 
 **Config knobs**
 
@@ -2281,7 +2788,7 @@ Entity: `RasmTextRun` (runtime)
 
 ### `std-rasm-textfield`
 
-a Rasm text field painted on the orbital canvas, editing through a std-text-buffer orbital wired to it by editor id (the field's id). States idle, hovered, focused (editing) and disabled. A press moves the caret to the index the canvas reports, RASM_TEXT inserts committed text or shows the input method's preedit, RASM_KEYPRESS maps Backspace, Delete, the arrows, Home, End and Enter to buffer motions and operators (shift+arrows select on a single-line field), and every committed edit emits the configured changed event with { value }. Enter on a single-line field emits the configured submitted event. The painted nodes carry a textbox semantic with value, caret, selection, focus and order. Looks are keyed textfield/default/<idle|hovered|focused|disabled|label|placeholder|selection|caret>.
+a Rasm text field painted on the orbital canvas, editing through a std-text-buffer orbital wired to it by editor id (the field's id). States idle, hovered, focused (editing) and disabled. A press moves the caret to the index the canvas reports, RASM_TEXT inserts committed text or shows the input method's preedit, RASM_KEYPRESS maps Backspace, Delete, the arrows, Home, End and Enter to buffer motions and operators (shift+arrows select on a single-line field), and every committed edit emits the configured changed event with { id, value }; RASM_TEXTFIELD_SET for its id replaces the text from the program's data (through the buffer's LOAD_TEXT, caret at the end) without emitting changed or submitted. Enter on a single-line field emits the configured submitted event. The painted nodes carry a textbox semantic with value, caret, selection, focus and order. Looks are keyed textfield/default/<idle|hovered|focused|disabled|label|placeholder|selection|caret>.
 
 ```clojure
 uses RasmTextfield from "std/behaviors/std-rasm-textfield"
@@ -2293,7 +2800,7 @@ Entity: `RasmTextFieldItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmTextField` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
+| `RasmTextField` | `RASM_TEXTFIELD_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
 
 **Config knobs**
 
@@ -2443,7 +2950,7 @@ Entity: `RasmTipsRun` (runtime)
 
 ### `std-rasm-toggle`
 
-a Rasm check box or switch painted on the orbital canvas. States off and on, each idle, hovered or focused. A press and release over it, or RASM_ACTIVATE for its id, flips it and emits the configured changed event with { checked }; a release after the pointer left does not flip. The switch knob's position springs. Looks are keyed toggle/<kind>/<on|off>-<idle|hovered|focused>.
+a Rasm check box or switch painted on the orbital canvas. States off and on, each idle, hovered or focused. A press and release over it, or RASM_ACTIVATE for its id, flips it and emits the configured changed event with { checked }; RASM_TOGGLE_SET for its id sets it from the program's data without emitting; a release after the pointer left does not flip. The switch knob's position springs. Looks are keyed toggle/<kind>/<on|off>-<idle|hovered|focused>.
 
 ```clojure
 uses RasmToggle from "std/behaviors/std-rasm-toggle"
@@ -2455,7 +2962,7 @@ Entity: `RasmToggleItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmToggle` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
+| `RasmToggle` | `RASM_TOGGLE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
 
 **Config knobs**
 
@@ -2491,6 +2998,30 @@ Entity: `RasmTonesRun` (runtime)
 |---|---|---|---|
 | `RasmTones` | `languages` | `Map<string,[ToneRule]>` | Language rules |
 | `RasmTones` | `rules` | `[ToneRule]` | Rules |
+
+### `std-rasm-trace`
+
+draws a fixed line into a std-rasm-sketch pad as a progress value goes from 0 to 1, so a line appears to be drawn in. The composer declares the line once as `points` (fractions of the pad, 0 to 1 across and down) and the pad's id as `pad`. Each RASM_TWEEN_STEP for the `tween` id hands the pad the first part of the line through RASM_SKETCH_SET { id, strokes }: the points up to the step's progress t (at least two, so the start of the line shows), all of them at t = 1. Wire a std-rasm-tween's step here and set that tween's startOn, so the line draws in when its section enters; under reduced motion the tween lands at t = 1 at once and the whole line shows. RASM_TRACE_SHOW { id } shows the whole line without a tween.
+
+```clojure
+uses RasmTrace from "std/behaviors/std-rasm-trace"
+```
+
+Entity: `RasmTraceRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTrace` | `RASM_TWEEN_STEP`, `RASM_TRACE_SHOW` | `RASM_SKETCH_SET` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTrace` | `pad` | `string` | Pad |
+| `RasmTrace` | `points` | `[RasmSketchPoint]` | Points |
+| `RasmTrace` | `tween` | `string` | Tween |
 
 ### `std-rasm-trend`
 
@@ -2797,61 +3328,61 @@ Entity: `RasmGalleryView` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `Readout` | `TWEEN_PRESSED`, `TWEEN_STEPPED`, `SWIPED`, `FLUNG`, `DRAG_DROPPED`, `DRAG_RELEASED`, `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `READOUT_PAINT` | `READOUT_PAINT`, `RASM_PAINT`, `RASM_TWEEN_START` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `NameBuffer` | `LOAD_TEXT`, `SNAPSHOT`, `RESTORE`, `SAVED`, `SET_MODE`, `TYPE`, `INSERT_TEXT`, `INSERT_AT`, `BACKSPACE`, `MOTION`, `MOVED`, `OPERATE`, `APPLY`, `REGISTER_WRITE`, `SELECT_REGISTER`, `MARK_SET`, `MARK_JUMP`, `SEARCH`, `SEARCH_NEXT`, `FIND`, `DECORATE`, `CLEAR_DECORATIONS`, `POPOVER`, `CLOSE_POPOVER`, `CURSOR_SET`, `CURSOR_MOVED`, `PAINT`, `BUFFER_EDITED` | `BUFFER_EDITED`, `CURSOR_MOVED`, `BUFFER_STATE`, `PAINT`, `MARK_JUMP`, `KEY`, `EDITOR_HOVER`, `SEARCH_RESULT`, `MOTION`, `MOVED`, `APPLY`, `INSERT_AT`, `REGISTER_WRITE`, `FIND` |
-| `RootStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `LayoutRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `LStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ContRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `OpenCol` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `DlgStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `MotionRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `TweenCol` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `SwipeBox` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `DragCol` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Bins` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `RootStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `LayoutRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `LStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ContRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `OpenCol` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `DlgStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `MotionRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `TweenCol` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `SwipeBox` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `DragCol` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Bins` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `ControlsGrid` | `RASM_DIRECTION`, `RASM_BREAKPOINT`, `RASM_SPACE`, `RASM_RESIZE`, `RASM_THEME`, `RASM_PLACE`, `RASM_EXTENT`, `RASM_MEASURED`, `GRID_LAYOUT`, `GRID_PAINT` | `GRID_LAYOUT`, `GRID_PAINT`, `RASM_ORIGIN`, `RASM_PLACE`, `RASM_PAINT`, `RASM_EXTENT` |
 | `LGrid` | `RASM_DIRECTION`, `RASM_BREAKPOINT`, `RASM_SPACE`, `RASM_RESIZE`, `RASM_THEME`, `RASM_PLACE`, `RASM_EXTENT`, `RASM_MEASURED`, `GRID_LAYOUT`, `GRID_PAINT` | `GRID_LAYOUT`, `GRID_PAINT`, `RASM_ORIGIN`, `RASM_PLACE`, `RASM_PAINT`, `RASM_EXTENT` |
-| `TitleText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `HControls` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `HLayout` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `HContainers` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `HMotion` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `S1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `S2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `S3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `OpenHint` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `DlgText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item0` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item4` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item5` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item6` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item7` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item8` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item9` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item10` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Item11` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `ThemeChoice` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PAGE_ORIGINS`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP`, `REPAINT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `RASM_ANCHOR`, `RASM_THEME_CHOSEN` |
-| `PressCtl` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `ToggleCtl` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
-| `RangeCtl` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_RANGE_CHANGED` |
-| `FieldCtl` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
-| `ChoiceCtl` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PAGE_ORIGINS`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP`, `REPAINT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `RASM_ANCHOR`, `RASM_CHOICE_CHANGED` |
-| `LockedBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `G1` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `G2` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `G3` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `G4` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `OpenBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_OPEN_PRESSED` |
-| `DlgClose` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_CLOSE_PRESSED` |
-| `TweenBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TWEEN_PRESSED` |
-| `BinA` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `BinB` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `TitleText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HControls` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HLayout` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HContainers` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HMotion` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `S1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `S2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `S3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `OpenHint` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `DlgText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item0` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item4` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item5` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item6` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item7` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item8` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item9` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item10` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Item11` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeChoice` | `RASM_CHOICE_SET`, `RASM_CHOICE_OPTIONS`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PAGE_ORIGINS`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP`, `REPAINT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `RASM_ANCHOR`, `RASM_THEME_CHOSEN` |
+| `PressCtl` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `ToggleCtl` | `RASM_TOGGLE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
+| `RangeCtl` | `RASM_RANGE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_RANGE_CHANGED` |
+| `FieldCtl` | `RASM_TEXTFIELD_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
+| `ChoiceCtl` | `RASM_CHOICE_SET`, `RASM_CHOICE_OPTIONS`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PAGE_ORIGINS`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP`, `REPAINT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `RASM_ANCHOR`, `RASM_CHOICE_CHANGED` |
+| `LockedBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `G1` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `G2` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `G3` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `G4` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `OpenBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_OPEN_PRESSED` |
+| `DlgClose` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_CLOSE_PRESSED` |
+| `TweenBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TWEEN_PRESSED` |
+| `BinA` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `BinB` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
 | `List` | `RASM_DIRECTION`, `RASM_THEME`, `RASM_PLACE`, `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `RASM_WHEEL`, `RASM_EXTENT`, `RASM_SCROLL_SET`, `RASM_SCROLL_BY`, `RASM_STEP`, `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_POINTER`, `SCROLL_PAINT` | `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `SCROLL_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_VISIBLE`, `RASM_SCROLLED` |
 | `Dialog` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_POINTER`, `RASM_KEYPRESS`, `RASM_PLACE`, `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT` | `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ANCHOR`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_VISIBLE`, `RASM_OVERLAY_DISMISSED` |
 | `Tween` | `RASM_TWEEN_START`, `RASM_ENTER`, `RASM_MOTION`, `RASM_TWEEN_CANCEL`, `RASM_TWEEN_FRAME` | `RASM_TWEEN_FRAME`, `RASM_TWEEN_STEP`, `RASM_TWEEN_DONE` |
@@ -2860,56 +3391,56 @@ Entity: `RasmGalleryView` (runtime)
 | `Enter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Anchor` | `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_ANCHOR` | `RASM_PLACE` |
-| `LifeRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `HLife` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `LifeBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_LIFE_PRESSED` |
+| `LifeRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `HLife` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `LifeBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_LIFE_PRESSED` |
 | `Sparks` | `RASM_THEME`, `RASM_PLACE`, `RASM_PARTICLES_BURST`, `PARTICLES_PAINT` | `PARTICLES_PAINT`, `RASM_PAINT` |
 | `Reflection` | `RASM_THEME`, `RASM_PLACE`, `MIRROR_PAINT` | `MIRROR_PAINT`, `RASM_PAINT` |
-| `HVariants` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `HScrollX` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `HOverlays` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `HLife2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HVariants` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HScrollX` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HOverlays` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HLife2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `VGrid` | `RASM_DIRECTION`, `RASM_BREAKPOINT`, `RASM_SPACE`, `RASM_RESIZE`, `RASM_THEME`, `RASM_PLACE`, `RASM_EXTENT`, `RASM_MEASURED`, `GRID_LAYOUT`, `GRID_PAINT` | `GRID_LAYOUT`, `GRID_PAINT`, `RASM_ORIGIN`, `RASM_PLACE`, `RASM_PAINT`, `RASM_EXTENT` |
-| `VSec` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `VPrimOff` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `VCheck` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
-| `VCheckOn` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
-| `VSwitchOn` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
-| `VRangeStep` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_RANGE_CHANGED` |
-| `VRangeRo` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_RANGE_CHANGED` |
+| `VSec` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `VPrimOff` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `VCheck` | `RASM_TOGGLE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
+| `VCheckOn` | `RASM_TOGGLE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
+| `VSwitchOn` | `RASM_TOGGLE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_TOGGLE_CHANGED` |
+| `VRangeStep` | `RASM_RANGE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_RANGE_CHANGED` |
+| `VRangeRo` | `RASM_RANGE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_RANGE_CHANGED` |
 | `ValBuffer` | `LOAD_TEXT`, `SNAPSHOT`, `RESTORE`, `SAVED`, `SET_MODE`, `TYPE`, `INSERT_TEXT`, `INSERT_AT`, `BACKSPACE`, `MOTION`, `MOVED`, `OPERATE`, `APPLY`, `REGISTER_WRITE`, `SELECT_REGISTER`, `MARK_SET`, `MARK_JUMP`, `SEARCH`, `SEARCH_NEXT`, `FIND`, `DECORATE`, `CLEAR_DECORATIONS`, `POPOVER`, `CLOSE_POPOVER`, `CURSOR_SET`, `CURSOR_MOVED`, `PAINT`, `BUFFER_EDITED` | `BUFFER_EDITED`, `CURSOR_MOVED`, `BUFFER_STATE`, `PAINT`, `MARK_JUMP`, `KEY`, `EDITOR_HOVER`, `SEARCH_RESULT`, `MOTION`, `MOVED`, `APPLY`, `INSERT_AT`, `REGISTER_WRITE`, `FIND` |
-| `VFieldVal` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
+| `VFieldVal` | `RASM_TEXTFIELD_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
 | `OffBuffer` | `LOAD_TEXT`, `SNAPSHOT`, `RESTORE`, `SAVED`, `SET_MODE`, `TYPE`, `INSERT_TEXT`, `INSERT_AT`, `BACKSPACE`, `MOTION`, `MOVED`, `OPERATE`, `APPLY`, `REGISTER_WRITE`, `SELECT_REGISTER`, `MARK_SET`, `MARK_JUMP`, `SEARCH`, `SEARCH_NEXT`, `FIND`, `DECORATE`, `CLEAR_DECORATIONS`, `POPOVER`, `CLOSE_POPOVER`, `CURSOR_SET`, `CURSOR_MOVED`, `PAINT`, `BUFFER_EDITED` | `BUFFER_EDITED`, `CURSOR_MOVED`, `BUFFER_STATE`, `PAINT`, `MARK_JUMP`, `KEY`, `EDITOR_HOVER`, `SEARCH_RESULT`, `MOTION`, `MOVED`, `APPLY`, `INSERT_AT`, `REGISTER_WRITE`, `FIND` |
-| `VFieldOff` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
-| `VRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `VFieldOff` | `RASM_TEXTFIELD_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
+| `VRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `MultiBuffer` | `LOAD_TEXT`, `SNAPSHOT`, `RESTORE`, `SAVED`, `SET_MODE`, `TYPE`, `INSERT_TEXT`, `INSERT_AT`, `BACKSPACE`, `MOTION`, `MOVED`, `OPERATE`, `APPLY`, `REGISTER_WRITE`, `SELECT_REGISTER`, `MARK_SET`, `MARK_JUMP`, `SEARCH`, `SEARCH_NEXT`, `FIND`, `DECORATE`, `CLEAR_DECORATIONS`, `POPOVER`, `CLOSE_POPOVER`, `CURSOR_SET`, `CURSOR_MOVED`, `PAINT`, `BUFFER_EDITED` | `BUFFER_EDITED`, `CURSOR_MOVED`, `BUFFER_STATE`, `PAINT`, `MARK_JUMP`, `KEY`, `EDITOR_HOVER`, `SEARCH_RESULT`, `MOTION`, `MOVED`, `APPLY`, `INSERT_AT`, `REGISTER_WRITE`, `FIND` |
-| `VMulti` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
-| `HStackPanel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `HS1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `HS2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `HS3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `VMulti` | `RASM_TEXTFIELD_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_TEXT_CHANGED`, `RASM_TEXT_SUBMITTED` |
+| `HStackPanel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `HS1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HS2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `HS3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `XList` | `RASM_DIRECTION`, `RASM_THEME`, `RASM_PLACE`, `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `RASM_WHEEL`, `RASM_EXTENT`, `RASM_SCROLL_SET`, `RASM_SCROLL_BY`, `RASM_STEP`, `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_POINTER`, `SCROLL_PAINT` | `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `SCROLL_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_VISIBLE`, `RASM_SCROLLED` |
-| `X0` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `X1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `X2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `X3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `X4` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `X5` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `X6` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `X7` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `X8` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `X9` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `OverRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `OpenEnd` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_END_PRESSED` |
-| `OpenStart` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_START_PRESSED` |
-| `OpenPop` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_POP_PRESSED` |
+| `X0` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `X1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `X2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `X3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `X4` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `X5` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `X6` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `X7` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `X8` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `X9` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `OverRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `OpenEnd` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_END_PRESSED` |
+| `OpenStart` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_START_PRESSED` |
+| `OpenPop` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_POP_PRESSED` |
 | `EndPanel` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_POINTER`, `RASM_KEYPRESS`, `RASM_PLACE`, `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT` | `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ANCHOR`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_VISIBLE`, `RASM_OVERLAY_DISMISSED` |
 | `StartPanel` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_POINTER`, `RASM_KEYPRESS`, `RASM_PLACE`, `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT` | `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ANCHOR`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_VISIBLE`, `RASM_OVERLAY_DISMISSED` |
 | `Popover` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_POINTER`, `RASM_KEYPRESS`, `RASM_PLACE`, `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT` | `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ANCHOR`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_VISIBLE`, `RASM_OVERLAY_DISMISSED` |
-| `EndText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `StartText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `PopText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `LifeRow2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `EndText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `StartText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `PopText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `LifeRow2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Stream` | `RASM_THEME`, `RASM_PLACE`, `RASM_PARTICLES_BURST`, `PARTICLES_PAINT` | `PARTICLES_PAINT`, `RASM_PAINT` |
 | `PlainMirror` | `RASM_THEME`, `RASM_PLACE`, `MIRROR_PAINT` | `MIRROR_PAINT`, `RASM_PAINT` |
 
@@ -2980,6 +3511,7 @@ Entity: `RasmGalleryView` (runtime)
 | `NameBuffer` | `undoLevels` | `number` | Undo levels |
 | `RootStack` | `axis` | `string` | Axis |
 | `RootStack` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `RootStack` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `RootStack` | `divider` | `string` | Divider look |
 | `RootStack` | `fallbackLook` | `string` | Fallback look |
 | `RootStack` | `gap` | `number` | Gap |
@@ -2997,6 +3529,7 @@ Entity: `RasmGalleryView` (runtime)
 | `RootStack` | `z` | `number` | Z |
 | `LayoutRow` | `axis` | `string` | Axis |
 | `LayoutRow` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `LayoutRow` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `LayoutRow` | `divider` | `string` | Divider look |
 | `LayoutRow` | `fallbackLook` | `string` | Fallback look |
 | `LayoutRow` | `gap` | `number` | Gap |
@@ -3014,6 +3547,7 @@ Entity: `RasmGalleryView` (runtime)
 | `LayoutRow` | `z` | `number` | Z |
 | `LStack` | `axis` | `string` | Axis |
 | `LStack` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `LStack` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `LStack` | `divider` | `string` | Divider look |
 | `LStack` | `fallbackLook` | `string` | Fallback look |
 | `LStack` | `gap` | `number` | Gap |
@@ -3031,6 +3565,7 @@ Entity: `RasmGalleryView` (runtime)
 | `LStack` | `z` | `number` | Z |
 | `ContRow` | `axis` | `string` | Axis |
 | `ContRow` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ContRow` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ContRow` | `divider` | `string` | Divider look |
 | `ContRow` | `fallbackLook` | `string` | Fallback look |
 | `ContRow` | `gap` | `number` | Gap |
@@ -3048,6 +3583,7 @@ Entity: `RasmGalleryView` (runtime)
 | `ContRow` | `z` | `number` | Z |
 | `OpenCol` | `axis` | `string` | Axis |
 | `OpenCol` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `OpenCol` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `OpenCol` | `divider` | `string` | Divider look |
 | `OpenCol` | `fallbackLook` | `string` | Fallback look |
 | `OpenCol` | `gap` | `number` | Gap |
@@ -3065,6 +3601,7 @@ Entity: `RasmGalleryView` (runtime)
 | `OpenCol` | `z` | `number` | Z |
 | `DlgStack` | `axis` | `string` | Axis |
 | `DlgStack` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `DlgStack` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `DlgStack` | `divider` | `string` | Divider look |
 | `DlgStack` | `fallbackLook` | `string` | Fallback look |
 | `DlgStack` | `gap` | `number` | Gap |
@@ -3082,6 +3619,7 @@ Entity: `RasmGalleryView` (runtime)
 | `DlgStack` | `z` | `number` | Z |
 | `MotionRow` | `axis` | `string` | Axis |
 | `MotionRow` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `MotionRow` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `MotionRow` | `divider` | `string` | Divider look |
 | `MotionRow` | `fallbackLook` | `string` | Fallback look |
 | `MotionRow` | `gap` | `number` | Gap |
@@ -3099,6 +3637,7 @@ Entity: `RasmGalleryView` (runtime)
 | `MotionRow` | `z` | `number` | Z |
 | `TweenCol` | `axis` | `string` | Axis |
 | `TweenCol` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `TweenCol` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `TweenCol` | `divider` | `string` | Divider look |
 | `TweenCol` | `fallbackLook` | `string` | Fallback look |
 | `TweenCol` | `gap` | `number` | Gap |
@@ -3116,6 +3655,7 @@ Entity: `RasmGalleryView` (runtime)
 | `TweenCol` | `z` | `number` | Z |
 | `SwipeBox` | `axis` | `string` | Axis |
 | `SwipeBox` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `SwipeBox` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `SwipeBox` | `divider` | `string` | Divider look |
 | `SwipeBox` | `fallbackLook` | `string` | Fallback look |
 | `SwipeBox` | `gap` | `number` | Gap |
@@ -3133,6 +3673,7 @@ Entity: `RasmGalleryView` (runtime)
 | `SwipeBox` | `z` | `number` | Z |
 | `DragCol` | `axis` | `string` | Axis |
 | `DragCol` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `DragCol` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `DragCol` | `divider` | `string` | Divider look |
 | `DragCol` | `fallbackLook` | `string` | Fallback look |
 | `DragCol` | `gap` | `number` | Gap |
@@ -3150,6 +3691,7 @@ Entity: `RasmGalleryView` (runtime)
 | `DragCol` | `z` | `number` | Z |
 | `Bins` | `axis` | `string` | Axis |
 | `Bins` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Bins` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Bins` | `divider` | `string` | Divider look |
 | `Bins` | `fallbackLook` | `string` | Fallback look |
 | `Bins` | `gap` | `number` | Gap |
@@ -3589,9 +4131,12 @@ Entity: `RasmGalleryView` (runtime)
 | `ThemeChoice` | `value` | `string` | Value |
 | `ThemeChoice` | `z` | `number` | Z |
 | `PressCtl` | `action` | `event` | Action |
+| `PressCtl` | `badgeHeight` | `number` | Badge height |
 | `PressCtl` | `chrome` | `boolean` | Chrome |
+| `PressCtl` | `disableBy` | `string` | Disabled from |
 | `PressCtl` | `disabled` | `boolean` | Disabled |
 | `PressCtl` | `family` | `string` | Look family |
+| `PressCtl` | `hidden` | `boolean` | Hidden |
 | `PressCtl` | `href` | `string` | Address |
 | `PressCtl` | `icon` | `string` | Icon |
 | `PressCtl` | `iconOnly` | `boolean` | Icon only |
@@ -3644,9 +4189,12 @@ Entity: `RasmGalleryView` (runtime)
 | `ChoiceCtl` | `value` | `string` | Value |
 | `ChoiceCtl` | `z` | `number` | Z |
 | `LockedBtn` | `action` | `event` | Action |
+| `LockedBtn` | `badgeHeight` | `number` | Badge height |
 | `LockedBtn` | `chrome` | `boolean` | Chrome |
+| `LockedBtn` | `disableBy` | `string` | Disabled from |
 | `LockedBtn` | `disabled` | `boolean` | Disabled |
 | `LockedBtn` | `family` | `string` | Look family |
+| `LockedBtn` | `hidden` | `boolean` | Hidden |
 | `LockedBtn` | `href` | `string` | Address |
 | `LockedBtn` | `icon` | `string` | Icon |
 | `LockedBtn` | `iconOnly` | `boolean` | Icon only |
@@ -3663,9 +4211,12 @@ Entity: `RasmGalleryView` (runtime)
 | `LockedBtn` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `LockedBtn` | `z` | `number` | Z |
 | `G1` | `action` | `event` | Action |
+| `G1` | `badgeHeight` | `number` | Badge height |
 | `G1` | `chrome` | `boolean` | Chrome |
+| `G1` | `disableBy` | `string` | Disabled from |
 | `G1` | `disabled` | `boolean` | Disabled |
 | `G1` | `family` | `string` | Look family |
+| `G1` | `hidden` | `boolean` | Hidden |
 | `G1` | `href` | `string` | Address |
 | `G1` | `icon` | `string` | Icon |
 | `G1` | `iconOnly` | `boolean` | Icon only |
@@ -3682,9 +4233,12 @@ Entity: `RasmGalleryView` (runtime)
 | `G1` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `G1` | `z` | `number` | Z |
 | `G2` | `action` | `event` | Action |
+| `G2` | `badgeHeight` | `number` | Badge height |
 | `G2` | `chrome` | `boolean` | Chrome |
+| `G2` | `disableBy` | `string` | Disabled from |
 | `G2` | `disabled` | `boolean` | Disabled |
 | `G2` | `family` | `string` | Look family |
+| `G2` | `hidden` | `boolean` | Hidden |
 | `G2` | `href` | `string` | Address |
 | `G2` | `icon` | `string` | Icon |
 | `G2` | `iconOnly` | `boolean` | Icon only |
@@ -3701,9 +4255,12 @@ Entity: `RasmGalleryView` (runtime)
 | `G2` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `G2` | `z` | `number` | Z |
 | `G3` | `action` | `event` | Action |
+| `G3` | `badgeHeight` | `number` | Badge height |
 | `G3` | `chrome` | `boolean` | Chrome |
+| `G3` | `disableBy` | `string` | Disabled from |
 | `G3` | `disabled` | `boolean` | Disabled |
 | `G3` | `family` | `string` | Look family |
+| `G3` | `hidden` | `boolean` | Hidden |
 | `G3` | `href` | `string` | Address |
 | `G3` | `icon` | `string` | Icon |
 | `G3` | `iconOnly` | `boolean` | Icon only |
@@ -3720,9 +4277,12 @@ Entity: `RasmGalleryView` (runtime)
 | `G3` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `G3` | `z` | `number` | Z |
 | `G4` | `action` | `event` | Action |
+| `G4` | `badgeHeight` | `number` | Badge height |
 | `G4` | `chrome` | `boolean` | Chrome |
+| `G4` | `disableBy` | `string` | Disabled from |
 | `G4` | `disabled` | `boolean` | Disabled |
 | `G4` | `family` | `string` | Look family |
+| `G4` | `hidden` | `boolean` | Hidden |
 | `G4` | `href` | `string` | Address |
 | `G4` | `icon` | `string` | Icon |
 | `G4` | `iconOnly` | `boolean` | Icon only |
@@ -3739,9 +4299,12 @@ Entity: `RasmGalleryView` (runtime)
 | `G4` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `G4` | `z` | `number` | Z |
 | `OpenBtn` | `action` | `event` | Action |
+| `OpenBtn` | `badgeHeight` | `number` | Badge height |
 | `OpenBtn` | `chrome` | `boolean` | Chrome |
+| `OpenBtn` | `disableBy` | `string` | Disabled from |
 | `OpenBtn` | `disabled` | `boolean` | Disabled |
 | `OpenBtn` | `family` | `string` | Look family |
+| `OpenBtn` | `hidden` | `boolean` | Hidden |
 | `OpenBtn` | `href` | `string` | Address |
 | `OpenBtn` | `icon` | `string` | Icon |
 | `OpenBtn` | `iconOnly` | `boolean` | Icon only |
@@ -3758,9 +4321,12 @@ Entity: `RasmGalleryView` (runtime)
 | `OpenBtn` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `OpenBtn` | `z` | `number` | Z |
 | `DlgClose` | `action` | `event` | Action |
+| `DlgClose` | `badgeHeight` | `number` | Badge height |
 | `DlgClose` | `chrome` | `boolean` | Chrome |
+| `DlgClose` | `disableBy` | `string` | Disabled from |
 | `DlgClose` | `disabled` | `boolean` | Disabled |
 | `DlgClose` | `family` | `string` | Look family |
+| `DlgClose` | `hidden` | `boolean` | Hidden |
 | `DlgClose` | `href` | `string` | Address |
 | `DlgClose` | `icon` | `string` | Icon |
 | `DlgClose` | `iconOnly` | `boolean` | Icon only |
@@ -3777,9 +4343,12 @@ Entity: `RasmGalleryView` (runtime)
 | `DlgClose` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `DlgClose` | `z` | `number` | Z |
 | `TweenBtn` | `action` | `event` | Action |
+| `TweenBtn` | `badgeHeight` | `number` | Badge height |
 | `TweenBtn` | `chrome` | `boolean` | Chrome |
+| `TweenBtn` | `disableBy` | `string` | Disabled from |
 | `TweenBtn` | `disabled` | `boolean` | Disabled |
 | `TweenBtn` | `family` | `string` | Look family |
+| `TweenBtn` | `hidden` | `boolean` | Hidden |
 | `TweenBtn` | `href` | `string` | Address |
 | `TweenBtn` | `icon` | `string` | Icon |
 | `TweenBtn` | `iconOnly` | `boolean` | Icon only |
@@ -3796,9 +4365,12 @@ Entity: `RasmGalleryView` (runtime)
 | `TweenBtn` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `TweenBtn` | `z` | `number` | Z |
 | `BinA` | `action` | `event` | Action |
+| `BinA` | `badgeHeight` | `number` | Badge height |
 | `BinA` | `chrome` | `boolean` | Chrome |
+| `BinA` | `disableBy` | `string` | Disabled from |
 | `BinA` | `disabled` | `boolean` | Disabled |
 | `BinA` | `family` | `string` | Look family |
+| `BinA` | `hidden` | `boolean` | Hidden |
 | `BinA` | `href` | `string` | Address |
 | `BinA` | `icon` | `string` | Icon |
 | `BinA` | `iconOnly` | `boolean` | Icon only |
@@ -3815,9 +4387,12 @@ Entity: `RasmGalleryView` (runtime)
 | `BinA` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `BinA` | `z` | `number` | Z |
 | `BinB` | `action` | `event` | Action |
+| `BinB` | `badgeHeight` | `number` | Badge height |
 | `BinB` | `chrome` | `boolean` | Chrome |
+| `BinB` | `disableBy` | `string` | Disabled from |
 | `BinB` | `disabled` | `boolean` | Disabled |
 | `BinB` | `family` | `string` | Look family |
+| `BinB` | `hidden` | `boolean` | Hidden |
 | `BinB` | `href` | `string` | Address |
 | `BinB` | `icon` | `string` | Icon |
 | `BinB` | `iconOnly` | `boolean` | Icon only |
@@ -3909,6 +4484,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Anchor` | `width` | `number` | Width |
 | `LifeRow` | `axis` | `string` | Axis |
 | `LifeRow` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `LifeRow` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `LifeRow` | `divider` | `string` | Divider look |
 | `LifeRow` | `fallbackLook` | `string` | Fallback look |
 | `LifeRow` | `gap` | `number` | Gap |
@@ -3942,9 +4518,12 @@ Entity: `RasmGalleryView` (runtime)
 | `HLife` | `vertical` | `boolean` | Vertical |
 | `HLife` | `z` | `number` | Z |
 | `LifeBtn` | `action` | `event` | Action |
+| `LifeBtn` | `badgeHeight` | `number` | Badge height |
 | `LifeBtn` | `chrome` | `boolean` | Chrome |
+| `LifeBtn` | `disableBy` | `string` | Disabled from |
 | `LifeBtn` | `disabled` | `boolean` | Disabled |
 | `LifeBtn` | `family` | `string` | Look family |
+| `LifeBtn` | `hidden` | `boolean` | Hidden |
 | `LifeBtn` | `href` | `string` | Address |
 | `LifeBtn` | `icon` | `string` | Icon |
 | `LifeBtn` | `iconOnly` | `boolean` | Icon only |
@@ -4077,9 +4656,12 @@ Entity: `RasmGalleryView` (runtime)
 | `VGrid` | `variants` | `Map<string,std-rasm-grid::RasmGridShape>` | Variants |
 | `VGrid` | `z` | `number` | Z |
 | `VSec` | `action` | `event` | Action |
+| `VSec` | `badgeHeight` | `number` | Badge height |
 | `VSec` | `chrome` | `boolean` | Chrome |
+| `VSec` | `disableBy` | `string` | Disabled from |
 | `VSec` | `disabled` | `boolean` | Disabled |
 | `VSec` | `family` | `string` | Look family |
+| `VSec` | `hidden` | `boolean` | Hidden |
 | `VSec` | `href` | `string` | Address |
 | `VSec` | `icon` | `string` | Icon |
 | `VSec` | `iconOnly` | `boolean` | Icon only |
@@ -4096,9 +4678,12 @@ Entity: `RasmGalleryView` (runtime)
 | `VSec` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `VSec` | `z` | `number` | Z |
 | `VPrimOff` | `action` | `event` | Action |
+| `VPrimOff` | `badgeHeight` | `number` | Badge height |
 | `VPrimOff` | `chrome` | `boolean` | Chrome |
+| `VPrimOff` | `disableBy` | `string` | Disabled from |
 | `VPrimOff` | `disabled` | `boolean` | Disabled |
 | `VPrimOff` | `family` | `string` | Look family |
+| `VPrimOff` | `hidden` | `boolean` | Hidden |
 | `VPrimOff` | `href` | `string` | Address |
 | `VPrimOff` | `icon` | `string` | Icon |
 | `VPrimOff` | `iconOnly` | `boolean` | Icon only |
@@ -4195,6 +4780,7 @@ Entity: `RasmGalleryView` (runtime)
 | `VFieldOff` | `z` | `number` | Z |
 | `VRow` | `axis` | `string` | Axis |
 | `VRow` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `VRow` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `VRow` | `divider` | `string` | Divider look |
 | `VRow` | `fallbackLook` | `string` | Fallback look |
 | `VRow` | `gap` | `number` | Gap |
@@ -4231,6 +4817,7 @@ Entity: `RasmGalleryView` (runtime)
 | `VMulti` | `z` | `number` | Z |
 | `HStackPanel` | `axis` | `string` | Axis |
 | `HStackPanel` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `HStackPanel` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `HStackPanel` | `divider` | `string` | Divider look |
 | `HStackPanel` | `fallbackLook` | `string` | Fallback look |
 | `HStackPanel` | `gap` | `number` | Gap |
@@ -4484,6 +5071,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X9` | `z` | `number` | Z |
 | `OverRow` | `axis` | `string` | Axis |
 | `OverRow` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `OverRow` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `OverRow` | `divider` | `string` | Divider look |
 | `OverRow` | `fallbackLook` | `string` | Fallback look |
 | `OverRow` | `gap` | `number` | Gap |
@@ -4500,9 +5088,12 @@ Entity: `RasmGalleryView` (runtime)
 | `OverRow` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `OverRow` | `z` | `number` | Z |
 | `OpenEnd` | `action` | `event` | Action |
+| `OpenEnd` | `badgeHeight` | `number` | Badge height |
 | `OpenEnd` | `chrome` | `boolean` | Chrome |
+| `OpenEnd` | `disableBy` | `string` | Disabled from |
 | `OpenEnd` | `disabled` | `boolean` | Disabled |
 | `OpenEnd` | `family` | `string` | Look family |
+| `OpenEnd` | `hidden` | `boolean` | Hidden |
 | `OpenEnd` | `href` | `string` | Address |
 | `OpenEnd` | `icon` | `string` | Icon |
 | `OpenEnd` | `iconOnly` | `boolean` | Icon only |
@@ -4519,9 +5110,12 @@ Entity: `RasmGalleryView` (runtime)
 | `OpenEnd` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `OpenEnd` | `z` | `number` | Z |
 | `OpenStart` | `action` | `event` | Action |
+| `OpenStart` | `badgeHeight` | `number` | Badge height |
 | `OpenStart` | `chrome` | `boolean` | Chrome |
+| `OpenStart` | `disableBy` | `string` | Disabled from |
 | `OpenStart` | `disabled` | `boolean` | Disabled |
 | `OpenStart` | `family` | `string` | Look family |
+| `OpenStart` | `hidden` | `boolean` | Hidden |
 | `OpenStart` | `href` | `string` | Address |
 | `OpenStart` | `icon` | `string` | Icon |
 | `OpenStart` | `iconOnly` | `boolean` | Icon only |
@@ -4538,9 +5132,12 @@ Entity: `RasmGalleryView` (runtime)
 | `OpenStart` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `OpenStart` | `z` | `number` | Z |
 | `OpenPop` | `action` | `event` | Action |
+| `OpenPop` | `badgeHeight` | `number` | Badge height |
 | `OpenPop` | `chrome` | `boolean` | Chrome |
+| `OpenPop` | `disableBy` | `string` | Disabled from |
 | `OpenPop` | `disabled` | `boolean` | Disabled |
 | `OpenPop` | `family` | `string` | Look family |
+| `OpenPop` | `hidden` | `boolean` | Hidden |
 | `OpenPop` | `href` | `string` | Address |
 | `OpenPop` | `icon` | `string` | Icon |
 | `OpenPop` | `iconOnly` | `boolean` | Icon only |
@@ -4675,6 +5272,7 @@ Entity: `RasmGalleryView` (runtime)
 | `PopText` | `z` | `number` | Z |
 | `LifeRow2` | `axis` | `string` | Axis |
 | `LifeRow2` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `LifeRow2` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `LifeRow2` | `divider` | `string` | Divider look |
 | `LifeRow2` | `fallbackLook` | `string` | Fallback look |
 | `LifeRow2` | `gap` | `number` | Gap |
@@ -4736,20 +5334,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -4814,6 +5412,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -4855,6 +5454,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -4871,9 +5471,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -4890,9 +5493,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -4937,9 +5543,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -4967,9 +5576,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -5009,21 +5621,21 @@ Entity: `RasmPanelView` (runtime)
 |---|---|---|
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `NameBuffer` | `LOAD_TEXT`, `SNAPSHOT`, `RESTORE`, `SAVED`, `SET_MODE`, `TYPE`, `INSERT_TEXT`, `INSERT_AT`, `BACKSPACE`, `MOTION`, `MOVED`, `OPERATE`, `APPLY`, `REGISTER_WRITE`, `SELECT_REGISTER`, `MARK_SET`, `MARK_JUMP`, `SEARCH`, `SEARCH_NEXT`, `FIND`, `DECORATE`, `CLEAR_DECORATIONS`, `POPOVER`, `CLOSE_POPOVER`, `CURSOR_SET`, `CURSOR_MOVED`, `PAINT`, `BUFFER_EDITED` | `BUFFER_EDITED`, `CURSOR_MOVED`, `BUFFER_STATE`, `PAINT`, `MARK_JUMP`, `KEY`, `EDITOR_HOVER`, `SEARCH_RESULT`, `MOTION`, `MOVED`, `APPLY`, `INSERT_AT`, `REGISTER_WRITE`, `FIND` |
-| `PanelStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ActionsStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `TitleText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `BodyText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `BeginBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_BEGIN` |
-| `ThemeBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PRESSED` |
-| `LaterBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `SoundToggle` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_CHANGED` |
-| `WarmthRange` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_WARMTH_CHANGED` |
+| `PanelStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ActionsStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `TitleText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `BodyText` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `BeginBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_BEGIN` |
+| `ThemeBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PRESSED` |
+| `LaterBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `SoundToggle` | `RASM_TOGGLE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_CHANGED` |
+| `WarmthRange` | `RASM_RANGE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_WARMTH_CHANGED` |
 | `Enter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `NameField` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_NAME_CHANGED`, `RASM_NAME_SUBMITTED` |
-| `SeasonChoice` | `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PAGE_ORIGINS`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP`, `REPAINT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `RASM_ANCHOR`, `RASM_SEASON_CHANGED` |
+| `NameField` | `RASM_TEXTFIELD_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_NAME_CHANGED`, `RASM_NAME_SUBMITTED` |
+| `SeasonChoice` | `RASM_CHOICE_SET`, `RASM_CHOICE_OPTIONS`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PAGE_ORIGINS`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP`, `REPAINT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `RASM_ANCHOR`, `RASM_SEASON_CHANGED` |
 | `Anchor` | `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_ANCHOR` | `RASM_PLACE` |
 
 **Config knobs**
@@ -5085,6 +5697,7 @@ Entity: `RasmPanelView` (runtime)
 | `NameBuffer` | `undoLevels` | `number` | Undo levels |
 | `PanelStack` | `axis` | `string` | Axis |
 | `PanelStack` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `PanelStack` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `PanelStack` | `divider` | `string` | Divider look |
 | `PanelStack` | `fallbackLook` | `string` | Fallback look |
 | `PanelStack` | `gap` | `number` | Gap |
@@ -5102,6 +5715,7 @@ Entity: `RasmPanelView` (runtime)
 | `PanelStack` | `z` | `number` | Z |
 | `ActionsStack` | `axis` | `string` | Axis |
 | `ActionsStack` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ActionsStack` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ActionsStack` | `divider` | `string` | Divider look |
 | `ActionsStack` | `fallbackLook` | `string` | Fallback look |
 | `ActionsStack` | `gap` | `number` | Gap |
@@ -5152,9 +5766,12 @@ Entity: `RasmPanelView` (runtime)
 | `BodyText` | `vertical` | `boolean` | Vertical |
 | `BodyText` | `z` | `number` | Z |
 | `BeginBtn` | `action` | `event` | Action |
+| `BeginBtn` | `badgeHeight` | `number` | Badge height |
 | `BeginBtn` | `chrome` | `boolean` | Chrome |
+| `BeginBtn` | `disableBy` | `string` | Disabled from |
 | `BeginBtn` | `disabled` | `boolean` | Disabled |
 | `BeginBtn` | `family` | `string` | Look family |
+| `BeginBtn` | `hidden` | `boolean` | Hidden |
 | `BeginBtn` | `href` | `string` | Address |
 | `BeginBtn` | `icon` | `string` | Icon |
 | `BeginBtn` | `iconOnly` | `boolean` | Icon only |
@@ -5171,9 +5788,12 @@ Entity: `RasmPanelView` (runtime)
 | `BeginBtn` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `BeginBtn` | `z` | `number` | Z |
 | `ThemeBtn` | `action` | `event` | Action |
+| `ThemeBtn` | `badgeHeight` | `number` | Badge height |
 | `ThemeBtn` | `chrome` | `boolean` | Chrome |
+| `ThemeBtn` | `disableBy` | `string` | Disabled from |
 | `ThemeBtn` | `disabled` | `boolean` | Disabled |
 | `ThemeBtn` | `family` | `string` | Look family |
+| `ThemeBtn` | `hidden` | `boolean` | Hidden |
 | `ThemeBtn` | `href` | `string` | Address |
 | `ThemeBtn` | `icon` | `string` | Icon |
 | `ThemeBtn` | `iconOnly` | `boolean` | Icon only |
@@ -5190,9 +5810,12 @@ Entity: `RasmPanelView` (runtime)
 | `ThemeBtn` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeBtn` | `z` | `number` | Z |
 | `LaterBtn` | `action` | `event` | Action |
+| `LaterBtn` | `badgeHeight` | `number` | Badge height |
 | `LaterBtn` | `chrome` | `boolean` | Chrome |
+| `LaterBtn` | `disableBy` | `string` | Disabled from |
 | `LaterBtn` | `disabled` | `boolean` | Disabled |
 | `LaterBtn` | `family` | `string` | Look family |
+| `LaterBtn` | `hidden` | `boolean` | Hidden |
 | `LaterBtn` | `href` | `string` | Address |
 | `LaterBtn` | `icon` | `string` | Icon |
 | `LaterBtn` | `iconOnly` | `boolean` | Icon only |
@@ -5271,93 +5894,93 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 | `Tour` | `RASM_DIRECTION`, `RASM_BREAKPOINT`, `RASM_SPACE`, `RASM_RESIZE`, `RASM_THEME`, `RASM_PLACE`, `RASM_EXTENT`, `RASM_MEASURED`, `GRID_LAYOUT`, `GRID_PAINT` | `GRID_LAYOUT`, `GRID_PAINT`, `RASM_ORIGIN`, `RASM_PLACE`, `RASM_PAINT`, `RASM_EXTENT` |
-| `Lead` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec4` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec5` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec6` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec7` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec8` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec9` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec10` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec11` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec12` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec13` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Sec14` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `TurnBox` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Head` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `LangEn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `LangAr` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `LangSl` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `Lead` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec1` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec2` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec3` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec4` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec5` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec6` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec7` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec8` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec9` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec10` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec11` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec12` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec13` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Sec14` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `TurnBox` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Head` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `LangEn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `LangAr` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `LangSl` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
 | `Right` | `RASM_DIRECTION`, `RASM_BREAKPOINT`, `RASM_SPACE`, `RASM_RESIZE`, `RASM_THEME`, `RASM_PLACE`, `RASM_EXTENT`, `RASM_MEASURED`, `GRID_LAYOUT`, `GRID_PAINT` | `GRID_LAYOUT`, `GRID_PAINT`, `RASM_ORIGIN`, `RASM_PLACE`, `RASM_PAINT`, `RASM_EXTENT` |
-| `Ctl` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `Eyebrow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `Prev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `Next` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `NextEnd` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
-| `B1T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B1P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B2T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B2P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B3T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B3P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B4T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B4P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B5T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B5P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B6T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B6P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B7T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B7P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B8T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B8P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B9T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B9P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B10T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B10P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B11T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B11P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B12T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B12P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B13T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B13P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B14T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `B14P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `TurnC` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `MenuBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `MENU_PRESSED` |
+| `Ctl` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Eyebrow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `Prev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `Next` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `NextEnd` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_ACTION` |
+| `B1T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B1P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B2T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B2P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B3T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B3P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B4T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B4P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B5T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B5P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B6T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B6P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B7T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B7P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B8T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B8P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B9T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B9P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B10T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B10P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B11T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B11P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B12T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B12P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B13T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B13P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B14T` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `B14P` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `TurnC` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `MenuBtn` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `MENU_PRESSED` |
 | `Menu` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_POINTER`, `RASM_KEYPRESS`, `RASM_PLACE`, `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT` | `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ANCHOR`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_VISIBLE`, `RASM_OVERLAY_DISMISSED` |
-| `MenuTitle` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
-| `MenuList` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `MenuTitle` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `MenuList` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `MenuCards` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_BREAKPOINT`, `RASM_RESIZE`, `RASM_DIRECTION`, `RASM_PAGE_SCROLLED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_CARDS`, `RASM_CARDS_LOADING`, `RASM_MEASURED`, `CARDS_PAINT` | `CARDS_PAINT`, `STORY_MENU_PICK`, `RASM_PAINT`, `RASM_EXTENT` |
 | `MenuScroll` | `RASM_DIRECTION`, `RASM_THEME`, `RASM_PLACE`, `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `RASM_WHEEL`, `RASM_EXTENT`, `RASM_SCROLL_SET`, `RASM_SCROLL_BY`, `RASM_STEP`, `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_POINTER`, `SCROLL_PAINT` | `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `SCROLL_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_VISIBLE`, `RASM_SCROLLED` |
 | `Passages` | `STORY_PASSAGES`, `STORY_MENU`, `STORY_MENU_SCROLL`, `STORY_MENU_PICK` | `PASSAGES_TEXT`, `RASM_CARDS`, `RASM_EXTENT`, `STORY_MENU_PICKED` |
 | `Spy` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_BREAKPOINT`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `SPY_PAINT` | `RASM_SCROLL_TO`, `SPY_PAINT`, `RASM_PAINT`, `RASM_VISIBLE`, `RASM_SPY_RANGES`, `RASM_SPY_ACTIVE` |
 | `Enter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Views` | `RASM_VIEW_SHOW`, `RASM_VIEW_REVIEW`, `RASM_VIEW_HOVER` | `RASM_VIEWS_VISIBLE`, `RASM_VIEW_SHOW` |
-| `ShowCode` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `SHOW_CODE` |
-| `ShowDiagram` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `SHOW_DIAGRAM` |
-| `ShowBig` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `SHOW_BIG` |
+| `ShowCode` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `SHOW_CODE` |
+| `ShowDiagram` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `SHOW_DIAGRAM` |
+| `ShowBig` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `SHOW_BIG` |
 | `Big` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_POINTER`, `RASM_KEYPRESS`, `RASM_PLACE`, `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT` | `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ANCHOR`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_VISIBLE`, `RASM_OVERLAY_DISMISSED` |
 | `BigCell` | `RASM_DIRECTION`, `RASM_BREAKPOINT`, `RASM_SPACE`, `RASM_RESIZE`, `RASM_THEME`, `RASM_PLACE`, `RASM_EXTENT`, `RASM_MEASURED`, `GRID_LAYOUT`, `GRID_PAINT` | `GRID_LAYOUT`, `GRID_PAINT`, `RASM_ORIGIN`, `RASM_PLACE`, `RASM_PAINT`, `RASM_EXTENT` |
-| `BigClose` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `BIG_CLOSE` |
+| `BigClose` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `BIG_CLOSE` |
 | `BigCode` | `SOURCE_SET`, `SOURCE_FOCUS`, `SOURCE_SCROLL`, `SOURCE_DESCRIBED`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PLACE`, `SOURCE_AT`, `SOURCE_TOGGLE`, `SOURCE_HIDE`, `SOURCE_TONES`, `SOURCE_PRESS`, `SOURCE_ACTIVATE`, `SOURCE_PAINT` | `SOURCE_DESCRIBED`, `SOURCE_PAINT`, `SOURCE_TEXT`, `SOURCE_PICK`, `SOURCE_SEEK`, `SOURCE_SHOWN`, `RASM_EXTENT`, `RASM_PAINT` |
 | `BigCodeScroll` | `RASM_DIRECTION`, `RASM_THEME`, `RASM_PLACE`, `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `RASM_WHEEL`, `RASM_EXTENT`, `RASM_SCROLL_SET`, `RASM_SCROLL_BY`, `RASM_STEP`, `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_POINTER`, `SCROLL_PAINT` | `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `SCROLL_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_VISIBLE`, `RASM_SCROLLED` |
 | `Code` | `SOURCE_SET`, `SOURCE_FOCUS`, `SOURCE_SCROLL`, `SOURCE_DESCRIBED`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PLACE`, `SOURCE_AT`, `SOURCE_TOGGLE`, `SOURCE_HIDE`, `SOURCE_TONES`, `SOURCE_PRESS`, `SOURCE_ACTIVATE`, `SOURCE_PAINT` | `SOURCE_DESCRIBED`, `SOURCE_PAINT`, `SOURCE_TEXT`, `SOURCE_PICK`, `SOURCE_SEEK`, `SOURCE_SHOWN`, `RASM_EXTENT`, `RASM_PAINT` |
@@ -5426,6 +6049,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -5467,6 +6091,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -5483,9 +6108,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -5502,9 +6130,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -5549,9 +6180,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -5579,9 +6213,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -5626,6 +6263,7 @@ Entity: `RasmPageView` (runtime)
 | `Tour` | `z` | `number` | Z |
 | `Lead` | `axis` | `string` | Axis |
 | `Lead` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Lead` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Lead` | `divider` | `string` | Divider look |
 | `Lead` | `fallbackLook` | `string` | Fallback look |
 | `Lead` | `gap` | `number` | Gap |
@@ -5643,6 +6281,7 @@ Entity: `RasmPageView` (runtime)
 | `Lead` | `z` | `number` | Z |
 | `Sec1` | `axis` | `string` | Axis |
 | `Sec1` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec1` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec1` | `divider` | `string` | Divider look |
 | `Sec1` | `fallbackLook` | `string` | Fallback look |
 | `Sec1` | `gap` | `number` | Gap |
@@ -5660,6 +6299,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec1` | `z` | `number` | Z |
 | `Sec2` | `axis` | `string` | Axis |
 | `Sec2` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec2` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec2` | `divider` | `string` | Divider look |
 | `Sec2` | `fallbackLook` | `string` | Fallback look |
 | `Sec2` | `gap` | `number` | Gap |
@@ -5677,6 +6317,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec2` | `z` | `number` | Z |
 | `Sec3` | `axis` | `string` | Axis |
 | `Sec3` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec3` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec3` | `divider` | `string` | Divider look |
 | `Sec3` | `fallbackLook` | `string` | Fallback look |
 | `Sec3` | `gap` | `number` | Gap |
@@ -5694,6 +6335,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec3` | `z` | `number` | Z |
 | `Sec4` | `axis` | `string` | Axis |
 | `Sec4` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec4` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec4` | `divider` | `string` | Divider look |
 | `Sec4` | `fallbackLook` | `string` | Fallback look |
 | `Sec4` | `gap` | `number` | Gap |
@@ -5711,6 +6353,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec4` | `z` | `number` | Z |
 | `Sec5` | `axis` | `string` | Axis |
 | `Sec5` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec5` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec5` | `divider` | `string` | Divider look |
 | `Sec5` | `fallbackLook` | `string` | Fallback look |
 | `Sec5` | `gap` | `number` | Gap |
@@ -5728,6 +6371,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec5` | `z` | `number` | Z |
 | `Sec6` | `axis` | `string` | Axis |
 | `Sec6` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec6` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec6` | `divider` | `string` | Divider look |
 | `Sec6` | `fallbackLook` | `string` | Fallback look |
 | `Sec6` | `gap` | `number` | Gap |
@@ -5745,6 +6389,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec6` | `z` | `number` | Z |
 | `Sec7` | `axis` | `string` | Axis |
 | `Sec7` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec7` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec7` | `divider` | `string` | Divider look |
 | `Sec7` | `fallbackLook` | `string` | Fallback look |
 | `Sec7` | `gap` | `number` | Gap |
@@ -5762,6 +6407,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec7` | `z` | `number` | Z |
 | `Sec8` | `axis` | `string` | Axis |
 | `Sec8` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec8` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec8` | `divider` | `string` | Divider look |
 | `Sec8` | `fallbackLook` | `string` | Fallback look |
 | `Sec8` | `gap` | `number` | Gap |
@@ -5779,6 +6425,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec8` | `z` | `number` | Z |
 | `Sec9` | `axis` | `string` | Axis |
 | `Sec9` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec9` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec9` | `divider` | `string` | Divider look |
 | `Sec9` | `fallbackLook` | `string` | Fallback look |
 | `Sec9` | `gap` | `number` | Gap |
@@ -5796,6 +6443,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec9` | `z` | `number` | Z |
 | `Sec10` | `axis` | `string` | Axis |
 | `Sec10` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec10` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec10` | `divider` | `string` | Divider look |
 | `Sec10` | `fallbackLook` | `string` | Fallback look |
 | `Sec10` | `gap` | `number` | Gap |
@@ -5813,6 +6461,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec10` | `z` | `number` | Z |
 | `Sec11` | `axis` | `string` | Axis |
 | `Sec11` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec11` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec11` | `divider` | `string` | Divider look |
 | `Sec11` | `fallbackLook` | `string` | Fallback look |
 | `Sec11` | `gap` | `number` | Gap |
@@ -5830,6 +6479,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec11` | `z` | `number` | Z |
 | `Sec12` | `axis` | `string` | Axis |
 | `Sec12` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec12` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec12` | `divider` | `string` | Divider look |
 | `Sec12` | `fallbackLook` | `string` | Fallback look |
 | `Sec12` | `gap` | `number` | Gap |
@@ -5847,6 +6497,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec12` | `z` | `number` | Z |
 | `Sec13` | `axis` | `string` | Axis |
 | `Sec13` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec13` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec13` | `divider` | `string` | Divider look |
 | `Sec13` | `fallbackLook` | `string` | Fallback look |
 | `Sec13` | `gap` | `number` | Gap |
@@ -5864,6 +6515,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec13` | `z` | `number` | Z |
 | `Sec14` | `axis` | `string` | Axis |
 | `Sec14` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Sec14` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Sec14` | `divider` | `string` | Divider look |
 | `Sec14` | `fallbackLook` | `string` | Fallback look |
 | `Sec14` | `gap` | `number` | Gap |
@@ -5881,6 +6533,7 @@ Entity: `RasmPageView` (runtime)
 | `Sec14` | `z` | `number` | Z |
 | `TurnBox` | `axis` | `string` | Axis |
 | `TurnBox` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `TurnBox` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `TurnBox` | `divider` | `string` | Divider look |
 | `TurnBox` | `fallbackLook` | `string` | Fallback look |
 | `TurnBox` | `gap` | `number` | Gap |
@@ -5898,6 +6551,7 @@ Entity: `RasmPageView` (runtime)
 | `TurnBox` | `z` | `number` | Z |
 | `Head` | `axis` | `string` | Axis |
 | `Head` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Head` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Head` | `divider` | `string` | Divider look |
 | `Head` | `fallbackLook` | `string` | Fallback look |
 | `Head` | `gap` | `number` | Gap |
@@ -5914,9 +6568,12 @@ Entity: `RasmPageView` (runtime)
 | `Head` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `Head` | `z` | `number` | Z |
 | `LangEn` | `action` | `event` | Action |
+| `LangEn` | `badgeHeight` | `number` | Badge height |
 | `LangEn` | `chrome` | `boolean` | Chrome |
+| `LangEn` | `disableBy` | `string` | Disabled from |
 | `LangEn` | `disabled` | `boolean` | Disabled |
 | `LangEn` | `family` | `string` | Look family |
+| `LangEn` | `hidden` | `boolean` | Hidden |
 | `LangEn` | `href` | `string` | Address |
 | `LangEn` | `icon` | `string` | Icon |
 | `LangEn` | `iconOnly` | `boolean` | Icon only |
@@ -5933,9 +6590,12 @@ Entity: `RasmPageView` (runtime)
 | `LangEn` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `LangEn` | `z` | `number` | Z |
 | `LangAr` | `action` | `event` | Action |
+| `LangAr` | `badgeHeight` | `number` | Badge height |
 | `LangAr` | `chrome` | `boolean` | Chrome |
+| `LangAr` | `disableBy` | `string` | Disabled from |
 | `LangAr` | `disabled` | `boolean` | Disabled |
 | `LangAr` | `family` | `string` | Look family |
+| `LangAr` | `hidden` | `boolean` | Hidden |
 | `LangAr` | `href` | `string` | Address |
 | `LangAr` | `icon` | `string` | Icon |
 | `LangAr` | `iconOnly` | `boolean` | Icon only |
@@ -5952,9 +6612,12 @@ Entity: `RasmPageView` (runtime)
 | `LangAr` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `LangAr` | `z` | `number` | Z |
 | `LangSl` | `action` | `event` | Action |
+| `LangSl` | `badgeHeight` | `number` | Badge height |
 | `LangSl` | `chrome` | `boolean` | Chrome |
+| `LangSl` | `disableBy` | `string` | Disabled from |
 | `LangSl` | `disabled` | `boolean` | Disabled |
 | `LangSl` | `family` | `string` | Look family |
+| `LangSl` | `hidden` | `boolean` | Hidden |
 | `LangSl` | `href` | `string` | Address |
 | `LangSl` | `icon` | `string` | Icon |
 | `LangSl` | `iconOnly` | `boolean` | Icon only |
@@ -5992,6 +6655,7 @@ Entity: `RasmPageView` (runtime)
 | `Right` | `z` | `number` | Z |
 | `Ctl` | `axis` | `string` | Axis |
 | `Ctl` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Ctl` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Ctl` | `divider` | `string` | Divider look |
 | `Ctl` | `fallbackLook` | `string` | Fallback look |
 | `Ctl` | `gap` | `number` | Gap |
@@ -6025,9 +6689,12 @@ Entity: `RasmPageView` (runtime)
 | `Eyebrow` | `vertical` | `boolean` | Vertical |
 | `Eyebrow` | `z` | `number` | Z |
 | `Prev` | `action` | `event` | Action |
+| `Prev` | `badgeHeight` | `number` | Badge height |
 | `Prev` | `chrome` | `boolean` | Chrome |
+| `Prev` | `disableBy` | `string` | Disabled from |
 | `Prev` | `disabled` | `boolean` | Disabled |
 | `Prev` | `family` | `string` | Look family |
+| `Prev` | `hidden` | `boolean` | Hidden |
 | `Prev` | `href` | `string` | Address |
 | `Prev` | `icon` | `string` | Icon |
 | `Prev` | `iconOnly` | `boolean` | Icon only |
@@ -6044,9 +6711,12 @@ Entity: `RasmPageView` (runtime)
 | `Prev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `Prev` | `z` | `number` | Z |
 | `Next` | `action` | `event` | Action |
+| `Next` | `badgeHeight` | `number` | Badge height |
 | `Next` | `chrome` | `boolean` | Chrome |
+| `Next` | `disableBy` | `string` | Disabled from |
 | `Next` | `disabled` | `boolean` | Disabled |
 | `Next` | `family` | `string` | Look family |
+| `Next` | `hidden` | `boolean` | Hidden |
 | `Next` | `href` | `string` | Address |
 | `Next` | `icon` | `string` | Icon |
 | `Next` | `iconOnly` | `boolean` | Icon only |
@@ -6063,9 +6733,12 @@ Entity: `RasmPageView` (runtime)
 | `Next` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `Next` | `z` | `number` | Z |
 | `NextEnd` | `action` | `event` | Action |
+| `NextEnd` | `badgeHeight` | `number` | Badge height |
 | `NextEnd` | `chrome` | `boolean` | Chrome |
+| `NextEnd` | `disableBy` | `string` | Disabled from |
 | `NextEnd` | `disabled` | `boolean` | Disabled |
 | `NextEnd` | `family` | `string` | Look family |
+| `NextEnd` | `hidden` | `boolean` | Hidden |
 | `NextEnd` | `href` | `string` | Address |
 | `NextEnd` | `icon` | `string` | Icon |
 | `NextEnd` | `iconOnly` | `boolean` | Icon only |
@@ -6575,9 +7248,12 @@ Entity: `RasmPageView` (runtime)
 | `TurnC` | `vertical` | `boolean` | Vertical |
 | `TurnC` | `z` | `number` | Z |
 | `MenuBtn` | `action` | `event` | Action |
+| `MenuBtn` | `badgeHeight` | `number` | Badge height |
 | `MenuBtn` | `chrome` | `boolean` | Chrome |
+| `MenuBtn` | `disableBy` | `string` | Disabled from |
 | `MenuBtn` | `disabled` | `boolean` | Disabled |
 | `MenuBtn` | `family` | `string` | Look family |
+| `MenuBtn` | `hidden` | `boolean` | Hidden |
 | `MenuBtn` | `href` | `string` | Address |
 | `MenuBtn` | `icon` | `string` | Icon |
 | `MenuBtn` | `iconOnly` | `boolean` | Icon only |
@@ -6634,6 +7310,7 @@ Entity: `RasmPageView` (runtime)
 | `MenuTitle` | `z` | `number` | Z |
 | `MenuList` | `axis` | `string` | Axis |
 | `MenuList` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `MenuList` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `MenuList` | `divider` | `string` | Divider look |
 | `MenuList` | `fallbackLook` | `string` | Fallback look |
 | `MenuList` | `gap` | `number` | Gap |
@@ -6742,9 +7419,12 @@ Entity: `RasmPageView` (runtime)
 | `Views` | `view` | `string` | First view |
 | `Views` | `views` | `[std-rasm-views::RasmView]` | Views |
 | `ShowCode` | `action` | `event` | Action |
+| `ShowCode` | `badgeHeight` | `number` | Badge height |
 | `ShowCode` | `chrome` | `boolean` | Chrome |
+| `ShowCode` | `disableBy` | `string` | Disabled from |
 | `ShowCode` | `disabled` | `boolean` | Disabled |
 | `ShowCode` | `family` | `string` | Look family |
+| `ShowCode` | `hidden` | `boolean` | Hidden |
 | `ShowCode` | `href` | `string` | Address |
 | `ShowCode` | `icon` | `string` | Icon |
 | `ShowCode` | `iconOnly` | `boolean` | Icon only |
@@ -6761,9 +7441,12 @@ Entity: `RasmPageView` (runtime)
 | `ShowCode` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ShowCode` | `z` | `number` | Z |
 | `ShowDiagram` | `action` | `event` | Action |
+| `ShowDiagram` | `badgeHeight` | `number` | Badge height |
 | `ShowDiagram` | `chrome` | `boolean` | Chrome |
+| `ShowDiagram` | `disableBy` | `string` | Disabled from |
 | `ShowDiagram` | `disabled` | `boolean` | Disabled |
 | `ShowDiagram` | `family` | `string` | Look family |
+| `ShowDiagram` | `hidden` | `boolean` | Hidden |
 | `ShowDiagram` | `href` | `string` | Address |
 | `ShowDiagram` | `icon` | `string` | Icon |
 | `ShowDiagram` | `iconOnly` | `boolean` | Icon only |
@@ -6780,9 +7463,12 @@ Entity: `RasmPageView` (runtime)
 | `ShowDiagram` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ShowDiagram` | `z` | `number` | Z |
 | `ShowBig` | `action` | `event` | Action |
+| `ShowBig` | `badgeHeight` | `number` | Badge height |
 | `ShowBig` | `chrome` | `boolean` | Chrome |
+| `ShowBig` | `disableBy` | `string` | Disabled from |
 | `ShowBig` | `disabled` | `boolean` | Disabled |
 | `ShowBig` | `family` | `string` | Look family |
+| `ShowBig` | `hidden` | `boolean` | Hidden |
 | `ShowBig` | `href` | `string` | Address |
 | `ShowBig` | `icon` | `string` | Icon |
 | `ShowBig` | `iconOnly` | `boolean` | Icon only |
@@ -6841,9 +7527,12 @@ Entity: `RasmPageView` (runtime)
 | `BigCell` | `variants` | `Map<string,std-rasm-grid::RasmGridShape>` | Variants |
 | `BigCell` | `z` | `number` | Z |
 | `BigClose` | `action` | `event` | Action |
+| `BigClose` | `badgeHeight` | `number` | Badge height |
 | `BigClose` | `chrome` | `boolean` | Chrome |
+| `BigClose` | `disableBy` | `string` | Disabled from |
 | `BigClose` | `disabled` | `boolean` | Disabled |
 | `BigClose` | `family` | `string` | Look family |
+| `BigClose` | `hidden` | `boolean` | Hidden |
 | `BigClose` | `href` | `string` | Address |
 | `BigClose` | `icon` | `string` | Icon |
 | `BigClose` | `iconOnly` | `boolean` | Icon only |
@@ -6949,20 +7638,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -7027,6 +7716,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -7068,6 +7758,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -7084,9 +7775,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -7103,9 +7797,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -7150,9 +7847,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -7180,9 +7880,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -7223,20 +7926,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -7301,6 +8004,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -7342,6 +8046,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -7358,9 +8063,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -7377,9 +8085,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -7424,9 +8135,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -7454,9 +8168,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -7497,20 +8214,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -7575,6 +8292,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -7616,6 +8334,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -7632,9 +8351,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -7651,9 +8373,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -7698,9 +8423,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -7728,9 +8456,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -7771,20 +8502,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -7849,6 +8580,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -7890,6 +8622,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -7906,9 +8639,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -7925,9 +8661,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -7972,9 +8711,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -8002,9 +8744,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -8045,20 +8790,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -8123,6 +8868,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -8164,6 +8910,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -8180,9 +8927,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -8199,9 +8949,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -8246,9 +8999,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -8276,9 +9032,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -8319,20 +9078,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -8397,6 +9156,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -8438,6 +9198,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -8454,9 +9215,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -8473,9 +9237,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -8520,9 +9287,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -8550,9 +9320,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -8593,20 +9366,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -8671,6 +9444,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -8712,6 +9486,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -8728,9 +9503,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -8747,9 +9525,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -8794,9 +9575,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -8824,9 +9608,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -8867,20 +9654,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -8945,6 +9732,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -8986,6 +9774,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -9002,9 +9791,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -9021,9 +9813,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -9068,9 +9863,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -9098,9 +9896,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -9141,20 +9942,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -9219,6 +10020,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -9260,6 +10062,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -9276,9 +10079,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -9295,9 +10101,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -9342,9 +10151,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -9372,9 +10184,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -9415,20 +10230,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -9493,6 +10308,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -9534,6 +10350,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -9550,9 +10367,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -9569,9 +10389,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -9616,9 +10439,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -9646,9 +10472,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -9689,20 +10518,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -9767,6 +10596,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -9808,6 +10638,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -9824,9 +10655,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -9843,9 +10677,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -9890,9 +10727,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -9920,9 +10760,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -9963,20 +10806,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -10041,6 +10884,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -10082,6 +10926,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -10098,9 +10943,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -10117,9 +10965,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -10164,9 +11015,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -10194,9 +11048,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -10237,20 +11094,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -10315,6 +11172,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -10356,6 +11214,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -10372,9 +11231,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -10391,9 +11253,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -10438,9 +11303,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -10468,9 +11336,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -10511,20 +11382,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -10589,6 +11460,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -10630,6 +11502,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -10646,9 +11519,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -10665,9 +11541,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -10712,9 +11591,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -10742,9 +11624,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -10785,20 +11670,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -10863,6 +11748,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -10904,6 +11790,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -10920,9 +11807,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -10939,9 +11829,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -10986,9 +11879,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -11016,9 +11912,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -11059,20 +11958,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -11137,6 +12036,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -11178,6 +12078,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -11194,9 +12095,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -11213,9 +12117,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -11260,9 +12167,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -11290,9 +12200,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -11333,20 +12246,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -11411,6 +12324,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -11452,6 +12366,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -11468,9 +12383,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -11487,9 +12405,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -11534,9 +12455,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -11564,9 +12488,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -11607,20 +12534,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -11685,6 +12612,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -11726,6 +12654,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -11742,9 +12671,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -11761,9 +12693,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -11808,9 +12743,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -11838,9 +12776,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -11881,20 +12822,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -11959,6 +12900,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -12000,6 +12942,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -12016,9 +12959,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -12035,9 +12981,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -12082,9 +13031,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -12112,9 +13064,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -12155,20 +13110,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -12233,6 +13188,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -12274,6 +13230,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -12290,9 +13247,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -12309,9 +13269,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -12356,9 +13319,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -12386,9 +13352,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -12429,20 +13398,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -12507,6 +13476,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -12548,6 +13518,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -12564,9 +13535,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -12583,9 +13557,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -12630,9 +13607,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -12660,9 +13640,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -12703,20 +13686,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -12781,6 +13764,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -12822,6 +13806,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -12838,9 +13823,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -12857,9 +13845,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -12904,9 +13895,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -12934,9 +13928,300 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
+| `ModeToggle` | `href` | `string` | Address |
+| `ModeToggle` | `icon` | `string` | Icon |
+| `ModeToggle` | `iconOnly` | `boolean` | Icon only |
+| `ModeToggle` | `iconRtl` | `string` | Icon under rtl |
+| `ModeToggle` | `iconSize` | `number` | Icon size |
+| `ModeToggle` | `id` | `string` | Id |
+| `ModeToggle` | `intent` | `string` | Intent |
+| `ModeToggle` | `label` | `MessageKey` | Label |
+| `ModeToggle` | `link` | `boolean` | Link |
+| `ModeToggle` | `minTarget` | `number` | Smallest hit target |
+| `ModeToggle` | `order` | `number` | Order |
+| `ModeToggle` | `tooltipWidth` | `number` | Tooltip width |
+| `ModeToggle` | `variantBy` | `string` | Variant by |
+| `ModeToggle` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `ModeToggle` | `z` | `number` | Z |
+| `Sound` | `baseUrl` | `string` | Base Url |
+| `Sound` | `initialMusic` | `string` | Initial Music |
+| `Sound` | `initialMuted` | `boolean` | Initial Muted |
+| `Sound` | `initialVolume` | `number` | Initial Volume |
+| `Sound` | `manifest` | `Map<string,std-audio-cue::SoundEntry>` | Manifest |
+| `Sound` | `slot` | `slot` | Slot |
+| `Sound` | `stopFadeMs` | `number` | Stop Fade Ms |
+
+### `std-rasm-system-kflow`
+
+the KFlow design system for a Rasm page: a study notebook brought to life, ink indigo on warm paper with neon highlighter marks, anchored on highlighted textbooks and concept maps (Joseph Novak's concept mapping, https://en.wikipedia.org/wiki/Concept_map). Its palette is the core kflow theme's, value for value, light and dark. Colour: #FBF8F1 paper, #24206B ink, #2E27A6 indigo, highlighters #FFE45C yellow, #FF9BDF pink, #86F2C0 mint and #5CE1F0 cyan. Type: Bricolage Grotesque over Nunito. Grid: a 12-column page around one branching map of ideas. Motion: the flow-snap easing; entrance: things slide in along their link and snap into place; a pulse flows along each link as it lights. Interaction: a soft pill squishes when pressed and glows when hovered. Imagery: pieces of a map with connector nubs that snap together. Voice: cheerful, plain, a study friend who asks before telling. Components: buttons are glowing pills; cards are puzzle pieces with a nub; labels are highlighter marks. Data: rounded highlighter-coloured marks joined by cyan links. Sound: a soft click on press, off until the viewer turns it on. A page extends RasmPage from this file and overrides any layer knob.
+
+```clojure
+uses RasmSystemKflow from "std/behaviors/std-rasm-system-kflow"
+```
+
+Entity: `RasmPageView` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
+| `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
+| `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
+| `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
+| `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `Theme` | `base` | `Map<string,std-rasm-theme::RasmLook>` | Base looks |
+| `Theme` | `breakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Breakpoint looks |
+| `Theme` | `breakpoints` | `[std-rasm-theme::RasmBreakpoint]` | Breakpoints |
+| `Theme` | `fonts` | `Map<string,std-rasm-theme::RasmFont>` | Fonts |
+| `Theme` | `gutter` | `number` | Preset gutter |
+| `Theme` | `looks` | `Map<string,std-rasm-theme::RasmLook>` | System looks |
+| `Theme` | `mode` | `string` | Mode |
+| `Theme` | `modes` | `Map<string,std-rasm-theme::RasmSystemMode>` | Modes |
+| `Theme` | `pageLooks` | `Map<string,std-rasm-theme::RasmLook>` | Page looks |
+| `Theme` | `pagePalette` | `Map<string,string>` | Page palette |
+| `Theme` | `palette` | `Map<string,string>` | Palette |
+| `Theme` | `preset` | `string` | Preset |
+| `Theme` | `presets` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Presets |
+| `Theme` | `section` | `number` | Preset section gap |
+| `Theme` | `space` | `Map<string,std-rasm-theme::RasmSpaceStep>` | Spacing scale |
+| `Theme` | `style` | `string` | Style |
+| `Theme` | `styles` | `Map<string,std-rasm-theme::RasmStyle>` | Styles |
+| `Theme` | `system` | `string` | System |
+| `Theme` | `systemBreakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | System breakpoint looks |
+| `Theme` | `toggleA` | `string` | Toggle from |
+| `Theme` | `toggleB` | `string` | Toggle to |
+| `Trend` | `layout` | `std-rasm-trend::RasmLayout` | Layout |
+| `Trend` | `motion` | `std-rasm-trend::RasmMotion` | Motion |
+| `Trend` | `signatures` | `Map<string,std-rasm-trend::RasmEntry>` | Motion signatures |
+| `Trend` | `system` | `string` | System |
+| `Trend` | `trend` | `string` | Trend |
+| `Trend` | `trends` | `Map<string,std-rasm-trend::RasmTrend>` | Trends |
+| `Layers` | `fonts` | `Map<string,std-rasm-system-layers::RasmFont>` | Fonts |
+| `Layers` | `layout` | `std-rasm-system-layers::RasmLayout` | Layout |
+| `Layers` | `looks` | `Map<string,std-rasm-system-layers::RasmLook>` | Looks |
+| `Layers` | `mode` | `string` | Mode |
+| `Layers` | `modes` | `Map<string,std-rasm-system-layers::RasmSystemMode>` | Modes |
+| `Layers` | `motion` | `std-rasm-system-layers::RasmMotion` | Motion |
+| `Layers` | `palette` | `Map<string,string>` | Palette |
+| `Layers` | `soundBase` | `string` | Sound base |
+| `Layers` | `sounds` | `Map<string,std-rasm-system-layers::RasmSound>` | Sounds |
+| `Layers` | `system` | `string` | System |
+| `Layers` | `systemBreakpointLooks` | `Map<string,Map<string,std-rasm-system-layers::RasmLook>>` | Breakpoint looks |
+| `Surface` | `align` | `string` | Align |
+| `Surface` | `fill` | `boolean` | Fill |
+| `Surface` | `fixed` | `[string]` | Fixed paints |
+| `Surface` | `fixedOn` | `[string]` | Fixed on |
+| `Surface` | `height` | `number` | Height |
+| `Surface` | `hotkeys` | `[string]` | Hot keys |
+| `Surface` | `id` | `string` | Id |
+| `Surface` | `landmark` | `string` | Landmark |
+| `Surface` | `margin` | `number` | Margin |
+| `Surface` | `minHeight` | `number` | Least height |
+| `Surface` | `pageScroll` | `boolean` | Page scroll |
+| `Surface` | `rootChild` | `string` | Root child |
+| `Surface` | `rootRect` | `std-rasm-surface::RasmRect` | Root rect |
+| `Surface` | `scrollReportMs` | `number` | Scroll report interval |
+| `Surface` | `targets` | `[std-rasm-surface::RasmTarget]` | Render targets |
+| `Surface` | `transition` | `std-rasm-surface::RasmTransition` | Content transition |
+| `Surface` | `width` | `number` | Width |
+| `Focus` | `order` | `[string]` | Order |
+| `Page` | `axis` | `string` | Axis |
+| `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
+| `Page` | `divider` | `string` | Divider look |
+| `Page` | `fallbackLook` | `string` | Fallback look |
+| `Page` | `gap` | `number` | Gap |
+| `Page` | `headerH` | `number` | Header height |
+| `Page` | `headerText` | `MessageKey` | Header text |
+| `Page` | `hoverChildren` | `[string]` | Hover children |
+| `Page` | `hoverGrow` | `number` | Hover growth |
+| `Page` | `id` | `string` | Id |
+| `Page` | `lead` | `number` | Lead |
+| `Page` | `look` | `string` | Look |
+| `Page` | `padding` | `number` | Padding |
+| `Page` | `shownBy` | `Map<string,string>` | Shown by |
+| `Page` | `variantBy` | `string` | Variant by |
+| `Page` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `Page` | `z` | `number` | Z |
+| `Cycle` | `labelId` | `string` | Label id |
+| `Cycle` | `labels` | `[MessageKey]` | Labels |
+| `Cycle` | `refused` | `MessageKey` | Refused label |
+| `Cycle` | `start` | `string` | Start style |
+| `Cycle` | `styles` | `[string]` | Styles |
+| `Cycle` | `systemLabels` | `[MessageKey]` | System labels |
+| `Cycle` | `systems` | `[string]` | Systems |
+| `Cycle` | `themes` | `[string]` | Themes |
+| `ThemeEnter` | `motion` | `std-rasm-presence::RasmMotion` | Motion |
+| `ThemeEnter` | `onView` | `[std-rasm-presence::RasmPresenceView]` | On view |
+| `ThemeEnter` | `order` | `[string]` | Order |
+| `ThemeEnter` | `staggerMs` | `number` | Stagger |
+| `ThemeEnter` | `viewAt` | `number` | View line |
+| `Pin` | `anchor` | `string` | Anchor |
+| `Pin` | `child` | `string` | Child |
+| `Pin` | `edge` | `string` | Edge |
+| `Pin` | `enabled` | `boolean` | Enabled |
+| `Pin` | `height` | `number` | Height |
+| `Pin` | `inset` | `number` | Inset |
+| `Pin` | `margin` | `number` | Margin |
+| `Pin` | `side` | `string` | Side |
+| `Pin` | `variantBy` | `string` | Vary by |
+| `Pin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
+| `Pin` | `width` | `number` | Width |
+| `ThemeBar` | `axis` | `string` | Axis |
+| `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
+| `ThemeBar` | `divider` | `string` | Divider look |
+| `ThemeBar` | `fallbackLook` | `string` | Fallback look |
+| `ThemeBar` | `gap` | `number` | Gap |
+| `ThemeBar` | `headerH` | `number` | Header height |
+| `ThemeBar` | `headerText` | `MessageKey` | Header text |
+| `ThemeBar` | `hoverChildren` | `[string]` | Hover children |
+| `ThemeBar` | `hoverGrow` | `number` | Hover growth |
+| `ThemeBar` | `id` | `string` | Id |
+| `ThemeBar` | `lead` | `number` | Lead |
+| `ThemeBar` | `look` | `string` | Look |
+| `ThemeBar` | `padding` | `number` | Padding |
+| `ThemeBar` | `shownBy` | `Map<string,string>` | Shown by |
+| `ThemeBar` | `variantBy` | `string` | Variant by |
+| `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `ThemeBar` | `z` | `number` | Z |
+| `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
+| `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
+| `ThemePrev` | `disabled` | `boolean` | Disabled |
+| `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
+| `ThemePrev` | `href` | `string` | Address |
+| `ThemePrev` | `icon` | `string` | Icon |
+| `ThemePrev` | `iconOnly` | `boolean` | Icon only |
+| `ThemePrev` | `iconRtl` | `string` | Icon under rtl |
+| `ThemePrev` | `iconSize` | `number` | Icon size |
+| `ThemePrev` | `id` | `string` | Id |
+| `ThemePrev` | `intent` | `string` | Intent |
+| `ThemePrev` | `label` | `MessageKey` | Label |
+| `ThemePrev` | `link` | `boolean` | Link |
+| `ThemePrev` | `minTarget` | `number` | Smallest hit target |
+| `ThemePrev` | `order` | `number` | Order |
+| `ThemePrev` | `tooltipWidth` | `number` | Tooltip width |
+| `ThemePrev` | `variantBy` | `string` | Variant by |
+| `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `ThemePrev` | `z` | `number` | Z |
+| `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
+| `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
+| `ThemeNext` | `disabled` | `boolean` | Disabled |
+| `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
+| `ThemeNext` | `href` | `string` | Address |
+| `ThemeNext` | `icon` | `string` | Icon |
+| `ThemeNext` | `iconOnly` | `boolean` | Icon only |
+| `ThemeNext` | `iconRtl` | `string` | Icon under rtl |
+| `ThemeNext` | `iconSize` | `number` | Icon size |
+| `ThemeNext` | `id` | `string` | Id |
+| `ThemeNext` | `intent` | `string` | Intent |
+| `ThemeNext` | `label` | `MessageKey` | Label |
+| `ThemeNext` | `link` | `boolean` | Link |
+| `ThemeNext` | `minTarget` | `number` | Smallest hit target |
+| `ThemeNext` | `order` | `number` | Order |
+| `ThemeNext` | `tooltipWidth` | `number` | Tooltip width |
+| `ThemeNext` | `variantBy` | `string` | Variant by |
+| `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `ThemeNext` | `z` | `number` | Z |
+| `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `fit` | `string` | Fit |
+| `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
+| `ThemeLabel` | `headingLevel` | `number` | Heading level |
+| `ThemeLabel` | `id` | `string` | Id |
+| `ThemeLabel` | `intent` | `string` | Intent |
+| `ThemeLabel` | `look` | `string` | Look |
+| `ThemeLabel` | `maxChars` | `number` | Measure |
+| `ThemeLabel` | `minSize` | `number` | Smallest size |
+| `ThemeLabel` | `param` | `string` | Param |
+| `ThemeLabel` | `reveal` | `string` | Reveal |
+| `ThemeLabel` | `revealMs` | `number` | Reveal step |
+| `ThemeLabel` | `text` | `MessageKey` | Text |
+| `ThemeLabel` | `tone` | `string` | Tone |
+| `ThemeLabel` | `value` | `number` | Value |
+| `ThemeLabel` | `vertical` | `boolean` | Vertical |
+| `ThemeLabel` | `z` | `number` | Z |
+| `SoundPin` | `anchor` | `string` | Anchor |
+| `SoundPin` | `child` | `string` | Child |
+| `SoundPin` | `edge` | `string` | Edge |
+| `SoundPin` | `enabled` | `boolean` | Enabled |
+| `SoundPin` | `height` | `number` | Height |
+| `SoundPin` | `inset` | `number` | Inset |
+| `SoundPin` | `margin` | `number` | Margin |
+| `SoundPin` | `side` | `string` | Side |
+| `SoundPin` | `variantBy` | `string` | Vary by |
+| `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
+| `SoundPin` | `width` | `number` | Width |
+| `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
+| `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
+| `SoundToggle` | `disabled` | `boolean` | Disabled |
+| `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
+| `SoundToggle` | `href` | `string` | Address |
+| `SoundToggle` | `icon` | `string` | Icon |
+| `SoundToggle` | `iconOnly` | `boolean` | Icon only |
+| `SoundToggle` | `iconRtl` | `string` | Icon under rtl |
+| `SoundToggle` | `iconSize` | `number` | Icon size |
+| `SoundToggle` | `id` | `string` | Id |
+| `SoundToggle` | `intent` | `string` | Intent |
+| `SoundToggle` | `label` | `MessageKey` | Label |
+| `SoundToggle` | `link` | `boolean` | Link |
+| `SoundToggle` | `minTarget` | `number` | Smallest hit target |
+| `SoundToggle` | `order` | `number` | Order |
+| `SoundToggle` | `tooltipWidth` | `number` | Tooltip width |
+| `SoundToggle` | `variantBy` | `string` | Variant by |
+| `SoundToggle` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `SoundToggle` | `z` | `number` | Z |
+| `ModePin` | `anchor` | `string` | Anchor |
+| `ModePin` | `child` | `string` | Child |
+| `ModePin` | `edge` | `string` | Edge |
+| `ModePin` | `enabled` | `boolean` | Enabled |
+| `ModePin` | `height` | `number` | Height |
+| `ModePin` | `inset` | `number` | Inset |
+| `ModePin` | `margin` | `number` | Margin |
+| `ModePin` | `side` | `string` | Side |
+| `ModePin` | `variantBy` | `string` | Vary by |
+| `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
+| `ModePin` | `width` | `number` | Width |
+| `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
+| `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
+| `ModeToggle` | `disabled` | `boolean` | Disabled |
+| `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -12977,20 +14262,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -13055,6 +14340,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -13096,6 +14382,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -13112,9 +14399,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -13131,9 +14421,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -13178,9 +14471,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -13208,9 +14504,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -13251,20 +14550,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -13329,6 +14628,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -13370,6 +14670,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -13386,9 +14687,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -13405,9 +14709,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -13452,9 +14759,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -13482,9 +14792,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -13525,20 +14838,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -13603,6 +14916,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -13644,6 +14958,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -13660,9 +14975,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -13679,9 +14997,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -13726,9 +15047,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -13756,9 +15080,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -13799,20 +15126,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -13877,6 +15204,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -13918,6 +15246,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -13934,9 +15263,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -13953,9 +15285,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -14000,9 +15335,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -14030,9 +15368,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -14073,20 +15414,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -14151,6 +15492,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -14192,6 +15534,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -14208,9 +15551,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -14227,9 +15573,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -14274,9 +15623,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -14304,9 +15656,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -14347,20 +15702,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -14425,6 +15780,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -14466,6 +15822,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -14482,9 +15839,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -14501,9 +15861,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -14548,9 +15911,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -14578,9 +15944,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -14621,20 +15990,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -14699,6 +16068,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -14740,6 +16110,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -14756,9 +16127,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -14775,9 +16149,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -14822,9 +16199,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -14852,9 +16232,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -14895,20 +16278,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -14973,6 +16356,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -15014,6 +16398,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -15030,9 +16415,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -15049,9 +16437,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -15096,9 +16487,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -15126,9 +16520,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -15169,20 +16566,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -15247,6 +16644,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -15288,6 +16686,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -15304,9 +16703,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -15323,9 +16725,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -15370,9 +16775,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -15400,9 +16808,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -15443,20 +16854,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -15521,6 +16932,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -15562,6 +16974,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -15578,9 +16991,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -15597,9 +17013,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -15644,9 +17063,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -15674,9 +17096,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -15717,20 +17142,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -15795,6 +17220,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -15836,6 +17262,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -15852,9 +17279,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -15871,9 +17301,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -15918,9 +17351,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -15948,9 +17384,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -15991,20 +17430,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -16069,6 +17508,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -16110,6 +17550,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -16126,9 +17567,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -16145,9 +17589,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -16192,9 +17639,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -16222,9 +17672,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -16265,20 +17718,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -16343,6 +17796,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -16384,6 +17838,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -16400,9 +17855,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -16419,9 +17877,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -16466,9 +17927,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -16496,9 +17960,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -16539,20 +18006,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -16617,6 +18084,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -16658,6 +18126,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -16674,9 +18143,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -16693,9 +18165,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -16740,9 +18215,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -16770,9 +18248,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -16813,20 +18294,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -16891,6 +18372,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -16932,6 +18414,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -16948,9 +18431,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -16967,9 +18453,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -17014,9 +18503,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -17044,9 +18536,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -17087,20 +18582,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -17165,6 +18660,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -17206,6 +18702,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -17222,9 +18719,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -17241,9 +18741,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -17288,9 +18791,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -17318,9 +18824,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -17361,20 +18870,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -17439,6 +18948,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -17480,6 +18990,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -17496,9 +19007,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -17515,9 +19029,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -17562,9 +19079,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -17592,9 +19112,300 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
+| `ModeToggle` | `href` | `string` | Address |
+| `ModeToggle` | `icon` | `string` | Icon |
+| `ModeToggle` | `iconOnly` | `boolean` | Icon only |
+| `ModeToggle` | `iconRtl` | `string` | Icon under rtl |
+| `ModeToggle` | `iconSize` | `number` | Icon size |
+| `ModeToggle` | `id` | `string` | Id |
+| `ModeToggle` | `intent` | `string` | Intent |
+| `ModeToggle` | `label` | `MessageKey` | Label |
+| `ModeToggle` | `link` | `boolean` | Link |
+| `ModeToggle` | `minTarget` | `number` | Smallest hit target |
+| `ModeToggle` | `order` | `number` | Order |
+| `ModeToggle` | `tooltipWidth` | `number` | Tooltip width |
+| `ModeToggle` | `variantBy` | `string` | Variant by |
+| `ModeToggle` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `ModeToggle` | `z` | `number` | Z |
+| `Sound` | `baseUrl` | `string` | Base Url |
+| `Sound` | `initialMusic` | `string` | Initial Music |
+| `Sound` | `initialMuted` | `boolean` | Initial Muted |
+| `Sound` | `initialVolume` | `number` | Initial Volume |
+| `Sound` | `manifest` | `Map<string,std-audio-cue::SoundEntry>` | Manifest |
+| `Sound` | `slot` | `slot` | Slot |
+| `Sound` | `stopFadeMs` | `number` | Stop Fade Ms |
+
+### `std-rasm-system-rasan`
+
+the Rasan design system for a Rasm page: the Blueprint system (std-rasm-system-blueprint, architectural cyanotype blueprints and ISO 3098 technical lettering) worn in the Rasan logo's amber. It keeps Blueprint's grid, palette and draft-pen motion and modernizes the rest: Geist type, 16 px rounded cards and 12 px controls with hairline borders and soft layered shadows, an amber glow on the primary action, no double-rule ornament. Colour: #0E3A6E blueprint ground, #EAF2FF drafting white, #FFA51F the logo's amber as the one highlight, #25A9D9 the logo's rope cyan as the second series. The feeling: the plan is a signed drawing nobody argues with. Three modes: day (the blueprint, the default), dawn (slate cards edged in a warm horizon) and night (navy-black cards edged in lantern amber, for pages that start in the dark). A page extends RasmPage from this file and overrides any layer knob.
+
+```clojure
+uses RasmSystemRasan from "std/behaviors/std-rasm-system-rasan"
+```
+
+Entity: `RasmPageView` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
+| `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
+| `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
+| `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
+| `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `Theme` | `base` | `Map<string,std-rasm-theme::RasmLook>` | Base looks |
+| `Theme` | `breakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Breakpoint looks |
+| `Theme` | `breakpoints` | `[std-rasm-theme::RasmBreakpoint]` | Breakpoints |
+| `Theme` | `fonts` | `Map<string,std-rasm-theme::RasmFont>` | Fonts |
+| `Theme` | `gutter` | `number` | Preset gutter |
+| `Theme` | `looks` | `Map<string,std-rasm-theme::RasmLook>` | System looks |
+| `Theme` | `mode` | `string` | Mode |
+| `Theme` | `modes` | `Map<string,std-rasm-theme::RasmSystemMode>` | Modes |
+| `Theme` | `pageLooks` | `Map<string,std-rasm-theme::RasmLook>` | Page looks |
+| `Theme` | `pagePalette` | `Map<string,string>` | Page palette |
+| `Theme` | `palette` | `Map<string,string>` | Palette |
+| `Theme` | `preset` | `string` | Preset |
+| `Theme` | `presets` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Presets |
+| `Theme` | `section` | `number` | Preset section gap |
+| `Theme` | `space` | `Map<string,std-rasm-theme::RasmSpaceStep>` | Spacing scale |
+| `Theme` | `style` | `string` | Style |
+| `Theme` | `styles` | `Map<string,std-rasm-theme::RasmStyle>` | Styles |
+| `Theme` | `system` | `string` | System |
+| `Theme` | `systemBreakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | System breakpoint looks |
+| `Theme` | `toggleA` | `string` | Toggle from |
+| `Theme` | `toggleB` | `string` | Toggle to |
+| `Trend` | `layout` | `std-rasm-trend::RasmLayout` | Layout |
+| `Trend` | `motion` | `std-rasm-trend::RasmMotion` | Motion |
+| `Trend` | `signatures` | `Map<string,std-rasm-trend::RasmEntry>` | Motion signatures |
+| `Trend` | `system` | `string` | System |
+| `Trend` | `trend` | `string` | Trend |
+| `Trend` | `trends` | `Map<string,std-rasm-trend::RasmTrend>` | Trends |
+| `Layers` | `fonts` | `Map<string,std-rasm-system-layers::RasmFont>` | Fonts |
+| `Layers` | `layout` | `std-rasm-system-layers::RasmLayout` | Layout |
+| `Layers` | `looks` | `Map<string,std-rasm-system-layers::RasmLook>` | Looks |
+| `Layers` | `mode` | `string` | Mode |
+| `Layers` | `modes` | `Map<string,std-rasm-system-layers::RasmSystemMode>` | Modes |
+| `Layers` | `motion` | `std-rasm-system-layers::RasmMotion` | Motion |
+| `Layers` | `palette` | `Map<string,string>` | Palette |
+| `Layers` | `soundBase` | `string` | Sound base |
+| `Layers` | `sounds` | `Map<string,std-rasm-system-layers::RasmSound>` | Sounds |
+| `Layers` | `system` | `string` | System |
+| `Layers` | `systemBreakpointLooks` | `Map<string,Map<string,std-rasm-system-layers::RasmLook>>` | Breakpoint looks |
+| `Surface` | `align` | `string` | Align |
+| `Surface` | `fill` | `boolean` | Fill |
+| `Surface` | `fixed` | `[string]` | Fixed paints |
+| `Surface` | `fixedOn` | `[string]` | Fixed on |
+| `Surface` | `height` | `number` | Height |
+| `Surface` | `hotkeys` | `[string]` | Hot keys |
+| `Surface` | `id` | `string` | Id |
+| `Surface` | `landmark` | `string` | Landmark |
+| `Surface` | `margin` | `number` | Margin |
+| `Surface` | `minHeight` | `number` | Least height |
+| `Surface` | `pageScroll` | `boolean` | Page scroll |
+| `Surface` | `rootChild` | `string` | Root child |
+| `Surface` | `rootRect` | `std-rasm-surface::RasmRect` | Root rect |
+| `Surface` | `scrollReportMs` | `number` | Scroll report interval |
+| `Surface` | `targets` | `[std-rasm-surface::RasmTarget]` | Render targets |
+| `Surface` | `transition` | `std-rasm-surface::RasmTransition` | Content transition |
+| `Surface` | `width` | `number` | Width |
+| `Focus` | `order` | `[string]` | Order |
+| `Page` | `axis` | `string` | Axis |
+| `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
+| `Page` | `divider` | `string` | Divider look |
+| `Page` | `fallbackLook` | `string` | Fallback look |
+| `Page` | `gap` | `number` | Gap |
+| `Page` | `headerH` | `number` | Header height |
+| `Page` | `headerText` | `MessageKey` | Header text |
+| `Page` | `hoverChildren` | `[string]` | Hover children |
+| `Page` | `hoverGrow` | `number` | Hover growth |
+| `Page` | `id` | `string` | Id |
+| `Page` | `lead` | `number` | Lead |
+| `Page` | `look` | `string` | Look |
+| `Page` | `padding` | `number` | Padding |
+| `Page` | `shownBy` | `Map<string,string>` | Shown by |
+| `Page` | `variantBy` | `string` | Variant by |
+| `Page` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `Page` | `z` | `number` | Z |
+| `Cycle` | `labelId` | `string` | Label id |
+| `Cycle` | `labels` | `[MessageKey]` | Labels |
+| `Cycle` | `refused` | `MessageKey` | Refused label |
+| `Cycle` | `start` | `string` | Start style |
+| `Cycle` | `styles` | `[string]` | Styles |
+| `Cycle` | `systemLabels` | `[MessageKey]` | System labels |
+| `Cycle` | `systems` | `[string]` | Systems |
+| `Cycle` | `themes` | `[string]` | Themes |
+| `ThemeEnter` | `motion` | `std-rasm-presence::RasmMotion` | Motion |
+| `ThemeEnter` | `onView` | `[std-rasm-presence::RasmPresenceView]` | On view |
+| `ThemeEnter` | `order` | `[string]` | Order |
+| `ThemeEnter` | `staggerMs` | `number` | Stagger |
+| `ThemeEnter` | `viewAt` | `number` | View line |
+| `Pin` | `anchor` | `string` | Anchor |
+| `Pin` | `child` | `string` | Child |
+| `Pin` | `edge` | `string` | Edge |
+| `Pin` | `enabled` | `boolean` | Enabled |
+| `Pin` | `height` | `number` | Height |
+| `Pin` | `inset` | `number` | Inset |
+| `Pin` | `margin` | `number` | Margin |
+| `Pin` | `side` | `string` | Side |
+| `Pin` | `variantBy` | `string` | Vary by |
+| `Pin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
+| `Pin` | `width` | `number` | Width |
+| `ThemeBar` | `axis` | `string` | Axis |
+| `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
+| `ThemeBar` | `divider` | `string` | Divider look |
+| `ThemeBar` | `fallbackLook` | `string` | Fallback look |
+| `ThemeBar` | `gap` | `number` | Gap |
+| `ThemeBar` | `headerH` | `number` | Header height |
+| `ThemeBar` | `headerText` | `MessageKey` | Header text |
+| `ThemeBar` | `hoverChildren` | `[string]` | Hover children |
+| `ThemeBar` | `hoverGrow` | `number` | Hover growth |
+| `ThemeBar` | `id` | `string` | Id |
+| `ThemeBar` | `lead` | `number` | Lead |
+| `ThemeBar` | `look` | `string` | Look |
+| `ThemeBar` | `padding` | `number` | Padding |
+| `ThemeBar` | `shownBy` | `Map<string,string>` | Shown by |
+| `ThemeBar` | `variantBy` | `string` | Variant by |
+| `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `ThemeBar` | `z` | `number` | Z |
+| `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
+| `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
+| `ThemePrev` | `disabled` | `boolean` | Disabled |
+| `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
+| `ThemePrev` | `href` | `string` | Address |
+| `ThemePrev` | `icon` | `string` | Icon |
+| `ThemePrev` | `iconOnly` | `boolean` | Icon only |
+| `ThemePrev` | `iconRtl` | `string` | Icon under rtl |
+| `ThemePrev` | `iconSize` | `number` | Icon size |
+| `ThemePrev` | `id` | `string` | Id |
+| `ThemePrev` | `intent` | `string` | Intent |
+| `ThemePrev` | `label` | `MessageKey` | Label |
+| `ThemePrev` | `link` | `boolean` | Link |
+| `ThemePrev` | `minTarget` | `number` | Smallest hit target |
+| `ThemePrev` | `order` | `number` | Order |
+| `ThemePrev` | `tooltipWidth` | `number` | Tooltip width |
+| `ThemePrev` | `variantBy` | `string` | Variant by |
+| `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `ThemePrev` | `z` | `number` | Z |
+| `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
+| `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
+| `ThemeNext` | `disabled` | `boolean` | Disabled |
+| `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
+| `ThemeNext` | `href` | `string` | Address |
+| `ThemeNext` | `icon` | `string` | Icon |
+| `ThemeNext` | `iconOnly` | `boolean` | Icon only |
+| `ThemeNext` | `iconRtl` | `string` | Icon under rtl |
+| `ThemeNext` | `iconSize` | `number` | Icon size |
+| `ThemeNext` | `id` | `string` | Id |
+| `ThemeNext` | `intent` | `string` | Intent |
+| `ThemeNext` | `label` | `MessageKey` | Label |
+| `ThemeNext` | `link` | `boolean` | Link |
+| `ThemeNext` | `minTarget` | `number` | Smallest hit target |
+| `ThemeNext` | `order` | `number` | Order |
+| `ThemeNext` | `tooltipWidth` | `number` | Tooltip width |
+| `ThemeNext` | `variantBy` | `string` | Variant by |
+| `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `ThemeNext` | `z` | `number` | Z |
+| `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `fit` | `string` | Fit |
+| `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
+| `ThemeLabel` | `headingLevel` | `number` | Heading level |
+| `ThemeLabel` | `id` | `string` | Id |
+| `ThemeLabel` | `intent` | `string` | Intent |
+| `ThemeLabel` | `look` | `string` | Look |
+| `ThemeLabel` | `maxChars` | `number` | Measure |
+| `ThemeLabel` | `minSize` | `number` | Smallest size |
+| `ThemeLabel` | `param` | `string` | Param |
+| `ThemeLabel` | `reveal` | `string` | Reveal |
+| `ThemeLabel` | `revealMs` | `number` | Reveal step |
+| `ThemeLabel` | `text` | `MessageKey` | Text |
+| `ThemeLabel` | `tone` | `string` | Tone |
+| `ThemeLabel` | `value` | `number` | Value |
+| `ThemeLabel` | `vertical` | `boolean` | Vertical |
+| `ThemeLabel` | `z` | `number` | Z |
+| `SoundPin` | `anchor` | `string` | Anchor |
+| `SoundPin` | `child` | `string` | Child |
+| `SoundPin` | `edge` | `string` | Edge |
+| `SoundPin` | `enabled` | `boolean` | Enabled |
+| `SoundPin` | `height` | `number` | Height |
+| `SoundPin` | `inset` | `number` | Inset |
+| `SoundPin` | `margin` | `number` | Margin |
+| `SoundPin` | `side` | `string` | Side |
+| `SoundPin` | `variantBy` | `string` | Vary by |
+| `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
+| `SoundPin` | `width` | `number` | Width |
+| `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
+| `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
+| `SoundToggle` | `disabled` | `boolean` | Disabled |
+| `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
+| `SoundToggle` | `href` | `string` | Address |
+| `SoundToggle` | `icon` | `string` | Icon |
+| `SoundToggle` | `iconOnly` | `boolean` | Icon only |
+| `SoundToggle` | `iconRtl` | `string` | Icon under rtl |
+| `SoundToggle` | `iconSize` | `number` | Icon size |
+| `SoundToggle` | `id` | `string` | Id |
+| `SoundToggle` | `intent` | `string` | Intent |
+| `SoundToggle` | `label` | `MessageKey` | Label |
+| `SoundToggle` | `link` | `boolean` | Link |
+| `SoundToggle` | `minTarget` | `number` | Smallest hit target |
+| `SoundToggle` | `order` | `number` | Order |
+| `SoundToggle` | `tooltipWidth` | `number` | Tooltip width |
+| `SoundToggle` | `variantBy` | `string` | Variant by |
+| `SoundToggle` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `SoundToggle` | `z` | `number` | Z |
+| `ModePin` | `anchor` | `string` | Anchor |
+| `ModePin` | `child` | `string` | Child |
+| `ModePin` | `edge` | `string` | Edge |
+| `ModePin` | `enabled` | `boolean` | Enabled |
+| `ModePin` | `height` | `number` | Height |
+| `ModePin` | `inset` | `number` | Inset |
+| `ModePin` | `margin` | `number` | Margin |
+| `ModePin` | `side` | `string` | Side |
+| `ModePin` | `variantBy` | `string` | Vary by |
+| `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
+| `ModePin` | `width` | `number` | Width |
+| `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
+| `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
+| `ModeToggle` | `disabled` | `boolean` | Disabled |
+| `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -17635,20 +19446,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -17713,6 +19524,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -17754,6 +19566,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -17770,9 +19583,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -17789,9 +19605,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -17836,9 +19655,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -17866,9 +19688,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -17909,20 +19734,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -17987,6 +19812,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -18028,6 +19854,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -18044,9 +19871,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -18063,9 +19893,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -18110,9 +19943,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -18140,9 +19976,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -18183,20 +20022,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -18261,6 +20100,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -18302,6 +20142,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -18318,9 +20159,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -18337,9 +20181,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -18384,9 +20231,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -18414,9 +20264,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -18457,20 +20310,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -18535,6 +20388,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -18576,6 +20430,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -18592,9 +20447,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -18611,9 +20469,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -18658,9 +20519,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -18688,9 +20552,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -18731,20 +20598,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -18809,6 +20676,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -18850,6 +20718,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -18866,9 +20735,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -18885,9 +20757,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -18932,9 +20807,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -18962,9 +20840,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -19005,20 +20886,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -19083,6 +20964,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -19124,6 +21006,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -19140,9 +21023,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -19159,9 +21045,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -19206,9 +21095,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -19236,9 +21128,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -19279,20 +21174,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -19357,6 +21252,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -19398,6 +21294,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -19414,9 +21311,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -19433,9 +21333,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -19480,9 +21383,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -19510,9 +21416,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -19553,20 +21462,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -19631,6 +21540,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -19672,6 +21582,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -19688,9 +21599,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -19707,9 +21621,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -19754,9 +21671,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -19784,9 +21704,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -19827,20 +21750,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -19905,6 +21828,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -19946,6 +21870,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -19962,9 +21887,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -19981,9 +21909,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -20028,9 +21959,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -20058,9 +21992,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -20101,20 +22038,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -20179,6 +22116,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -20220,6 +22158,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -20236,9 +22175,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -20255,9 +22197,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -20302,9 +22247,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -20332,9 +22280,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -20375,20 +22326,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -20453,6 +22404,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -20494,6 +22446,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -20510,9 +22463,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -20529,9 +22485,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -20576,9 +22535,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -20606,9 +22568,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -20649,20 +22614,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -20727,6 +22692,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -20768,6 +22734,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -20784,9 +22751,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -20803,9 +22773,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -20850,9 +22823,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -20880,9 +22856,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -20923,20 +22902,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -21001,6 +22980,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -21042,6 +23022,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -21058,9 +23039,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -21077,9 +23061,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -21124,9 +23111,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -21154,9 +23144,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -21197,20 +23190,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -21275,6 +23268,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -21316,6 +23310,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -21332,9 +23327,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -21351,9 +23349,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -21398,9 +23399,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -21428,9 +23432,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -21471,20 +23478,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -21549,6 +23556,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -21590,6 +23598,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -21606,9 +23615,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -21625,9 +23637,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -21672,9 +23687,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -21702,9 +23720,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -21745,20 +23766,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
 | `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -21823,6 +23844,7 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -21864,6 +23886,7 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -21880,9 +23903,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
+| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
+| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
+| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -21899,9 +23925,12 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
+| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
+| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
+| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -21946,9 +23975,12 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
+| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
+| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
+| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -21976,9 +24008,12 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
+| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
+| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
+| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |

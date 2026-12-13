@@ -1,10 +1,12 @@
 # Orb Landing: Fieldnote
 
+![The Fieldnote landing scrolling from its headline to the waitlist card.](preview.gif)
+
 "Beat the blank page!" is a launch-campaign landing for Fieldnote, a made-up notes app. Its oversized headline types itself in letter by letter on a 22 degree diagonal, the three reasons to join early type in as you scroll, the numbers count up, and a sign-up card closes the page. It's set in the Agitprop design system, after El Lissitzky's posters.
 
 The page is a `.lolo` program run by [Orb](https://orb.almadar.io), drawn by Rasm on a canvas.
 
-Play it live on [orb.almadar.io](https://orb.almadar.io).
+Play it live at [orb.almadar.io/demos/landing](https://orb.almadar.io/demos/landing).
 
 ## What it shows about Orb
 

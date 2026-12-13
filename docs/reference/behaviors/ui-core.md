@@ -2,7 +2,7 @@
 
 # UI core
 
-291 behaviors · std/behaviors
+294 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -22,8 +22,8 @@ Entity: `AppLayoutData` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AppLayout` | `LAYOUT_MOUNTED`, `AppLayoutStateLoaded`, `UNREAD_COUNTED`, `AppLayoutStateLoadFailed`, `SEARCH_PICKED`, `NOTIFY_PICKED`, `SIGN_OUT` | `SIGNED_OUT`, `LAYOUT_SEARCH`, `NOTIFY_CLICK`, `AppLayoutStateLoaded`, `AppLayoutStateLoadFailed` |
-| `UnreadCounter` | `RECOUNT`, `UnreadRowsLoaded`, `UnreadLoadFailed` | `UNREAD_COUNTED`, `UNREAD_COUNT_FAILED`, `UnreadRowsLoaded`, `UnreadLoadFailed` |
+| `AppLayout` | `LAYOUT_MOUNTED`, `AppLayoutStateLoaded`, `UNREAD_COUNTED`, `NAV_COUNTED`, `NavCountRowsLoaded`, `NavCountFailed`, `AppLayoutStateLoadFailed`, `SEARCH_PICKED`, `NOTIFY_PICKED`, `NOTIFY_ITEM_PICKED`, `LANGUAGE_PICKED`, `LOCALE_BOUND`, `LANGUAGE_SAVED`, `LANGUAGE_UNSAVED`, `LOCALE_RESTORED`, `LOCALE_REFUSED`, `SIGN_OUT` | `NAV_COUNT_FAILED`, `ASSISTANT_PAGE_CONTEXT`, `LANGUAGE_CHOSEN`, `SIGNED_OUT`, `LAYOUT_SEARCH`, `NOTIFY_CLICK`, `AppLayoutStateLoaded`, `AppLayoutStateLoadFailed`, `NavCountRowsLoaded`, `NavCountFailed` |
+| `UnreadCounter` | `RECOUNT`, `UnreadRowsLoaded`, `NOTIFY_OPENED`, `UnreadRowRead`, `UnreadLoadFailed` | `UNREAD_COUNTED`, `UNREAD_COUNT_FAILED`, `UnreadRowsLoaded`, `UnreadRowRead`, `UnreadLoadFailed` |
 
 **Config knobs**
 
@@ -33,34 +33,53 @@ Entity: `AppLayoutData` (runtime)
 | `AppLayout` | `accessDeniedTitle` | `string` | Access-denied title |
 | `AppLayout` | `allowedRoles` | `[string]` | Who may open this page? |
 | `AppLayout` | `appName` | `string` | What should this app be called? |
+| `AppLayout` | `assistantContext` | `boolean` | Tell the assistant the page |
+| `AppLayout` | `bellPopover` | `boolean` | Does the bell open a dropdown? |
 | `AppLayout` | `contentClassName` | `string` | Content wrapper class |
 | `AppLayout` | `contentTrait` | `trait` | Content trait |
 | `AppLayout` | `countUnread` | `boolean` | Count the viewer's unread notifications? |
 | `AppLayout` | `currentPath` | `string` | Current path |
+| `AppLayout` | `fitContentClassName` | `string` | Content wrapper class when fitting the window |
+| `AppLayout` | `fitWindow` | `boolean` | Should the page fit the window without scrolling? |
 | `AppLayout` | `fullBleed` | `boolean` | Should pages fill the whole area? |
 | `AppLayout` | `headerTrait` | `trait` | Header trait |
 | `AppLayout` | `headerTraits` | `[trait]` | More controls for the top bar |
+| `AppLayout` | `keepLanguage` | `boolean` | Keep a picked language on the viewer's row? |
+| `AppLayout` | `languageEntity` | `entity` | Where is the viewer's language kept? |
+| `AppLayout` | `languageField` | `string` | Which field keeps the language? |
 | `AppLayout` | `languages` | `[AppLanguage]` | Languages |
 | `AppLayout` | `layoutMode` | `string` | Where should navigation be placed? |
 | `AppLayout` | `layoutPattern` | `pattern` | Layout pattern |
 | `AppLayout` | `logoSrc` | `string` | Logo image |
 | `AppLayout` | `maxRows` | `number` | Most rows per load |
+| `AppLayout` | `navCountEntity` | `entity` | Which records are counted? |
+| `AppLayout` | `navCountField` | `string` | Which records count: field |
+| `AppLayout` | `navCountHref` | `string` | Which nav item shows a count? |
+| `AppLayout` | `navCountMaxRows` | `number` | Most rows counted |
+| `AppLayout` | `navCountOwnerField` | `string` | Leave out the viewer's own records |
+| `AppLayout` | `navCountValue` | `string` | Which records count: value |
 | `AppLayout` | `navItems` | `[NavItem]` | Which sections appear in the sidebar? |
 | `AppLayout` | `notificationClickEvent` | `event` | Notification click event |
+| `AppLayout` | `notificationItemEvent` | `event` | Notification row event |
 | `AppLayout` | `notifications` | `[NotificationSpec]` | What notifications should appear? |
 | `AppLayout` | `notificationsPath` | `string` | Where does the bell take you? |
+| `AppLayout` | `pageNotice` | `PageNotice` | Badge for a page that is not live yet |
 | `AppLayout` | `searchEvent` | `event` | Search event |
 | `AppLayout` | `searchPath` | `string` | Search page path |
 | `AppLayout` | `showNotifications` | `boolean` | Show the notifications bell? |
 | `AppLayout` | `showSearch` | `boolean` | Show the search box? |
 | `AppLayout` | `showThemeToggle` | `boolean` | Show the light/dark toggle? |
 | `AppLayout` | `sidebarTrait` | `trait` | Sidebar trait |
+| `AppLayout` | `signOutNotice` | `string` | Notice shown when the viewer signs out |
+| `AppLayout` | `signOutNoticeRoles` | `[string]` | Who sees the sign-out notice? |
 | `AppLayout` | `stickyHeader` | `boolean` | Should the top bar stay put while scrolling? |
 | `AppLayout` | `theme` | `string` | Theme |
 | `AppLayout` | `topBarActions` | `[ItemAction]` | What shortcuts go in the top bar? |
 | `AppLayout` | `userMenuItems` | `[ItemAction]` | What goes in the account menu? |
 | `AppLayout` | `viewerAvatar` | `string` | Signed-in avatar |
+| `AppLayout` | `viewerCaption` | `string` | Line under the name in the account menu |
 | `AppLayout` | `viewerEmail` | `string` | Signed-in email |
+| `AppLayout` | `viewerLanguage` | `string` | The viewer's kept language |
 | `AppLayout` | `viewerName` | `string` | Who is signed in |
 | `AppLayout` | `viewerRole` | `string` | Viewer's role |
 | `UnreadCounter` | `enabled` | `boolean` | Count unread notifications? |
@@ -81,7 +100,7 @@ Entity: `AppSearchTarget` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `AppSearchIdleHint` | none | none |
-| `AppSearch` | `AppSearchLoadFailed`, `APP_SEARCH`, `AppSearchRelatedLoaded`, `AppSearchLoaded`, `AppSearchFailed`, `REFETCH_PAGE`, `CLEAR_SEARCH` | `AppSearchLoadFailed`, `AppSearchLoaded`, `AppSearchFailed`, `AppSearchRelatedLoaded` |
+| `AppSearch` | `AppSearchLoadFailed`, `APP_SEARCH`, `AppSearchRelatedLoaded`, `AppSearchLoaded`, `AppSearchFailed`, `REFETCH_PAGE`, `CLEAR_SEARCH`, `RESULT_PICKED` | `SEARCH_RESULT_OPENED`, `AppSearchLoadFailed`, `AppSearchLoaded`, `AppSearchFailed`, `AppSearchRelatedLoaded` |
 
 **Config knobs**
 
@@ -113,7 +132,7 @@ Entity: `BehaviorCatalogView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `BehaviorCatalogLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `BehaviorCatalogLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
 | `CatEmbedWait` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `CAT_EMBED_WAITED`, `TIMER_DUE`, `KEYED_DUE` |
 | `CatEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `CatEmbedRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
@@ -131,7 +150,10 @@ Entity: `BehaviorCatalogView` (runtime)
 | `BehaviorCatalogLlm` | `cache` | `boolean` | Response cache |
 | `BehaviorCatalogLlm` | `cacheControl` | `boolean` | Prompt cache control |
 | `BehaviorCatalogLlm` | `cacheTtlMs` | `number` | Cache lifetime (ms) |
+| `BehaviorCatalogLlm` | `contextReserve` | `number` | Room for the next call |
+| `BehaviorCatalogLlm` | `contextTokens` | `number` | Context size |
 | `BehaviorCatalogLlm` | `embedBasePath` | `string` | Embeddings base path |
+| `BehaviorCatalogLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `BehaviorCatalogLlm` | `embedModel` | `string` | Embedding model |
 | `BehaviorCatalogLlm` | `embedProvider` | `string` | Embedding provider |
 | `BehaviorCatalogLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
@@ -144,6 +166,7 @@ Entity: `BehaviorCatalogView` (runtime)
 | `BehaviorCatalogLlm` | `providerSort` | `string` | Provider sort |
 | `BehaviorCatalogLlm` | `reasoning` | `string` | Reasoning switch |
 | `BehaviorCatalogLlm` | `reasoningEffort` | `string` | Reasoning effort |
+| `BehaviorCatalogLlm` | `replayReasoning` | `boolean` | Send reasoning back |
 | `BehaviorCatalogLlm` | `toolMaxTokens` | `number` | Tool call output limit |
 | `BehaviorCatalogLlm` | `toolTemperature` | `number` | Tool-call temperature |
 | `CatEmbedWait` | `delayMs` | `number` | Delay (ms) |
@@ -234,6 +257,7 @@ Entity: `TourScene` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `TourTransport` | `autoRun` | `boolean` | Auto Run |
+| `TourTransport` | `chrome` | `boolean` | Chrome |
 | `TourTransport` | `compact` | `boolean` | Compact controls |
 | `TourTransport` | `doneLabel` | `string` | Done label |
 | `TourTransport` | `matchMode` | `string` | Match Mode |
@@ -284,7 +308,7 @@ Entity: `TourScene` (runtime)
 
 ### `std-billable-hour`
 
-generic billable-hour timesheet primitive for legal, agency, and consulting domains. Lists entries in `browsing`; opens entry detail in `viewing_single` with Invoice / Write Off actions.
+std-billable-hour as a Function: the billable-hour timesheet split into a model and two views. BillableHourModel holds the fetch, the page, the opened entry and the Invoice and Write Off domain events, and announces every change as BILLABLE_HOUR_SCENE { scene }. BillableHourTimesheet draws the scene as the web ledger table and entry detail; BillableHourRasm paints it through the Rasm kit (a state block, a row list with page buttons, an entry summary with Invoice, Write Off and Back). Both views hand their presses back as *_PRESSED events.
 
 ```clojure
 uses BillableHour from "std/behaviors/std-billable-hour"
@@ -296,28 +320,139 @@ Entity: `BillableHour` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `BillableHourTimesheet` | `BillableHourLoaded`, `BillableHourLoadFailed`, `REFETCH_PAGE`, `OPEN_HOURS`, `WRITE_OFF_HOURS`, `CLOSE_VIEW`, `INVOICE_HOURS` | `OPEN_HOURS`, `CLOSE_VIEW`, `INVOICE_HOURS`, `WRITE_OFF_HOURS`, `BillableHourLoaded`, `BillableHourLoadFailed` |
-| `BillableHourTimesheetInlineButtonRender1` | none | `INVOICE_HOURS` |
+| `BillableHourModel` | `BillableHourLoaded`, `BillableHourLoadFailed`, `INVOICE_HOURS`, `WRITE_OFF_HOURS`, `REFETCH_PAGE`, `OPEN_HOURS`, `CLOSE_VIEW` | `INVOICE_HOURS`, `WRITE_OFF_HOURS`, `BillableHourLoaded`, `BillableHourLoadFailed`, `BILLABLE_HOUR_SCENE` |
+| `HeaderSkeleton` | none | none |
+| `TableSkeleton` | none | none |
+| `RefreshSkeleton` | none | none |
+| `BusySpinner` | none | none |
+| `BillableHourTimesheet` | `BILLABLE_HOUR_SCENE`, `REFETCH_PAGE_CLICK`, `OPEN_HOURS_CLICK`, `CLOSE_VIEW_CLICK`, `INVOICE_HOURS_CLICK`, `WRITE_OFF_HOURS_CLICK` | `REFETCH_PAGE_PRESSED`, `OPEN_HOURS_PRESSED`, `CLOSE_VIEW_PRESSED`, `INVOICE_HOURS_PRESSED`, `WRITE_OFF_HOURS_PRESSED` |
+| `BillableHourRasm` | `BILLABLE_HOUR_SCENE`, `BILLABLE_ROW_TAPPED`, `PREV_TAPPED`, `NEXT_TAPPED`, `INVOICE_TAPPED`, `WRITE_OFF_TAPPED`, `BACK_TAPPED` | `RASM_STATE_SET`, `RASM_LIST_ROWS`, `RASM_TEXT_SET`, `RASM_PRESS_SET`, `REFETCH_PAGE_PRESSED`, `OPEN_HOURS_PRESSED`, `CLOSE_VIEW_PRESSED`, `INVOICE_HOURS_PRESSED`, `WRITE_OFF_HOURS_PRESSED` |
+| `BillableHourTimesheetInlineButtonRender1` | none | `INVOICE_HOURS_CLICK` |
 | `BillableHourTimesheetInlineRoleGate2` | none | none |
-| `BillableHourTimesheetInlineButtonRender3` | none | `WRITE_OFF_HOURS` |
+| `BillableHourTimesheetInlineButtonRender3` | none | `WRITE_OFF_HOURS_CLICK` |
 | `BillableHourTimesheetInlineRoleGate4` | none | none |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `BillableHourModel` | `pageSize` | `number` | How many time entry rows to fetch per page? |
+| `BillableHourModel` | `viewerRole` | `string` | Viewer's role |
+| `HeaderSkeleton` | `ariaBusy` | `boolean` | Aria-busy |
+| `HeaderSkeleton` | `ariaCurrent` | `string` | Aria-current |
+| `HeaderSkeleton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `HeaderSkeleton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `HeaderSkeleton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `HeaderSkeleton` | `ariaLabel` | `string` | Aria-label |
+| `HeaderSkeleton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `HeaderSkeleton` | `ariaLive` | `string` | Aria-live |
+| `HeaderSkeleton` | `ariaPressed` | `string` | Aria-pressed |
+| `HeaderSkeleton` | `ariaSelected` | `boolean` | Aria-selected |
+| `HeaderSkeleton` | `className` | `string` | Class Name |
+| `HeaderSkeleton` | `columns` | `number` | Columns |
+| `HeaderSkeleton` | `dir` | `string` | Dir |
+| `HeaderSkeleton` | `enter` | `string` | Enter |
+| `HeaderSkeleton` | `enterDelay` | `number` | Enter Delay |
+| `HeaderSkeleton` | `fields` | `number` | Fields |
+| `HeaderSkeleton` | `lang` | `string` | Lang |
+| `HeaderSkeleton` | `role` | `string` | Role |
+| `HeaderSkeleton` | `rows` | `number` | Rows |
+| `HeaderSkeleton` | `skeleton` | `string` | Skeleton |
+| `HeaderSkeleton` | `spec` | `string` | Spec |
+| `HeaderSkeleton` | `tabIndex` | `number` | Tab Index |
+| `HeaderSkeleton` | `variant` | `string` | Variant |
+| `TableSkeleton` | `ariaBusy` | `boolean` | Aria-busy |
+| `TableSkeleton` | `ariaCurrent` | `string` | Aria-current |
+| `TableSkeleton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `TableSkeleton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `TableSkeleton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `TableSkeleton` | `ariaLabel` | `string` | Aria-label |
+| `TableSkeleton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `TableSkeleton` | `ariaLive` | `string` | Aria-live |
+| `TableSkeleton` | `ariaPressed` | `string` | Aria-pressed |
+| `TableSkeleton` | `ariaSelected` | `boolean` | Aria-selected |
+| `TableSkeleton` | `className` | `string` | Class Name |
+| `TableSkeleton` | `columns` | `number` | Columns |
+| `TableSkeleton` | `dir` | `string` | Dir |
+| `TableSkeleton` | `enter` | `string` | Enter |
+| `TableSkeleton` | `enterDelay` | `number` | Enter Delay |
+| `TableSkeleton` | `fields` | `number` | Fields |
+| `TableSkeleton` | `lang` | `string` | Lang |
+| `TableSkeleton` | `role` | `string` | Role |
+| `TableSkeleton` | `rows` | `number` | Rows |
+| `TableSkeleton` | `skeleton` | `string` | Skeleton |
+| `TableSkeleton` | `spec` | `string` | Spec |
+| `TableSkeleton` | `tabIndex` | `number` | Tab Index |
+| `TableSkeleton` | `variant` | `string` | Variant |
+| `RefreshSkeleton` | `ariaBusy` | `boolean` | Aria-busy |
+| `RefreshSkeleton` | `ariaCurrent` | `string` | Aria-current |
+| `RefreshSkeleton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `RefreshSkeleton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `RefreshSkeleton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `RefreshSkeleton` | `ariaLabel` | `string` | Aria-label |
+| `RefreshSkeleton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `RefreshSkeleton` | `ariaLive` | `string` | Aria-live |
+| `RefreshSkeleton` | `ariaPressed` | `string` | Aria-pressed |
+| `RefreshSkeleton` | `ariaSelected` | `boolean` | Aria-selected |
+| `RefreshSkeleton` | `className` | `string` | Class Name |
+| `RefreshSkeleton` | `columns` | `number` | Columns |
+| `RefreshSkeleton` | `dir` | `string` | Dir |
+| `RefreshSkeleton` | `enter` | `string` | Enter |
+| `RefreshSkeleton` | `enterDelay` | `number` | Enter Delay |
+| `RefreshSkeleton` | `fields` | `number` | Fields |
+| `RefreshSkeleton` | `lang` | `string` | Lang |
+| `RefreshSkeleton` | `role` | `string` | Role |
+| `RefreshSkeleton` | `rows` | `number` | Rows |
+| `RefreshSkeleton` | `skeleton` | `string` | Skeleton |
+| `RefreshSkeleton` | `spec` | `string` | Spec |
+| `RefreshSkeleton` | `tabIndex` | `number` | Tab Index |
+| `RefreshSkeleton` | `variant` | `string` | Variant |
+| `BusySpinner` | `ariaBusy` | `boolean` | Aria-busy |
+| `BusySpinner` | `ariaCurrent` | `string` | Aria-current |
+| `BusySpinner` | `ariaDescribedby` | `string` | Aria-describedby |
+| `BusySpinner` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `BusySpinner` | `ariaHidden` | `boolean` | Aria-hidden |
+| `BusySpinner` | `ariaLabel` | `string` | Aria-label |
+| `BusySpinner` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `BusySpinner` | `ariaLive` | `string` | Aria-live |
+| `BusySpinner` | `ariaPressed` | `string` | Aria-pressed |
+| `BusySpinner` | `ariaSelected` | `boolean` | Aria-selected |
+| `BusySpinner` | `className` | `string` | Class Name |
+| `BusySpinner` | `dir` | `string` | Dir |
+| `BusySpinner` | `enter` | `string` | Enter |
+| `BusySpinner` | `enterDelay` | `number` | Enter Delay |
+| `BusySpinner` | `lang` | `string` | Lang |
+| `BusySpinner` | `overlay` | `boolean` | Overlay |
+| `BusySpinner` | `role` | `string` | Role |
+| `BusySpinner` | `size` | `string` | Size |
+| `BusySpinner` | `skeleton` | `string` | Skeleton |
+| `BusySpinner` | `tabIndex` | `number` | Tab Index |
 | `BillableHourTimesheet` | `columns` | `[ColumnSpec]` | Table columns |
 | `BillableHourTimesheet` | `invoiceRoles` | `[string]` | Roles that can invoice |
 | `BillableHourTimesheet` | `itemActions` | `[ItemAction]` | Row actions |
-| `BillableHourTimesheet` | `pageSize` | `number` | How many time entry rows to fetch per page? |
 | `BillableHourTimesheet` | `showHeader` | `boolean` | Show the list's own title row? |
 | `BillableHourTimesheet` | `statLook` | `string` | Stat display look |
 | `BillableHourTimesheet` | `tableLook` | `string` | Table look |
 | `BillableHourTimesheet` | `title` | `string` | Section title |
-| `BillableHourTimesheet` | `viewerRole` | `string` | Viewer's role |
 | `BillableHourTimesheet` | `writeOffRoles` | `[string]` | Roles that can write off |
+| `BillableHourRasm` | `backId` | `string` | Back button id |
+| `BillableHourRasm` | `backKey` | `MessageKey` | Back label |
+| `BillableHourRasm` | `detailBodyId` | `string` | Detail body id |
+| `BillableHourRasm` | `detailTitleId` | `string` | Detail title id |
+| `BillableHourRasm` | `invoiceId` | `string` | Invoice button id |
+| `BillableHourRasm` | `invoiceKey` | `MessageKey` | Invoice label |
+| `BillableHourRasm` | `invoiceRoles` | `[string]` | Roles that can invoice |
+| `BillableHourRasm` | `invoicingKey` | `MessageKey` | Invoicing text |
+| `BillableHourRasm` | `listId` | `string` | List id |
+| `BillableHourRasm` | `nextId` | `string` | Next button id |
+| `BillableHourRasm` | `prevId` | `string` | Previous button id |
+| `BillableHourRasm` | `stateId` | `string` | State block id |
+| `BillableHourRasm` | `writeOffId` | `string` | Write Off button id |
+| `BillableHourRasm` | `writeOffKey` | `MessageKey` | Write Off label |
+| `BillableHourRasm` | `writeOffRoles` | `[string]` | Roles that can write off |
+| `BillableHourRasm` | `writingOffKey` | `MessageKey` | Writing off text |
 | `BillableHourTimesheetInlineButtonRender1` | `action` | `event` | Action |
-| `BillableHourTimesheetInlineButtonRender1` | `actionPayload` | `InvoiceHoursPayload` | Action Payload |
+| `BillableHourTimesheetInlineButtonRender1` | `actionPayload` | `InvoiceHoursClickPayload` | Action Payload |
 | `BillableHourTimesheetInlineButtonRender1` | `ariaBusy` | `boolean` | Aria-busy |
 | `BillableHourTimesheetInlineButtonRender1` | `ariaCurrent` | `string` | Aria-current |
 | `BillableHourTimesheetInlineButtonRender1` | `ariaDescribedby` | `string` | Aria-describedby |
@@ -352,7 +487,7 @@ Entity: `BillableHour` (persistent)
 | `BillableHourTimesheetInlineRoleGate2` | `roles` | `[string]` | Visible to roles |
 | `BillableHourTimesheetInlineRoleGate2` | `viewerRole` | `string` | Viewer's role |
 | `BillableHourTimesheetInlineButtonRender3` | `action` | `event` | Action |
-| `BillableHourTimesheetInlineButtonRender3` | `actionPayload` | `WriteOffHoursPayload` | Action Payload |
+| `BillableHourTimesheetInlineButtonRender3` | `actionPayload` | `WriteOffHoursClickPayload` | Action Payload |
 | `BillableHourTimesheetInlineButtonRender3` | `ariaBusy` | `boolean` | Aria-busy |
 | `BillableHourTimesheetInlineButtonRender3` | `ariaCurrent` | `string` | Aria-current |
 | `BillableHourTimesheetInlineButtonRender3` | `ariaDescribedby` | `string` | Aria-describedby |
@@ -389,7 +524,7 @@ Entity: `BillableHour` (persistent)
 
 ### `std-board`
 
-generic N-column board primitive. `config.columns` is an array of column definitions ({ key, label, icon, variant }); the trait `array/map`s them on `BoardItemsLoaded` into `@entity.boards` where each board carries its filtered items + a count. The render is a `data-grid` over `@entity.boards` (one card per column) whose `renderItem` lambda nests a `data-list` over `@col.items` (the cards in that stage). N is config-driven — pass any number of columns; the outer `data-grid`'s `cols` is bound to `@config.gridCols` so the grid wraps if you exceed it. Topology = loading / viewing_board / viewing_card / adding / error — distinct from the cookie-cutter `loading/browsing/viewing_single/error` CRUD shape. App-level atoms (e.g. std-pipeline) compose std-board via `uses` and add a sibling persistor + extended source entity. `config.boardLook` switches the board body between the default N-column grid ('columns') and a Trello-style wide-column kanban ('kanban-classic'). `viewing_board` listens for REFETCH_QUERY/REFETCH_FILTER/REFETCH_PAGE (the std-search/std-filter/std-pagination wiring targets, no render on refetch — @entity.boards is bound reactively) and can optionally render its own search box (config.bodySearch, default false) and filter bar (config.filters, default []); no pagination control is rendered — a board's columns are not a paged list.
+generic N-column board primitive. `config.columns` is an array of column definitions ({ key, label, icon, variant }); the trait `array/map`s them on `BoardItemsLoaded` into `@entity.boards` where each board carries its filtered items + a count. The render is a `data-grid` over `@entity.boards` (one card per column) whose `renderItem` lambda nests a `data-list` over `@col.items` (the cards in that stage). N is config-driven — pass any number of columns; the outer `data-grid`'s `cols` is bound to `@config.gridCols` so the grid wraps if you exceed it. Topology = loading / viewing_board / viewing_card / adding / error — distinct from the cookie-cutter `loading/browsing/viewing_single/error` CRUD shape. App-level atoms (e.g. std-pipeline) compose std-board via `uses` and add a sibling persistor + extended source entity. `config.boardLook` switches the board body between the default N-column grid ('columns') and a Trello-style wide-column kanban ('kanban-classic'). `viewing_board` listens for REFETCH_QUERY/REFETCH_FILTER/REFETCH_PAGE (the std-search/std-filter/std-pagination wiring targets, no render on refetch — @entity.boards is bound reactively) and can optionally render its own search box (config.bodySearch, default false) and a composed std-filter (config.filterTrait, routed to APPLY_FILTERS); no pagination control is rendered — a board's columns are not a paged list. The board is split into BoardItemBoardModel (the mechanism, no drawing, announces BOARD_SCENE), BoardItemBoard (the web view, draws the scene and forwards the person's events to the model under the same names) and BoardItemBoardRasm (the Rasm view, one grouped list, a state block and an Add button on its own runtime entity), all mounted on one page.
 
 ```clojure
 uses Board from "std/behaviors/std-board"
@@ -401,13 +536,33 @@ Entity: `BoardView` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `BoardItemBoard` | `BoardItemsLoaded`, `BoardItemsLoadFailed`, `BoardItemsSaved`, `BoardItemDeleted`, `BoardItemsSaveFailed`, `OPEN_CARD`, `ADD_CARD`, `MOVE_CARD`, `REORDER_CARD`, `REORDER_POSITION`, `REFETCH_QUERY`, `BoardItemsRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `BoardItemsPageLoaded`, `CLOSE_CARD`, `MOVE_PICKED`, `DELETE_CARD`, `SAVE_CARD`, `CANCEL_ADD` | `BoardItemsRelatedLoaded`, `OPEN_CARD`, `CLOSE_CARD`, `ADD_CARD`, `CANCEL_ADD`, `SAVE_CARD`, `MOVE_CARD`, `REORDER_CARD`, `DELETE_CARD`, `EDIT_CARD`, `QUICK_EDIT_CARD`, `BoardItemsLoaded`, `BoardItemsPageLoaded`, `BoardItemsLoadFailed`, `BoardItemsSaved`, `BoardItemDeleted`, `BoardItemsSaveFailed` |
+| `BoardItemBoardModel` | `BoardItemsLoaded`, `BoardItemsLoadFailed`, `BoardItemsSaved`, `BoardItemDeleted`, `BoardItemsSaveFailed`, `OPEN_CARD`, `ADD_CARD`, `MOVE_CARD`, `REORDER_CARD`, `REORDER_POSITION`, `REFETCH_QUERY`, `BoardItemsRelatedLoaded`, `REFETCH_FILTER`, `APPLY_FILTERS`, `BoardFiltersReapplied`, `REFETCH_PAGE`, `BoardChildRowsLoaded`, `BoardLinkRowsLoaded`, `BoardItemsPageLoaded`, `CLOSE_CARD`, `MOVE_PICKED`, `DELETE_CARD`, `SAVE_CARD`, `CANCEL_ADD` | `BoardFiltersReapplied`, `BoardChildRowsLoaded`, `BoardLinkRowsLoaded`, `BoardItemsRelatedLoaded`, `BOARD_SCENE`, `BoardItemsLoaded`, `BoardItemsPageLoaded`, `BoardItemsLoadFailed`, `BoardItemsSaved`, `BoardItemDeleted`, `BoardItemsSaveFailed` |
+| `BoardItemBoard` | `BOARD_SCENE`, `REFETCH_QUERY`, `REORDER_POSITION`, `APPLY_FILTERS` | `OPEN_CARD`, `CLOSE_CARD`, `ADD_CARD`, `CANCEL_ADD`, `SAVE_CARD`, `MOVE_PICKED`, `MOVE_CARD`, `REORDER_CARD`, `REORDER_POSITION`, `DELETE_CARD`, `REFETCH_QUERY`, `APPLY_FILTERS`, `BOARD_SEARCH_PRESSED`, `BOARD_POSITION_PRESSED`, `BOARD_FILTERS_PRESSED`, `EDIT_CARD`, `QUICK_EDIT_CARD` |
+| `BoardItemBoardRasm` | `BOARD_SCENE`, `BOARD_ROW_PRESSED`, `BOARD_ADD_PRESSED` | `RASM_STATE_SET`, `RASM_LIST_ROWS`, `RASM_PRESS_SET`, `BOARD_CARD_SCENE`, `BOARD_ADD_SCENE`, `CARD_OPENED`, `ADD_CARD` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `BoardItemBoard` | `addForm` | `string` | Which form adds a card? |
+| `BoardItemBoardModel` | `addForm` | `string` | Which form adds a card? |
+| `BoardItemBoardModel` | `cardPanel` | `boolean` | Does the board show its own card panel? |
+| `BoardItemBoardModel` | `childRowsField` | `field` | Which field holds the card a child row belongs to? |
+| `BoardItemBoardModel` | `columns` | `[BoardColumnSpec]` | Columns |
+| `BoardItemBoardModel` | `groupByField` | `field` | Group-by field |
+| `BoardItemBoardModel` | `include` | `[string]` | Which relation fields to hydrate? |
+| `BoardItemBoardModel` | `linksEntity` | `entity` | Entity of the link rows |
+| `BoardItemBoardModel` | `matchField` | `field` | Only show cards whose field has one value? |
+| `BoardItemBoardModel` | `matchValue` | `string` | The value matchField must equal |
+| `BoardItemBoardModel` | `maxRows` | `number` | Board card cap |
+| `BoardItemBoardModel` | `pageSize` | `number` | Fetch page size |
+| `BoardItemBoardModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
+| `BoardItemBoardModel` | `relatedEntity` | `entity` | Related entity |
+| `BoardItemBoardModel` | `relatedMaxRows` | `number` | Related rows matched per search |
+| `BoardItemBoardModel` | `relatedSearchField` | `field` | Related search field |
+| `BoardItemBoardModel` | `scopeField` | `field` | Only show cards owned by the signed-in user? |
+| `BoardItemBoardModel` | `searchField` | `field` | Which column does the search box match against? |
+| `BoardItemBoardModel` | `searchRelation` | `field` | Search through relation |
+| `BoardItemBoardModel` | `showLinks` | `boolean` | Show links between cards |
 | `BoardItemBoard` | `addLabel` | `string` | Add button label |
 | `BoardItemBoard` | `addPlacement` | `string` | Add button placement |
 | `BoardItemBoard` | `boardLook` | `string` | Board look |
@@ -415,6 +570,7 @@ Entity: `BoardView` (persistent)
 | `BoardItemBoard` | `bodySearch` | `boolean` | Show the board's own search box? |
 | `BoardItemBoard` | `cardActions` | `[ItemAction]` | Card panel action list |
 | `BoardItemBoard` | `cardActionsContent` | `render-ui` | Card panel actions |
+| `BoardItemBoard` | `cardChildGroups` | `[CardChildGroup]` | Expandable child lists on each card |
 | `BoardItemBoard` | `cardDescriptionBinding` | `string` | Card description binding |
 | `BoardItemBoard` | `cardEnter` | `string` | Card entrance |
 | `BoardItemBoard` | `cardIdBinding` | `string` | Card id binding |
@@ -425,32 +581,21 @@ Entity: `BoardView` (persistent)
 | `BoardItemBoard` | `cardStageVariantBinding` | `string` | Card stage badge colour binding |
 | `BoardItemBoard` | `cardTitleBinding` | `string` | Card title binding |
 | `BoardItemBoard` | `columnLabels` | `[string]` | Column labels |
-| `BoardItemBoard` | `columns` | `[BoardColumnSpec]` | Columns |
 | `BoardItemBoard` | `draggable` | `boolean` | Drag cards |
-| `BoardItemBoard` | `filterBarLook` | `string` | Filter bar look |
-| `BoardItemBoard` | `filters` | `[FilterSpec]` | Which filters should appear above the board? |
+| `BoardItemBoard` | `filterTrait` | `trait` | Filter bar |
 | `BoardItemBoard` | `formFields` | `[field]` | New-card fields |
 | `BoardItemBoard` | `gridCols` | `number` | Grid columns |
-| `BoardItemBoard` | `groupByField` | `field` | Group-by field |
-| `BoardItemBoard` | `include` | `[string]` | Which relation fields to hydrate? |
 | `BoardItemBoard` | `kanbanClassicBodyContent` | `render-ui` | Kanban classic body content tree |
-| `BoardItemBoard` | `matchField` | `field` | Only show cards whose field has one value? |
-| `BoardItemBoard` | `matchValue` | `string` | The value matchField must equal |
-| `BoardItemBoard` | `maxRows` | `number` | Board card cap |
 | `BoardItemBoard` | `openEvent` | `event` | What does a card's Open button do? |
-| `BoardItemBoard` | `pageSize` | `number` | Fetch page size |
-| `BoardItemBoard` | `parentField` | `field` | Which field ties these rows to the page's record? |
-| `BoardItemBoard` | `relatedEntity` | `entity` | Related entity |
-| `BoardItemBoard` | `relatedMaxRows` | `number` | Related rows matched per search |
-| `BoardItemBoard` | `relatedSearchField` | `field` | Related search field |
-| `BoardItemBoard` | `scopeField` | `field` | Only show cards owned by the signed-in user? |
-| `BoardItemBoard` | `searchField` | `field` | Which column does the search box match against? |
 | `BoardItemBoard` | `searchPlaceholder` | `string` | Search box placeholder text |
-| `BoardItemBoard` | `searchRelation` | `field` | Search through relation |
 | `BoardItemBoard` | `showHeader` | `boolean` | Show the board's own title row? |
 | `BoardItemBoard` | `title` | `string` | Board title |
 | `BoardItemBoard` | `toolbarActions` | `[ItemAction]` | Buttons beside the Add button |
 | `BoardItemBoard` | `viewerRole` | `string` | Viewer's role |
+| `BoardItemBoardRasm` | `addId` | `string` | Add button id |
+| `BoardItemBoardRasm` | `addShown` | `boolean` | Add button shown |
+| `BoardItemBoardRasm` | `listId` | `string` | Board list id |
+| `BoardItemBoardRasm` | `stateId` | `string` | Board state block id |
 
 ### `std-book-reader`
 
@@ -489,7 +634,7 @@ Entity: `BookReaderView` (runtime)
 
 ### `std-browse`
 
-std-browse as a Function — single primitive: data-grid. Owns the fetch + REFETCH (query/filter/page) state machine. Consumers configure fields/imageField/itemActions/cols/gap/variant; the atom renders the grid. Each `fields[]` entry accepts `{ name, label, variant }` plus optional `referenceEntity` + `displayField` to render a foreign-key column as the joined entity's display value (data-grid resolves @list[referenceEntity] at render time when both keys are present). `browseLook` (table default / dense / feed / gallery / master-detail / triage) selects one of six render bodies; dense/feed/gallery were folded in from std-browse-dense/-feed/-gallery (Phase 5.B); master-detail (split record view driven by the guarded VIEW/CLOSE self-transitions) and triage (inbox rows) were folded in 2026-07-26. Consumers retarget by setting browseLook.
+std-browse as a Function: the browse list split into a model and two views. BrowseItemModel owns the fetch + REFETCH (query/filter/page) state machine, the parent scope, the relation search, the kept-copy ask and hand-off (BROWSE_ASK/BROWSE_ROWS) and the refresh-failure notice, and announces every change as BROWSE_SCENE { phase opening|reopening|loaded|failed|reshown, data, totalCount, page, pageCount, parentId, kept, keptKey, error }. BrowseItemBrowse is the web view: it draws the scene as the single data-grid primitive (or one of the other looks) and hands the search box, filter bar, pager and master-detail close back as REFETCH_QUERY_PRESSED, REFETCH_FILTER_PRESSED, REFETCH_PAGE_PRESSED and BROWSE_RESHOW_PRESSED; its row clicks and row actions (VIEW / itemClickEvent, EDIT, TOGGLE, DELETE, reorderEvent) are its own. Each `fields[]` entry accepts `{ name, label, variant }` plus optional `referenceEntity` + `displayField` to render a foreign-key column as the joined entity's display value (data-grid resolves @list[referenceEntity] at render time when both keys are present). `browseLook` (table default / dense / feed / gallery / master-detail / triage / list) selects one of the render bodies; master-detail is a split record view driven by the view's guarded VIEW/CLOSE arms. BrowseItemRasm is the Rasm view: from the same scene it drives a std-rasm-list of rows, a std-rasm-state block (loading, empty, error), a std-rasm-pressable pager (previous, next) with a std-rasm-text page counter by id, shows a kept copy's rows while the list opens, and hands the list's row and trailing presses, the pager and a std-rasm-textfield search back as ROW_PRESSED, ROW_ACTION_PRESSED, REFETCH_PAGE_PRESSED and REFETCH_QUERY_PRESSED.
 
 ```clojure
 uses Browse from "std/behaviors/std-browse"
@@ -501,8 +646,13 @@ Entity: `BrowseItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `MasterListView` | `DataListLoadFailed`, `DataListLoaded` | `VIEW`, `DataListLoadFailed`, `DataListLoaded` |
-| `BrowseItemBrowse` | `BrowseItemLoaded`, `BrowseItemLoadFailed`, `REFETCH_QUERY`, `BrowseItemRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `VIEW`, `CLOSE` | `BrowseItemRelatedLoaded`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `VIEW`, `EDIT`, `DELETE` |
+| `MasterListView` | `DataListLoadFailed`, `DataListLoaded` | `VIEW` |
+| `BrowseItemModel` | `SET_SCOPE`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `REFETCH_QUERY`, `BrowseItemRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `BROWSE_RESHOW` | `BROWSE_ASK`, `BROWSE_ROWS`, `BrowseItemRelatedLoaded`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `BROWSE_SCENE` |
+| `BrowseItemBrowse` | `BROWSE_SCENE`, `VIEW`, `CLOSE`, `REFETCH_QUERY`, `REFETCH_FILTER`, `REFETCH_PAGE` | `VIEW`, `EDIT`, `TOGGLE`, `DELETE`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED`, `BROWSE_RESHOW_PRESSED` |
+| `BrowseItemRasm` | `BROWSE_SCENE`, `BROWSE_KEPT`, `BROWSE_ROW_PICKED`, `BROWSE_ROW_TRAIL`, `BROWSE_SEARCH_CHANGED`, `BROWSE_PREV`, `BROWSE_NEXT` | `RASM_LIST_ROWS`, `RASM_STATE_SET`, `RASM_PRESS_SET`, `RASM_TEXT_SET`, `ROW_PRESSED`, `ROW_ACTION_PRESSED`, `REFETCH_PAGE_PRESSED`, `REFETCH_QUERY_PRESSED` |
+| `BrowseItemKeptCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `BrowseKeptRead` |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
 
 **Config knobs**
 
@@ -550,14 +700,12 @@ Entity: `BrowseItem` (runtime)
 | `MasterListView` | `longPressEvent` | `event` | Long Press Event |
 | `MasterListView` | `look` | `string` | Look |
 | `MasterListView` | `maxInlineActions` | `number` | Max Inline Actions |
-| `MasterListView` | `maxRows` | `number` | Most rows per load |
 | `MasterListView` | `pageSize` | `number` | Page Size |
 | `MasterListView` | `positionEvent` | `string` | Position Event |
 | `MasterListView` | `relationsData` | `Map<string,[ui-data-list::DataListRelationsDataValueItem]>` | Relations Data |
 | `MasterListView` | `reorderEvent` | `event` | Reorder Event |
 | `MasterListView` | `reorderable` | `boolean` | Reorderable |
 | `MasterListView` | `role` | `string` | Role |
-| `MasterListView` | `selfFetch` | `boolean` | Fetch its own rows on mount? |
 | `MasterListView` | `senderField` | `string` | Sender Field |
 | `MasterListView` | `senderLabelField` | `string` | Sender Label Field |
 | `MasterListView` | `skeleton` | `string` | Skeleton |
@@ -572,6 +720,26 @@ Entity: `BrowseItem` (runtime)
 | `MasterListView` | `tabIndex` | `number` | Tab Index |
 | `MasterListView` | `variant` | `string` | Variant |
 | `MasterListView` | `viewerRole` | `string` | Viewer's role |
+| `BrowseItemModel` | `excludeMatchField` | `field` | Which field leaves rows out when it holds a given value? |
+| `BrowseItemModel` | `excludeMatchValue` | `string` | What value leaves a row out? |
+| `BrowseItemModel` | `excludeOwnField` | `field` | Leave out records the signed-in user raised? |
+| `BrowseItemModel` | `include` | `[string]` | Which relation fields to hydrate? |
+| `BrowseItemModel` | `initialFilterField` | `field` | Which field does the first load filter on? |
+| `BrowseItemModel` | `initialFilterValue` | `string` | What value does the first load filter for? |
+| `BrowseItemModel` | `keptCopy` | `boolean` | Keep a copy in the browser? |
+| `BrowseItemModel` | `keptKey` | `string` | Kept copy key |
+| `BrowseItemModel` | `matchField` | `field` | Which field must every row match? |
+| `BrowseItemModel` | `matchValue` | `string` | What value must the match field equal? |
+| `BrowseItemModel` | `maxRows` | `number` | Most rows per load |
+| `BrowseItemModel` | `orderBy` | `string` | Which field orders the list? |
+| `BrowseItemModel` | `pageSize` | `number` | How many rows to fetch per page? |
+| `BrowseItemModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
+| `BrowseItemModel` | `relatedEntity` | `entity` | Related entity |
+| `BrowseItemModel` | `relatedSearchField` | `field` | Related search field |
+| `BrowseItemModel` | `scopeField` | `field` | Only show records owned by the signed-in user? |
+| `BrowseItemModel` | `searchField` | `field` | Which column does the search box match against? |
+| `BrowseItemModel` | `searchRelation` | `field` | Search through relation |
+| `BrowseItemModel` | `whenUnscoped` | `string` | What does a parent-scoped list show before a parent is picked? |
 | `BrowseItemBrowse` | `bodyContent` | `render-ui` | Body content tree |
 | `BrowseItemBrowse` | `bodySearch` | `boolean` | Show the list's own search box? |
 | `BrowseItemBrowse` | `browseLook` | `string` | Browse look |
@@ -590,37 +758,124 @@ Entity: `BrowseItem` (runtime)
 | `BrowseItemBrowse` | `fields` | `[BrowseFieldSpec]` | Which fields should appear as columns? |
 | `BrowseItemBrowse` | `filterBarLook` | `string` | Filter bar look |
 | `BrowseItemBrowse` | `filters` | `[FilterSpec]` | Which filters should appear above the list? |
+| `BrowseItemBrowse` | `fitHeight` | `boolean` | Fit the list to the window height? |
 | `BrowseItemBrowse` | `galleryBodyContent` | `render-ui` | Gallery look body |
 | `BrowseItemBrowse` | `gap` | `string` | Spacing between rows |
 | `BrowseItemBrowse` | `imageField` | `field` | Which field holds the row image? |
-| `BrowseItemBrowse` | `include` | `[string]` | Which relation fields to hydrate? |
-| `BrowseItemBrowse` | `initialFilterField` | `field` | Which field does the first load filter on? |
-| `BrowseItemBrowse` | `initialFilterValue` | `string` | What value does the first load filter for? |
+| `BrowseItemBrowse` | `imageLook` | `string` | Image look |
 | `BrowseItemBrowse` | `itemActions` | `[ItemAction]` | What actions can users take on each row? |
 | `BrowseItemBrowse` | `itemClickEvent` | `event` | Which event does clicking a row fire? |
 | `BrowseItemBrowse` | `itemEnter` | `string` | Row entrance |
+| `BrowseItemBrowse` | `listBodyContent` | `render-ui` | List look body |
 | `BrowseItemBrowse` | `masterDetailBodyContent` | `render-ui` | Master-detail look body (no selection) |
 | `BrowseItemBrowse` | `masterDetailRecordBodyContent` | `render-ui` | Master-detail look body (record open) |
 | `BrowseItemBrowse` | `maxInlineActions` | `number` | How many row actions to show before collapsing? |
-| `BrowseItemBrowse` | `maxRows` | `number` | Most rows per load |
-| `BrowseItemBrowse` | `orderBy` | `string` | Which field orders the list? |
-| `BrowseItemBrowse` | `pageSize` | `number` | How many rows to fetch per page? |
-| `BrowseItemBrowse` | `parentField` | `field` | Which field ties these rows to the page's record? |
-| `BrowseItemBrowse` | `relatedEntity` | `entity` | Related entity |
-| `BrowseItemBrowse` | `relatedSearchField` | `field` | Related search field |
-| `BrowseItemBrowse` | `scopeField` | `field` | Only show records owned by the signed-in user? |
-| `BrowseItemBrowse` | `searchField` | `field` | Which column does the search box match against? |
+| `BrowseItemBrowse` | `mobileCard` | `MobileCardSpec` | Phone card layout |
+| `BrowseItemBrowse` | `reorderEvent` | `event` | Event fired when a row is dragged |
+| `BrowseItemBrowse` | `rowLook` | `string` | How do the rows look? (list look) |
+| `BrowseItemBrowse` | `searchInFilterBar` | `boolean` | Put the search box in the filter bar? |
 | `BrowseItemBrowse` | `searchPlaceholder` | `string` | Search box placeholder text |
-| `BrowseItemBrowse` | `searchRelation` | `field` | Search through relation |
 | `BrowseItemBrowse` | `selectable` | `boolean` | Show row selection checkboxes? |
 | `BrowseItemBrowse` | `singlePagePager` | `string` | Show the pager when there is only one page? |
+| `BrowseItemBrowse` | `sortBy` | `string` | Sort rows by (list look) |
+| `BrowseItemBrowse` | `sortDirection` | `string` | Sort direction (list look) |
 | `BrowseItemBrowse` | `surface` | `string` | Paint a surface behind the list? |
 | `BrowseItemBrowse` | `triageBodyContent` | `render-ui` | Triage look body |
 | `BrowseItemBrowse` | `viewerRole` | `string` | Viewer's role |
+| `BrowseItemBrowse` | `whenEmpty` | `string` | How does an empty list look? (list look) |
+| `BrowseItemRasm` | `emptyKey` | `MessageKey` | Empty title key |
+| `BrowseItemRasm` | `failedKey` | `MessageKey` | Load failed key |
+| `BrowseItemRasm` | `listId` | `string` | List id |
+| `BrowseItemRasm` | `markField` | `field` | Row mark field |
+| `BrowseItemRasm` | `nextId` | `string` | Next id |
+| `BrowseItemRasm` | `pagerId` | `string` | Page counter id |
+| `BrowseItemRasm` | `prevId` | `string` | Previous id |
+| `BrowseItemRasm` | `stateId` | `string` | State id |
+| `BrowseItemRasm` | `subtitleField` | `field` | Row subtitle field |
+| `BrowseItemRasm` | `titleField` | `field` | Row title field |
+| `BrowseItemRasm` | `trailField` | `field` | Row trailing field |
+| `BrowseItemKeptCache` | `store` | `string` | Store |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `browseLook` | `string` | Look |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `cols` | `number` | Grid columns |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `displayPageSize` | `number` | Rows shown per page |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `emptyDescription` | `string` | Empty-state description |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `emptyIcon` | `string` | Empty-state icon |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `emptyTitle` | `string` | Empty-state title |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `fields` | `[std-browse-kept::BrowseFieldSpec]` | Fields |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `gap` | `string` | Grid gap |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `imageField` | `field` | Image field |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `imageLook` | `string` | Image look |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `itemActions` | `[std-browse-kept::ItemAction]` | Row actions |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `itemClickEvent` | `event` | Row click event |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `keptKey` | `string` | Kept copy key |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `maxInlineActions` | `number` | Inline actions |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `mobileCard` | `std-browse-kept::MobileCardSpec` | Phone card layout |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `surface` | `string` | Surface |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `viewerRole` | `string` | Viewer role |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `browseLook` | `string` | Look |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `cols` | `number` | Grid columns |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `displayPageSize` | `number` | Rows shown per page |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `emptyDescription` | `string` | Empty-state description |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `emptyIcon` | `string` | Empty-state icon |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `emptyTitle` | `string` | Empty-state title |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `fields` | `[std-browse-kept::BrowseFieldSpec]` | Fields |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `gap` | `string` | Grid gap |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `imageField` | `field` | Image field |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `imageLook` | `string` | Image look |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `itemActions` | `[std-browse-kept::ItemAction]` | Row actions |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `itemClickEvent` | `event` | Row click event |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `keptKey` | `string` | Kept copy key |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `maxInlineActions` | `number` | Inline actions |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `mobileCard` | `std-browse-kept::MobileCardSpec` | Phone card layout |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `surface` | `string` | Surface |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `viewerRole` | `string` | Viewer role |
+
+### `std-browse-kept`
+
+a std-browse list's kept copy in the browser. Beside a list whose keptCopy knob is on, BrowseKeptCache keeps the rows of its arrival load (std-answer-cache, per viewer) and BrowseKeptView, drawn by the call site just above the list with the list's columns and actions, shows them at once on the next visit (a skeleton when none are kept) until the live rows land.
+
+```clojure
+uses BrowseKept from "std/behaviors/std-browse-kept"
+```
+
+Entity: `BrowseItem` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `BrowseKeptCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `BrowseKeptRead` |
+| `BrowseKeptView` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `BrowseKeptCache` | `store` | `string` | Store |
+| `BrowseKeptView` | `browseLook` | `string` | Look |
+| `BrowseKeptView` | `cols` | `number` | Grid columns |
+| `BrowseKeptView` | `columns` | `[ColumnSpec]` | Columns |
+| `BrowseKeptView` | `displayPageSize` | `number` | Rows shown per page |
+| `BrowseKeptView` | `emptyDescription` | `string` | Empty-state description |
+| `BrowseKeptView` | `emptyIcon` | `string` | Empty-state icon |
+| `BrowseKeptView` | `emptyTitle` | `string` | Empty-state title |
+| `BrowseKeptView` | `fields` | `[BrowseFieldSpec]` | Fields |
+| `BrowseKeptView` | `gap` | `string` | Grid gap |
+| `BrowseKeptView` | `imageField` | `field` | Image field |
+| `BrowseKeptView` | `imageLook` | `string` | Image look |
+| `BrowseKeptView` | `itemActions` | `[ItemAction]` | Row actions |
+| `BrowseKeptView` | `itemClickEvent` | `event` | Row click event |
+| `BrowseKeptView` | `keptKey` | `string` | Kept copy key |
+| `BrowseKeptView` | `maxInlineActions` | `number` | Inline actions |
+| `BrowseKeptView` | `mobileCard` | `MobileCardSpec` | Phone card layout |
+| `BrowseKeptView` | `surface` | `string` | Surface |
+| `BrowseKeptView` | `viewerRole` | `string` | Viewer role |
 
 ### `std-calendar`
 
-std-calendar as a Function — owns the fetch + SELECT_DAY state machine; default bodyContent renders the month-grid + upcoming-events tree. `config.calendarLook` switches the body between the default month-grid ('month'), a day-grouped agenda list ('agenda-list'), and a 7-column week timeline ('week-timeline') while inheriting the same trait, state machine, emits, and listens.
+std-calendar as a Function, split into a model and a web view. CalendarEventCalendarModel owns the fetch, the range (SELECT_DAY), the week (CALENDAR_PREV_WEEK / CALENDAR_NEXT_WEEK), search (REFETCH_QUERY, with a relation search), filters (REFETCH_FILTER), the caps and RETRY, and announces CALENDAR_SCENE { scene } with phase loading|loaded|failed, the rows (rowWhen applied), the selected range, the week anchor and the start column. CalendarEventCalendar is the web view: `config.calendarLook` draws the scene as the month grid + upcoming events ('month'), a day-grouped agenda list ('agenda-list') or a 7-column week timeline ('week-timeline'), and hands presses back as *_PRESSED. CalendarEventCalendarRasm is the Rasm view: it drives a std-rasm-calendar (week or month) from the same scene and hands event presses and week moves back. A consumer composes the model and the views it shows, rebinds both with `linkedEntity`, puts fetch knobs (scopeField, parentField, rowWhen, include, startField, searchField, caps, relation search) on the model and presentation knobs on the view, and restates the model's `<View>.*_PRESSED` listens and the view's `<Model>.CALENDAR_SCENE` listen. External SELECT_DAY / REFETCH_QUERY / REFETCH_FILTER / week events go to the model.
 
 ```clojure
 uses Calendar from "std/behaviors/std-calendar"
@@ -632,12 +887,25 @@ Entity: `CalendarEvent` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CalendarEventCalendar` | `CalendarEventRelatedLoaded`, `CalendarEventLoaded`, `CalendarEventLoadFailed`, `SELECT_DAY`, `CALENDAR_PREV_WEEK`, `CALENDAR_NEXT_WEEK`, `REFETCH_QUERY`, `REFETCH_FILTER`, `RETRY` | `CalendarEventRelatedLoaded`, `CalendarEventLoaded`, `CalendarEventLoadFailed` |
+| `CalendarEventCalendarModel` | `CalendarEventRelatedLoaded`, `CalendarEventLoaded`, `CalendarEventLoadFailed`, `SELECT_DAY`, `CALENDAR_PREV_WEEK`, `CALENDAR_NEXT_WEEK`, `REFETCH_QUERY`, `REFETCH_FILTER`, `RETRY` | `CalendarEventRelatedLoaded`, `CalendarEventLoaded`, `CalendarEventLoadFailed`, `CALENDAR_SCENE` |
+| `CalendarEventCalendar` | `CALENDAR_SCENE`, `SELECT_DAY`, `CALENDAR_PREV_WEEK`, `CALENDAR_NEXT_WEEK`, `REFETCH_QUERY`, `REFETCH_FILTER`, `RETRY` | `SELECT_DAY_PRESSED`, `CALENDAR_PREV_WEEK_PRESSED`, `CALENDAR_NEXT_WEEK_PRESSED`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `RETRY_PRESSED`, `CALENDAR_EVENT_OPENED` |
+| `CalendarEventCalendarRasm` | `CALENDAR_SCENE`, `CALENDAR_RASM_EVENT_TAPPED`, `CALENDAR_RASM_NAVIGATED` | `RASM_CALENDAR_SET`, `CALENDAR_PREV_WEEK_PRESSED`, `CALENDAR_NEXT_WEEK_PRESSED`, `CALENDAR_EVENT_OPENED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `CalendarEventCalendarModel` | `include` | `[string]` | Which relation fields to hydrate? |
+| `CalendarEventCalendarModel` | `maxRows` | `number` | Calendar event cap |
+| `CalendarEventCalendarModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
+| `CalendarEventCalendarModel` | `relatedEntity` | `entity` | Related entity |
+| `CalendarEventCalendarModel` | `relatedMaxRows` | `number` | Related rows matched per search |
+| `CalendarEventCalendarModel` | `relatedSearchField` | `field` | Related search field |
+| `CalendarEventCalendarModel` | `rowWhen` | `SExpr` | Which rows does the calendar show? |
+| `CalendarEventCalendarModel` | `scopeField` | `field` | Only show entries owned by the signed-in user? |
+| `CalendarEventCalendarModel` | `searchField` | `field` | Which column does the search box match against? |
+| `CalendarEventCalendarModel` | `searchRelation` | `field` | Search through relation |
+| `CalendarEventCalendarModel` | `startField` | `field` | Start field |
 | `CalendarEventCalendar` | `agendaGroupBy` | `string` | Agenda group-by field |
 | `CalendarEventCalendar` | `agendaItemActions` | `[ItemAction]` | Agenda item actions |
 | `CalendarEventCalendar` | `agendaListBodyContent` | `render-ui` | Agenda list body content tree |
@@ -646,20 +914,13 @@ Entity: `CalendarEvent` (runtime)
 | `CalendarEventCalendar` | `bodySearch` | `boolean` | Show the calendar's own search box? |
 | `CalendarEventCalendar` | `calendarLook` | `string` | Calendar look |
 | `CalendarEventCalendar` | `descriptionBinding` | `string` | Description binding |
+| `CalendarEventCalendar` | `errorContent` | `render-ui` | Error content tree |
 | `CalendarEventCalendar` | `fields` | `[CalendarFieldSpec]` | Upcoming-events columns |
 | `CalendarEventCalendar` | `filterBarLook` | `string` | Filter bar look |
 | `CalendarEventCalendar` | `filters` | `[FilterSpec]` | Which filters should appear above the calendar? |
-| `CalendarEventCalendar` | `include` | `[string]` | Which relation fields to hydrate? |
-| `CalendarEventCalendar` | `maxRows` | `number` | Calendar event cap |
 | `CalendarEventCalendar` | `onEventClick` | `event` | On Event Click |
-| `CalendarEventCalendar` | `parentField` | `field` | Which field ties these rows to the page's record? |
-| `CalendarEventCalendar` | `relatedEntity` | `entity` | Related entity |
-| `CalendarEventCalendar` | `relatedMaxRows` | `number` | Related rows matched per search |
-| `CalendarEventCalendar` | `relatedSearchField` | `field` | Related search field |
-| `CalendarEventCalendar` | `scopeField` | `field` | Only show entries owned by the signed-in user? |
-| `CalendarEventCalendar` | `searchField` | `field` | Which column does the search box match against? |
 | `CalendarEventCalendar` | `searchPlaceholder` | `string` | Search box placeholder text |
-| `CalendarEventCalendar` | `searchRelation` | `field` | Search through relation |
+| `CalendarEventCalendar` | `showHeader` | `boolean` | Show the calendar's header row? |
 | `CalendarEventCalendar` | `startField` | `field` | Start field |
 | `CalendarEventCalendar` | `tableLook` | `string` | Table look |
 | `CalendarEventCalendar` | `timeBinding` | `string` | Time binding |
@@ -667,6 +928,11 @@ Entity: `CalendarEvent` (runtime)
 | `CalendarEventCalendar` | `titleBinding` | `string` | Title binding |
 | `CalendarEventCalendar` | `viewerRole` | `string` | Viewer's role |
 | `CalendarEventCalendar` | `weekTimelineBodyContent` | `render-ui` | Week timeline body content tree |
+| `CalendarEventCalendarRasm` | `calendarId` | `string` | Calendar kit id |
+| `CalendarEventCalendarRasm` | `mode` | `string` | Calendar mode |
+| `CalendarEventCalendarRasm` | `onEventClick` | `event` | On Event Click |
+| `CalendarEventCalendarRasm` | `startField` | `field` | Start field |
+| `CalendarEventCalendarRasm` | `titleBinding` | `string` | Title binding |
 
 ### `std-canvas-theme`
 
@@ -720,7 +986,7 @@ Entity: `CardGridView` (runtime)
 
 ### `std-chat-workspace`
 
-a team-chat workspace laid out like Slack, for any conversation data; every trait reads only its own entity, so a consumer rebinds each one onto its own message, membership, person and channel entities (the field names here are the contract) and wires the emits to its persistor. WorkspaceShell lays out the columns: the rail (ChannelRail over PeopleRail), the open conversation (ConversationHeader, MessageFeed, MessageComposer) and the side panels (ThreadPanel, MembersPanel, PeoplePicker), which open beside the conversation and never cover it; on a phone the rail and the conversation take turns, with a back button in the header. ChannelRail lists the viewer's channel memberships under Channels with a New channel button (CHANNEL_PICKED opens one, NEW_CHANNEL_REQUESTED asks the consumer for a create form) and hands the direct messages' unread counts to PeopleRail, which lists everyone else under Direct messages; clicking a person emits PERSON_PICKED, for std-conversation's DirectMessageOpener, with no menu in between. ConversationHeader shows the name, topic, Private and Archived badges, the member count (opens the members) and Pinned. MessageFeed lists the conversation's messages (not thread replies) through the data-list feed variant: grouped per author, day dividers, hover actions (Reply in thread, Pin, plus the consumer's extraActions) and an N replies line that opens the thread. MessageComposer writes a message (Message #name) with an emoji picker and the consumer's tools as icon buttons and emits SEND_MESSAGE { data } for std-conversation's MessagePersistor. ThreadPanel shows the thread (first message, replies, a reply box that sends with threadRootId) or the pinned messages; MembersPanel the members with Add people; PeoplePicker the roster to add from (MEMBER_PICKED, for MemberAdder). REFRESH reloads after a write.
+a team-chat workspace laid out like Slack, for any conversation data; every trait reads only its own entity, so a consumer rebinds each one onto its own message, membership, person and channel entities (the field names here are the contract) and wires the emits to its persistor. WorkspaceShell lays out the columns: the rail (ChannelRail over PeopleRail), the open conversation (ConversationHeader, MessageFeed, MessageComposer) and the side panels (ThreadPanel, MembersPanel, PeoplePicker), which open beside the conversation and never cover it; on a phone the rail and the conversation take turns, with a back button in the header. ChannelRail lists the viewer's channel memberships under Channels with a New channel button (CHANNEL_PICKED opens one, NEW_CHANNEL_REQUESTED asks the consumer for a create form) and hands the direct messages' unread counts to PeopleRail, which lists everyone else under Direct messages; clicking a person emits PERSON_PICKED, for std-conversation's DirectMessageOpener, with no menu in between. ConversationHeader shows the name, topic, Private and Archived badges, the member count (opens the members) and Pinned. MessageFeed lists the conversation's messages (not thread replies) through the data-list feed variant: grouped per author, day dividers, hover actions (Reply in thread, Pin, plus the consumer's extraActions) and an N replies line that opens the thread. MessageComposer writes a message (Message #name) with an emoji picker and the consumer's tools as icon buttons and emits SEND_MESSAGE { data } for std-conversation's MessagePersistor. ThreadPanel shows the thread (first message, replies, a reply box that sends with threadRootId) or the pinned messages; MembersPanel the members with Add people; PeoplePicker the roster to add from (MEMBER_PICKED, for MemberAdder). REFRESH reloads after a write. The rails, the header and the feed are drawn in the browser: each reads through a host trait (ChannelRailData, PeopleRailData, ConversationHeaderData, MessageFeedData, which read the viewer and their rows) and keeps its last answer in the browser (the …Cache traits, std-answer-cache), so a return paints at once and the host's answer repaints it.
 
 ```clojure
 uses ChatWorkspace from "std/behaviors/std-chat-workspace"
@@ -733,18 +999,40 @@ Entity: `WorkspaceMessage` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `WorkspaceShell` | `CONVERSATION_OPEN`, `CONVERSATION_CLOSE` | `CONVERSATION_OPENED`, `CONVERSATION_CLOSED` |
-| `ChannelRail` | `RELOAD`, `RailMembershipsLoaded`, `RailLoadFailed`, `CHANNEL_ROW`, `NEW_CHANNEL`, `MARK_OPEN` | `CHANNEL_PICKED`, `DIRECT_UNREAD`, `MY_CHANNELS`, `NEW_CHANNEL_REQUESTED`, `RailLoadFailed` |
-| `ChannelBrowser` | `BrowseChannelsLoaded`, `JOINED`, `JOIN_ROW`, `BrowseLoadFailed` | `CHANNEL_JOIN`, `BrowseLoadFailed` |
-| `PeopleRail` | `RailPeopleLoaded`, `UNREAD`, `PeopleLoadFailed`, `PERSON_ROW`, `OPENED` | `PERSON_PICKED`, `PeopleLoadFailed` |
-| `ConversationHeader` | `CONVERSATION_SHOWN`, `HeaderChannelLoaded`, `PAINT`, `HeaderLoadFailed`, `MEMBERS_COUNTED` | `HEADER_BACK`, `MEMBERS_OPEN`, `PINNED_OPEN`, `PAINT`, `SEARCH_OPEN`, `HeaderLoadFailed` |
-| `MessageFeed` | `SHOW`, `REFRESH`, `FeedLoaded`, `FeedLoadFailed` | `THREAD_OPEN`, `PIN_TOGGLE`, `FeedLoadFailed` |
+| `ChannelRail` | `RAIL_SET`, `RAIL_FAILED`, `CHANNEL_ROW`, `NEW_CHANNEL`, `MARK_OPEN` | `CHANNEL_PICKED`, `DIRECT_UNREAD`, `NEW_CHANNEL_REQUESTED` |
+| `ChannelRailData` | `RELOAD`, `RailMembershipsLoaded`, `RailLoadFailed` | `RAIL_FED`, `MY_CHANNELS`, `RAIL_FAILED`, `RailLoadFailed` |
+| `ChannelRailCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `RailCached` |
+| `ChannelBrowser` | `BROWSE_OPEN`, `BROWSE_CLOSE`, `JOINED`, `BROWSE_FED`, `JOIN_ROW`, `BROWSE_FAILED` | `BROWSE_REQUESTED`, `JOIN_PRESSED` |
+| `ChannelBrowserData` | `BROWSE_REQUESTED`, `BrowseChannelsLoaded`, `BrowseLoadFailed`, `JOIN_PRESSED` | `BROWSE_FED`, `BROWSE_FAILED`, `CHANNEL_JOIN`, `BrowseLoadFailed` |
+| `PeopleRail` | `PEOPLE_SET`, `UNREAD`, `PEOPLE_FAILED`, `NEW_MESSAGE`, `NEW_MESSAGE_CANCEL`, `PERSON_ROW`, `OPENED` | `PERSON_PICKED` |
+| `PeopleRailData` | `RailPeopleLoaded`, `PeopleLoadFailed` | `PEOPLE_FED`, `PEOPLE_FAILED`, `PeopleLoadFailed` |
+| `PeopleRailCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `PeopleCached` |
+| `ConversationHeader` | `CONVERSATION_SHOWN`, `HEADER_SET`, `PAINT`, `MEMBERS_COUNTED` | `HEADER_BACK`, `MEMBERS_OPEN`, `PINNED_OPEN`, `PAINT`, `SEARCH_OPEN` |
+| `ConversationHeaderData` | `CONVERSATION_SHOWN`, `HeaderChannelLoaded`, `HeaderLoadFailed` | `HEADER_FED`, `HeaderLoadFailed` |
+| `ConversationHeaderCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `HeaderCached` |
+| `MessageFeed` | `SHOW`, `FEED_SET`, `FEED_FAILED` | `THREAD_OPEN`, `PIN_TOGGLE`, `SENDER_OPEN` |
+| `MessageFeedData` | `SHOW`, `REFRESH`, `FeedLoaded`, `FeedRepliesLoaded`, `FeedRepliesLoadFailed`, `FeedPeopleLoaded`, `FeedPeopleLoadFailed`, `FeedPaint`, `FeedLoadFailed` | `FEED_FED`, `FEED_FAILED`, `FeedLoadFailed`, `FeedRepliesLoadFailed`, `FeedRepliesLoaded`, `FeedPeopleLoadFailed`, `FeedPaint` |
+| `MessageFeedCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `FeedCached` |
 | `MessageComposer` | `OPENED`, `TOOL_PRESSED`, `DRAFT_CHANGED`, `SUGGEST`, `PAINT`, `TAGS_LOADED`, `TAG_SUGGESTION_PICKED`, `EMOJI_PICKED`, `APPEND`, `ATTACHED`, `DETACH`, `SEND` | `SEND_MESSAGE`, `TOOL_USED`, `TAG_PICKED`, `SUGGEST`, `PAINT` |
 | `TagSource` | `TagRowsLoaded`, `TagLoadFailed` | `TAGS_LOADED` |
-| `ThreadPanel` | `SWITCHED`, `THREAD_SHOW`, `PINNED_SHOW`, `PANEL_CLOSE`, `ThreadRowsLoaded`, `REPLY_DRAFT`, `REPLY_SEND`, `REFRESH`, `PanelLoadFailed`, `PinnedRowsLoaded` | `SEND_MESSAGE`, `PANEL_CLOSE`, `PanelLoadFailed` |
-| `MembersPanel` | `MEMBERS_SHOW`, `HIDE`, `PanelMembersLoaded`, `ADD_PEOPLE_PRESSED`, `MEMBER_ROW`, `REFRESH`, `MembersLoadFailed` | `ADD_PEOPLE`, `MEMBER_OPENED`, `MembersLoadFailed` |
+| `ThreadPanel` | `SWITCHED`, `THREAD_SHOW`, `PINNED_SHOW`, `PANEL_CLOSE`, `THREAD_FED`, `REPLY_DRAFT`, `REPLY_QUOTE`, `REPLY_SEND`, `REFRESH`, `PANEL_FAILED`, `PINNED_FED` | `PANEL_CLOSE`, `THREAD_REQUESTED`, `PINNED_REQUESTED`, `REPLY_PRESSED` |
+| `ThreadPanelData` | `THREAD_REQUESTED`, `PINNED_REQUESTED`, `ThreadRowsLoaded`, `PinnedRowsLoaded`, `PanelLoadFailed`, `REPLY_PRESSED` | `THREAD_FED`, `PINNED_FED`, `PANEL_FAILED`, `SEND_MESSAGE`, `PanelLoadFailed` |
+| `MembersPanel` | `MEMBERS_SHOW`, `HIDE`, `MEMBERS_FED`, `ADD_PEOPLE_PRESSED`, `MEMBER_ROW`, `MEMBER_REMOVE`, `REFRESH`, `MEMBERS_FAILED` | `ADD_PEOPLE`, `MEMBER_OPENED`, `MEMBERS_REQUESTED`, `MEMBER_REMOVE_PRESSED` |
+| `MembersPanelData` | `MEMBERS_REQUESTED`, `PanelMembersLoaded`, `MembersLoadFailed`, `MEMBER_REMOVE_PRESSED` | `MEMBERS_FED`, `MEMBERS_FAILED`, `MEMBER_REMOVE_REQUESTED`, `MembersLoadFailed` |
 | `MemberCounter` | `COUNT`, `RECOUNT`, `CountMembersLoaded`, `CountLoadFailed` | `MEMBERS_COUNTED`, `CountLoadFailed` |
-| `SearchPanel` | `SEARCH_SHOW`, `SWITCHED`, `QUERY_CHANGED`, `SEARCH_RUN`, `SearchRowsLoaded`, `RESULT_OPEN`, `SEARCH_CLOSE`, `HIDE`, `SearchLoadFailed` | `SEARCH_RESULT_PICKED`, `SearchLoadFailed` |
-| `PeoplePicker` | `PICK`, `HIDE`, `PickPeopleLoaded`, `PERSON_ADD`, `PickLoadFailed` | `MEMBER_PICKED`, `PickLoadFailed` |
+| `SearchPanel` | `SEARCH_SHOW`, `SWITCHED`, `QUERY_CHANGED`, `SEARCH_RUN`, `SEARCH_FED`, `RESULT_OPEN`, `SEARCH_CLOSE`, `HIDE`, `SEARCH_FAILED` | `SEARCH_RESULT_PICKED`, `SEARCH_REQUESTED` |
+| `SearchPanelData` | `SEARCH_REQUESTED`, `SearchRowsLoaded`, `SearchLoadFailed` | `SEARCH_FED`, `SEARCH_FAILED`, `SearchLoadFailed` |
+| `PeoplePicker` | `PICK`, `HIDE`, `PICK_MEMBERS_FED`, `REFRESH`, `PICK_PEOPLE_FED`, `PERSON_ADD`, `PICK_FAILED` | `PICK_REQUESTED`, `PERSON_PRESSED` |
+| `PeoplePickerData` | `PICK_REQUESTED`, `PickMembersLoaded`, `PickPeopleLoaded`, `PickLoadFailed`, `PERSON_PRESSED` | `PICK_MEMBERS_FED`, `PICK_PEOPLE_FED`, `PICK_FAILED`, `MEMBER_PICKED`, `PickLoadFailed`, `PickMembersLoaded` |
+| `ChannelBrowserRasm` | `BROWSE_TOGGLED`, `BROWSE_RETRY`, `BROWSE_FED`, `JOINED`, `BROWSE_PAINT`, `BROWSE_FAILED`, `CHANNEL_ROW_PICKED` | `BROWSE_PAINT`, `RASM_VISIBLE`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `BROWSE_REQUESTED`, `JOIN_PRESSED` |
+| `ThreadPanelRasm` | `SWITCHED`, `THREAD_SHOW`, `PINNED_OPEN_PRESSED`, `OTHER_PANEL_OPENED`, `PINNED_SHOW`, `PANEL_CLOSE`, `THREAD_FED`, `PINNED_FED`, `PANEL_FAILED`, `PANEL_RETRY`, `REFRESH`, `MESSAGE_PRESSED`, `REPLY_SEND_TAPPED`, `REPLY_SUBMITTED` | `RASM_VISIBLE`, `RASM_TEXT_SET`, `RASM_STATE_SET`, `RASM_CHAT_LOADING`, `RASM_CHAT_MESSAGES`, `RASM_FORM_SET`, `RASM_FORM_SUBMIT`, `THREAD_REQUESTED`, `PINNED_REQUESTED`, `REPLY_PRESSED`, `RASM_PANEL_OPENED` |
+| `MembersPanelRasm` | `MEMBERS_SHOW`, `MEMBERS_OPEN_PRESSED`, `SWITCHED`, `HEADER_FED`, `OTHER_PANEL_OPENED`, `HIDE`, `MEMBERS_FED`, `MEMBERS_FAILED`, `MEMBERS_RETRY`, `REFRESH`, `MEMBER_ROW_PICKED`, `MEMBER_ROW_ACTION`, `ADD_PEOPLE_TAPPED` | `RASM_VISIBLE`, `RASM_TEXT_SET`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `MEMBERS_REQUESTED`, `MEMBER_REMOVE_PRESSED`, `MEMBER_OPENED`, `ADD_PEOPLE`, `RASM_PANEL_OPENED` |
+| `SearchPanelRasm` | `SEARCH_SHOW`, `OTHER_PANEL_OPENED`, `HIDE`, `SEARCH_RUN_TAPPED`, `SEARCH_SUBMITTED`, `SEARCH_FED`, `SEARCH_FAILED`, `RESULT_PICKED` | `RASM_VISIBLE`, `RASM_TEXT_SET`, `RASM_FORM_SET`, `RASM_FORM_SUBMIT`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `SEARCH_REQUESTED`, `SEARCH_RESULT_PICKED`, `RASM_PANEL_OPENED` |
+| `PeoplePickerRasm` | `PICK`, `OTHER_PANEL_OPENED`, `HIDE`, `PICK_MEMBERS_FED`, `PICK_PEOPLE_FED`, `PICK_PAINT`, `PICK_FAILED`, `PICK_RETRY`, `REFRESH`, `PICK_ROW_PICKED` | `PICK_PAINT`, `RASM_VISIBLE`, `RASM_TEXT_SET`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `PICK_REQUESTED`, `PERSON_PRESSED`, `RASM_PANEL_OPENED` |
+| `ChannelRailRasm` | `RAIL_FED`, `RAIL_PAINT`, `RAIL_FAILED`, `RAIL_RETRY`, `CONVERSATION_ROW_PICKED`, `JOINED` | `RAIL_PAINT`, `RASM_TEXT_SET`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `RELOAD`, `CONVERSATION_PICKED` |
+| `MessageFeedRasm` | `SHOW`, `FEED_FED`, `FEED_FAILED`, `PIN_PRESSED`, `LINK_PRESSED`, `FEED_RETRY`, `MESSAGE_PRESSED` | `RASM_STATE_SET`, `RASM_CHAT_LOADING`, `RASM_CHAT_MESSAGES`, `REFRESH`, `THREAD_OPEN`, `PIN_SET` |
+| `MessageComposerRasm` | `OPENED`, `DRAFT_TYPED`, `TAGS_LOADED`, `SUGGESTION_PICKED`, `EMOJI_PICKED`, `SUGGESTIONS_PAINT`, `SEND_TAPPED`, `MESSAGE_SUBMITTED` | `RASM_VISIBLE`, `RASM_FORM_SET`, `RASM_FORM_SUBMIT`, `SEND_MESSAGE`, `TAG_PICKED`, `SUGGESTIONS_PAINT`, `RASM_LIST_ROWS` |
+| `ConversationHeaderRasm` | `SHOWN`, `HEADER_FED` | `RASM_TEXT_SET`, `RASM_VISIBLE` |
 
 **Config knobs**
 
@@ -764,28 +1052,42 @@ Entity: `WorkspaceMessage` (runtime)
 | `WorkspaceShell` | `threadPanelTrait` | `trait` | Thread and pinned panel |
 | `ChannelRail` | `channelsTitle` | `string` | Title over the channels |
 | `ChannelRail` | `defaultChannel` | `string` | Channel opened on entry |
-| `ChannelRail` | `maxRows` | `number` | Most rows per load |
 | `ChannelRail` | `newChannelLabel` | `string` | Label of the new-channel button |
 | `ChannelRail` | `noChannels` | `string` | Shown when the viewer belongs to no channel |
-| `ChannelBrowser` | `maxRows` | `number` | Most channels listed |
+| `ChannelRailData` | `maxRows` | `number` | Most rows per load |
+| `ChannelRailCache` | `store` | `string` | Store |
+| `ChannelBrowser` | `browseLabel` | `string` | Label of the collapsible list of public channels |
+| `ChannelBrowserData` | `maxRows` | `number` | Most channels listed |
+| `PeopleRail` | `cancelLabel` | `string` | Label of the button that leaves the new-message list |
+| `PeopleRail` | `directList` | `string` | Who the direct-messages list shows |
 | `PeopleRail` | `directTitle` | `string` | Title over the people |
-| `PeopleRail` | `maxRows` | `number` | Most rows per load |
+| `PeopleRail` | `newMessageLabel` | `string` | Label of the new-message button and its list |
+| `PeopleRail` | `noConversations` | `string` | Shown when the viewer has no direct message yet |
+| `PeopleRail` | `noConversationsHint` | `string` | Line under the no-conversations title |
 | `PeopleRail` | `noPeople` | `string` | Shown when nobody else is in the roster |
+| `PeopleRailData` | `maxRows` | `number` | Most rows per load |
+| `PeopleRailCache` | `store` | `string` | Store |
 | `ConversationHeader` | `archivedLabel` | `string` |  |
 | `ConversationHeader` | `backLabel` | `string` |  |
 | `ConversationHeader` | `membersLabel` | `string` |  |
 | `ConversationHeader` | `pinnedLabel` | `string` |  |
 | `ConversationHeader` | `privateLabel` | `string` |  |
 | `ConversationHeader` | `searchLabel` | `string` |  |
+| `ConversationHeaderCache` | `store` | `string` | Store |
 | `MessageFeed` | `emptyDescription` | `string` |  |
 | `MessageFeed` | `emptyTitle` | `string` |  |
 | `MessageFeed` | `extraActions` | `[FeedAction]` | More actions on each message |
-| `MessageFeed` | `maxMessages` | `number` | Most messages shown |
+| `MessageFeed` | `moderatorActions` | `[FeedAction]` | Actions offered to a moderator |
 | `MessageFeed` | `pinLabel` | `string` |  |
 | `MessageFeed` | `replyLabel` | `string` |  |
+| `MessageFeed` | `senderActionLabel` | `string` | Label of the open-sender action |
+| `MessageFeedData` | `maxMessages` | `number` | Most messages shown |
+| `MessageFeedData` | `moderator` | `boolean` | Viewer moderates |
+| `MessageFeedCache` | `store` | `string` | Store |
 | `MessageComposer` | `attachmentLabel` | `string` |  |
 | `MessageComposer` | `detachLabel` | `string` |  |
 | `MessageComposer` | `emojiLabel` | `string` |  |
+| `MessageComposer` | `hint` | `string` | Hint line under the composer |
 | `MessageComposer` | `maxSuggestions` | `number` | How many records the @ list shows |
 | `MessageComposer` | `placeholder` | `string` | Composer placeholder |
 | `MessageComposer` | `sendLabel` | `string` |  |
@@ -797,32 +1099,108 @@ Entity: `WorkspaceMessage` (runtime)
 | `TagSource` | `labelField` | `string` | Field that names a record |
 | `TagSource` | `maxRows` | `number` |  |
 | `ThreadPanel` | `closeLabel` | `string` |  |
-| `ThreadPanel` | `maxRows` | `number` |  |
 | `ThreadPanel` | `noPinned` | `string` |  |
 | `ThreadPanel` | `pinnedTitle` | `string` |  |
 | `ThreadPanel` | `replyPlaceholder` | `string` |  |
 | `ThreadPanel` | `sendLabel` | `string` |  |
 | `ThreadPanel` | `threadTitle` | `string` |  |
+| `ThreadPanelData` | `maxRows` | `number` |  |
 | `MembersPanel` | `addPeopleLabel` | `string` |  |
+| `MembersPanel` | `canRemove` | `boolean` | Can remove members |
 | `MembersPanel` | `closeLabel` | `string` |  |
-| `MembersPanel` | `maxRows` | `number` |  |
+| `MembersPanel` | `leaveLabel` | `string` |  |
 | `MembersPanel` | `membersTitle` | `string` |  |
+| `MembersPanel` | `removeLabel` | `string` |  |
+| `MembersPanelData` | `maxRows` | `number` |  |
 | `MemberCounter` | `maxRows` | `number` |  |
 | `SearchPanel` | `closeLabel` | `string` |  |
-| `SearchPanel` | `maxResults` | `number` |  |
 | `SearchPanel` | `noResults` | `string` |  |
 | `SearchPanel` | `searchPlaceholder` | `string` |  |
 | `SearchPanel` | `searchTitle` | `string` |  |
 | `SearchPanel` | `startDescription` | `string` |  |
 | `SearchPanel` | `startTitle` | `string` |  |
+| `SearchPanelData` | `maxResults` | `number` |  |
 | `PeoplePicker` | `closeLabel` | `string` |  |
-| `PeoplePicker` | `maxRows` | `number` |  |
 | `PeoplePicker` | `retryLabel` | `string` |  |
 | `PeoplePicker` | `title` | `string` |  |
+| `PeoplePickerData` | `maxRows` | `number` |  |
+| `ChannelBrowserRasm` | `failedKey` | `MessageKey` | Failed title |
+| `ChannelBrowserRasm` | `listId` | `string` | List id |
+| `ChannelBrowserRasm` | `owner` | `string` | Owner |
+| `ChannelBrowserRasm` | `retryKey` | `MessageKey` | Retry label |
+| `ChannelBrowserRasm` | `stateId` | `string` | State id |
+| `ThreadPanelRasm` | `chatId` | `string` | Chat id |
+| `ThreadPanelRasm` | `composerId` | `string` | Composer id |
+| `ThreadPanelRasm` | `formId` | `string` | Form id |
+| `ThreadPanelRasm` | `nothingPinnedKey` | `MessageKey` | Nothing pinned |
+| `ThreadPanelRasm` | `owner` | `string` | Owner |
+| `ThreadPanelRasm` | `panelId` | `string` | Panel id |
+| `ThreadPanelRasm` | `pinnedTitleKey` | `MessageKey` | Pinned title |
+| `ThreadPanelRasm` | `replyControlId` | `string` | Reply field id |
+| `ThreadPanelRasm` | `retryKey` | `MessageKey` | Retry label |
+| `ThreadPanelRasm` | `stateId` | `string` | State id |
+| `ThreadPanelRasm` | `threadTitleKey` | `MessageKey` | Thread title |
+| `ThreadPanelRasm` | `titleId` | `string` | Title id |
+| `MembersPanelRasm` | `canRemove` | `boolean` | Can the viewer remove members? |
+| `MembersPanelRasm` | `leaveKey` | `MessageKey` | Leave label |
+| `MembersPanelRasm` | `listId` | `string` | List id |
+| `MembersPanelRasm` | `owner` | `string` | Owner |
+| `MembersPanelRasm` | `panelId` | `string` | Panel id |
+| `MembersPanelRasm` | `removeKey` | `MessageKey` | Remove label |
+| `MembersPanelRasm` | `retryKey` | `MessageKey` | Retry label |
+| `MembersPanelRasm` | `stateId` | `string` | State id |
+| `MembersPanelRasm` | `titleId` | `string` | Title id |
+| `MembersPanelRasm` | `titleKey` | `MessageKey` | Title |
+| `SearchPanelRasm` | `formId` | `string` | Form id |
+| `SearchPanelRasm` | `listId` | `string` | List id |
+| `SearchPanelRasm` | `noResultsKey` | `MessageKey` | No results |
+| `SearchPanelRasm` | `owner` | `string` | Owner |
+| `SearchPanelRasm` | `panelId` | `string` | Panel id |
+| `SearchPanelRasm` | `queryControlId` | `string` | Query field id |
+| `SearchPanelRasm` | `startBodyKey` | `MessageKey` | Start body |
+| `SearchPanelRasm` | `startTitleKey` | `MessageKey` | Start title |
+| `SearchPanelRasm` | `stateId` | `string` | State id |
+| `SearchPanelRasm` | `titleId` | `string` | Title id |
+| `SearchPanelRasm` | `titleKey` | `MessageKey` | Title |
+| `PeoplePickerRasm` | `listId` | `string` | List id |
+| `PeoplePickerRasm` | `owner` | `string` | Owner |
+| `PeoplePickerRasm` | `panelId` | `string` | Panel id |
+| `PeoplePickerRasm` | `retryKey` | `MessageKey` | Retry label |
+| `PeoplePickerRasm` | `stateId` | `string` | State id |
+| `PeoplePickerRasm` | `titleId` | `string` | Title id |
+| `PeoplePickerRasm` | `titleKey` | `MessageKey` | Title |
+| `ChannelRailRasm` | `defaultChannel` | `string` | Channel opened on entry |
+| `ChannelRailRasm` | `emptyKey` | `MessageKey` | Empty title |
+| `ChannelRailRasm` | `failedKey` | `MessageKey` | Failed title |
+| `ChannelRailRasm` | `listId` | `string` | List id |
+| `ChannelRailRasm` | `retryKey` | `MessageKey` | Retry label |
+| `ChannelRailRasm` | `showDirect` | `boolean` | List direct messages too? |
+| `ChannelRailRasm` | `stateId` | `string` | State id |
+| `ChannelRailRasm` | `titleId` | `string` | Title id |
+| `ChannelRailRasm` | `titleKey` | `MessageKey` | Title |
+| `MessageFeedRasm` | `chatId` | `string` | Chat id |
+| `MessageFeedRasm` | `emptyKey` | `MessageKey` | Empty title |
+| `MessageFeedRasm` | `failedKey` | `MessageKey` | Failed title |
+| `MessageFeedRasm` | `retryKey` | `MessageKey` | Retry label |
+| `MessageFeedRasm` | `stateId` | `string` | State id |
+| `MessageComposerRasm` | `composerId` | `string` | Composer id |
+| `MessageComposerRasm` | `emojiPickerId` | `string` | Emoji picker id |
+| `MessageComposerRasm` | `formId` | `string` | Form id |
+| `MessageComposerRasm` | `maxSuggestions` | `number` | Max suggestions |
+| `MessageComposerRasm` | `messageControlId` | `string` | Message field id |
+| `MessageComposerRasm` | `owner` | `string` | Owner |
+| `MessageComposerRasm` | `suggestionsId` | `string` | Suggestions id |
+| `ConversationHeaderRasm` | `archivedId` | `string` | Archived mark id |
+| `ConversationHeaderRasm` | `archivedKey` | `MessageKey` | Archived label |
+| `ConversationHeaderRasm` | `owner` | `string` | Owner |
+| `ConversationHeaderRasm` | `privateId` | `string` | Private mark id |
+| `ConversationHeaderRasm` | `privateKey` | `MessageKey` | Private label |
+| `ConversationHeaderRasm` | `subtitleId` | `string` | Topic id |
+| `ConversationHeaderRasm` | `titleId` | `string` | Title id |
 
 ### `std-collection-fetch`
 
-headless collection fetcher. On INIT it fetches every row of the linked entity and emits CollectionItemLoaded for a sibling (stats, list) to consume; a failure emits CollectionItemLoadFailed and notifies with config.failureMessage followed by the error. Renders nothing.
+headless row loading for views. CollectionItemFetcher fetches every row of the linked entity on INIT and emits CollectionItemLoaded; CollectionItemRowFetcher fetches the one row INIT names by id and emits CollectionItemRowLoaded. A sibling view (a ui-* factory, stats, a Rasm view) listens to them. A failure emits the matching LoadFailed event and, unless notifyFailure is false, notifies with config.failureMessage followed by the error. Renders nothing.
 
 ```clojure
 uses CollectionFetch from "std/behaviors/std-collection-fetch"
@@ -835,6 +1213,7 @@ Entity: `CollectionItem` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `CollectionItemFetcher` | `CollectionItemLoadFailed` | `CollectionItemLoaded`, `CollectionItemLoadFailed` |
+| `CollectionItemRowFetcher` | `CollectionItemRowLoadFailed` | `CollectionItemRowLoaded`, `CollectionItemRowLoadFailed` |
 
 **Config knobs**
 
@@ -842,10 +1221,13 @@ Entity: `CollectionItem` (runtime)
 |---|---|---|---|
 | `CollectionItemFetcher` | `failureMessage` | `string` | Failure message |
 | `CollectionItemFetcher` | `maxRows` | `number` | Most rows per load |
+| `CollectionItemFetcher` | `notifyFailure` | `boolean` | Toast a failed load? |
+| `CollectionItemRowFetcher` | `failureMessage` | `string` | Failure message |
+| `CollectionItemRowFetcher` | `notifyFailure` | `boolean` | Toast a failed load? |
 
 ### `std-confirmation`
 
-Modal-only confirmation trait: renders ONLY to the `modal` slot. Consumers configure icon/title/alertMessage/confirmLabel at the trait-ref call site via `config: { ... }`. Side effects (persist delete, notify, etc.) belong in a sibling coordinator trait that `listens { ConfirmTrait CONFIRM -> DO_DELETE }`.
+std-confirmation as a Function: a confirm-before-you-act request split into a model and two views. ConfirmActionModel holds the pending request (REQUEST with the row to confirm, then CONFIRM, CANCEL or CLOSE), the fetch, and the CONFIRM domain emit, and announces every change as CONFIRM_SCENE { scene }. ConfirmActionConfirmation draws the scene as the web modal; ConfirmActionRasm paints it on the Rasm canvas as a dimmed full-surface backdrop with a centered card (the title, the message and the row's name as literal text, Cancel and Confirm as catalog-keyed buttons with their semantic roles); a press on the backdrop or Escape cancels, Tab cycles only the two buttons while it is open, and rtl mirrors the layout. Both views hand their presses back as CONFIRM_PRESSED, CANCEL_PRESSED and CLOSE_PRESSED.
 
 ```clojure
 uses Confirmation from "std/behaviors/std-confirmation"
@@ -857,17 +1239,36 @@ Entity: `ConfirmAction` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `ConfirmActionConfirmation` | `ConfirmActionLoadFailed`, `REQUEST`, `CONFIRM`, `CANCEL`, `CLOSE` | `CONFIRM`, `CANCEL`, `ConfirmActionLoadFailed`, `ConfirmActionLoaded` |
+| `ConfirmActionModel` | `ConfirmActionLoadFailed`, `CONFIRM`, `REQUEST`, `ConfirmActionLoaded`, `CANCEL`, `CLOSE` | `CONFIRM`, `ConfirmActionLoadFailed`, `ConfirmActionLoaded`, `CONFIRM_SCENE` |
+| `ConfirmActionConfirmation` | `CONFIRM_SCENE`, `CONFIRM_CLICK`, `CANCEL_CLICK`, `CLOSE` | `CONFIRM_PRESSED`, `CANCEL_PRESSED`, `CLOSE_PRESSED` |
+| `ConfirmActionRasm` | `CONFIRM_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `RASM_KEYPRESS`, `CONFIRM_RASM_PAINT` | `CONFIRM_RASM_PAINT`, `RASM_PAINT`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `CONFIRM_PRESSED`, `CANCEL_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `ConfirmActionModel` | `alertMessage` | `string` | Alert message |
+| `ConfirmActionModel` | `maxRows` | `number` | Most rows per load |
+| `ConfirmActionModel` | `title` | `string` | Modal title |
 | `ConfirmActionConfirmation` | `alertMessage` | `string` | Alert message |
 | `ConfirmActionConfirmation` | `confirmLabel` | `string` | Confirm button |
 | `ConfirmActionConfirmation` | `icon` | `string` | Icon |
-| `ConfirmActionConfirmation` | `maxRows` | `number` | Most rows per load |
 | `ConfirmActionConfirmation` | `title` | `string` | Modal title |
+| `ConfirmActionRasm` | `buttonH` | `number` | Button height |
+| `ConfirmActionRasm` | `cancelLabel` | `MessageKey` | Cancel label |
+| `ConfirmActionRasm` | `confirmLabel` | `MessageKey` | Confirm label |
+| `ConfirmActionRasm` | `gap` | `number` | Gap |
+| `ConfirmActionRasm` | `height` | `number` | Height |
+| `ConfirmActionRasm` | `id` | `string` | Id |
+| `ConfirmActionRasm` | `lineH` | `number` | Line height |
+| `ConfirmActionRasm` | `lookSet` | `string` | Look set |
+| `ConfirmActionRasm` | `margin` | `number` | Margin |
+| `ConfirmActionRasm` | `messageKey` | `MessageKey` | Message key |
+| `ConfirmActionRasm` | `order` | `number` | Focus order |
+| `ConfirmActionRasm` | `pad` | `number` | Padding |
+| `ConfirmActionRasm` | `titleKey` | `MessageKey` | Title key |
+| `ConfirmActionRasm` | `width` | `number` | Width |
+| `ConfirmActionRasm` | `z` | `number` | Z |
 
 ### `std-dashboard-grid-embedded`
 
@@ -938,7 +1339,7 @@ Entity: `DashboardGridEmbeddedData` (runtime)
 
 ### `std-date-range`
 
-compact calendar button (Looker / Tableau shape) that opens a popover containing the date-range-picker, after optional preset buttons (config.presets: label + days) that pick the last N days up to today. Owns a DateRange runtime entity; DATE_RANGE_CHANGED { from, to, days? } persists the range and the preset it came from (days, 0 for custom) so cross-trait listeners can route the range into data atoms (Browse REFETCH_FILTER, Stats / Graphs requery).
+std-date-range as a Function: a date range split into a model and two views. DateRangeModel owns the range (a DateRange runtime entity: from, to, and days, the preset it came from, 0 for a custom range): INIT starts it on config.initialDays, DATE_RANGE_PRESET { days } picks the last N days up to today, RANGE_PICKED { from, to, days? } takes a range a picker chose; each change emits DATE_RANGE_CHANGED { from, to, days } (so cross-trait listeners can route the range into data atoms: Browse REFETCH_FILTER, Stats / Graphs requery) and announces DATE_RANGE_SCENE { scene }. DateRangeFilter draws the scene as the web view: a compact calendar button (Looker / Tableau shape) that opens a popover containing the date-range-picker, after optional preset buttons (config.presets: label + days). DateRangeRasm paints the scene on the Rasm canvas: a row of preset buttons (the active one in the selected look) and the range as literal text; a press on a preset hands DATE_RANGE_PRESET { days } back. The Rasm view picks a custom range on a std-rasm-calendar in month mode (day presses go back as RANGE_PICKED).
 
 ```clojure
 uses DateRange from "std/behaviors/std-date-range"
@@ -950,18 +1351,29 @@ Entity: `DateRange` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `DateRangeFilter` | `OPEN_DATE_RANGE`, `DATE_RANGE_PRESET`, `DATE_RANGE_CHANGED` | `DATE_RANGE_CHANGED` |
+| `DateRangeModel` | `DATE_RANGE_PRESET`, `RANGE_PICKED` | `DATE_RANGE_CHANGED`, `DATE_RANGE_SCENE` |
+| `DateRangeFilter` | `DATE_RANGE_SCENE`, `OPEN_DATE_RANGE` | `DATE_RANGE_PRESET`, `DATE_RANGE_CHANGED` |
+| `DateRangeRasm` | `DATE_RANGE_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `RASM_CALENDAR_DAY_TAPPED`, `DATE_RANGE_RASM_PAINT` | `DATE_RANGE_RASM_PAINT`, `RASM_PAINT`, `DATE_RANGE_PRESET`, `RANGE_PICKED`, `RASM_CALENDAR_SET` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `DateRangeModel` | `initialDays` | `number` | Initial preset |
 | `DateRangeFilter` | `buttonLabel` | `string` | Trigger button |
 | `DateRangeFilter` | `event` | `event` | Change event |
 | `DateRangeFilter` | `fromLabel` | `string` | Start-date label |
-| `DateRangeFilter` | `initialDays` | `number` | Initial preset |
 | `DateRangeFilter` | `presets` | `[DateRangePreset]` | Preset ranges |
 | `DateRangeFilter` | `toLabel` | `string` | End-date label |
+| `DateRangeRasm` | `buttonLabel` | `string` | No-range text |
+| `DateRangeRasm` | `calendarId` | `string` | Calendar id |
+| `DateRangeRasm` | `gap` | `number` | Gap |
+| `DateRangeRasm` | `id` | `string` | Id |
+| `DateRangeRasm` | `lookSet` | `string` | Look set |
+| `DateRangeRasm` | `order` | `number` | Focus order |
+| `DateRangeRasm` | `presetW` | `number` | Preset width |
+| `DateRangeRasm` | `presets` | `[DateRangePreset]` | Preset ranges |
+| `DateRangeRasm` | `z` | `number` | Z |
 
 ### `std-detail-layout`
 
@@ -986,6 +1398,8 @@ Entity: `DetailLayoutData` (runtime)
 |---|---|---|---|
 | `DetailLayout` | `backLabel` | `string` | Back button label |
 | `DetailLayout` | `contentTrait` | `trait` | Content trait |
+| `DetailLayout` | `hideParent` | `boolean` | Hide the parent crumbs |
+| `DetailLayout` | `tabLabels` | `[TabLabel]` | Tab crumb names |
 
 ### `std-doc-page`
 
@@ -1036,9 +1450,11 @@ Entity: `SignatureSession` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `SignatureSessionBrowse` | `SignatureSessionLoaded`, `SignatureSessionLoadFailed`, `REFETCH_PAGE`, `RETRY` | `CREATE`, `RESEND_REQUEST`, `CHECK_ENVELOPE_STATUS`, `SEND_FOR_SIGNATURE`, `REQUEST_DELETE`, `SignatureSessionLoaded`, `SignatureSessionLoadFailed` |
-| `SignatureSessionCreate` | `ModalRecordLoadFailed`, `SEED`, `CREATE`, `CLOSE`, `SAVE`, `SAVED`, `SAVE_REJECTED` | `SAVE`, `CLOSE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
-| `SignatureSessionDelete` | `ConfirmActionLoadFailed`, `DELETE`, `CONFIRM_DELETE`, `CANCEL`, `CLOSE` | `CONFIRM_DELETE`, `CANCEL`, `ConfirmActionLoadFailed`, `ConfirmActionLoaded` |
+| `SignatureSessionBrowse` | `SignatureSessionLoaded`, `SignatureSessionLoadFailed`, `SESSION_PICKED`, `REFETCH_PAGE`, `RETRY` | `SIGNATURE_SESSION_OPENED`, `CREATE`, `RESEND_REQUEST`, `CHECK_ENVELOPE_STATUS`, `SEND_FOR_SIGNATURE`, `REQUEST_DELETE`, `SignatureSessionLoaded`, `SignatureSessionLoadFailed` |
+| `SignatureSessionCreateModel` | `SAVE`, `ModalRecordLoadFailed`, `SEED`, `CREATE`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `SAVE`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `SignatureSessionCreate` | `MODAL_SCENE`, `FORM_SUBMIT`, `CLOSE` | `SAVE_PRESSED`, `CLOSE_PRESSED` |
+| `SignatureSessionDeleteModel` | `ConfirmActionLoadFailed`, `CONFIRM_DELETE`, `DELETE`, `ConfirmActionLoaded`, `CANCEL`, `CLOSE` | `CONFIRM_DELETE`, `ConfirmActionLoadFailed`, `ConfirmActionLoaded`, `CONFIRM_SCENE` |
+| `SignatureSessionDelete` | `CONFIRM_SCENE`, `CONFIRM_CLICK`, `CANCEL_CLICK`, `CLOSE` | `CONFIRM_PRESSED`, `CANCEL_PRESSED`, `CLOSE_PRESSED` |
 | `SignatureSessionPersistor` | `DO_CREATE`, `DO_RESEND`, `DO_DELETE`, `SESSION_WRITE_FAILED` | `SESSION_CREATED`, `SESSION_RESENT`, `SESSION_DELETED`, `SESSION_WRITE_FAILED` |
 | `EnvelopeSendDialog` | `REQUEST_SEND`, `SEND_ENVELOPE`, `CLOSE` | `SEND_ENVELOPE` |
 | `EnvelopeDispatcher` | `SEND_ENVELOPE`, `CHECK_ENVELOPE_STATUS`, `ENVELOPE_STAMPED`, `ENVELOPE_STAMP_FAILED`, `ENVELOPE_SENT`, `ENVELOPE_SEND_FAILED`, `ENVELOPE_STATUS_LOADED`, `ENVELOPE_STATUS_FAILED` | `ESIGN_SEND_ENVELOPE`, `ESIGN_GET_ENVELOPE_STATUS`, `ENVELOPE_STAMPED`, `ENVELOPE_STAMP_FAILED` |
@@ -1053,21 +1469,28 @@ Entity: `SignatureSession` (persistent)
 | `SignatureSessionBrowse` | `itemActions` | `[ItemAction]` | Row actions |
 | `SignatureSessionBrowse` | `pageSize` | `number` | How many signature requests to fetch per page? |
 | `SignatureSessionBrowse` | `viewerRole` | `string` | Viewer's role |
-| `SignatureSessionCreate` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `SignatureSessionCreateModel` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `SignatureSessionCreateModel` | `maxRows` | `number` | Most rows per load |
+| `SignatureSessionCreateModel` | `mode` | `string` | Is this for creating or editing? |
+| `SignatureSessionCreateModel` | `reopenOnOpen` | `boolean` | Does a second Open repaint the open form? |
+| `SignatureSessionCreateModel` | `savedMessage` | `string` | What should the confirmation say? |
 | `SignatureSessionCreate` | `conditionalFields` | `Map<string,SExpr>` | Which fields show only under a condition? |
 | `SignatureSessionCreate` | `detailPattern` | `pattern` | Layout pattern |
 | `SignatureSessionCreate` | `detailSlot` | `slot` | Render slot |
 | `SignatureSessionCreate` | `fieldOverrides` | `[std-modal::ModalFieldOverride]` | Any per-field display copy overrides? |
 | `SignatureSessionCreate` | `fields` | `[string]` | Which fields appear in the form? |
 | `SignatureSessionCreate` | `icon` | `string` | Which icon appears in the modal header? |
-| `SignatureSessionCreate` | `maxRows` | `number` | Most rows per load |
-| `SignatureSessionCreate` | `mode` | `string` | Is this for creating or editing? |
-| `SignatureSessionCreate` | `savedMessage` | `string` | What should the confirmation say? |
+| `SignatureSessionCreate` | `relationOptions` | `Map<string,SExpr>` | Which options does a relation field offer? |
+| `SignatureSessionCreate` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
+| `SignatureSessionCreate` | `sections` | `[std-modal::ModalSection]` | Which fieldsets group the fields? |
+| `SignatureSessionCreate` | `submitLabel` | `string` | What should the submit button say? |
 | `SignatureSessionCreate` | `title` | `string` | What should the modal heading say? |
+| `SignatureSessionDeleteModel` | `alertMessage` | `string` | Alert message |
+| `SignatureSessionDeleteModel` | `maxRows` | `number` | Most rows per load |
+| `SignatureSessionDeleteModel` | `title` | `string` | Modal title |
 | `SignatureSessionDelete` | `alertMessage` | `string` | Alert message |
 | `SignatureSessionDelete` | `confirmLabel` | `string` | Confirm button |
 | `SignatureSessionDelete` | `icon` | `string` | Icon |
-| `SignatureSessionDelete` | `maxRows` | `number` | Most rows per load |
 | `SignatureSessionDelete` | `title` | `string` | Modal title |
 | `EsignGateway` | `basePath` | `string` | Account path |
 | `EsignGateway` | `origin` | `url` | DocuSign API origin |
@@ -1123,7 +1546,7 @@ Entity: `ESignRequest` (persistent)
 |---|---|---|
 | `TitleHeading` | none | none |
 | `ErrorAlert` | none | none |
-| `ESignRequestSigning` | `ESignRequestLoaded`, `ESignRequestLoadFailed`, `REFETCH_PAGE`, `SEND_REQUEST`, `REVOKE_REQUEST` | `SEND_REQUEST`, `REVOKE_REQUEST`, `ESignRequestLoaded`, `ESignRequestLoadFailed` |
+| `ESignRequestSigning` | `ESignRequestLoaded`, `ESignRequestLoadFailed`, `REFETCH_PAGE`, `SEND_REQUEST`, `REVOKE_REQUEST` | `SEND_REQUEST`, `REVOKE_REQUEST`, `ESignRequestLoaded`, `ESignRequestLoadFailed`, `ESIGN_REQUEST_OPENED` |
 
 **Config knobs**
 
@@ -1189,13 +1612,14 @@ Entity: `ESignRequest` (persistent)
 | `ErrorAlert` | `title` | `string` | Title |
 | `ErrorAlert` | `variant` | `string` | Variant |
 | `ESignRequestSigning` | `pageSize` | `number` | How many signature request rows to fetch per page? |
+| `ESignRequestSigning` | `rowOpenEvent` | `event` | On row click |
 | `ESignRequestSigning` | `tableLook` | `string` | Table look |
 | `ESignRequestSigning` | `title` | `string` | Section title |
 | `ESignRequestSigning` | `viewerRole` | `string` | Viewer's role |
 
 ### `std-event-log`
 
-generic chronological event feed (Stripe activity log / GitHub PR timeline / Linear event feed style). Renders a vertical `timeline` with type-coded dots, a single horizontal chip-bar of kind filters (All + per-kind), reverse-chronological sort, and an inline form for logging events that weren't auto-captured. `config.kindOptions` maps each kind → status/icon/label so consuming molecules/organisms get type-coded visuals without re-implementing topology. Topology = loading / viewing / backfilling / error.
+generic chronological event feed (Stripe activity log / GitHub PR timeline / Linear event feed style), split into a model and two views. EventLogModel holds the fetches, kind filter, search, paging and the backfill save, and announces every change as EVENT_LOG_SCENE; EventLogTimeline draws it on the web as a vertical `timeline` with type-coded dots, a chip-bar of kind filters and an inline form for logging events that weren't auto-captured; EventLogRasm paints the same scene on the Rasm canvas. `config.kindOptions` maps each kind → status/icon/label so consuming molecules/organisms get type-coded visuals without re-implementing topology. Topology = loading / viewing / backfilling / error.
 
 ```clojure
 uses EventLog from "std/behaviors/std-event-log"
@@ -1207,12 +1631,71 @@ Entity: `EventLogView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `EventLogTimeline` | `EventLogLoaded`, `EventLogLoadFailed`, `EventLogSaved`, `EventLogSaveFailed`, `APPLY_FILTER`, `REFETCH_QUERY`, `EventLogRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `OPEN_BACKFILL`, `SAVE_BACKFILL`, `CANCEL_BACKFILL` | `EventLogRelatedLoaded`, `APPLY_FILTER`, `OPEN_BACKFILL`, `SAVE_BACKFILL`, `CANCEL_BACKFILL`, `EventLogLoaded`, `EventLogLoadFailed`, `EventLogSaved`, `EventLogSaveFailed` |
+| `EventLogModel` | `EventLogLoaded`, `EventLogLoadFailed`, `EventLogSaved`, `EventLogSaveFailed`, `APPLY_FILTER`, `REFETCH_QUERY`, `EventLogRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `OPEN_BACKFILL`, `SAVE_BACKFILL`, `CANCEL_BACKFILL` | `EventLogRelatedLoaded`, `EventLogLoaded`, `EventLogLoadFailed`, `EventLogSaved`, `EventLogSaveFailed`, `EVENT_LOG_SCENE` |
+| `EventLogHeaderSkeleton` | none | none |
+| `EventLogListSkeleton` | none | none |
+| `EventLogTimeline` | `EVENT_LOG_SCENE`, `OPEN_BACKFILL_CLICK`, `CANCEL_BACKFILL_CLICK`, `SAVE_BACKFILL_CLICK`, `APPLY_FILTER_CLICK`, `REFETCH_QUERY_CLICK`, `REFETCH_FILTER_CLICK`, `REFETCH_PAGE_CLICK` | `OPEN_BACKFILL_PRESSED`, `CANCEL_BACKFILL_PRESSED`, `SAVE_BACKFILL_PRESSED`, `APPLY_FILTER_PRESSED`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED` |
+| `EventLogRasm` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MEASURED`, `EVENT_LOG_SCENE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `EVENT_LOG_HIT`, `RASM_FORM_SUBMITTED`, `RASM_TEXT_CHANGED`, `EVENT_LOG_PAINT` | `EVENT_LOG_PAINT`, `EVENT_LOG_HIT`, `RASM_PAINT`, `RASM_EXTENT`, `APPLY_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED`, `CANCEL_BACKFILL_PRESSED`, `OPEN_BACKFILL_PRESSED`, `SAVE_BACKFILL_PRESSED`, `REFETCH_QUERY_PRESSED`, `RASM_FORM_SET`, `RASM_FORM_SUBMIT`, `RASM_VISIBLE` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `EventLogModel` | `dateField` | `field` | Date field |
+| `EventLogModel` | `kindField` | `field` | Which column holds each entry's kind? |
+| `EventLogModel` | `kindOptions` | `[KindOption]` | Event kinds |
+| `EventLogModel` | `pageSize` | `number` | How many entries per page? |
+| `EventLogModel` | `relatedEntity` | `entity` | Related entity |
+| `EventLogModel` | `relatedMaxRows` | `number` | Related rows matched per search |
+| `EventLogModel` | `relatedSearchField` | `field` | Related search field |
+| `EventLogModel` | `searchField` | `field` | Which column does the search box match against? |
+| `EventLogModel` | `searchRelation` | `field` | Search through relation |
+| `EventLogHeaderSkeleton` | `ariaBusy` | `boolean` | Aria-busy |
+| `EventLogHeaderSkeleton` | `ariaCurrent` | `string` | Aria-current |
+| `EventLogHeaderSkeleton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `EventLogHeaderSkeleton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `EventLogHeaderSkeleton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `EventLogHeaderSkeleton` | `ariaLabel` | `string` | Aria-label |
+| `EventLogHeaderSkeleton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `EventLogHeaderSkeleton` | `ariaLive` | `string` | Aria-live |
+| `EventLogHeaderSkeleton` | `ariaPressed` | `string` | Aria-pressed |
+| `EventLogHeaderSkeleton` | `ariaSelected` | `boolean` | Aria-selected |
+| `EventLogHeaderSkeleton` | `className` | `string` | Class Name |
+| `EventLogHeaderSkeleton` | `columns` | `number` | Columns |
+| `EventLogHeaderSkeleton` | `dir` | `string` | Dir |
+| `EventLogHeaderSkeleton` | `enter` | `string` | Enter |
+| `EventLogHeaderSkeleton` | `enterDelay` | `number` | Enter Delay |
+| `EventLogHeaderSkeleton` | `fields` | `number` | Fields |
+| `EventLogHeaderSkeleton` | `lang` | `string` | Lang |
+| `EventLogHeaderSkeleton` | `role` | `string` | Role |
+| `EventLogHeaderSkeleton` | `rows` | `number` | Rows |
+| `EventLogHeaderSkeleton` | `skeleton` | `string` | Skeleton |
+| `EventLogHeaderSkeleton` | `spec` | `string` | Spec |
+| `EventLogHeaderSkeleton` | `tabIndex` | `number` | Tab Index |
+| `EventLogHeaderSkeleton` | `variant` | `string` | Variant |
+| `EventLogListSkeleton` | `ariaBusy` | `boolean` | Aria-busy |
+| `EventLogListSkeleton` | `ariaCurrent` | `string` | Aria-current |
+| `EventLogListSkeleton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `EventLogListSkeleton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `EventLogListSkeleton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `EventLogListSkeleton` | `ariaLabel` | `string` | Aria-label |
+| `EventLogListSkeleton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `EventLogListSkeleton` | `ariaLive` | `string` | Aria-live |
+| `EventLogListSkeleton` | `ariaPressed` | `string` | Aria-pressed |
+| `EventLogListSkeleton` | `ariaSelected` | `boolean` | Aria-selected |
+| `EventLogListSkeleton` | `className` | `string` | Class Name |
+| `EventLogListSkeleton` | `columns` | `number` | Columns |
+| `EventLogListSkeleton` | `dir` | `string` | Dir |
+| `EventLogListSkeleton` | `enter` | `string` | Enter |
+| `EventLogListSkeleton` | `enterDelay` | `number` | Enter Delay |
+| `EventLogListSkeleton` | `fields` | `number` | Fields |
+| `EventLogListSkeleton` | `lang` | `string` | Lang |
+| `EventLogListSkeleton` | `role` | `string` | Role |
+| `EventLogListSkeleton` | `rows` | `number` | Rows |
+| `EventLogListSkeleton` | `skeleton` | `string` | Skeleton |
+| `EventLogListSkeleton` | `spec` | `string` | Spec |
+| `EventLogListSkeleton` | `tabIndex` | `number` | Tab Index |
+| `EventLogListSkeleton` | `variant` | `string` | Variant |
 | `EventLogTimeline` | `allLabel` | `string` | All label |
 | `EventLogTimeline` | `bodySearch` | `boolean` | Show the log's own search box? |
 | `EventLogTimeline` | `cardLook` | `string` | Card look |
@@ -1221,20 +1704,46 @@ Entity: `EventLogView` (runtime)
 | `EventLogTimeline` | `filterBarLook` | `string` | Filter bar look |
 | `EventLogTimeline` | `filters` | `[FilterSpec]` | Which filters should appear above the feed? |
 | `EventLogTimeline` | `formFields` | `[field]` | Backfill fields |
-| `EventLogTimeline` | `kindField` | `field` | Which column holds each entry's kind? |
 | `EventLogTimeline` | `kindLabels` | `[string]` | Kind labels |
-| `EventLogTimeline` | `kindOptions` | `[KindOption]` | Event kinds |
-| `EventLogTimeline` | `pageSize` | `number` | How many entries per page? |
-| `EventLogTimeline` | `relatedEntity` | `entity` | Related entity |
-| `EventLogTimeline` | `relatedMaxRows` | `number` | Related rows matched per search |
-| `EventLogTimeline` | `relatedSearchField` | `field` | Related search field |
-| `EventLogTimeline` | `searchField` | `field` | Which column does the search box match against? |
 | `EventLogTimeline` | `searchPlaceholder` | `string` | Search box placeholder text |
-| `EventLogTimeline` | `searchRelation` | `field` | Search through relation |
 | `EventLogTimeline` | `statusField` | `field` | Status field |
 | `EventLogTimeline` | `timelineLook` | `string` | Timeline look |
 | `EventLogTimeline` | `title` | `string` | Section title |
 | `EventLogTimeline` | `titleField` | `field` | Title field |
+| `EventLogRasm` | `allLabel` | `string` | All label |
+| `EventLogRasm` | `backLabel` | `string` | Back label |
+| `EventLogRasm` | `backfillTitle` | `string` | Log event title |
+| `EventLogRasm` | `bodySearch` | `boolean` | Show a search box? |
+| `EventLogRasm` | `btnH` | `number` | Button height |
+| `EventLogRasm` | `btnW` | `number` | Button width |
+| `EventLogRasm` | `capH` | `number` | Caption height |
+| `EventLogRasm` | `chipH` | `number` | Chip height |
+| `EventLogRasm` | `chipW` | `number` | Chip width |
+| `EventLogRasm` | `countSuffix` | `string` | Count suffix |
+| `EventLogRasm` | `descriptionFieldId` | `string` | Description field id |
+| `EventLogRasm` | `dotR` | `number` | Dot radius |
+| `EventLogRasm` | `formH` | `number` | Log event form height |
+| `EventLogRasm` | `formId` | `string` | Log event form id |
+| `EventLogRasm` | `gap` | `number` | Gap |
+| `EventLogRasm` | `gutter` | `number` | Rail gutter |
+| `EventLogRasm` | `id` | `string` | Id |
+| `EventLogRasm` | `kindFieldId` | `string` | Kind field id |
+| `EventLogRasm` | `kindLabels` | `[string]` | Kind labels |
+| `EventLogRasm` | `lineH` | `number` | Line height |
+| `EventLogRasm` | `loadingLabel` | `string` | Loading label |
+| `EventLogRasm` | `logLabel` | `string` | Log event label |
+| `EventLogRasm` | `lookSet` | `string` | Look set |
+| `EventLogRasm` | `nextLabel` | `string` | Next label |
+| `EventLogRasm` | `pad` | `number` | Card padding |
+| `EventLogRasm` | `pageLabel` | `string` | Page label |
+| `EventLogRasm` | `prevLabel` | `string` | Previous label |
+| `EventLogRasm` | `saveLabel` | `string` | Save label |
+| `EventLogRasm` | `searchFieldId` | `string` | Search field id |
+| `EventLogRasm` | `searchH` | `number` | Search box height |
+| `EventLogRasm` | `title` | `string` | Section title |
+| `EventLogRasm` | `titleFieldId` | `string` | Title field id |
+| `EventLogRasm` | `titleH` | `number` | Title height |
+| `EventLogRasm` | `z` | `number` | Z |
 
 ### `std-export`
 
@@ -1318,7 +1827,7 @@ Entity: `StoredFile` (persistent)
 
 ### `std-filter`
 
-single primitive: filter-group. Owns a FilterTarget runtime entity; every FILTER transition persists field/value so cross-trait listeners can route the latest selection into data atoms.
+std-filter as a Function: a filter bar split into a model and a web view. FilterTargetModel holds every facet's selection, fetches the data-driven options and the option counts, emits FILTER and FILTERS_APPLIED for every change (a press from the bar arrives as FilterTargetFilter.FILTER or CLEAR_FILTERS, a host may route into APPLY_FILTER and CLEAR_FILTERS), and announces the finished bar as FILTER_SCENE { scene } with the resolved facets, the all-label and the selections. FilterTargetFilter draws the scene as the filter-group bar and hands every press back as FILTER or CLEAR_FILTERS; FilterTargetRasm drives a std-rasm-facets chip group from the same scene and hands its presses back as FILTER_PRESSED and CLEAR_PRESSED. Every FILTER a host hears comes from the model.
 
 ```clojure
 uses Filter from "std/behaviors/std-filter"
@@ -1330,21 +1839,37 @@ Entity: `FilterTarget` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `FilterTargetFilter` | `FilterTargetLoadFailed`, `FILTER`, `CLEAR_FILTERS` | `FilterTargetLoadFailed`, `FILTER` |
+| `FilterTargetModel` | `FilterOptionsLoaded1`, `FilterOptionsLoaded2`, `FilterOptionsLoaded3`, `FilterCountsLoaded`, `FilterTargetLoadFailed`, `APPLY_FILTER`, `CLEAR_FILTERS` | `FilterOptionsLoaded1`, `FilterOptionsLoaded2`, `FilterOptionsLoaded3`, `FilterCountsLoaded`, `FilterTargetLoadFailed`, `FILTER`, `FILTERS_APPLIED`, `FILTER_SCENE` |
+| `FilterTargetFilter` | `FILTER_SCENE` | `FILTER`, `CLEAR_FILTERS` |
+| `FilterTargetRasm` | `FILTER_SCENE`, `FILTER_CHIP_TOGGLED`, `FILTER_CLEAR_TAPPED` | `RASM_FACETS_SET`, `FILTER_PRESSED`, `CLEAR_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `FilterTargetModel` | `countEntity` | `entity` | Entity whose rows are counted |
+| `FilterTargetModel` | `countExcludeOwnField` | `string` | Field naming the owner whose rows are not counted |
+| `FilterTargetModel` | `countFields` | `[string]` | Facets that show a count per option |
+| `FilterTargetModel` | `countMatchField` | `string` | Field the counted rows must match |
+| `FilterTargetModel` | `countMatchValue` | `string` | Value the count match field must equal |
+| `FilterTargetModel` | `countSeparator` | `string` | Count separator |
+| `FilterTargetModel` | `filteredEntity` | `entity` | Filtered entity |
+| `FilterTargetModel` | `filters` | `[FilterBarSpec]` | Filter controls |
+| `FilterTargetModel` | `initialSelections` | `[FilterSelection]` | Facets selected when the bar first draws |
+| `FilterTargetModel` | `maxRows` | `number` | Most rows per load |
+| `FilterTargetModel` | `optionSources` | `[FilterOptionSource]` | Facets whose options come from data |
+| `FilterTargetModel` | `optionsEntity` | `entity` | Options entity of the first data facet |
+| `FilterTargetModel` | `optionsEntity2` | `entity` | Options entity of the second data facet |
+| `FilterTargetModel` | `optionsEntity3` | `entity` | Options entity of the third data facet |
+| `FilterTargetFilter` | `countSeparator` | `string` | Count separator |
 | `FilterTargetFilter` | `event` | `event` | Filter event |
 | `FilterTargetFilter` | `filterBarLook` | `string` | Filter bar look |
-| `FilterTargetFilter` | `filteredEntity` | `entity` | Filtered entity |
-| `FilterTargetFilter` | `filters` | `[FilterBarSpec]` | Filter controls |
-| `FilterTargetFilter` | `maxRows` | `number` | Most rows per load |
+| `FilterTargetFilter` | `filterBarVariant` | `string` | Filter bar layout |
+| `FilterTargetRasm` | `facetsId` | `string` | Facets id |
 
 ### `std-form-advanced`
 
-full-typed form-section primitive. Hosts the `editing` state with a configurable `fields` array (each entry mirrors @almadar/ui's `form-section` field schema: `{ name, label, type?, values?, relation?, required? }`). Agents drive shape by overriding `config.fields` per-call-site.
+full-typed form-section primitive split into a model and a web view. FormEntryModel holds the `editing` and `submitted` states, the fetches, the create persist and the emits, takes a configurable `fields` array (each entry mirrors @almadar/ui's `form-section` field schema: `{ name, label, type?, values?, relation?, required? }`) and announces every change as FORM_ENTRY_SCENE { scene } with a `phase` of editing or submitted. FormEntryFormAdvanced draws the scene as the web form and hands its submit, cancel and new-entry presses back as SUBMIT_PRESSED, CANCEL_PRESSED and RESET_PRESSED. There is no Rasm view: the form's fields are a dynamic list and the Rasm kit has no data-driven form atom (kit gap; std-rasm-textfield is one fixed field per id). Agents drive shape by overriding `config.fields` on the view per call site; the model keeps only maxRows.
 
 ```clojure
 uses FormAdvanced from "std/behaviors/std-form-advanced"
@@ -1356,16 +1881,17 @@ Entity: `FormEntry` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `FormEntryFormAdvanced` | `CANCEL`, `SUBMIT`, `FormEntryLoaded`, `FormEntryLoadFailed`, `RESET`, `FormEntrySaved`, `FormEntrySaveFailed` | `FormEntryLoaded`, `FormEntryLoadFailed`, `FormEntrySaved`, `FormEntrySaveFailed` |
+| `FormEntryModel` | `CANCEL`, `SUBMIT`, `FormEntryLoaded`, `FormEntryLoadFailed`, `RESET`, `FormEntrySaved`, `FormEntrySaveFailed` | `FormEntryLoaded`, `FormEntryLoadFailed`, `FormEntrySaved`, `FormEntrySaveFailed`, `FORM_ENTRY_SCENE` |
+| `FormEntryFormAdvanced` | `FORM_ENTRY_SCENE`, `SUBMIT`, `CANCEL`, `RESET` | `SUBMIT_PRESSED`, `CANCEL_PRESSED`, `RESET_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `FormEntryModel` | `maxRows` | `number` | Most rows per load |
 | `FormEntryFormAdvanced` | `cancelLabel` | `string` | Cancel button |
 | `FormEntryFormAdvanced` | `fields` | `[FieldSpec]` | Form fields |
 | `FormEntryFormAdvanced` | `icon` | `string` | Header icon |
-| `FormEntryFormAdvanced` | `maxRows` | `number` | Most rows per load |
 | `FormEntryFormAdvanced` | `newEntryLabel` | `string` | New entry button |
 | `FormEntryFormAdvanced` | `showCancel` | `boolean` | Show cancel |
 | `FormEntryFormAdvanced` | `submitLabel` | `string` | Submit button |
@@ -1375,7 +1901,7 @@ Entity: `FormEntry` (runtime)
 
 ### `std-gallery`
 
-image gallery primitive. Browses GalleryItems in a media-gallery grid; opens a lightbox modal for full-size viewing.
+std-gallery as a Function: an image gallery split into a model and two views. GalleryItemModel loads the GalleryItems, applies the search, filter and page, answers an item pick and a close, and announces every change as GALLERY_SCENE { scene }. GalleryItemGallery draws the scene as the web media-gallery grid with its search box, filter bar, pager and lightbox modal; GalleryItemRasm drives the Rasm deck of cards, state block and previous and next buttons from it. The web view hands the person's inputs back as REFETCH_QUERY_PRESSED, REFETCH_FILTER_PRESSED, REFETCH_PAGE_PRESSED, VIEW_PRESSED and CLOSE_PRESSED; the Rasm view hands back the search and page inputs.
 
 ```clojure
 uses Gallery from "std/behaviors/std-gallery"
@@ -1395,7 +1921,9 @@ Entity: `GalleryItem` (runtime)
 | `ReloadSpinner` | none | none |
 | `ReloadCaption` | none | none |
 | `RetrySpinner` | none | none |
-| `GalleryItemGallery` | `GalleryItemLoaded`, `GalleryItemLoadFailed`, `REFETCH_QUERY`, `GalleryItemRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `GalleryItemPageLoaded`, `VIEW`, `CLOSE` | `GalleryItemRelatedLoaded`, `VIEW`, `GalleryItemLoaded`, `GalleryItemPageLoaded`, `GalleryItemLoadFailed` |
+| `GalleryItemModel` | `GalleryItemLoaded`, `GalleryItemLoadFailed`, `REFETCH_QUERY`, `GalleryItemRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `GalleryItemPageLoaded`, `VIEW`, `CLOSE` | `GalleryItemRelatedLoaded`, `VIEW`, `GalleryItemLoaded`, `GalleryItemPageLoaded`, `GalleryItemLoadFailed`, `GALLERY_SCENE` |
+| `GalleryItemGallery` | `GALLERY_SCENE`, `REFETCH_QUERY`, `REFETCH_FILTER`, `REFETCH_PAGE`, `VIEW`, `CLOSE` | `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED`, `VIEW_PRESSED`, `CLOSE_PRESSED` |
+| `GalleryItemRasm` | `GALLERY_SCENE`, `GALLERY_SEARCH_CHANGED`, `GALLERY_PAGE_TAPPED` | `RASM_STATE_SET`, `RASM_CARDS`, `RASM_PAGER_SET`, `REFETCH_QUERY_PRESSED`, `REFETCH_PAGE_PRESSED` |
 
 **Config knobs**
 
@@ -1597,24 +2125,27 @@ Entity: `GalleryItem` (runtime)
 | `RetrySpinner` | `size` | `string` | Size |
 | `RetrySpinner` | `skeleton` | `string` | Skeleton |
 | `RetrySpinner` | `tabIndex` | `number` | Tab Index |
+| `GalleryItemModel` | `imageField` | `field` | Image field |
+| `GalleryItemModel` | `maxRows` | `number` | Gallery image cap |
+| `GalleryItemModel` | `nameField` | `field` | Name field |
+| `GalleryItemModel` | `pageSize` | `number` | How many images to fetch per page? |
+| `GalleryItemModel` | `relatedEntity` | `entity` | Related entity |
+| `GalleryItemModel` | `relatedMaxRows` | `number` | Related rows matched per search |
+| `GalleryItemModel` | `relatedSearchField` | `field` | Related search field |
+| `GalleryItemModel` | `searchField` | `field` | Which column does the search box match against? |
+| `GalleryItemModel` | `searchRelation` | `field` | Search through relation |
 | `GalleryItemGallery` | `bodySearch` | `boolean` | Show the gallery's own search box? |
 | `GalleryItemGallery` | `filterBarLook` | `string` | Filter bar look |
 | `GalleryItemGallery` | `filters` | `[FilterSpec]` | Which filters should appear above the gallery? |
-| `GalleryItemGallery` | `imageField` | `field` | Image field |
-| `GalleryItemGallery` | `maxRows` | `number` | Gallery image cap |
-| `GalleryItemGallery` | `nameField` | `field` | Name field |
-| `GalleryItemGallery` | `pageSize` | `number` | How many images to fetch per page? |
-| `GalleryItemGallery` | `relatedEntity` | `entity` | Related entity |
-| `GalleryItemGallery` | `relatedMaxRows` | `number` | Related rows matched per search |
-| `GalleryItemGallery` | `relatedSearchField` | `field` | Related search field |
-| `GalleryItemGallery` | `searchField` | `field` | Which column does the search box match against? |
 | `GalleryItemGallery` | `searchPlaceholder` | `string` | Search box placeholder text |
-| `GalleryItemGallery` | `searchRelation` | `field` | Search through relation |
 | `GalleryItemGallery` | `title` | `string` | Section title |
+| `GalleryItemRasm` | `deckId` | `string` | Deck id |
+| `GalleryItemRasm` | `pagerId` | `string` | Pager id |
+| `GalleryItemRasm` | `stateId` | `string` | State id |
 
 ### `std-gantt-schedule`
 
-GENERIC view-only Gantt/timeline atom: fetches a task collection on INIT and renders it as bars on a day-scale axis via the gantt pattern, with group headers, dependency arrows, and a today marker. Fully rebindable: a host overrides the linked entity and points the field-mapping configs (labelField/startField/endField/durationField/statusField/groupField) at its own columns; clicking a bar emits the config-named onBarClick event with the row id. No drag-edit, no zoom — schedule viewing only.
+GENERIC Gantt/timeline atom split into a model and a web view. TaskGanttScheduleModel fetches a task collection on INIT (scoped by the page's :id when parentField is set), applies the std-filter selection, keeps the rows and the zoom, and announces every change as GANTT_SCENE { scene }. TaskGanttSchedule draws the scene as bars on a day-scale axis via the gantt pattern, with group headers, dependency arrows, a today marker and optional week/month/quarter zoom buttons; it hands the zoom and Retry presses back as ZOOM_PRESSED and RETRY_PRESSED. Fully rebindable: a host overrides the model's linked entity and points the field-mapping configs (labelField/startField/endField/durationField/statusField/groupField) at its own columns; clicking a bar emits the config-named onBarClick event with the row id. No drag-edit. No Rasm view yet: the kit has no timeline atom.
 
 ```clojure
 uses GanttSchedule from "std/behaviors/std-gantt-schedule"
@@ -1626,23 +2157,28 @@ Entity: `GanttItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `TaskGanttSchedule` | `TaskLoaded`, `TaskLoadFailed`, `RETRY`, `SET_ZOOM`, `SET_STATUS_FILTER` | `TaskLoaded`, `TaskLoadFailed` |
+| `TaskGanttScheduleModel` | `TaskLoaded`, `TaskLoadFailed`, `RETRY`, `SET_ZOOM`, `APPLY_FILTERS` | `TaskLoaded`, `TaskLoadFailed`, `GANTT_SCENE` |
+| `TaskGanttSchedule` | `GANTT_SCENE`, `ZOOM_CLICK`, `RETRY_CLICK` | `ZOOM_PRESSED`, `RETRY_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `TaskGanttScheduleModel` | `include` | `[string]` | Which relation fields to hydrate? |
+| `TaskGanttScheduleModel` | `maxRows` | `number` | Most rows per load |
+| `TaskGanttScheduleModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
+| `TaskGanttScheduleModel` | `zoomable` | `boolean` | Offer week, month and quarter zoom? |
 | `TaskGanttSchedule` | `dayWidth` | `number` | Day width |
 | `TaskGanttSchedule` | `durationField` | `field` | Duration field |
+| `TaskGanttSchedule` | `emptyDescription` | `string` | Empty schedule description |
+| `TaskGanttSchedule` | `emptyIcon` | `icon` | Empty schedule icon |
+| `TaskGanttSchedule` | `emptyTitle` | `string` | Empty schedule title |
 | `TaskGanttSchedule` | `endField` | `string` | End field |
-| `TaskGanttSchedule` | `filterable` | `boolean` | Filter the chart by status? |
+| `TaskGanttSchedule` | `filterTrait` | `trait` | Filter bar |
 | `TaskGanttSchedule` | `groupField` | `field` | Group field |
-| `TaskGanttSchedule` | `include` | `[string]` | Which relation fields to hydrate? |
 | `TaskGanttSchedule` | `labelField` | `field` | Label field |
 | `TaskGanttSchedule` | `links` | `[GanttLinkSpec]` | Dependency links |
-| `TaskGanttSchedule` | `maxRows` | `number` | Most rows per load |
 | `TaskGanttSchedule` | `onBarClick` | `event` | On bar click |
-| `TaskGanttSchedule` | `parentField` | `field` | Which field ties these rows to the page's record? |
 | `TaskGanttSchedule` | `rangeEnd` | `string` | Range end |
 | `TaskGanttSchedule` | `rangeStart` | `string` | Range start |
 | `TaskGanttSchedule` | `showLegend` | `boolean` | Show a legend for the bar colours? |
@@ -1652,11 +2188,10 @@ Entity: `GanttItem` (runtime)
 | `TaskGanttSchedule` | `statusField` | `field` | Status field |
 | `TaskGanttSchedule` | `statusLabels` | `Map<string,string>` | Legend label per status |
 | `TaskGanttSchedule` | `title` | `string` | Title |
-| `TaskGanttSchedule` | `zoomable` | `boolean` | Offer week, month and quarter zoom? |
 
 ### `std-geosearch`
 
-location-aware search variant: search-input + map-view + range-slider for radius. Owns a GeoSearchResult runtime entity; GEO_SEARCH persists @payload.searchTerm/lat/lng/radiusKm so cross-trait listeners can route them into geo-aware data atoms.
+location-aware search variant split into a model and views. GeoSearchResultModel owns the GeoSearchResult runtime entity (term, center, radius) and the GEO_SEARCH emit that cross-trait listeners route into geo-aware data atoms, and announces every change as GEO_SCENE { scene }. GeoSearchResultSearch draws the scene as search-input + map-view + range-slider; GeoSearchRasm drives the Rasm text field and range slider (the Rasm kit has no map atom, so the map is not drawn on Rasm). Both views hand input back as GEO_TERM_PRESSED and GEO_RADIUS_PRESSED.
 
 ```clojure
 uses Geosearch from "std/behaviors/std-geosearch"
@@ -1668,20 +2203,22 @@ Entity: `GeoSearchResult` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `GeoSearchResultSearch` | `GEO_TERM`, `GEO_RADIUS` | `GEO_SEARCH` |
+| `GeoSearchResultModel` | `GEO_TERM`, `GEO_RADIUS` | `GEO_SEARCH`, `GEO_SCENE` |
+| `GeoSearchResultSearch` | `GEO_SCENE`, `GEO_TERM_INPUT`, `GEO_RADIUS_INPUT` | `GEO_TERM_PRESSED`, `GEO_RADIUS_PRESSED` |
+| `GeoSearchRasm` | `GEO_SCENE`, `GEO_TERM_CHANGED`, `GEO_RADIUS_CHANGED` | `GEO_TERM_PRESSED`, `GEO_RADIUS_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `GeoSearchResultSearch` | `defaultCenterLat` | `number` | Default center latitude |
-| `GeoSearchResultSearch` | `defaultCenterLng` | `number` | Default center longitude |
-| `GeoSearchResultSearch` | `defaultRadiusKm` | `number` | Default radius (km) |
+| `GeoSearchResultModel` | `defaultCenterLat` | `number` | Default center latitude |
+| `GeoSearchResultModel` | `defaultCenterLng` | `number` | Default center longitude |
+| `GeoSearchResultModel` | `defaultRadiusKm` | `number` | Default radius (km) |
 | `GeoSearchResultSearch` | `placeholder` | `string` | Search placeholder |
 
 ### `std-graphs`
 
-embeddable chart atom. ITEMS_LOADED keeps the rows whose @config.filterField equals @config.filterValue (blank = all), groups them by @config.categoryField, or (timeAxis=true) by the @config.period bucket of @config.timeField (ISO text, or epoch milliseconds when @config.dateEncoding is epochMs) — rows without a time value (or, by category, without a category value) are left out unless @config.nullCategoryLabel names a bucket for them — and aggregates per bucket. Multi-series rendering via @config.series (preformatted ChartSeries shape). Histograms via chartType=histogram pass pre-binned @payload.data through unchanged. Stacked / 100% stacked bars via @config.stack. Post-process sort + limit. Clicking a data point emits UI:@config.drillEvent with { label, value, seriesLabel? }. Drop into a dashboard alongside std-stats / std-browse.
+embeddable chart atom, split into a model and a view. GraphItemModel holds the rows and the chart's shape: ITEMS_LOADED keeps the rows whose @config.filterField equals @config.filterValue (blank = all), groups them by @config.categoryField, or (timeAxis=true) by the @config.period bucket of @config.timeField (ISO text, or epoch milliseconds when @config.dateEncoding is epochMs) — rows without a time value (or, by category, without a category value) are left out unless @config.nullCategoryLabel names a bucket for them — and aggregates per bucket. Multi-series rendering via @config.series (preformatted ChartSeries shape). Histograms via chartType=histogram pass pre-binned @payload.data through unchanged. Stacked / 100% stacked bars via @config.stack. Post-process sort + limit. The model announces every change as GRAPH_SCENE { scene } (whether rows arrived, the chart type and look, the points, the series, stacking, time axis, height, legend and values). GraphItemGraph draws the scene as the web chart (a skeleton before any rows when there is nothing to plot) with the texts it owns: title, subtitle, the category display labels and the empty-state title, description and icon; clicking a data point emits UI:@config.drillEvent with { label, value, seriesLabel? }. Drop into a dashboard alongside std-stats / std-browse.
 
 ```clojure
 uses Graphs from "std/behaviors/std-graphs"
@@ -1693,38 +2230,42 @@ Entity: `GraphItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `GraphItemGraph` | `ITEMS_LOADED` | none |
+| `GraphItemModel` | `ITEMS_LOADED` | `GRAPH_SCENE` |
+| `GraphItemGraph` | `GRAPH_SCENE` | none |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `GraphItemGraph` | `aggregation` | `string` | Aggregation |
-| `GraphItemGraph` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `GraphItemModel` | `aggregation` | `string` | Aggregation |
+| `GraphItemModel` | `categoryField` | `string` | Group / categorize / bucket / split by field |
+| `GraphItemModel` | `chartType` | `string` | Chart type |
+| `GraphItemModel` | `dateEncoding` | `string` | How is the date field stored? |
+| `GraphItemModel` | `epoch` | `instant` | Epoch |
+| `GraphItemModel` | `filterField` | `string` | Only count rows where field |
+| `GraphItemModel` | `filterValue` | `string` | Equals |
+| `GraphItemModel` | `height` | `number` | Chart height |
+| `GraphItemModel` | `limit` | `number` | Top N |
+| `GraphItemModel` | `look` | `string` | Chart look |
+| `GraphItemModel` | `nullCategoryLabel` | `string` | No-category label |
+| `GraphItemModel` | `period` | `string` | Group by month / quarter / week / day / year |
+| `GraphItemModel` | `rowEntity` | `entity` | Entity of the rows |
+| `GraphItemModel` | `series` | `[SeriesSpec]` | Series |
+| `GraphItemModel` | `showLegend` | `boolean` | Show legend |
+| `GraphItemModel` | `showValues` | `boolean` | Show values |
+| `GraphItemModel` | `sortDir` | `string` | Sort direction |
+| `GraphItemModel` | `sortField` | `string` | Sort by |
+| `GraphItemModel` | `stack` | `string` | Stacking |
+| `GraphItemModel` | `timeAxis` | `boolean` | Time axis |
+| `GraphItemModel` | `timeField` | `string` | Date field |
+| `GraphItemModel` | `valueField` | `string` | Value field |
 | `GraphItemGraph` | `categoryLabels` | `Map<string,string>` | Category labels |
-| `GraphItemGraph` | `chartType` | `string` | Chart type |
-| `GraphItemGraph` | `dateEncoding` | `string` | How is the date field stored? |
 | `GraphItemGraph` | `drillEvent` | `event` | Drill event |
-| `GraphItemGraph` | `epoch` | `instant` | Epoch |
-| `GraphItemGraph` | `filterField` | `string` | Only count rows where field |
-| `GraphItemGraph` | `filterValue` | `string` | Equals |
-| `GraphItemGraph` | `height` | `number` | Chart height |
-| `GraphItemGraph` | `limit` | `number` | Top N |
-| `GraphItemGraph` | `look` | `string` | Chart look |
-| `GraphItemGraph` | `nullCategoryLabel` | `string` | No-category label |
-| `GraphItemGraph` | `period` | `string` | Group by month / quarter / week / day / year |
-| `GraphItemGraph` | `rowEntity` | `entity` | Entity of the rows |
-| `GraphItemGraph` | `series` | `[SeriesSpec]` | Series |
-| `GraphItemGraph` | `showLegend` | `boolean` | Show legend |
-| `GraphItemGraph` | `showValues` | `boolean` | Show values |
-| `GraphItemGraph` | `sortDir` | `string` | Sort direction |
-| `GraphItemGraph` | `sortField` | `string` | Sort by |
-| `GraphItemGraph` | `stack` | `string` | Stacking |
+| `GraphItemGraph` | `emptyDescription` | `string` | Empty chart description |
+| `GraphItemGraph` | `emptyIcon` | `icon` | Empty chart icon |
+| `GraphItemGraph` | `emptyTitle` | `string` | Empty chart title |
 | `GraphItemGraph` | `subtitle` | `string` | Subtitle |
-| `GraphItemGraph` | `timeAxis` | `boolean` | Time axis |
-| `GraphItemGraph` | `timeField` | `string` | Date field |
 | `GraphItemGraph` | `title` | `string` | Title |
-| `GraphItemGraph` | `valueField` | `string` | Value field |
 | `GraphItemGraph` | `viewPattern` | `pattern` | Render pattern |
 
 ### `std-hero`
@@ -1932,8 +2473,14 @@ Entity: `UploadedImage` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `UploadedImageUpload` | `UploadedImageLoaded`, `UploadedImageLoadFailed`, `UPLOAD`, `DELETE`, `REFETCH_PAGE`, `UploadedImageDeleted`, `UploadedImageDeleteFailed`, `UploadedImageStorageFailed`, `UploadedImageStored`, `UploadedImageCreated`, `UploadedImageUploadFailed` | `STORAGE_UPLOAD_MANY`, `UPLOAD`, `UploadedImageLoaded`, `UploadedImageLoadFailed`, `UploadedImageCreated`, `UploadedImageUploadFailed`, `UploadedImageDeleted`, `UploadedImageDeleteFailed` |
-| `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_REQUEST` |
+| `UploadedImageModel` | `UploadedImageLoaded`, `UploadedImageLoadFailed`, `UPLOAD`, `DELETE`, `REFETCH_PAGE`, `UploadedImageDeleted`, `UploadedImageDeleteFailed`, `UploadedImageStorageFailed`, `UploadedImageStored`, `UploadedImageCreated`, `UploadedImageUploadFailed` | `STORAGE_UPLOAD_MANY`, `IMAGES_SCENE`, `UPLOAD`, `UploadedImageLoaded`, `UploadedImageLoadFailed`, `UploadedImageCreated`, `UploadedImageUploadFailed`, `UploadedImageDeleted`, `UploadedImageDeleteFailed` |
+| `UploadedImageHeaderSkeleton` | none | none |
+| `UploadedImageGridSkeleton` | none | none |
+| `UploadedImageUploadingTitle` | none | none |
+| `UploadedImageUploadedTitle` | none | none |
+| `UploadedImageUpload` | `IMAGES_SCENE`, `UPLOAD`, `PAGE_CLICK` | `UPLOAD_PRESSED`, `PAGE_PRESSED` |
+| `UploadedImageRasm` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `IMAGES_SCENE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `IMAGES_PAINT` | `IMAGES_PAINT`, `RASM_PAINT`, `RASM_EXTENT`, `DELETE_PRESSED`, `PAGE_PRESSED` |
+| `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_UPLOAD_MANY`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL`, `STORAGE_DO_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_UPLOAD`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL`, `STORAGE_REQUEST` |
 | `StorageGate` | `STORAGE_ENV_HOST`, `STORAGE_ENV_HOST_UNREAD`, `STORAGE_ENV_REGION`, `STORAGE_ENV_REGION_UNREAD`, `STORAGE_ENV_KEY_ID`, `STORAGE_ENV_KEY_ID_UNREAD`, `STORAGE_ENV_PUBLIC`, `STORAGE_ENV_PUBLIC_UNREAD`, `STORAGE_REQUEST` | `STORAGE_FAILED`, `STORAGE_READY` |
 | `StorageCall` | `STORAGE_CALL_READY`, `STORAGE_ATTEMPT`, `STORAGE_GAVE_UP`, `STORAGE_PUT_REPLIED`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_DOWNLOAD_REPLIED`, `STORAGE_LIST_REPLIED`, `STORAGE_DELETE_REPLIED`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_HTTP_FAILED`, `STORAGE_SIGN_FAILED`, `STORAGE_CLEAR`, `STORAGE_SIGN`, `STORAGE_SIGNED`, `STORAGE_SIGV4_FAILED` | `STORAGE_UPLOADED`, `STORAGE_DOWNLOADED`, `STORAGE_LISTED`, `STORAGE_DELETED`, `STORAGE_SIGNED_URL`, `STORAGE_FAILED`, `STORAGE_BATCH_DONE`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_SIGN_FAILED`, `STORAGE_SIGN`, `STORAGE_SIGV4`, `STORAGE_HTTP_SEND`, `STORAGE_RETRY_START`, `STORAGE_RETRY_FAILED`, `STORAGE_RETRY_END`, `STORAGE_CLEAR` |
 | `StorageSigner` | `SIGV4_SIGN` | `SIGV4_SIGNED`, `SIGV4_FAILED` |
@@ -1946,13 +2493,142 @@ Entity: `UploadedImage` (persistent)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `UploadedImageModel` | `bucket` | `string` | Storage bucket |
+| `UploadedImageModel` | `maxBytesPerImage` | `number` | Size limit (bytes) |
+| `UploadedImageModel` | `pageSize` | `number` | How many images to fetch per page? |
+| `UploadedImageHeaderSkeleton` | `ariaBusy` | `boolean` | Aria-busy |
+| `UploadedImageHeaderSkeleton` | `ariaCurrent` | `string` | Aria-current |
+| `UploadedImageHeaderSkeleton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `UploadedImageHeaderSkeleton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `UploadedImageHeaderSkeleton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `UploadedImageHeaderSkeleton` | `ariaLabel` | `string` | Aria-label |
+| `UploadedImageHeaderSkeleton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `UploadedImageHeaderSkeleton` | `ariaLive` | `string` | Aria-live |
+| `UploadedImageHeaderSkeleton` | `ariaPressed` | `string` | Aria-pressed |
+| `UploadedImageHeaderSkeleton` | `ariaSelected` | `boolean` | Aria-selected |
+| `UploadedImageHeaderSkeleton` | `className` | `string` | Class Name |
+| `UploadedImageHeaderSkeleton` | `columns` | `number` | Columns |
+| `UploadedImageHeaderSkeleton` | `dir` | `string` | Dir |
+| `UploadedImageHeaderSkeleton` | `enter` | `string` | Enter |
+| `UploadedImageHeaderSkeleton` | `enterDelay` | `number` | Enter Delay |
+| `UploadedImageHeaderSkeleton` | `fields` | `number` | Fields |
+| `UploadedImageHeaderSkeleton` | `lang` | `string` | Lang |
+| `UploadedImageHeaderSkeleton` | `role` | `string` | Role |
+| `UploadedImageHeaderSkeleton` | `rows` | `number` | Rows |
+| `UploadedImageHeaderSkeleton` | `skeleton` | `string` | Skeleton |
+| `UploadedImageHeaderSkeleton` | `spec` | `string` | Spec |
+| `UploadedImageHeaderSkeleton` | `tabIndex` | `number` | Tab Index |
+| `UploadedImageHeaderSkeleton` | `variant` | `string` | Variant |
+| `UploadedImageGridSkeleton` | `ariaBusy` | `boolean` | Aria-busy |
+| `UploadedImageGridSkeleton` | `ariaCurrent` | `string` | Aria-current |
+| `UploadedImageGridSkeleton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `UploadedImageGridSkeleton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `UploadedImageGridSkeleton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `UploadedImageGridSkeleton` | `ariaLabel` | `string` | Aria-label |
+| `UploadedImageGridSkeleton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `UploadedImageGridSkeleton` | `ariaLive` | `string` | Aria-live |
+| `UploadedImageGridSkeleton` | `ariaPressed` | `string` | Aria-pressed |
+| `UploadedImageGridSkeleton` | `ariaSelected` | `boolean` | Aria-selected |
+| `UploadedImageGridSkeleton` | `className` | `string` | Class Name |
+| `UploadedImageGridSkeleton` | `columns` | `number` | Columns |
+| `UploadedImageGridSkeleton` | `dir` | `string` | Dir |
+| `UploadedImageGridSkeleton` | `enter` | `string` | Enter |
+| `UploadedImageGridSkeleton` | `enterDelay` | `number` | Enter Delay |
+| `UploadedImageGridSkeleton` | `fields` | `number` | Fields |
+| `UploadedImageGridSkeleton` | `lang` | `string` | Lang |
+| `UploadedImageGridSkeleton` | `role` | `string` | Role |
+| `UploadedImageGridSkeleton` | `rows` | `number` | Rows |
+| `UploadedImageGridSkeleton` | `skeleton` | `string` | Skeleton |
+| `UploadedImageGridSkeleton` | `spec` | `string` | Spec |
+| `UploadedImageGridSkeleton` | `tabIndex` | `number` | Tab Index |
+| `UploadedImageGridSkeleton` | `variant` | `string` | Variant |
+| `UploadedImageUploadingTitle` | `align` | `string` | Align |
+| `UploadedImageUploadingTitle` | `ariaBusy` | `boolean` | Aria-busy |
+| `UploadedImageUploadingTitle` | `ariaCurrent` | `string` | Aria-current |
+| `UploadedImageUploadingTitle` | `ariaDescribedby` | `string` | Aria-describedby |
+| `UploadedImageUploadingTitle` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `UploadedImageUploadingTitle` | `ariaHidden` | `boolean` | Aria-hidden |
+| `UploadedImageUploadingTitle` | `ariaLabel` | `string` | Aria-label |
+| `UploadedImageUploadingTitle` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `UploadedImageUploadingTitle` | `ariaLive` | `string` | Aria-live |
+| `UploadedImageUploadingTitle` | `ariaPressed` | `string` | Aria-pressed |
+| `UploadedImageUploadingTitle` | `ariaSelected` | `boolean` | Aria-selected |
+| `UploadedImageUploadingTitle` | `asProp` | `string` | As |
+| `UploadedImageUploadingTitle` | `children` | `node` | Children |
+| `UploadedImageUploadingTitle` | `className` | `string` | Class Name |
+| `UploadedImageUploadingTitle` | `color` | `string` | Color |
+| `UploadedImageUploadingTitle` | `content` | `node` | Content |
+| `UploadedImageUploadingTitle` | `dir` | `string` | Dir |
+| `UploadedImageUploadingTitle` | `enter` | `string` | Enter |
+| `UploadedImageUploadingTitle` | `enterDelay` | `number` | Enter Delay |
+| `UploadedImageUploadingTitle` | `format` | `string` | Format |
+| `UploadedImageUploadingTitle` | `lang` | `string` | Lang |
+| `UploadedImageUploadingTitle` | `level` | `number` | Level |
+| `UploadedImageUploadingTitle` | `overflow` | `string` | Overflow |
+| `UploadedImageUploadingTitle` | `role` | `string` | Role |
+| `UploadedImageUploadingTitle` | `size` | `string` | Size |
+| `UploadedImageUploadingTitle` | `skeleton` | `string` | Skeleton |
+| `UploadedImageUploadingTitle` | `style` | `Map<string,string>` | Style |
+| `UploadedImageUploadingTitle` | `tabIndex` | `number` | Tab Index |
+| `UploadedImageUploadingTitle` | `truncate` | `boolean` | Truncate |
+| `UploadedImageUploadingTitle` | `variant` | `string` | Variant |
+| `UploadedImageUploadingTitle` | `weight` | `string` | Weight |
+| `UploadedImageUploadedTitle` | `align` | `string` | Align |
+| `UploadedImageUploadedTitle` | `ariaBusy` | `boolean` | Aria-busy |
+| `UploadedImageUploadedTitle` | `ariaCurrent` | `string` | Aria-current |
+| `UploadedImageUploadedTitle` | `ariaDescribedby` | `string` | Aria-describedby |
+| `UploadedImageUploadedTitle` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `UploadedImageUploadedTitle` | `ariaHidden` | `boolean` | Aria-hidden |
+| `UploadedImageUploadedTitle` | `ariaLabel` | `string` | Aria-label |
+| `UploadedImageUploadedTitle` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `UploadedImageUploadedTitle` | `ariaLive` | `string` | Aria-live |
+| `UploadedImageUploadedTitle` | `ariaPressed` | `string` | Aria-pressed |
+| `UploadedImageUploadedTitle` | `ariaSelected` | `boolean` | Aria-selected |
+| `UploadedImageUploadedTitle` | `asProp` | `string` | As |
+| `UploadedImageUploadedTitle` | `children` | `node` | Children |
+| `UploadedImageUploadedTitle` | `className` | `string` | Class Name |
+| `UploadedImageUploadedTitle` | `color` | `string` | Color |
+| `UploadedImageUploadedTitle` | `content` | `node` | Content |
+| `UploadedImageUploadedTitle` | `dir` | `string` | Dir |
+| `UploadedImageUploadedTitle` | `enter` | `string` | Enter |
+| `UploadedImageUploadedTitle` | `enterDelay` | `number` | Enter Delay |
+| `UploadedImageUploadedTitle` | `format` | `string` | Format |
+| `UploadedImageUploadedTitle` | `lang` | `string` | Lang |
+| `UploadedImageUploadedTitle` | `level` | `number` | Level |
+| `UploadedImageUploadedTitle` | `overflow` | `string` | Overflow |
+| `UploadedImageUploadedTitle` | `role` | `string` | Role |
+| `UploadedImageUploadedTitle` | `size` | `string` | Size |
+| `UploadedImageUploadedTitle` | `skeleton` | `string` | Skeleton |
+| `UploadedImageUploadedTitle` | `style` | `Map<string,string>` | Style |
+| `UploadedImageUploadedTitle` | `tabIndex` | `number` | Tab Index |
+| `UploadedImageUploadedTitle` | `truncate` | `boolean` | Truncate |
+| `UploadedImageUploadedTitle` | `variant` | `string` | Variant |
+| `UploadedImageUploadedTitle` | `weight` | `string` | Weight |
 | `UploadedImageUpload` | `accept` | `string` | MIME filter |
-| `UploadedImageUpload` | `bucket` | `string` | Storage bucket |
 | `UploadedImageUpload` | `maxBytesPerImage` | `number` | Size limit (bytes) |
 | `UploadedImageUpload` | `maxImages` | `number` | Max images |
-| `UploadedImageUpload` | `pageSize` | `number` | How many images to fetch per page? |
 | `UploadedImageUpload` | `title` | `string` | Section title |
+| `UploadedImageRasm` | `btnH` | `number` | Button height |
+| `UploadedImageRasm` | `btnW` | `number` | Pager button width |
+| `UploadedImageRasm` | `capH` | `number` | Caption height |
+| `UploadedImageRasm` | `gap` | `number` | Gap |
+| `UploadedImageRasm` | `id` | `string` | Id |
+| `UploadedImageRasm` | `loadingLabel` | `string` | Loading caption |
+| `UploadedImageRasm` | `lookSet` | `string` | Look set |
+| `UploadedImageRasm` | `nextLabel` | `string` | Next label |
+| `UploadedImageRasm` | `order` | `number` | Focus order |
+| `UploadedImageRasm` | `prevLabel` | `string` | Previous label |
+| `UploadedImageRasm` | `removeLabel` | `string` | Remove label |
+| `UploadedImageRasm` | `tileW` | `number` | Tile width |
+| `UploadedImageRasm` | `title` | `string` | Section title |
+| `UploadedImageRasm` | `titleH` | `number` | Title height |
+| `UploadedImageRasm` | `uploadedLabel` | `string` | Uploaded caption |
+| `UploadedImageRasm` | `uploadingLabel` | `string` | Uploading caption |
+| `UploadedImageRasm` | `z` | `number` | Z |
 | `StorageClient` | `bucket` | `string` | Default bucket |
+| `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
+| `StorageClient` | `clientOps` | `[string]` | What a client may do |
+| `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
 | `StorageGate` | `hostEnv` | `string` | Host variable |
 | `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
 | `StorageGate` | `port` | `number` | Port |
@@ -2006,7 +2682,7 @@ Entity: `UploadedImage` (persistent)
 
 ### `std-import`
 
-a dropdown source menu (Paste text / Markdown files defaults; caller can override via config.sources) plus the OS file picker for file-kind sources. Emits IMPORT_REQUESTED { source, files } on the bus — source is the picked SourceOption descriptor; files carries file metadata when the picker ran (empty otherwise). The actual import work is delegated to a sibling std-migration-job, which listens for IMPORT_REQUESTED and drives the migration service. Mirrors std-export: the menu emits each entry's own literal event field, so overriding the event alone does not retarget the click — also set sources[].event to match.
+std-import as a Function: a source menu (Paste text / Markdown files defaults; caller can override via config.sources) plus the OS file picker for file-kind sources, split into a model and two views. ImportMenuModel resolves the picked source, opens the OS file picker for file-kind sources and emits IMPORT_REQUESTED { source, files } on the bus (source is the picked SourceOption descriptor; files carries file metadata when the picker ran, empty otherwise), and announces the sources as IMPORT_SCENE { scene }. ImportMenu draws the scene as the web dropdown menu; ImportMenuRasm hands the scene to the Rasm kit (a pressable trigger, an overlay and a list with one row per source) and turns the kit's presses back into IMPORT_SOURCE_PRESSED. The actual import work is delegated to a sibling std-migration-job, which listens for IMPORT_REQUESTED and drives the migration service. Mirrors std-export: the menu emits each entry's own literal event field, so overriding the event alone does not retarget the click — also set sources[].event to match.
 
 ```clojure
 uses Import from "std/behaviors/std-import"
@@ -2018,40 +2694,21 @@ Entity: `ImportPanel` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `Menu1` | none | none |
-| `ImportMenu` | `IMPORT_SOURCE_PICKED`, `IMPORT_REQUESTED`, `IMPORT_FAILED`, `FILES_PICKED`, `PICK_FAILED` | `IMPORT_REQUESTED`, `IMPORT_FAILED`, `FILES_PICKED`, `PICK_FAILED` |
+| `ImportMenuModel` | `IMPORT_SOURCE_CHOSEN`, `IMPORT_REQUESTED`, `IMPORT_FAILED`, `FILES_PICKED`, `PICK_FAILED` | `IMPORT_REQUESTED`, `IMPORT_FAILED`, `FILES_PICKED`, `PICK_FAILED`, `IMPORT_SCENE` |
+| `ImportMenu` | `IMPORT_SCENE`, `IMPORT_SOURCE_PICKED` | `IMPORT_SOURCE_PRESSED` |
+| `ImportMenuRasm` | `IMPORT_SCENE`, `IMPORT_OPEN_PRESSED`, `IMPORT_ROW_PRESSED` | `RASM_PRESS_SET`, `RASM_LIST_ROWS`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `IMPORT_SOURCE_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `Menu1` | `ariaBusy` | `boolean` | Aria-busy |
-| `Menu1` | `ariaCurrent` | `string` | Aria-current |
-| `Menu1` | `ariaDescribedby` | `string` | Aria-describedby |
-| `Menu1` | `ariaExpanded` | `boolean` | Aria-expanded |
-| `Menu1` | `ariaHidden` | `boolean` | Aria-hidden |
-| `Menu1` | `ariaLabel` | `string` | Aria-label |
-| `Menu1` | `ariaLabelledby` | `string` | Aria-labelledby |
-| `Menu1` | `ariaLive` | `string` | Aria-live |
-| `Menu1` | `ariaPressed` | `string` | Aria-pressed |
-| `Menu1` | `ariaSelected` | `boolean` | Aria-selected |
-| `Menu1` | `className` | `string` | Class Name |
-| `Menu1` | `dir` | `string` | Dir |
-| `Menu1` | `enter` | `string` | Enter |
-| `Menu1` | `enterDelay` | `number` | Enter Delay |
-| `Menu1` | `footer` | `node` | Footer |
-| `Menu1` | `header` | `node` | Header |
-| `Menu1` | `items` | `[ui-menu::MenuItemsItem]` | Items |
-| `Menu1` | `lang` | `string` | Lang |
-| `Menu1` | `position` | `string` | Position |
-| `Menu1` | `role` | `string` | Role |
-| `Menu1` | `skeleton` | `string` | Skeleton |
-| `Menu1` | `tabIndex` | `number` | Tab Index |
-| `Menu1` | `trigger` | `node` | Trigger |
-| `Menu1` | `viewerRole` | `string` | Viewer's role |
-| `ImportMenu` | `accept` | `string` | Accepted file types |
+| `ImportMenuModel` | `accept` | `string` | Accepted file types |
+| `ImportMenuModel` | `sources` | `[SourceOption]` | Import sources |
 | `ImportMenu` | `buttonLabel` | `string` | Button label |
-| `ImportMenu` | `sources` | `[SourceOption]` | Import sources |
+| `ImportMenuRasm` | `buttonId` | `string` | Trigger id |
+| `ImportMenuRasm` | `buttonLabelKey` | `string` | Button label key |
+| `ImportMenuRasm` | `listId` | `string` | List id |
+| `ImportMenuRasm` | `overlayId` | `string` | Overlay id |
 
 ### `std-language-picker`
 
@@ -2108,7 +2765,7 @@ Entity: `MediaSectionView` (runtime)
 
 ### `std-modal`
 
-Modal-only trait: renders ONLY to the `modal` slot. The parent molecule's layout/browse trait is responsible for the `main` slot (the list, the trigger buttons, etc.). Consumers configure icon/title/fields/mode at the trait-ref call site via `config: { ... }`. Side effects (persist, notify) belong in a sibling coordinator trait that `listens { ModalTrait SAVE -> DO_PERSIST }`.
+std-modal as a Function: a record form in a modal split into a model and two views. ModalRecordModel holds the open and close, the row to show, the save handshake and the notifications, and announces every change as MODAL_SCENE; ModalRecordModal draws the scene as the web form; ModalRecordRasm paints it on the Rasm canvas, editable through a std-rasm-form when formFields is set and read-only otherwise. The web view hands its presses back as SAVE_PRESSED and CLOSE_PRESSED; the Rasm view hands CLOSE_PRESSED and, for its form, SAVE_VALUES_PRESSED, which the consumer maps to its entity and sends as SUBMIT.
 
 ```clojure
 uses Modal from "std/behaviors/std-modal"
@@ -2120,23 +2777,54 @@ Entity: `ModalRecord` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `ModalRecordModal` | `ModalRecordLoadFailed`, `SEED`, `OPEN`, `CLOSE`, `SAVE`, `SAVED`, `SAVE_REJECTED` | `SAVE`, `CLOSE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `ModalRecordModel` | `SAVE`, `ModalRecordLoadFailed`, `SEED`, `OPEN`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `SAVE`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `ModalRecordModal` | `MODAL_SCENE`, `FORM_SUBMIT`, `CLOSE` | `SAVE_PRESSED`, `CLOSE_PRESSED` |
+| `ModalRecordRasm` | `MODAL_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `RASM_FORM_SUBMITTED`, `RASM_KEYPRESS`, `MODAL_RASM_PAINT` | `MODAL_RASM_PAINT`, `RASM_PAINT`, `RASM_FOCUS_TRAP`, `RASM_PLACE`, `RASM_FOCUS_RELEASE`, `CLOSE_PRESSED`, `RASM_FORM_SET`, `RASM_FORM_SUBMIT`, `SAVE_VALUES_PRESSED`, `ACTION_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `ModalRecordModal` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `ModalRecordModel` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `ModalRecordModel` | `maxRows` | `number` | Most rows per load |
+| `ModalRecordModel` | `mode` | `string` | Is this for creating or editing? |
+| `ModalRecordModel` | `reopenOnOpen` | `boolean` | Does a second Open repaint the open form? |
+| `ModalRecordModel` | `savedMessage` | `string` | What should the confirmation say? |
 | `ModalRecordModal` | `conditionalFields` | `Map<string,SExpr>` | Which fields show only under a condition? |
 | `ModalRecordModal` | `detailPattern` | `pattern` | Layout pattern |
 | `ModalRecordModal` | `detailSlot` | `slot` | Render slot |
 | `ModalRecordModal` | `fieldOverrides` | `[ModalFieldOverride]` | Any per-field display copy overrides? |
 | `ModalRecordModal` | `fields` | `[string]` | Which fields appear in the form? |
 | `ModalRecordModal` | `icon` | `string` | Which icon appears in the modal header? |
-| `ModalRecordModal` | `maxRows` | `number` | Most rows per load |
-| `ModalRecordModal` | `mode` | `string` | Is this for creating or editing? |
-| `ModalRecordModal` | `savedMessage` | `string` | What should the confirmation say? |
+| `ModalRecordModal` | `relationOptions` | `Map<string,SExpr>` | Which options does a relation field offer? |
+| `ModalRecordModal` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
+| `ModalRecordModal` | `sections` | `[ModalSection]` | Which fieldsets group the fields? |
+| `ModalRecordModal` | `submitLabel` | `string` | What should the submit button say? |
 | `ModalRecordModal` | `title` | `string` | What should the modal heading say? |
+| `ModalRecordRasm` | `actions` | `[RasmModalAction]` | Actions |
+| `ModalRecordRasm` | `buttonH` | `number` | Button height |
+| `ModalRecordRasm` | `cancelLabel` | `MessageKey` | Cancel label |
+| `ModalRecordRasm` | `errorH` | `number` | Error line height |
+| `ModalRecordRasm` | `fieldH` | `number` | Field height |
+| `ModalRecordRasm` | `fields` | `[string]` | Fields |
+| `ModalRecordRasm` | `formFields` | `[RasmFormField]` | Form fields |
+| `ModalRecordRasm` | `formId` | `string` | Form id |
+| `ModalRecordRasm` | `gap` | `number` | Gap |
+| `ModalRecordRasm` | `height` | `number` | Height |
+| `ModalRecordRasm` | `id` | `string` | Id |
+| `ModalRecordRasm` | `lineH` | `number` | Line height |
+| `ModalRecordRasm` | `lookSet` | `string` | Look set |
+| `ModalRecordRasm` | `margin` | `number` | Margin |
+| `ModalRecordRasm` | `order` | `number` | Focus order |
+| `ModalRecordRasm` | `pad` | `number` | Padding |
+| `ModalRecordRasm` | `pickerControl` | `string` | Picker control |
+| `ModalRecordRasm` | `pickerH` | `number` | Picker height |
+| `ModalRecordRasm` | `saveLabel` | `MessageKey` | Save label |
+| `ModalRecordRasm` | `title` | `string` | Title |
+| `ModalRecordRasm` | `titleKey` | `MessageKey` | Title key |
+| `ModalRecordRasm` | `titleParams` | `RasmTextParams` | Title params |
+| `ModalRecordRasm` | `width` | `number` | Width |
+| `ModalRecordRasm` | `z` | `number` | Z |
 
 ### `std-modal-editor`
 
@@ -2415,7 +3103,7 @@ Entity: `PagedItem` (runtime)
 
 ### `std-panel-launcher`
 
-a floating button on the page that opens a side panel holding one trait (an assistant, a help panel, a cart). Closed: the button floats bottom-right. Open: the panel shows `contentTrait` under `title` and the button steps aside; the panel's close button (or Escape on small screens) brings the button back. The panel slot defaults to `dock`, which pushes the page aside on wide screens and becomes a side sheet below 1024px. List the trait on every page that should carry the button — it never injects itself.
+std-panel-launcher as a Function: a floating button that opens a side panel holding one trait (an assistant, a help panel, a cart), split into a model and two views. PanelLauncherModel holds whether the panel is open, the busy flag, the hint and the heading an opener chose (OPEN, CLOSE, LAUNCHER_OPEN, LAUNCHER_CLOSE, LAUNCHER_HINT, LAUNCHER_BUSY, HINT_HUSHED) and announces every change as PANEL_SCENE { scene }. PanelLauncher draws the scene on the web: closed, the button floats bottom-right; open, the panel shows `contentTrait` under the heading (a `headings` row, else `title`) and the button steps aside; the panel slot defaults to `dock`, which pushes the page aside on wide screens and becomes a side sheet below 1024px. PanelLauncherRasm paints the same scene on the Rasm canvas as a pill button at the inline end of the bottom edge (with the hint bubble above it) and, open, opens a std-rasm-overlay sheet whose content rect it fills with the heading, a close button and the rect it places for `contentId`; the overlay owns the scrim, the sheet and Escape. Both views hand their presses back as OPEN_PRESSED, CLOSE_PRESSED and HINT_HUSHED_PRESSED. List the trait on every page that should carry the button — it never injects itself.
 
 ```clojure
 uses PanelLauncher from "std/behaviors/std-panel-launcher"
@@ -2427,18 +3115,48 @@ Entity: `PanelLauncherView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `PanelLauncher` | `OPEN`, `CLOSE` | `OPEN`, `CLOSE` |
+| `PanelLauncherModel` | `LAUNCHER_HINT`, `LAUNCHER_BUSY`, `HINT_HUSHED`, `LAUNCHER_OPEN`, `OPEN`, `CLOSE`, `LAUNCHER_CLOSE` | `PANEL_SCENE`, `LAUNCHER_HINT_HUSHED`, `LAUNCHER_CLOSED` |
+| `PanelLauncher` | `PANEL_SCENE`, `OPEN`, `CLOSE`, `HINT_HUSHED` | `OPEN_PRESSED`, `CLOSE_PRESSED`, `HINT_HUSHED_PRESSED` |
+| `PanelLauncherRasm` | `PANEL_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_PLACE`, `LAUNCHER_RASM_PLACED`, `RASM_OVERLAY_DISMISSED`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `LAUNCHER_RASM_PAINT` | `LAUNCHER_RASM_PAINT`, `LAUNCHER_RASM_PLACED`, `RASM_PAINT`, `RASM_PLACE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `OPEN_PRESSED`, `CLOSE_PRESSED`, `HINT_HUSHED_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `PanelLauncher` | `busyImage` | `string` | Busy picture |
+| `PanelLauncher` | `button` | `boolean` | Show the floating button? |
+| `PanelLauncher` | `buttonView` | `render-ui` | Button view |
 | `PanelLauncher` | `closeLabel` | `string` | Close button label |
 | `PanelLauncher` | `contentTrait` | `trait` | What does the panel hold? |
+| `PanelLauncher` | `headingTrait` | `trait` | What does a heading open show? |
+| `PanelLauncher` | `headings` | `[PanelHeading]` | Headings by opener |
 | `PanelLauncher` | `icon` | `icon` | Button icon |
+| `PanelLauncher` | `image` | `string` | Button picture |
 | `PanelLauncher` | `label` | `string` | Button label |
 | `PanelLauncher` | `panelSlot` | `slot` | Where the panel opens |
+| `PanelLauncher` | `panelView` | `render-ui` | Panel view |
 | `PanelLauncher` | `title` | `string` | Panel title |
+| `PanelLauncherRasm` | `bodyId` | `string` | Body id |
+| `PanelLauncherRasm` | `button` | `boolean` | Show the button? |
+| `PanelLauncherRasm` | `buttonH` | `number` | Button height |
+| `PanelLauncherRasm` | `buttonW` | `number` | Button width |
+| `PanelLauncherRasm` | `closeH` | `number` | Close height |
+| `PanelLauncherRasm` | `closeKey` | `MessageKey` | Close label key |
+| `PanelLauncherRasm` | `closeW` | `number` | Close width |
+| `PanelLauncherRasm` | `contentId` | `string` | Content id |
+| `PanelLauncherRasm` | `gap` | `number` | Gap |
+| `PanelLauncherRasm` | `headerH` | `number` | Header height |
+| `PanelLauncherRasm` | `headings` | `[PanelHeading]` | Headings by opener |
+| `PanelLauncherRasm` | `hintH` | `number` | Hint height |
+| `PanelLauncherRasm` | `hintW` | `number` | Hint width |
+| `PanelLauncherRasm` | `id` | `string` | Id |
+| `PanelLauncherRasm` | `labelKey` | `MessageKey` | Button label key |
+| `PanelLauncherRasm` | `lookSet` | `string` | Look set |
+| `PanelLauncherRasm` | `margin` | `number` | Margin |
+| `PanelLauncherRasm` | `order` | `number` | Focus order |
+| `PanelLauncherRasm` | `overlayId` | `string` | Overlay id |
+| `PanelLauncherRasm` | `titleKey` | `MessageKey` | Title key |
+| `PanelLauncherRasm` | `z` | `number` | Z |
 
 ### `std-pricing`
 
@@ -2566,35 +3284,43 @@ Entity: `ProseView` (runtime)
 
 ### `std-quick-search`
 
-a search box that suggests as the viewer types, for a top bar: the first suggestion opens the full results page for the typed text, the rest are records (each with a badge naming its kind, in the colour the app gives that kind) matched on the text. The records arrive from the app as QUICK_SEARCH_ROWS events, one per kind, after the box asks for them with QUICK_SEARCH_LOAD on the first text typed since it mounted (a page that is only looked at reads nothing); the box holds them, narrows them to the typed text and never reads app data itself. Typing navigates nowhere; picking a suggestion opens it, and Enter with no suggestion highlighted opens the results page for the typed text.
+std-quick-search as a Function: split into a model and two views. QuickSearchModel holds the typed text and the records, asks the app for them and navigates, and announces every change as QUICK_SEARCH_SCENE { scene }; QuickSearch draws the scene as the web search box and QuickSearchRasm paints it through a Rasm textfield and list; both hand typing, picks and Enter back as QUICK_SEARCH_TYPED_PRESSED, QUICK_SEARCH_PICK_PRESSED and QUICK_SEARCH_SUBMIT_PRESSED. std-quick-search — a search box that suggests as the viewer types, for a top bar: the first suggestion opens the full results page for the typed text, the rest are records (each with a badge naming its kind, in the colour the app gives that kind) matched on the text. The records arrive from the app as QUICK_SEARCH_ROWS events, one per kind, after the box asks for them with QUICK_SEARCH_LOAD on the first text typed since it mounted (a page that is only looked at reads nothing); the box holds them, narrows them to the typed text and never reads app data itself. With askEachQuery on, the box asks on every typed text instead, carrying it, and keeps only rows answering its current text, for a library too large to hold in the page. Typing navigates nowhere; picking a suggestion opens it, and Enter with no suggestion highlighted opens the results page for the typed text.
 
 ```clojure
 uses QuickSearch from "std/behaviors/std-quick-search"
 ```
 
-Entity: `QuickSearchData` (runtime)
+Entity: `QuickSearchView` (runtime)
 
 **Traits**
 
 | Trait | events | emits |
 |---|---|---|
-| `QuickSearch` | `QUICK_SEARCH_TYPED`, `QUICK_SEARCH_ROWS`, `QUICK_SEARCH_PAINT`, `QUICK_SEARCH_PICKED`, `QUICK_SEARCH_SUBMITTED` | `QUICK_SEARCH_LOAD`, `QUICK_SEARCH_PAINT` |
+| `QuickSearchModel` | `QUICK_SEARCH_TYPED`, `QUICK_SEARCH_ROWS`, `QUICK_SEARCH_PAINT`, `QUICK_SEARCH_PICKED`, `QUICK_SEARCH_SUBMITTED` | `QUICK_SEARCH_LOAD`, `QUICK_SEARCH_PAINT`, `QUICK_SEARCH_SCENE` |
+| `QuickSearch` | `QUICK_SEARCH_SCENE`, `QUICK_SEARCH_INPUT`, `QUICK_SEARCH_PICK`, `QUICK_SEARCH_SUBMIT` | `QUICK_SEARCH_TYPED_PRESSED`, `QUICK_SEARCH_PICK_PRESSED`, `QUICK_SEARCH_SUBMIT_PRESSED` |
+| `QuickSearchRasm` | `QUICK_SEARCH_SCENE`, `BUFFER_EDITED`, `RASM_KEYPRESS`, `QUICK_SEARCH_ROW_PRESSED` | `RASM_LIST_ROWS`, `QUICK_SEARCH_TYPED_PRESSED`, `QUICK_SEARCH_PICK_PRESSED`, `QUICK_SEARCH_SUBMIT_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `QuickSearchModel` | `askEachQuery` | `boolean` | Ask the app on every typed text? |
+| `QuickSearchModel` | `enabled` | `boolean` | Suggest as the viewer types? |
+| `QuickSearchModel` | `maxSuggestions` | `number` | Most record suggestions |
+| `QuickSearchModel` | `resultsPath` | `string` | Results page path |
 | `QuickSearch` | `debounceMs` | `number` | Typing pause |
-| `QuickSearch` | `enabled` | `boolean` | Suggest as the viewer types? |
 | `QuickSearch` | `expandOnPhone` | `boolean` | Open full screen on a phone? |
-| `QuickSearch` | `maxSuggestions` | `number` | Most record suggestions |
+| `QuickSearch` | `kindLabels` | `Map<string,string>` | Kind tags |
 | `QuickSearch` | `placeholder` | `string` | Placeholder text |
 | `QuickSearch` | `resultsLabel` | `string` | Results suggestion kind |
-| `QuickSearch` | `resultsPath` | `string` | Results page path |
+| `QuickSearchRasm` | `fieldId` | `string` | Field id |
+| `QuickSearchRasm` | `listId` | `string` | List id |
+| `QuickSearchRasm` | `resultsLabel` | `string` | Results suggestion kind |
+| `QuickSearchRasm` | `resultsPrefix` | `string` | Results row title |
 
 ### `std-rating-review`
 
-Airbnb / Amazon / Google Maps style review surface. Header with aggregate score + Write CTA, per-star distribution bars, working sort chips (recent / top rated / lowest), scrollable reviews list with author + stars + comment + helpful action. Topology = loading / viewing / composing / submitting / submitted / error.
+Airbnb / Amazon / Google Maps style review surface, split into models and views. RatingReviewBoardModel holds the review board (loading / viewing / composing / submitting / submitted / error, the three sorts, helpful votes, the fetch and the persist) and announces every change as REVIEW_SCENE { scene }; RatingReviewBoard draws the scene as the web page (header with aggregate score + Write CTA, per-star distribution bars, sort tabs, the reviews list, the compose form) and RatingReviewRasm drives the Rasm kit atoms (the review rows, the average and the count, the state block, the sort and submit buttons) from the same scene. RatingReviewSubmitModel and RatingReviewSubmit are the same split for the standalone compose form, announcing REVIEW_SUBMIT_SCENE. The views hand every press back as WRITE_REVIEW_PRESSED, RATE_DRAFT_PRESSED, SUBMIT_REVIEW_PRESSED, CANCEL_REVIEW_PRESSED, CHANGE_SORT_PRESSED, MARK_HELPFUL_PRESSED and RESTART_PRESSED.
 
 ```clojure
 uses RatingReview from "std/behaviors/std-rating-review"
@@ -2606,23 +3332,39 @@ Entity: `Review` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `RatingReviewBoard` | `ReviewsLoaded`, `ReviewsLoadFailed`, `ReviewSaved`, `ReviewSaveFailed`, `WRITE_REVIEW`, `CHANGE_SORT`, `MARK_HELPFUL`, `RATE_DRAFT`, `SUBMIT_REVIEW`, `CANCEL_REVIEW`, `RESTART` | `WRITE_REVIEW`, `RATE_DRAFT`, `SUBMIT_REVIEW`, `CANCEL_REVIEW`, `CHANGE_SORT`, `MARK_HELPFUL`, `RESTART`, `ReviewsLoaded`, `ReviewsLoadFailed`, `ReviewSaved`, `ReviewSaveFailed` |
-| `RatingReviewSubmit` | `RATE_DRAFT`, `SUBMIT_REVIEW`, `CANCEL_REVIEW`, `ReviewSaved`, `ReviewSaveFailed`, `RESTART` | `RATE_DRAFT`, `SUBMIT_REVIEW`, `CANCEL_REVIEW`, `RESTART`, `ReviewSaved`, `ReviewSaveFailed` |
+| `RatingReviewBoardModel` | `ReviewsLoaded`, `ReviewsLoadFailed`, `ReviewSaved`, `ReviewSaveFailed`, `WRITE_REVIEW`, `CHANGE_SORT`, `MARK_HELPFUL`, `RATE_DRAFT`, `COMMENT_CHANGED`, `SUBMIT_REVIEW`, `CANCEL_REVIEW`, `RESTART` | `ReviewsLoaded`, `ReviewsLoadFailed`, `ReviewSaved`, `ReviewSaveFailed`, `REVIEW_SCENE` |
+| `RatingReviewBoard` | `REVIEW_SCENE`, `WRITE_REVIEW`, `RATE_DRAFT`, `SUBMIT_REVIEW`, `CANCEL_REVIEW`, `CHANGE_SORT`, `MARK_HELPFUL`, `RESTART` | `WRITE_REVIEW_PRESSED`, `RATE_DRAFT_PRESSED`, `SUBMIT_REVIEW_PRESSED`, `CANCEL_REVIEW_PRESSED`, `CHANGE_SORT_PRESSED`, `MARK_HELPFUL_PRESSED`, `RESTART_PRESSED`, `REVIEW_OPENED` |
+| `RatingReviewRasm` | `REVIEW_SCENE`, `REVIEW_WRITE`, `REVIEW_CANCEL`, `REVIEW_SORT_RECENT`, `REVIEW_SORT_HIGHEST`, `REVIEW_SORT_LOWEST`, `REVIEW_SUBMIT`, `REVIEW_COMMENT_CHANGED`, `REVIEW_RATING_CHOSEN` | `RASM_TEXT_SET`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `RASM_PRESS_SET`, `RASM_CHOICE_SET`, `WRITE_REVIEW_PRESSED`, `CANCEL_REVIEW_PRESSED`, `CHANGE_SORT_PRESSED`, `SUBMIT_REVIEW_PRESSED`, `REVIEW_COMMENT_CHANGED_PRESSED`, `RATE_DRAFT_PRESSED` |
+| `RatingReviewSubmitModel` | `RATE_DRAFT`, `SUBMIT_REVIEW`, `CANCEL_REVIEW`, `ReviewSaved`, `ReviewSaveFailed`, `RESTART` | `ReviewSaved`, `ReviewSaveFailed`, `REVIEW_SUBMIT_SCENE` |
+| `RatingReviewSubmit` | `REVIEW_SUBMIT_SCENE`, `RATE_DRAFT`, `SUBMIT_REVIEW`, `CANCEL_REVIEW`, `RESTART` | `RATE_DRAFT_PRESSED`, `SUBMIT_REVIEW_PRESSED`, `CANCEL_REVIEW_PRESSED`, `RESTART_PRESSED` |
 | `RatingReviewPageNav` | `OPEN_REVIEW_FORM` | `OPEN_REVIEW_FORM` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `RatingReviewBoardModel` | `maxRows` | `number` | Most rows read |
+| `RatingReviewBoardModel` | `starDistribution` | `[StarBucket]` | Star bars |
 | `RatingReviewBoard` | `cancelLabel` | `string` | Cancel button |
 | `RatingReviewBoard` | `cardLook` | `string` | Card look |
-| `RatingReviewBoard` | `maxRows` | `number` | Most rows read |
 | `RatingReviewBoard` | `reviewFields` | `[string]` | Review form fields |
+| `RatingReviewBoard` | `rowOpenEvent` | `event` | On row click |
 | `RatingReviewBoard` | `sortOptions` | `[SortOption]` | Sort tabs |
-| `RatingReviewBoard` | `starDistribution` | `[StarBucket]` | Star bars |
 | `RatingReviewBoard` | `subjectTitle` | `string` | Subject title |
 | `RatingReviewBoard` | `submitLabel` | `string` | Submit button |
 | `RatingReviewBoard` | `writeLabel` | `string` | Write CTA |
+| `RatingReviewRasm` | `averageId` | `string` | Average id |
+| `RatingReviewRasm` | `countId` | `string` | Count id |
+| `RatingReviewRasm` | `highestId` | `string` | Highest button id |
+| `RatingReviewRasm` | `listId` | `string` | List id |
+| `RatingReviewRasm` | `lowestId` | `string` | Lowest button id |
+| `RatingReviewRasm` | `ratingId` | `string` | Rating choice id |
+| `RatingReviewRasm` | `ratingSuffix` | `string` | Rating suffix |
+| `RatingReviewRasm` | `recentId` | `string` | Recent button id |
+| `RatingReviewRasm` | `stateId` | `string` | State id |
+| `RatingReviewRasm` | `submitId` | `string` | Submit button id |
+| `RatingReviewRasm` | `submittingLabel` | `string` | Submitting title |
+| `RatingReviewRasm` | `thanksLabel` | `string` | Thanks title |
 | `RatingReviewSubmit` | `allowComment` | `boolean` | Allow comment |
 | `RatingReviewSubmit` | `cancelLabel` | `string` | Cancel button |
 | `RatingReviewSubmit` | `cardLook` | `string` | Card look |
@@ -2633,7 +3375,7 @@ Entity: `Review` (persistent)
 
 ### `std-record-detail`
 
-single primitive: detail-panel. Owns the fetch-one-record state machine (loading → viewing → error, with RETRY), the record counterpart to std-browse's collection machine. Consumers configure fields/sections/actions and the title/subtitle/status bindings; the atom fetches by the id (or, for slug-routed records, the slug) carried on INIT and renders the panel. `detailLook` (panel default / slide-over / page / document) selects the render body, exactly as std-browse's browseLook selects a collection shape. The `document` look is for records whose shape IS a document (wiki page, note, article): the pure writing surface — a big inline-editable title with the rich-text body DIRECTLY beneath it, Edit/Done and the actions menu tucked into the header corner — where clicking the body drops a cursor in, every typing pause autosaves (CONTENT_SAVED, which the host persists QUIETLY — no refetch, or the editor unmounts mid-keystroke), and Done emits CONTENT_COMMITTED (the host refetches and snapshots version history on this one). Metadata never sits between the title and the words: compose the sibling RecordItemDetails trait beside the doc for a Gutenberg-style settings rail. A row minted blank by a document-first create arrives with draft=1 on INIT and opens straight in the editor. Pair with std-detail-layout for the back + breadcrumb chrome — that atom owns navigation, this one owns the record — exactly as a list page pairs std-browse with std-app-layout.
+split into a model and a web view. RecordItemDetailModel owns the fetch-one-record state machine and the document editing session and announces every change as DETAIL_SCENE { scene }; RecordItemDetail is the web view that draws the scene as the detail-panel (or the document surface) and raises the pattern events. Originally: single primitive: detail-panel. Owns the fetch-one-record state machine (loading → viewing → error, with RETRY), the record counterpart to std-browse's collection machine. Consumers configure fields/sections/actions and the title/subtitle/status bindings; the atom fetches by the id (or, for slug-routed records, the slug) carried on INIT and renders the panel. `detailLook` (panel default / modal / page / document) selects the render body, exactly as std-browse's browseLook selects a collection shape. The `document` look is for records whose shape IS a document (wiki page, note, article): the pure writing surface — a big inline-editable title with the rich-text body DIRECTLY beneath it, Edit/Done and the actions menu tucked into the header corner — where clicking the body drops a cursor in, every typing pause autosaves (CONTENT_SAVED, which the host persists QUIETLY — no refetch, or the editor unmounts mid-keystroke), and Done emits CONTENT_COMMITTED (the host refetches and snapshots version history on this one). Metadata never sits between the title and the words: compose the sibling RecordItemDetails trait beside the doc for a Gutenberg-style settings rail. A row minted blank by a document-first create arrives with draft=1 on INIT and opens straight in the editor. Pair with std-detail-layout for the back + breadcrumb chrome — that atom owns navigation, this one owns the record — exactly as a list page pairs std-browse with std-app-layout.
 
 ```clojure
 uses RecordDetail from "std/behaviors/std-record-detail"
@@ -2645,20 +3387,43 @@ Entity: `RecordItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RecordItemDetail` | `OPEN_VIEW`, `RecordItemLoaded`, `RecordItemSlugLoaded`, `RecordItemLoadFailed`, `CONTENT_CHANGE`, `TITLE_COMMITTED`, `DONE_EDITING`, `CLOSE_VIEW`, `EDIT_CONTENT`, `RETRY` | `CRUMB_LABEL`, `RecordItemLoaded`, `RecordItemSlugLoaded`, `RecordItemLoadFailed`, `EDIT`, `DELETE`, `CONTENT_SAVED`, `CONTENT_COMMITTED`, `TITLE_COMMITTED`, `EDIT_CONTENT`, `DONE_EDITING` |
+| `RecordItemDetailModel` | `OPEN_VIEW`, `RecordItemLoaded`, `RecordItemSlugLoaded`, `RecordItemLoadFailed`, `CONTENT_CHANGE`, `TITLE_COMMITTED`, `DONE_EDITING`, `CLOSE_VIEW`, `EDIT_CONTENT`, `RETRY` | `CRUMB_LABEL`, `RecordItemLoaded`, `RecordItemSlugLoaded`, `RecordItemLoadFailed`, `CONTENT_SAVED`, `CONTENT_COMMITTED`, `DETAIL_SCENE` |
+| `RecordItemDetail` | `DETAIL_SCENE` | `EDIT`, `DELETE`, `TITLE_COMMITTED`, `CLOSE_VIEW`, `EDIT_CONTENT`, `DONE_EDITING`, `CONTENT_CHANGE` |
+| `RecordLinkChips` | `SHOW_LINKS` | `RELATION_OPEN` |
+| `RecordItemWithLinks` | none | none |
 | `RecordItemDetails` | `SHOW_DETAILS`, `OPEN_DETAILS`, `CLOSE`, `META_CHANGE` | `META_SAVED`, `RELATION_OPEN` |
+| `RecordItemDetailRasm` | `DETAIL_SCENE`, `DETAIL_EDIT_TAPPED`, `DETAIL_DELETE_TAPPED`, `DETAIL_CLOSE_TAPPED`, `DETAIL_RETRY` | `RASM_VISIBLE`, `RASM_TEXT_SET`, `RASM_STATE_SET`, `RASM_FIELDS_SET`, `EDIT_PRESSED`, `DELETE_PRESSED`, `CLOSE_PRESSED`, `RETRY_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `RecordItemDetailModel` | `contentField` | `field` | Which field holds the document body? |
+| `RecordItemDetailModel` | `coverField` | `field` | Which field is the cover image? |
+| `RecordItemDetailModel` | `crumbKey` | `MessageKey` | Breadcrumb message key |
+| `RecordItemDetailModel` | `crumbKeyWhen` | `boolean` | Use the breadcrumb message key? |
+| `RecordItemDetailModel` | `crumbParents` | `[CrumbLink]` | Ancestor crumbs |
+| `RecordItemDetailModel` | `crumbTab` | `boolean` | Name the opened tab in the breadcrumb? |
+| `RecordItemDetailModel` | `detailLook` | `string` | Detail look |
+| `RecordItemDetailModel` | `iconField` | `field` | Which field is the document icon? |
+| `RecordItemDetailModel` | `include` | `[string]` | Which relation fields to hydrate? |
+| `RecordItemDetailModel` | `maxRows` | `number` | Most rows per load |
+| `RecordItemDetailModel` | `namesCrumb` | `boolean` | Name the breadcrumb after the record? |
+| `RecordItemDetailModel` | `openOn` | `string` | When does this surface load? |
+| `RecordItemDetailModel` | `recordKind` | `string` | Which kind of record is this surface? |
+| `RecordItemDetailModel` | `slugField` | `field` | Which field is the address key? |
+| `RecordItemDetailModel` | `subtitleEntity` | `entity` | Subtitle's related entity |
+| `RecordItemDetailModel` | `subtitleField` | `field` | Which field is the subtitle? |
+| `RecordItemDetailModel` | `subtitleRelatedField` | `field` | Related subtitle field |
+| `RecordItemDetailModel` | `subtitleRelation` | `field` | Subtitle through a relation |
+| `RecordItemDetailModel` | `titleField` | `field` | Which field is the record's title? |
+| `RecordItemDetailModel` | `titleFields` | `[field]` | Which fields make up the title, in order? |
 | `RecordItemDetail` | `actions` | `[RecordAction]` | What actions can users take on this record? |
 | `RecordItemDetail` | `allowEdit` | `boolean` | Allow editing the document? |
 | `RecordItemDetail` | `autosaveHint` | `string` | Autosave hint |
 | `RecordItemDetail` | `avatarField` | `field` | Which field is the avatar? |
 | `RecordItemDetail` | `bodyContent` | `render-ui` | Body content tree |
 | `RecordItemDetail` | `closeEvent` | `event` | Which action closes the record? |
-| `RecordItemDetail` | `contentField` | `field` | Which field holds the document body? |
 | `RecordItemDetail` | `coverField` | `field` | Which field is the cover image? |
 | `RecordItemDetail` | `detailLook` | `string` | Detail look |
 | `RecordItemDetail` | `documentBodyContent` | `render-ui` | Document look body (reading) |
@@ -2666,41 +3431,100 @@ Entity: `RecordItem` (runtime)
 | `RecordItemDetail` | `doneLabel` | `string` | Done button label |
 | `RecordItemDetail` | `editLabel` | `string` | Edit button label |
 | `RecordItemDetail` | `fields` | `[RecordFieldSpec]` | Which fields appear in the record panel? |
-| `RecordItemDetail` | `iconField` | `field` | Which field is the document icon? |
-| `RecordItemDetail` | `include` | `[string]` | Which relation fields to hydrate? |
 | `RecordItemDetail` | `latitudeField` | `field` | Which field is the latitude? |
 | `RecordItemDetail` | `lineItemColumns` | `[LineItemColumn]` | Which line-item columns? |
 | `RecordItemDetail` | `lineItemsField` | `field` | Which relation holds the line items? |
 | `RecordItemDetail` | `loadingContent` | `render-ui` | Loading placeholder |
 | `RecordItemDetail` | `longitudeField` | `field` | Which field is the longitude? |
 | `RecordItemDetail` | `maxInlineActions` | `number` | How many actions before collapsing? |
-| `RecordItemDetail` | `maxRows` | `number` | Most rows per load |
 | `RecordItemDetail` | `mediaField` | `field` | Which field holds the images? |
 | `RecordItemDetail` | `modalBodyContent` | `render-ui` | Modal look body |
-| `RecordItemDetail` | `namesCrumb` | `boolean` | Name the breadcrumb after the record? |
-| `RecordItemDetail` | `openOn` | `string` | When does this surface load? |
 | `RecordItemDetail` | `pageBodyContent` | `render-ui` | Page look body |
 | `RecordItemDetail` | `placeholder` | `string` | Placeholder text |
 | `RecordItemDetail` | `recordLook` | `string` | Record look |
 | `RecordItemDetail` | `sections` | `[RecordSection]` | How should the fields be grouped? |
 | `RecordItemDetail` | `showActions` | `boolean` | Show the action buttons? |
-| `RecordItemDetail` | `slideOverBodyContent` | `render-ui` | Slide-over look body |
-| `RecordItemDetail` | `slugField` | `field` | Which field is the address key? |
 | `RecordItemDetail` | `stageField` | `field` | Which field is the lifecycle stage? |
 | `RecordItemDetail` | `stages` | `[RecordStage]` | What is the lifecycle, in order? |
-| `RecordItemDetail` | `subtitleEntity` | `entity` | Subtitle's related entity |
-| `RecordItemDetail` | `subtitleField` | `field` | Which field is the subtitle? |
-| `RecordItemDetail` | `subtitleRelatedField` | `field` | Related subtitle field |
-| `RecordItemDetail` | `subtitleRelation` | `field` | Subtitle through a relation |
 | `RecordItemDetail` | `tabs` | `[RecordTab]` | Which tabs follow the overview? |
 | `RecordItemDetail` | `threadField` | `field` | Which relation holds the thread? |
-| `RecordItemDetail` | `titleField` | `field` | Which field is the record's title? |
-| `RecordItemDetail` | `titleFields` | `[field]` | Which fields make up the title, in order? |
 | `RecordItemDetail` | `totals` | `[RecordFieldSpec]` | Which fields are the totals? |
 | `RecordItemDetail` | `viewerRole` | `string` | Viewer's role |
+| `RecordLinkChips` | `linkChipsContent` | `render-ui` | Link chips row |
+| `RecordLinkChips` | `linkFields` | `[LinkField]` | Which related records get a link chip? |
 | `RecordItemDetails` | `detailsContent` | `render-ui` | Details drawer content tree |
 | `RecordItemDetails` | `detailsTitle` | `string` | Details drawer heading |
 | `RecordItemDetails` | `metaFields` | `[MetaFieldSpec]` | Which metadata properties appear in the details drawer? |
+| `RecordItemDetailRasm` | `closeId` | `string` | Close id |
+| `RecordItemDetailRasm` | `closeShown` | `boolean` | Offer Close? |
+| `RecordItemDetailRasm` | `deleteId` | `string` | Delete id |
+| `RecordItemDetailRasm` | `deleteShown` | `boolean` | Offer Delete? |
+| `RecordItemDetailRasm` | `editId` | `string` | Edit id |
+| `RecordItemDetailRasm` | `editShown` | `boolean` | Offer Edit? |
+| `RecordItemDetailRasm` | `fields` | `[RecordFieldSpec]` | Which fields appear? |
+| `RecordItemDetailRasm` | `fieldsId` | `string` | Fields id |
+| `RecordItemDetailRasm` | `loadFailedKey` | `MessageKey` | Load failed title |
+| `RecordItemDetailRasm` | `noKey` | `MessageKey` | No label |
+| `RecordItemDetailRasm` | `notFoundBodyKey` | `MessageKey` | Not found body |
+| `RecordItemDetailRasm` | `notFoundTitleKey` | `MessageKey` | Not found title |
+| `RecordItemDetailRasm` | `notReadableKey` | `MessageKey` | Not readable body |
+| `RecordItemDetailRasm` | `owner` | `string` | Owner |
+| `RecordItemDetailRasm` | `retryKey` | `MessageKey` | Retry label |
+| `RecordItemDetailRasm` | `sections` | `[RecordSection]` | Field sections |
+| `RecordItemDetailRasm` | `stateId` | `string` | State id |
+| `RecordItemDetailRasm` | `subtitleId` | `string` | Subtitle id |
+| `RecordItemDetailRasm` | `titleId` | `string` | Title id |
+| `RecordItemDetailRasm` | `yesKey` | `MessageKey` | Yes label |
+
+### `std-record-drawer`
+
+a record opened from a list in a right-hand drawer while the list stays, split into a model and two views. RecordDrawerModel holds everything that decides (the shown trail, expand, back, open as page, the URL, the OPEN_RECORD, OPEN_FULL_PAGE, DRAWER_ACTION and BACK_TO_LIST emits) and announces DRAWER_SCENE; RecordDrawer draws the scene as a web drawer and hands presses back as *_PRESSED; RecordDrawerRasm drives the Rasm kit's overlay, title, back, expand, open-page and close atoms from the same scene (title-row actions are drawn by the web view only). The drawer's title row carries two icons: expand (widens the drawer in place, again to narrow it) and open as page (closes the drawer and emits OPEN_FULL_PAGE {id} for the record's own page router; `openPage` off hides it). When the record was opened from another drawer's list (a count such as Blocked · 2), the first row is Back to that list, which emits BACK_TO_LIST so the list drawer reopens. The record itself (its actions, tabs, fields) is `contentTrait`, told which record through OPEN_RECORD. Everything opens in the drawer, cross-linked records too: PUSH {id, kind, label} adds a record on top of the shown one and Back returns to the previous record (Back to <its label>); VIEW starts a fresh trail. `kinds` maps each kind of record to the children (traits) that show it (empty: `contentTrait` shows every record). The URL carries the shown record as ?open=kind:id (replaced, never stacked). A page that lands with `open` in its INIT payload (the full page's Back to the side panel) opens the drawer on that record.
+
+```clojure
+uses RecordDrawer from "std/behaviors/std-record-drawer"
+```
+
+Entity: `RecordDrawerView` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RecordDrawerModel` | `VIEW`, `PUSH`, `CLOSE`, `CANCEL`, `EXPAND`, `LABEL`, `ACTION`, `OPEN_PAGE`, `BACK` | `OPEN_RECORD`, `OPEN_FULL_PAGE`, `DRAWER_ACTION`, `BACK_TO_LIST`, `DRAWER_SCENE` |
+| `RecordDrawer` | `DRAWER_SCENE`, `EXPAND`, `OPEN_PAGE`, `BACK`, `CLOSE`, `CANCEL`, `ACTION` | `EXPAND_PRESSED`, `OPEN_PAGE_PRESSED`, `BACK_PRESSED`, `CLOSE_PRESSED`, `CANCEL_PRESSED`, `ACTION_PRESSED` |
+| `RecordDrawerRasm` | `DRAWER_SCENE`, `DRAWER_BACK_TAP`, `DRAWER_EXPAND_TAP`, `DRAWER_OPEN_PAGE_TAP`, `DRAWER_CLOSE_TAP`, `RASM_OVERLAY_DISMISSED` | `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_TEXT_SET`, `RASM_PRESS_SET`, `RASM_PRESS_KEY`, `RASM_VISIBLE`, `EXPAND_PRESSED`, `OPEN_PAGE_PRESSED`, `BACK_PRESSED`, `CLOSE_PRESSED`, `CANCEL_PRESSED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RecordDrawerModel` | `openPage` | `boolean` | Does the record have its own page? |
+| `RecordDrawer` | `actions` | `[DrawerAction]` | Title-row actions for a drawer with no kinds |
+| `RecordDrawer` | `actionsContent` | `render-ui` | Title-row actions body |
+| `RecordDrawer` | `backLabel` | `string` | Back button label without a name |
+| `RecordDrawer` | `backPrefix` | `string` | Back button prefix |
+| `RecordDrawer` | `bodyHeader` | `render-ui` | Body header row |
+| `RecordDrawer` | `collapseLabel` | `string` | Narrow icon label |
+| `RecordDrawer` | `contentTrait` | `trait` | What does the drawer hold? |
+| `RecordDrawer` | `expandLabel` | `string` | Expand icon label |
+| `RecordDrawer` | `kinds` | `[DrawerKind]` | Which kinds of record does the drawer hold? |
+| `RecordDrawer` | `maxInlineActions` | `number` | How many actions before collapsing? |
+| `RecordDrawer` | `moreLabel` | `string` | More actions icon label |
+| `RecordDrawer` | `openPageLabel` | `string` | Open full page icon label |
+| `RecordDrawer` | `title` | `string` | Drawer title |
+| `RecordDrawer` | `viewerRole` | `string` | Viewer's role |
+| `RecordDrawer` | `width` | `string` | Drawer width |
+| `RecordDrawerRasm` | `backButton` | `string` | Back button id |
+| `RecordDrawerRasm` | `backLabel` | `MessageKey` | Back button label without a name |
+| `RecordDrawerRasm` | `backPrefix` | `string` | Back button prefix |
+| `RecordDrawerRasm` | `closeButton` | `string` | Close button id |
+| `RecordDrawerRasm` | `collapseKey` | `MessageKey` | Narrow key |
+| `RecordDrawerRasm` | `expandButton` | `string` | Expand button id |
+| `RecordDrawerRasm` | `expandKey` | `MessageKey` | Expand key |
+| `RecordDrawerRasm` | `openPageButton` | `string` | Open page button id |
+| `RecordDrawerRasm` | `overlay` | `string` | Overlay id |
+| `RecordDrawerRasm` | `title` | `string` | Drawer title |
+| `RecordDrawerRasm` | `titleText` | `string` | Title text id |
 
 ### `std-recurrence`
 
@@ -2731,7 +3555,7 @@ Entity: `RecurrenceView` (runtime)
 
 ### `std-related`
 
-Relation-rendering atom. INIT loads the full RelatedItem collection unfiltered (unchanged default). A consumer that wants the list scoped to one parent document sets `relationField` (the RelatedItem column that holds the parent key) and redirects its own "document opened" signal to SHOW_RELATED { key } in a `listens` override — the atom then fetches only rows whose relationField equals key. Each row is clickable: it emits SELECT_RELATED { id, name } for a parent molecule (e.g. std-related-master-detail) to drive a detail panel. Paired with std-browse via @trait.X this gives a one-line master-detail layout: hstack [ @trait.ParentList, @trait.ParentRelated ].
+std-related as a Function: a relation-rendering list split into a model and two views. RelatedItemListModel loads the RelatedItem collection (unfiltered by default, or scoped to one parent through relationField and SHOW_RELATED { key }), pages it, and announces every change as RELATED_SCENE { scene }, and answers a pressed row with SELECT_RELATED { id, name }. RelatedItemList draws the scene as the web list with its pager and retry button; RelatedItemListRasm drives a std-rasm-text title, a std-rasm-state block, a std-rasm-list of rows and a std-rasm-pressable pager by id. Both views hand their presses back as ROW_PRESSED, PAGE_PRESSED and RETRY_PRESSED.
 
 ```clojure
 uses Related from "std/behaviors/std-related"
@@ -2743,17 +3567,25 @@ Entity: `RelatedItem` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `RelatedItemList` | `SHOW_RELATED`, `RelatedItemLoaded`, `RelatedItemLoadFailed`, `SELECT_RELATED`, `REFETCH_PAGE`, `RETRY` | `RelatedItemLoaded`, `RelatedItemLoadFailed`, `SELECT_RELATED` |
+| `RelatedItemListModel` | `SHOW_RELATED`, `RelatedItemLoaded`, `RelatedItemLoadFailed`, `ROW_PRESSED`, `REFETCH_PAGE`, `RETRY` | `RelatedItemLoaded`, `RelatedItemLoadFailed`, `SELECT_RELATED`, `RELATED_SCENE` |
+| `RelatedItemList` | `RELATED_SCENE`, `RELATED_ROW_OPENED`, `RELATED_OPEN_PRESSED`, `REFETCH_PAGE`, `RETRY` | `ROW_PRESSED`, `PAGE_PRESSED`, `RETRY_PRESSED` |
+| `RelatedItemListRasm` | `RELATED_SCENE`, `RELATED_ROW_PICKED`, `RELATED_PAGE_TAPPED`, `RELATED_RETRY` | `RASM_TEXT_SET`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `RASM_PAGER_SET`, `ROW_PRESSED`, `PAGE_PRESSED`, `RETRY_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `RelatedItemList` | `labelField` | `field` | Which field labels each related row? |
-| `RelatedItemList` | `pageSize` | `number` | How many related rows to fetch per page? |
-| `RelatedItemList` | `relationField` | `field` | Relation field |
+| `RelatedItemListModel` | `labelField` | `field` | Which field labels each related row? |
+| `RelatedItemListModel` | `pageSize` | `number` | How many related rows to fetch per page? |
+| `RelatedItemListModel` | `relationField` | `field` | Relation field |
 | `RelatedItemList` | `tableLook` | `string` | Table look |
 | `RelatedItemList` | `title` | `string` | Section title |
+| `RelatedItemListRasm` | `listId` | `string` | List id |
+| `RelatedItemListRasm` | `pagerId` | `string` | Pager id |
+| `RelatedItemListRasm` | `retryLabel` | `MessageKey` | Retry label |
+| `RelatedItemListRasm` | `stateId` | `string` | State id |
+| `RelatedItemListRasm` | `title` | `MessageKey` | Title |
+| `RelatedItemListRasm` | `titleId` | `string` | Title id |
 
 ### `std-role-gate`
 
@@ -2781,7 +3613,7 @@ Entity: `RoleGateData` (runtime)
 
 ### `std-saved-search`
 
-persisted query + alert subscription. Owns a SavedSearch entity (one row per saved query) and a single manage trait that lists saved searches in a data-grid, lets users toggle their alert subscription / rename the search / delete it, and persists each change.
+persisted query + alert subscription, split into a model and a web view. SavedSearchModel owns the SavedSearch rows (one per saved query): it loads them page by page, toggles an alert, renames, changes the frequency, deletes, tracks the live search and saves it, persisting each change, and announces every change as SAVED_SEARCH_SCENE { scene }. SavedSearchManage draws the scene as the saved-search data-grid, the edit form, the loading skeleton or the error alert, and hands every press back to the model as an *_PRESSED event.
 
 ```clojure
 uses SavedSearch from "std/behaviors/std-saved-search"
@@ -2793,16 +3625,17 @@ Entity: `SavedSearch` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `SavedSearchManage` | `SavedSearchLoaded`, `SavedSearchLoadFailed`, `REFETCH_PAGE`, `TOGGLE_ALERT`, `DELETE`, `TRACK_QUERY`, `TRACK_FILTERS`, `SAVE_CURRENT`, `EDIT`, `SavedSearchUpdated`, `SavedSearchDeleted`, `SavedSearchCreated`, `RENAME`, `CHANGE_FREQUENCY`, `SAVE`, `CANCEL` | `TOGGLE_ALERT`, `DELETE`, `EDIT`, `RENAME`, `CHANGE_FREQUENCY`, `SAVE`, `CANCEL`, `SavedSearchLoaded`, `SavedSearchLoadFailed`, `SavedSearchCreated`, `SavedSearchUpdated`, `SavedSearchDeleted` |
+| `SavedSearchModel` | `SavedSearchLoaded`, `SavedSearchLoadFailed`, `REFETCH_PAGE`, `TOGGLE_ALERT`, `DELETE`, `TRACK_QUERY`, `TRACK_FILTERS`, `SAVE_CURRENT`, `EDIT`, `SavedSearchUpdated`, `SavedSearchDeleted`, `SavedSearchCreated`, `RENAME`, `CHANGE_FREQUENCY`, `SAVE`, `CANCEL` | `SavedSearchLoaded`, `SavedSearchLoadFailed`, `SavedSearchCreated`, `SavedSearchUpdated`, `SavedSearchDeleted`, `SAVED_SEARCH_SCENE`, `SAVED_SEARCH_LOADING` |
+| `SavedSearchManage` | `SAVED_SEARCH_LOADING`, `SAVED_SEARCH_SCENE`, `TOGGLE_ALERT`, `DELETE`, `EDIT`, `RENAME`, `CHANGE_FREQUENCY`, `SAVE`, `CANCEL`, `REFETCH_PAGE` | `TOGGLE_ALERT`, `DELETE`, `EDIT`, `RENAME`, `CHANGE_FREQUENCY`, `SAVE`, `CANCEL`, `TOGGLE_ALERT_PRESSED`, `DELETE_PRESSED`, `EDIT_PRESSED`, `RENAME_PRESSED`, `CHANGE_FREQUENCY_PRESSED`, `SAVE_PRESSED`, `CANCEL_PRESSED`, `REFETCH_PAGE_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `SavedSearchManage` | `defaultSearchName` | `string` | Default saved-search name |
+| `SavedSearchModel` | `defaultSearchName` | `string` | Default saved-search name |
+| `SavedSearchModel` | `pageSize` | `number` | How many saved searches to fetch per page? |
 | `SavedSearchManage` | `itemActions` | `[ItemAction]` | Row actions |
 | `SavedSearchManage` | `itemClickEvent` | `event` | Row click |
-| `SavedSearchManage` | `pageSize` | `number` | How many saved searches to fetch per page? |
 | `SavedSearchManage` | `tableLook` | `string` | Table look |
 | `SavedSearchManage` | `title` | `string` | Section title |
 | `SavedSearchManage` | `viewerRole` | `string` | Viewer's role |
@@ -2837,42 +3670,6 @@ Entity: `ScatterRow` (runtime)
 | `ScatterItemPlot` | `title` | `string` | Title |
 | `ScatterItemPlot` | `xField` | `field` | X-axis field |
 | `ScatterItemPlot` | `yField` | `field` | Y-axis field |
-
-### `std-scoped-list`
-
-the rows that belong to one parent record, scoped at runtime. SET_SCOPE { value } (forward the parent's own loaded event, e.g. a detail page's `TaskDetailLoaded -> SET_SCOPE with { value: ?data.id }`) lists only the rows whose `scopeField` equals that value; the scope is kept, so a later INIT (a reload after a row is created, edited or removed) lists the same parent's rows again. Before a scope arrives the list shows every row, or with `whenUnscoped: nothing` its empty state. Rows render through data-list (fields, row actions filtered by viewerRole, click event, sortBy). Opt in where a list must follow a parent picked elsewhere on the page: the bound entity carries the scope as an @intrinsic field — std-browse stays the general list.
-
-```clojure
-uses ScopedList from "std/behaviors/std-scoped-list"
-```
-
-Entity: `ScopedListItem` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `ScopedListBrowse` | `SET_SCOPE`, `ScopedListLoaded`, `ScopedListLoadFailed` | `ScopedListLoaded`, `ScopedListLoadFailed`, `VIEW`, `EDIT`, `DELETE`, `TOGGLE` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `ScopedListBrowse` | `emptyDescription` | `string` | Empty-state description |
-| `ScopedListBrowse` | `emptyIcon` | `icon` | Empty-state icon |
-| `ScopedListBrowse` | `emptyTitle` | `string` | Empty-state title |
-| `ScopedListBrowse` | `fields` | `[ScopedListFieldSpec]` | Which fields does each row show? |
-| `ScopedListBrowse` | `gap` | `string` | Gap between rows |
-| `ScopedListBrowse` | `itemActions` | `[ItemAction]` | Row actions |
-| `ScopedListBrowse` | `itemClickEvent` | `event` | Event a row click fires |
-| `ScopedListBrowse` | `maxRows` | `number` | Most rows per load |
-| `ScopedListBrowse` | `reorderEvent` | `event` | Event fired when a row is dragged |
-| `ScopedListBrowse` | `scopeField` | `field` | Which field names the parent? |
-| `ScopedListBrowse` | `sortBy` | `string` | Sort rows by |
-| `ScopedListBrowse` | `sortDirection` | `string` | Sort direction |
-| `ScopedListBrowse` | `viewerRole` | `string` | Viewer's role |
-| `ScopedListBrowse` | `whenEmpty` | `string` | How does an empty list look? |
-| `ScopedListBrowse` | `whenUnscoped` | `string` | What does the list show before a parent is picked? |
 
 ### `std-search`
 
@@ -2932,6 +3729,45 @@ Entity: `SelectableItem` (runtime)
 | `SelectableItemSelection` | `tableLook` | `string` | Table look |
 | `SelectableItemSelection` | `viewerRole` | `string` | Viewer's role |
 
+### `std-selection-bar`
+
+a generic multi-select set plus a contextual bulk-action bar, composed by any list or map, split into a model and two views. SelectionBarModel holds the selection: SELECT_TOGGLE and SELECT_SET change the selected ids, SELECT_CLEAR empties them, SELECT_MODE turns select mode on or off (off clears). Its actions are the configured ones plus any a composer feeds with SELECT_ACTIONS; an action whose minCount or maxCount the count falls outside, or whose whenFacts do not hold, is not offered and is refused if pressed. The offered actions are ranked (rank, plus 10 per boostFacts fact that holds, plus how often the person used it); pinned ones always stay in the bar, the next ones fill it up to maxInline, the rest go under More; the first offered action whose suggestFacts hold is suggested with its suggestKey text. The model announces every change as SELECTION_BAR_SCENE { scene } with the count, the shown actions, the More actions and the suggestion. SelectionBar draws the scene as the web bar; SelectionBarRasm hands it to std-rasm-list rows (the shown actions, the More actions while More is open, the suggestion) and std-rasm-pressable buttons (More, Clear). A pressed action emits SELECTION_ACTION { action, ids, labels, key } where action is the configured action's event string; every change emits SELECTION_CHANGED { ids, count }. An action with run: companion is an intent for the app's companion instead: pressing it hands every selected item (the bar's kind, its id, label and ref) to the companion as ASSISTANT_CONTEXT, asks the action's prompt at once as ASSISTANT_ASK when it has one (with no prompt the person types the question), and clears the selection; the companion then acts with the same declared inputs a button would fire.
+
+```clojure
+uses SelectionBar from "std/behaviors/std-selection-bar"
+```
+
+Entity: `SelectionBarView` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `SelectionBarModel` | `SELECTION_BAR_REFRESH`, `SELECT_MODE`, `SELECT_TOGGLE`, `SELECT_SET`, `SELECT_CLEAR`, `SELECTION_ACTION_PRESSED`, `SELECT_FACTS`, `SELECT_ACTIONS`, `SELECT_USAGE`, `SELECTION_SUGGESTION_DISMISS` | `SELECTION_BAR_REFRESH`, `SELECTION_BAR_SCENE`, `SELECTION_ACTION`, `ASSISTANT_CONTEXT`, `ASSISTANT_OPEN`, `ASSISTANT_ASK`, `SELECTION_CHANGED` |
+| `SelectionBar` | `SELECTION_BAR_SCENE`, `SELECTION_BAR_ACTION`, `SELECTION_BAR_DISMISS`, `SELECTION_BAR_CLEAR` | `ACTION_PICKED`, `CLEAR_PICKED`, `DISMISS_PICKED` |
+| `SelectionBarRasm` | `SELECTION_BAR_SCENE`, `SELECTION_BAR_MORE_PRESSED`, `SELECTION_BAR_ROWS`, `SELECTION_BAR_LIST_ACTION`, `SELECTION_BAR_MORE_ACTION`, `SELECTION_BAR_TIP_ACTION`, `SELECTION_BAR_TIP_DISMISS`, `SELECTION_BAR_CLEAR_PRESSED` | `SELECTION_BAR_ROWS`, `RASM_LIST_ROWS`, `RASM_PRESS_SET`, `ACTION_PICKED`, `CLEAR_PICKED`, `DISMISS_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `SelectionBarModel` | `actions` | `[SelectionAction]` | Bulk actions |
+| `SelectionBarModel` | `key` | `string` | Bar key |
+| `SelectionBarModel` | `kind` | `string` | What it selects |
+| `SelectionBarModel` | `maxInline` | `number` | Actions in the bar |
+| `SelectionBar` | `clearLabel` | `string` | Clear button label |
+| `SelectionBar` | `countLabel` | `string` | Count label |
+| `SelectionBar` | `dismissLabel` | `string` | Suggestion dismiss label |
+| `SelectionBar` | `doItLabel` | `string` | Suggestion accept label |
+| `SelectionBar` | `moreLabel` | `string` | More menu label |
+| `SelectionBar` | `slot` | `slot` | Where the bar shows |
+| `SelectionBarRasm` | `countKey` | `MessageKey` | Count label key |
+| `SelectionBarRasm` | `dismissKey` | `MessageKey` | Suggestion dismiss key |
+| `SelectionBarRasm` | `listId` | `string` | Bar list id |
+| `SelectionBarRasm` | `moreButtonId` | `string` | More button id |
+| `SelectionBarRasm` | `moreListId` | `string` | More list id |
+| `SelectionBarRasm` | `tipListId` | `string` | Suggestion list id |
+
 ### `std-signature-capture`
 
 a drawn-signature pad. The signer draws, clears, or submits; on submit the signature persists and the atom emits SignatureSubmitted. One job: capture a signature and report when done.
@@ -2946,7 +3782,9 @@ Entity: `Signature` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `SignatureCapture` | `CHANGE`, `CLEAR`, `SUBMIT`, `SignatureSubmitted`, `SignatureSubmitFailed` | `CHANGE`, `SUBMIT`, `CLEAR`, `SignatureSubmitted`, `SignatureSubmitFailed` |
+| `SignatureCaptureModel` | `CHANGE`, `CLEAR`, `SUBMIT`, `SignatureSubmitted`, `SignatureSubmitFailed` | `SignatureSubmitted`, `SignatureSubmitFailed`, `SIGNATURE_SCENE` |
+| `SignatureCapture` | `SIGNATURE_SCENE`, `PAD_CHANGED`, `CLEAR_CLICK`, `SUBMIT_CLICK` | `CHANGE_PRESSED`, `CLEAR_PRESSED`, `SUBMIT_PRESSED` |
+| `SignatureCaptureRasm` | `SIGNATURE_SCENE`, `CLEAR_ACTION` | `RASM_STATE_SET`, `RASM_SKETCH_CLEAR`, `CLEAR_PRESSED` |
 
 **Config knobs**
 
@@ -2954,6 +3792,8 @@ Entity: `Signature` (persistent)
 |---|---|---|---|
 | `SignatureCapture` | `instructions` | `string` | Instructions |
 | `SignatureCapture` | `title` | `string` | Pad title |
+| `SignatureCaptureRasm` | `padId` | `string` |  |
+| `SignatureCaptureRasm` | `stateId` | `string` |  |
 
 ### `std-site-footer`
 
@@ -3024,7 +3864,7 @@ Entity: `SiteHeaderView` (runtime)
 
 ### `std-slide-deck`
 
-generic presentation atom. An ordered list of slide nodes (`config.slides`, any render tree or @trait) shown one at a time, with a previous/next arrow on either side, a dot strip and a k / n counter underneath, and NEXT / PREV events that step one slide through `config.slideCount` slides, for whatever the call site maps to them (a key map, a wheel or swipe gesture, a remote). A deck whose body is a canvas scene can also be driven by clicks on its drawables: the canvas sends PICK and `config.pickTargets` names the slide each drawable goes to. The cursor clamps at either end unless `loop` is on. Each visit mounts the slide fresh, so its own entry animations replay. Carries no content or visual style: a realization supplies the slides and restyles via `bodyContent`. The default body picks the slide inside a mapped-children lambda, which expands static slides only; a deck whose slides hold stateful traits (forms, live lists) overrides `bodyContent` with one `presence` per slide gated on `@entity.slideIndex`. Every move emits SLIDE_CHANGED for speaker notes, timers or analytics.
+generic presentation atom. An ordered list of slide nodes (`config.slides`, any render tree or @trait) shown one at a time, with a previous/next arrow on either side, a dot strip and a k / n counter underneath, and NEXT / PREV events that step one slide through `config.slideCount` slides, for whatever the call site maps to them (a key map, a wheel or swipe gesture, a remote). A deck whose body is a canvas scene can also be driven by clicks on its drawables: the canvas sends PICK and `config.pickTargets` names the slide each drawable goes to. The cursor clamps at either end unless `loop` is on. Each visit mounts the slide fresh, so its own entry animations replay. Carries no content or visual style: a realization supplies the slides and restyles via `bodyContent`. The default body picks the slide inside a mapped-children lambda, which expands static slides only; a deck whose slides hold stateful traits (forms, live lists) overrides `bodyContent` with one `presence` per slide gated on `@entity.slideIndex` and `animate: false` (an animated presence keeps the old slide in the layout while it exits, so the new one shows below it for a moment). Every move emits SLIDE_CHANGED for speaker notes, timers or analytics.
 
 ```clojure
 uses SlideDeck from "std/behaviors/std-slide-deck"
@@ -3086,7 +3926,7 @@ Entity: `StatBandView` (runtime)
 
 ### `std-stats`
 
-embeddable analytics-card atom. ITEMS_LOADED aggregates @payload.data per @config.metrics (count|sum|avg|min|max|variance|distinct — distinct counts the distinct non-empty values of the metric's distinctField — with optional where, baselineWhere (typed MetricWhere AND lists: = != < <= > >= against value/bound or another column via otherField, `in` over values, relative windows within / older-than / older-than-ms over days), format, icon, max, target, trend, trendPolarity, sparkline) and renders one stat-display per entry. Variance metrics compute actual - baseline using the `where` and `baselineWhere` row conditions and report the signed delta as trend. When ITEMS_LOADED carries baseline (the comparison period's rows), every other metric runs the same where and aggregation over them and reports value - baseline as trend, or the percent change when its trendFormat is percent (no trend over a zero baseline). clickEvent emits UI:{clickEvent} { metricLabel } when a card is clicked. Drop into a dashboard alongside std-browse / std-search / std-filter. `config.statsLook` switches the whole body between the default per-metric card grid ('cards'), a Stripe-dashboard KPI tile row ('kpi-tiles'), a single hero metric card ('hero-metric'), and a chart-first sparkline tile grid ('sparkline-row').
+embeddable analytics-card atom, split into a model and two views: StatsItemModel aggregates and announces STATS_SCENE { cards }, StatsItemStats draws it as the web card grid and StatsItemRasm paints it as a Rasm card grid. ITEMS_LOADED aggregates @payload.data per @config.metrics (count|sum|avg|min|max|variance|distinct — distinct counts the distinct non-empty values of the metric's distinctField — with optional where, baselineWhere (typed MetricWhere AND lists: = != < <= > >= against value/bound or another column via otherField, `in` over values, relative windows within / older-than / older-than-ms over days), format, icon, max, target, trend, trendPolarity, sparkline) and renders one stat-display per entry. Variance metrics compute actual - baseline using the `where` and `baselineWhere` row conditions and report the signed delta as trend. When ITEMS_LOADED carries baseline (the comparison period's rows), every other metric runs the same where and aggregation over them and reports value - baseline as trend, or the percent change when its trendFormat is percent (no trend over a zero baseline). clickEvent emits UI:{clickEvent} { metricLabel } when a card is clicked. Drop into a dashboard alongside std-browse / std-search / std-filter. `config.statsLook` switches the whole body between the default per-metric card grid ('cards'), a Stripe-dashboard KPI tile row ('kpi-tiles'), a single hero metric card ('hero-metric'), and a chart-first sparkline tile grid ('sparkline-row').
 
 ```clojure
 uses Stats from "std/behaviors/std-stats"
@@ -3098,24 +3938,37 @@ Entity: `StatsRow` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `StatsItemStats` | `ITEMS_LOADED` | none |
+| `StatsItemModel` | `ITEMS_LOADED` | `STATS_SCENE` |
+| `StatsItemStats` | `STATS_SCENE` | none |
+| `StatsItemRasm` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MEASURED`, `STATS_SCENE`, `STATS_RASM_PAINT` | `STATS_RASM_PAINT`, `RASM_PAINT`, `RASM_EXTENT` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `StatsItemModel` | `metrics` | `[MetricSpec]` | Metrics |
+| `StatsItemModel` | `rowEntity` | `entity` | Row entity |
 | `StatsItemStats` | `bodyContent` | `render-ui` | Body content tree |
 | `StatsItemStats` | `heroMetricBodyContent` | `render-ui` | Hero metric body content tree |
 | `StatsItemStats` | `kpiTilesBodyContent` | `render-ui` | KPI tiles body content tree |
 | `StatsItemStats` | `metricLabels` | `[string]` | Metric labels |
-| `StatsItemStats` | `metrics` | `[MetricSpec]` | Metrics |
-| `StatsItemStats` | `rowEntity` | `entity` | Row entity |
+| `StatsItemStats` | `minCardWidth` | `number` | Narrowest stat card (px) |
 | `StatsItemStats` | `sparklineRowBodyContent` | `render-ui` | Sparkline row body content tree |
 | `StatsItemStats` | `statLook` | `string` | Stat display look |
 | `StatsItemStats` | `statsLook` | `string` | Stats look |
 | `StatsItemStats` | `theme` | `string` | Theme |
 | `StatsItemStats` | `title` | `string` | Section title |
 | `StatsItemStats` | `viewPattern` | `pattern` | Render pattern |
+| `StatsItemRasm` | `cardH` | `number` | Card height |
+| `StatsItemRasm` | `gap` | `number` | Gap |
+| `StatsItemRasm` | `id` | `string` | Id |
+| `StatsItemRasm` | `lineH` | `number` | Line height |
+| `StatsItemRasm` | `lookSet` | `string` | Look set |
+| `StatsItemRasm` | `metricLabels` | `[string]` | Metric labels |
+| `StatsItemRasm` | `minCardW` | `number` | Narrowest card (px) |
+| `StatsItemRasm` | `pad` | `number` | Card padding |
+| `StatsItemRasm` | `title` | `string` | Section title |
+| `StatsItemRasm` | `z` | `number` | Z |
 
 ### `std-status-board`
 
@@ -3153,7 +4006,7 @@ Entity: `StatusBoardView` (runtime)
 
 ### `std-step-flow`
 
-generic N-step sequential decision chain (Stripe Connect / TurboTax / Vercel deploy style). `config.steps` is an array of step definitions `{ key, label, description, icon, allowedRoles?: [string] }`; the trait projects the current step into a prominent body card and a `wizard-progress` stepper bar at the top. When a step declares `allowedRoles`, only users whose `@user.role` is in that list can advance through it. One primary button ADVANCEs along the chain; at the last step the same button finalizes (label/icon/variant swap via entity binding, state routed via guard). REJECT/ESCALATE terminate. Topology = loading / running / approved / rejected / escalated / error.
+generic N-step sequential decision chain (Stripe Connect / TurboTax / Vercel deploy style), split into a model and two views. `config.steps` is an array of step definitions `{ key, label, description, icon, allowedRoles?: [string] }`. StepFlowModel holds the chain (loading / running / approved / rejected / escalated / error), the role gate (when a step declares `allowedRoles`, only users whose `@user.role` is in that list can advance through it), the ADVANCE / BACK / REJECT / ESCALATE / RESTART events and the persisted step index, and announces every change as STEP_FLOW_SCENE { scene } with a `phase`. StepFlowReview draws the scene on the web: the current step in a prominent body card under a `wizard-progress` stepper bar, one primary button that ADVANCEs (and finalizes on the last step), and the REJECT / ESCALATE / RESTART outcomes. StepFlowRasm drives the Rasm kit from it (step title and description text, the primary, back, reject, escalate and restart pressables, a state block for loading, error and the three outcomes); the Rasm stepper bar is not driven because std-rasm-stepper takes its steps only from config and has no data event to move the current step. Both views hand their presses back as ADVANCE_PRESSED, BACK_PRESSED, REJECT_PRESSED, ESCALATE_PRESSED and RESTART_PRESSED.
 
 ```clojure
 uses StepFlow from "std/behaviors/std-step-flow"
@@ -3165,28 +4018,49 @@ Entity: `StepFlowView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `StepFlowReview` | `StepItemsLoaded`, `StepItemsLoadFailed`, `StepItemsSaved`, `StepItemsSaveFailed`, `ADVANCE`, `BACK`, `REJECT`, `ESCALATE`, `RESTART` | `ADVANCE`, `BACK`, `REJECT`, `ESCALATE`, `RESTART`, `StepItemsLoaded`, `StepItemsLoadFailed` |
+| `StepFlowModel` | `StepItemsLoaded`, `StepItemsLoadFailed`, `StepItemsSaved`, `StepItemsSaveFailed`, `ADVANCE`, `BACK`, `REJECT`, `ESCALATE`, `RESTART` | `ADVANCE`, `BACK`, `REJECT`, `ESCALATE`, `RESTART`, `StepItemsLoaded`, `StepItemsLoadFailed`, `STEP_FLOW_SCENE` |
+| `StepFlowReview` | `ADVANCE`, `BACK`, `REJECT`, `ESCALATE`, `RESTART`, `STEP_FLOW_SCENE` | `ADVANCE_PRESSED`, `BACK_PRESSED`, `REJECT_PRESSED`, `ESCALATE_PRESSED`, `RESTART_PRESSED` |
+| `StepFlowRasm` | `STEP_FLOW_SCENE`, `STEP_ADVANCE_TAP`, `STEP_BACK_TAP`, `STEP_REJECT_TAP`, `STEP_ESCALATE_TAP`, `STEP_RESTART_TAP` | `RASM_STATE_SET`, `RASM_STEPPER_SET`, `RASM_TEXT_SET`, `RASM_PRESS_SET`, `ADVANCE_PRESSED`, `BACK_PRESSED`, `REJECT_PRESSED`, `ESCALATE_PRESSED`, `RESTART_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `StepFlowModel` | `checkRoles` | `boolean` | Check step roles |
+| `StepFlowModel` | `maxRows` | `number` | Most rows per load |
+| `StepFlowModel` | `steps` | `[StepSpec]` | Steps |
 | `StepFlowReview` | `backLabel` | `string` | Back label |
 | `StepFlowReview` | `bodyContent` | `render-ui` | Body content tree |
 | `StepFlowReview` | `cardLook` | `string` | Card look |
-| `StepFlowReview` | `checkRoles` | `boolean` | Check step roles |
 | `StepFlowReview` | `completedText` | `string` | Completed text |
 | `StepFlowReview` | `continueLabel` | `string` | Continue label |
 | `StepFlowReview` | `escalateLabel` | `string` | Escalate label |
 | `StepFlowReview` | `escalatedText` | `string` | Escalated text |
 | `StepFlowReview` | `finishLabel` | `string` | Finish label |
-| `StepFlowReview` | `maxRows` | `number` | Most rows per load |
 | `StepFlowReview` | `rejectLabel` | `string` | Reject label |
 | `StepFlowReview` | `restartLabel` | `string` | Restart label |
 | `StepFlowReview` | `stepDescriptions` | `[string]` | Step descriptions |
 | `StepFlowReview` | `stepLabels` | `[string]` | Step labels |
-| `StepFlowReview` | `steps` | `[StepSpec]` | Steps |
 | `StepFlowReview` | `title` | `string` | Flow title |
+| `StepFlowRasm` | `backId` | `string` | Back id |
+| `StepFlowRasm` | `backLabel` | `MessageKey` | Back label |
+| `StepFlowRasm` | `completedText` | `string` | Completed text |
+| `StepFlowRasm` | `continueLabel` | `string` | Continue label |
+| `StepFlowRasm` | `descriptionId` | `string` | Description id |
+| `StepFlowRasm` | `escalateId` | `string` | Escalate id |
+| `StepFlowRasm` | `escalateLabel` | `MessageKey` | Escalate label |
+| `StepFlowRasm` | `escalatedText` | `string` | Escalated text |
+| `StepFlowRasm` | `finishLabel` | `string` | Finish label |
+| `StepFlowRasm` | `primaryId` | `string` | Primary id |
+| `StepFlowRasm` | `rejectId` | `string` | Reject id |
+| `StepFlowRasm` | `rejectLabel` | `MessageKey` | Reject label |
+| `StepFlowRasm` | `restartId` | `string` | Restart id |
+| `StepFlowRasm` | `restartLabel` | `MessageKey` | Restart label |
+| `StepFlowRasm` | `stateId` | `string` | State block id |
+| `StepFlowRasm` | `stepDescriptions` | `[string]` | Step descriptions |
+| `StepFlowRasm` | `stepLabels` | `[string]` | Step labels |
+| `StepFlowRasm` | `stepperId` | `string` | Stepper id |
+| `StepFlowRasm` | `titleId` | `string` | Title id |
 
 ### `std-steps`
 
@@ -3244,7 +4118,7 @@ Entity: `SyntaxRun` (runtime)
 
 ### `std-tabs`
 
-embeddable tab-navigation atom. Renders a tabs strip from @config.tabs ([{id, label, icon?, badge?, content?}]); clicking a tab updates @entity.activeTab so only the matching @trait.X content shows. Events remap at the call site for routing, persistence, analytics.
+embeddable tab-navigation atom split into a model and two views. TabsItemModel holds the selected tab: INIT selects defaultTab, a TAB_CHANGED switches it, or with linkTabs on navigates to the tab's tabLinks page (navigation reads only tabLinks), and announces the selection as TABS_SCENE { scene }. TabsItemTabs draws the scene as the web tabs strip from @config.tabs ([{id, label, icon?, badge?, content?}]) and the matching @trait.X content. TabsItemRasm paints the scene on the Rasm canvas as a strip of tab buttons inside the rect RASM_PLACE gives its id (literal labels, a badge at each tab's end, the selected tab in its selected look, rtl mirroring a horizontal strip); a press or activate on a tab raises TAB_CHANGED. Events remap at the call site for routing, persistence, analytics.
 
 ```clojure
 uses Tabs from "std/behaviors/std-tabs"
@@ -3256,21 +4130,33 @@ Entity: `TabsItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `TabsItemTabs` | `TAB_CHANGED` | `TAB_CHANGED` |
+| `TabsItemModel` | `TAB_CHANGED` | `TABS_SCENE` |
+| `TabsItemTabs` | `TABS_SCENE` | `TAB_CHANGED` |
+| `TabsItemRasm` | `TABS_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `TABS_RASM_PAINT` | `TABS_RASM_PAINT`, `RASM_PAINT`, `TAB_CHANGED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `TabsItemModel` | `defaultTab` | `string` | Default tab |
+| `TabsItemModel` | `linkTabs` | `boolean` | Do the tabs go to pages? |
+| `TabsItemModel` | `tabLinks` | `[TabLink]` | Tab pages |
 | `TabsItemTabs` | `bodyContent` | `render-ui` | Body content tree |
-| `TabsItemTabs` | `defaultTab` | `string` | Default tab |
 | `TabsItemTabs` | `orientation` | `string` | Orientation |
 | `TabsItemTabs` | `tabs` | `[TabSpec]` | Tabs |
 | `TabsItemTabs` | `variant` | `string` | Tab style |
+| `TabsItemRasm` | `id` | `string` | Id |
+| `TabsItemRasm` | `lookSet` | `string` | Look set |
+| `TabsItemRasm` | `order` | `number` | Focus order |
+| `TabsItemRasm` | `orientation` | `string` | Orientation |
+| `TabsItemRasm` | `pad` | `number` | Padding |
+| `TabsItemRasm` | `tabH` | `number` | Tab height |
+| `TabsItemRasm` | `tabs` | `[TabSpec]` | Tabs |
+| `TabsItemRasm` | `z` | `number` | Z |
 
 ### `std-tag-strip`
 
-inline tag editing ON the document surface: the record's tags render as removable chips with a type-to-add input (a typed name that matches an existing tag attaches it; an unknown name is created in the shared taxonomy first), plus one-click chips for every existing tag not yet attached. Emits TAGS_CHANGED { id, tagIds } — the host organism routes it into its persistor's update; the document's refetch re-scopes the strip. Binds any record carrying a tagIds relation array; the tag store is the shared `tags` collection (std-tag-taxonomy's).
+std-tag-strip as a Function: inline tag editing ON the document surface, split into a model and two views. TagStripModel holds the tag logic: the shared `tags` collection is read, a typed name that matches an existing tag attaches it, an unknown name is created in the shared taxonomy first, a removed chip resolves the remaining names, and TAGS_CHANGED { id, tagIds } is emitted for the host organism to route into its persistor's update; every change is announced as TAG_STRIP_SCENE { scene } (the attached tags, the tags still available, a busy or error phase, the read-only flag). TagStrip draws the scene as the web tag input with its one-click chips for every unattached tag; TagStripRasm hands the scene to the Rasm kit (an attached-tag list whose trailing mark removes, a text field whose Enter adds, a suggestion list whose row adds, a state block for busy and error) by the ids it is configured with. Both views hand their presses back as ADD_TAG_PRESSED and REMOVE_TAG_PRESSED. Binds any record carrying a tagIds relation array; the tag store is the shared `tags` collection (std-tag-taxonomy's).
 
 ```clojure
 uses TagStrip from "std/behaviors/std-tag-strip"
@@ -3282,21 +4168,29 @@ Entity: `StripTag` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `TagStrip` | `TagStripOptions`, `TagStripLoadFailed`, `SHOW_TAG_STRIP`, `ADD_TAG`, `REMOVE_TAG`, `TagStripTagCreated`, `TagStripAddOptions`, `TagStripRemoveOptions` | `TAGS_CHANGED`, `ADD_TAG`, `REMOVE_TAG`, `TagStripOptions`, `TagStripAddOptions`, `TagStripRemoveOptions`, `TagStripTagCreated`, `TagStripLoadFailed` |
+| `TagStripModel` | `TagStripOptions`, `TagStripLoadFailed`, `SHOW_TAG_STRIP`, `ADD_TAG`, `REMOVE_TAG`, `TagStripTagCreated`, `TagStripAddOptions`, `TagStripRemoveOptions` | `TAGS_CHANGED`, `TAG_STRIP_SCENE`, `TagStripOptions`, `TagStripAddOptions`, `TagStripRemoveOptions`, `TagStripTagCreated`, `TagStripLoadFailed` |
+| `TagStrip` | `TAG_STRIP_SCENE`, `ADD_TAG`, `REMOVE_TAG` | `ADD_TAG_PRESSED`, `REMOVE_TAG_PRESSED` |
+| `TagStripRasm` | `TAG_STRIP_SCENE`, `TAG_CHIP_TRAIL`, `TAG_SUGGEST_PRESSED`, `TAG_ADD_SUBMITTED` | `ADD_TAG_PRESSED`, `REMOVE_TAG_PRESSED`, `RASM_STATE_SET`, `RASM_VISIBLE`, `RASM_LIST_ROWS`, `RASM_TEXTFIELD_SET` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `TagStripModel` | `maxRows` | `number` | Tag store cap |
+| `TagStripModel` | `readOnly` | `boolean` | Read-only? |
 | `TagStrip` | `helperText` | `string` | Helper text |
-| `TagStrip` | `maxRows` | `number` | Tag store cap |
 | `TagStrip` | `placeholder` | `string` | Input placeholder |
-| `TagStrip` | `readOnly` | `boolean` | Read-only? |
 | `TagStrip` | `title` | `string` | Strip caption |
+| `TagStripRasm` | `addFieldId` | `string` | Add field id |
+| `TagStripRasm` | `chipListId` | `string` | Attached list id |
+| `TagStripRasm` | `id` | `string` | Strip id |
+| `TagStripRasm` | `removeMark` | `string` | Remove mark |
+| `TagStripRasm` | `stateId` | `string` | State block id |
+| `TagStripRasm` | `suggestListId` | `string` | Suggestion list id |
 
 ### `std-tag-taxonomy`
 
-hierarchical category tag tree (parent/child). TagBrowse fetches root-level Tag rows (parentId = "") on INIT and renders the active level via data-grid; SELECT_TAG drills into the chosen tag's children by fetching rows whose parentId matches it, binding @entity.id to that parent so the level is remembered; SHOW_ROOT resets back to the root level, surfaced as a back affordance while drilled in. Flat taxonomies (all parentId "") render exactly one level, unchanged. TagSelected is emitted on selection for consumers to filter content by tag.
+std-tag-taxonomy as a Function: a hierarchical category tag tree (parent/child) split into a model and two views. TagBrowseModel fetches root-level Tag rows (parentId = "") on INIT; SELECT_TAG drills into the chosen tag's children by fetching rows whose parentId matches it, binding @entity.id to that parent so the level is remembered; SHOW_ROOT resets back to the root level; NEW_TAG, COMMIT_TAG, CANCEL_TAG and CLOSE run the create flow at the open level; TagSelected is emitted on selection for consumers to filter content by tag. The model announces every change as TAG_BROWSE_SCENE { scene }. TagBrowse draws the scene as the web data-grid with a back affordance, a create modal and alerts; TagBrowseRasm turns the same scene into the Rasm kit atoms' input events (the level list, the back and new pressables, the create dialog, its name field and buttons, the state block), addressed by configured ids, and hands their presses back. Both views hand presses back to the model as *_PRESSED events. Flat taxonomies (all parentId "") render exactly one level.
 
 ```clojure
 uses TagTaxonomy from "std/behaviors/std-tag-taxonomy"
@@ -3308,18 +4202,27 @@ Entity: `Tag` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `TagBrowse` | `LEVEL_RELOAD`, `TagLoaded`, `TagLoadFailed`, `REFETCH_PAGE`, `SELECT_TAG`, `SHOW_ROOT`, `NEW_TAG`, `COMMIT_TAG`, `CANCEL_TAG`, `CLOSE`, `TagCreated`, `TagCreateFailed`, `TagSelected` | `SELECT_TAG`, `TagLoaded`, `TagLoadFailed`, `TagSelected`, `COMMIT_TAG`, `CANCEL_TAG`, `LEVEL_RELOAD`, `TagCreated`, `TagCreateFailed` |
+| `TagBrowseModel` | `LEVEL_RELOAD`, `TagLoaded`, `TagLoadFailed`, `REFETCH_PAGE`, `TAG_ROW_OPENED`, `SELECT_TAG`, `SHOW_ROOT`, `NEW_TAG`, `COMMIT_TAG`, `CANCEL_TAG`, `CLOSE`, `TagCreated`, `TagCreateFailed`, `TagSelected` | `SELECT_TAG`, `TagLoaded`, `TagLoadFailed`, `TagSelected`, `LEVEL_RELOAD`, `TagCreated`, `TagCreateFailed`, `TAG_BROWSE_SCENE` |
+| `TagBrowse` | `TAG_BROWSE_SCENE`, `TAG_ROW_CLICK`, `TAG_OPEN_CLICK`, `SHOW_ROOT_CLICK`, `NEW_TAG_CLICK`, `COMMIT_CLICK`, `CANCEL_CLICK`, `CLOSE`, `PAGE_CLICK` | `TAG_ROW_PRESSED`, `TAG_OPEN_PRESSED`, `SHOW_ROOT_PRESSED`, `NEW_TAG_PRESSED`, `COMMIT_PRESSED`, `CANCEL_PRESSED`, `CLOSE_PRESSED`, `PAGE_PRESSED` |
+| `TagBrowseRasm` | `TAG_BROWSE_SCENE`, `TAG_LEVEL_ROW_PRESSED`, `TAG_BACK_PRESSED`, `TAG_NEW_PRESSED`, `TAG_NAME_CHANGED`, `TAG_COMMIT_PRESSED`, `TAG_CANCEL_PRESSED`, `RASM_OVERLAY_DISMISSED` | `RASM_LIST_ROWS`, `RASM_STATE_SET`, `RASM_PRESS_SET`, `RASM_VISIBLE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_TEXTFIELD_SET`, `TAG_OPEN_PRESSED`, `SHOW_ROOT_PRESSED`, `NEW_TAG_PRESSED`, `COMMIT_PRESSED`, `CANCEL_PRESSED`, `CLOSE_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `TagBrowse` | `allowEdit` | `boolean` | Allow editing |
+| `TagBrowseModel` | `allowEdit` | `boolean` | Allow editing |
+| `TagBrowseModel` | `pageSize` | `number` | How many tags per page? |
 | `TagBrowse` | `createLabel` | `string` | Create-button label |
-| `TagBrowse` | `pageSize` | `number` | How many tags per page? |
 | `TagBrowse` | `rootLabel` | `string` | Back-to-root label |
 | `TagBrowse` | `tableLook` | `string` | Table look |
 | `TagBrowse` | `title` | `string` | Section title |
+| `TagBrowseRasm` | `backId` | `string` | Back pressable id |
+| `TagBrowseRasm` | `dialogId` | `string` | Create dialog id |
+| `TagBrowseRasm` | `levelListId` | `string` | Level list id |
+| `TagBrowseRasm` | `nameFieldId` | `string` | Name field id |
+| `TagBrowseRasm` | `newId` | `string` | New pressable id |
+| `TagBrowseRasm` | `stateId` | `string` | State block id |
+| `TagBrowseRasm` | `visibleOwner` | `string` | Visibility owner |
 
 ### `std-text-buffer`
 
@@ -3365,19 +4268,26 @@ Entity: `ThemePick` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `ThemePicker` | `PICKS_READ`, `PICKS_UNREAD`, `THEME_PICKED`, `THEME_BOUND`, `THEME_CLEARED`, `THEME_REFUSED`, `PICK_KEPT`, `PICK_UNKEPT` | `THEME_CHOSEN` |
+| `ThemePicker` | `PICKS_READ`, `PICKS_UNREAD`, `THEME_PICKED`, `THEME_MODE_TOGGLED`, `THEME_BOUND`, `THEME_CLEARED`, `THEME_REFUSED`, `THEME_SHOWN`, `PICK_KEPT`, `THEME_MENU_OPENED`, `PICK_UNKEPT` | `THEME_CHOSEN` |
 | `ThemeRestore` | `RESTORE_WANTED`, `RESTORE_READ`, `RESTORE_UNREAD`, `RESTORE_BOUND`, `RESTORE_REFUSED` | `THEME_CHOSEN`, `THEME_RESTORE_FAILED` |
-| `ThemeLocal` | `LOCAL_READ`, `LOCAL_UNREAD`, `LOCAL_BOUND`, `LOCAL_REFUSED`, `THEME_CHOSEN`, `LOCAL_KEPT`, `LOCAL_UNKEPT` | `THEME_RESTORE_FAILED`, `THEME_LOCAL_MISSING` |
+| `ThemeLocal` | `LOCAL_READ`, `LOCAL_UNREAD`, `LOCAL_BOUND`, `LOCAL_REFUSED`, `THEME_CHOSEN`, `LOCAL_KEPT`, `LOCAL_UNKEPT` | `THEME_RESTORE_FAILED`, `THEME_APPLIED`, `THEME_LOCAL_MISSING` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `ThemePicker` | `allStylesLabel` | `string` | All-styles chip |
+| `ThemePicker` | `compact` | `boolean` | Compact |
+| `ThemePicker` | `darkLabel` | `string` | Dark button label |
 | `ThemePicker` | `defaultLabel` | `string` | Default entry |
+| `ThemePicker` | `families` | `[ThemeFamilyOption]` | Theme families |
 | `ThemePicker` | `keep` | `boolean` | Keep the pick |
 | `ThemePicker` | `label` | `string` | Label |
+| `ThemePicker` | `lightLabel` | `string` | Light button label |
+| `ThemePicker` | `opener` | `boolean` | Open from an icon |
 | `ThemePicker` | `pickerContent` | `render-ui` | Picker body |
 | `ThemePicker` | `slot` | `slot` | Slot |
+| `ThemePicker` | `styles` | `[ThemeStyleOption]` | Style filters |
 | `ThemePicker` | `themes` | `[ThemeChoiceOption]` | Themes |
 | `ThemeLocal` | `store` | `string` | Store |
 
@@ -3399,7 +4309,7 @@ Entity: `ThemeResolveRun` (runtime)
 
 ### `std-thread`
 
-forum-style nested replies with collapse. Owns ThreadPost (persistent). INIT fetches, scoped by @config.threadRootId when set (blank = every root, the default). The list holds top-level posts, each with its replies nested (one level). REPLY persists a child post under @payload.parentId in the same thread root, stamped with the real @user identity, and adds it to the parent's replies and replyCount. A consumer that mounts this as page comments forwards its own document-opened signal to SET_THREAD_ROOT { rootId }, which stamps @entity.replyRootId (scratch — the persisted threadRootId column is written only by the reply persist create) and refetches filtered by the payload; a plain INIT re-entry now also falls back through @entity.replyRootId before @config.threadRootId, so it stays scoped to the last SET_THREAD_ROOT instead of re-widening — only the after-create/after-select refetches still scope directly off their own event payload. Layer 3 variants override `bodyContent` to deliver chat-bubble, email-threaded, or linear-comments UX while inheriting the same trait, state machine, emits, and listens. A non-empty sectionTitle switches the default bodyContent into titled-comments mode: header + post list + a standalone composer button (without it an empty thread has no REPLY emitter at all — the affordance only existed per-row).
+forum-style nested replies with collapse, split into a model and two views. Owns ThreadPost (persistent). ThreadPostModel holds the fetch, persist and notify state machine and announces every change as THREAD_SCENE { phase, data, totalCount, totalPages, page, draft, parentId, error, focusedRow }; ThreadPostBrowse draws the scene as the web list, composer, skeleton and alert, and ThreadPostRasm paints it on the Rasm canvas (the post cards with their author, content, votes and a Reply button, each reply indented, a previous and next pager, the composer heading with the draft and Submit and Cancel). Both views hand their presses back as SELECT_PRESSED, REPLY_PRESSED, EDIT_REPLY_PRESSED, SUBMIT_REPLY_PRESSED, CANCEL_REPLY_PRESSED and PAGE_PRESSED. INIT fetches, scoped by @config.threadRootId when set (blank = every root, the default). The list holds top-level posts, each with its replies nested (one level). REPLY persists a child post under @payload.parentId in the same thread root, stamped with the real @user identity, and adds it to the parent's replies and replyCount. A consumer that mounts this as page comments forwards its own document-opened signal to SET_THREAD_ROOT { rootId } on the model, which stamps @entity.replyRootId (scratch — the persisted threadRootId column is written only by the reply persist create) and refetches filtered by the payload; a plain INIT re-entry now also falls back through @entity.replyRootId before @config.threadRootId, so it stays scoped to the last SET_THREAD_ROOT instead of re-widening — only the after-create/after-select refetches still scope directly off their own event payload. Layer 3 variants override the web view's `bodyContent` to deliver chat-bubble, email-threaded, or linear-comments UX while inheriting the same traits, state machine, emits, and listens. A non-empty sectionTitle switches the default bodyContent into titled-comments mode: header + post list + a standalone composer button (without it an empty thread has no REPLY emitter at all — the affordance only existed per-row).
 
 ```clojure
 uses Thread from "std/behaviors/std-thread"
@@ -3411,25 +4321,27 @@ Entity: `ThreadPost` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `ThreadPostBrowse` | `ThreadPostLoaded`, `ThreadPostLoadFailed`, `SET_THREAD_ROOT`, `REFETCH_PAGE`, `REPLY`, `ThreadPostCreated`, `ReplyParentLoaded`, `ReplyParentLoadFailed`, `ReplyParentUpdated`, `SELECT`, `EDIT_REPLY`, `SUBMIT_REPLY`, `CANCEL_REPLY`, `ThreadPostCreateFailed` | `SELECT`, `REPLY`, `EDIT_REPLY`, `SUBMIT_REPLY`, `CANCEL_REPLY`, `ThreadPostLoaded`, `ThreadPostLoadFailed`, `ThreadPostCreated`, `ReplyParentLoaded`, `ReplyParentUpdated`, `ReplyParentLoadFailed`, `ThreadPostCreateFailed` |
+| `ThreadPostModel` | `ThreadPostLoaded`, `ThreadPostLoadFailed`, `SET_THREAD_ROOT`, `REFETCH_PAGE`, `REPLY`, `ThreadPostCreated`, `ReplyParentLoaded`, `ReplyParentLoadFailed`, `ReplyParentUpdated`, `SELECT`, `EDIT_REPLY`, `SUBMIT_REPLY`, `CANCEL_REPLY`, `ThreadPostCreateFailed` | `THREAD_SCENE`, `ThreadPostLoaded`, `ThreadPostLoadFailed`, `ThreadPostCreated`, `ReplyParentLoaded`, `ReplyParentUpdated`, `ReplyParentLoadFailed`, `ThreadPostCreateFailed` |
+| `ThreadPostBrowse` | `THREAD_SCENE`, `SELECT`, `REPLY`, `EDIT_REPLY`, `SUBMIT_REPLY`, `CANCEL_REPLY`, `PAGE_CLICK` | `SELECT_PRESSED`, `REPLY_PRESSED`, `EDIT_REPLY_PRESSED`, `SUBMIT_REPLY_PRESSED`, `CANCEL_REPLY_PRESSED`, `PAGE_PRESSED` |
 | `ThreadReplyButton` | none | `REPLY` |
 | `ThreadReplyGate` | none | none |
+| `ThreadPostRasm` | `THREAD_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `RASM_TEXT_CHANGED`, `RASM_FORM_SUBMITTED`, `THREAD_ACT`, `THREAD_PAINT` | `RASM_FORM_SET`, `RASM_FORM_SUBMIT`, `EDIT_REPLY_PRESSED`, `THREAD_PAINT`, `THREAD_ACT`, `RASM_PAINT`, `RASM_EXTENT`, `SELECT_PRESSED`, `REPLY_PRESSED`, `SUBMIT_REPLY_PRESSED`, `CANCEL_REPLY_PRESSED`, `PAGE_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `ThreadPostBrowse` | `authorAvatarUrl` | `string` | Author picture |
+| `ThreadPostModel` | `authorAvatarUrl` | `string` | Author picture |
+| `ThreadPostModel` | `pageSize` | `number` | How many thread post rows to fetch per page? |
+| `ThreadPostModel` | `rootIsTask` | `boolean` | Thread root is a task |
+| `ThreadPostModel` | `threadRootId` | `string` | Root post id |
 | `ThreadPostBrowse` | `bodyContent` | `render-ui` | Body content tree |
 | `ThreadPostBrowse` | `composerLabel` | `string` | composerLabel |
 | `ThreadPostBrowse` | `inlineComposer` | `boolean` | inlineComposer |
 | `ThreadPostBrowse` | `itemActions` | `[ItemAction]` | Row actions |
-| `ThreadPostBrowse` | `pageSize` | `number` | How many thread post rows to fetch per page? |
 | `ThreadPostBrowse` | `replyRoles` | `[string]` | Roles that can reply |
-| `ThreadPostBrowse` | `rootIsTask` | `boolean` | Thread root is a task |
 | `ThreadPostBrowse` | `sectionTitle` | `string` | sectionTitle |
 | `ThreadPostBrowse` | `tableLook` | `string` | Table look |
-| `ThreadPostBrowse` | `threadRootId` | `string` | Root post id |
 | `ThreadPostBrowse` | `viewerRole` | `string` | Viewer's role |
 | `ThreadReplyButton` | `action` | `event` | Action |
 | `ThreadReplyButton` | `actionPayload` | `ReplyPayload` | Action Payload |
@@ -3466,10 +4378,31 @@ Entity: `ThreadPost` (persistent)
 | `ThreadReplyGate` | `content` | `trait` | Gated content |
 | `ThreadReplyGate` | `roles` | `[string]` | Visible to roles |
 | `ThreadReplyGate` | `viewerRole` | `string` | Viewer's role |
+| `ThreadPostRasm` | `btnH` | `number` | Button height |
+| `ThreadPostRasm` | `btnW` | `number` | Button width |
+| `ThreadPostRasm` | `cancelKey` | `MessageKey` | Cancel key |
+| `ThreadPostRasm` | `capH` | `number` | Caption height |
+| `ThreadPostRasm` | `fieldH` | `number` | Reply field height |
+| `ThreadPostRasm` | `gap` | `number` | Gap |
+| `ThreadPostRasm` | `id` | `string` | Id |
+| `ThreadPostRasm` | `indent` | `number` | Reply indent |
+| `ThreadPostRasm` | `lineH` | `number` | Line height |
+| `ThreadPostRasm` | `loadingKey` | `MessageKey` | Loading key |
+| `ThreadPostRasm` | `lookSet` | `string` | Look set |
+| `ThreadPostRasm` | `nextKey` | `MessageKey` | Next key |
+| `ThreadPostRasm` | `pad` | `number` | Padding |
+| `ThreadPostRasm` | `prevKey` | `MessageKey` | Previous key |
+| `ThreadPostRasm` | `replyErrorId` | `string` | Reply error id |
+| `ThreadPostRasm` | `replyFieldId` | `string` | Reply field id |
+| `ThreadPostRasm` | `replyFormId` | `string` | Reply form id |
+| `ThreadPostRasm` | `replyKey` | `MessageKey` | Reply key |
+| `ThreadPostRasm` | `submitKey` | `MessageKey` | Submit key |
+| `ThreadPostRasm` | `writeKey` | `MessageKey` | Composer heading key |
+| `ThreadPostRasm` | `z` | `number` | Z |
 
 ### `std-tree`
 
-generic hierarchical node browser. Fetches a flat TreeNode collection and renders it through file-tree's flat `items` mode (parentId-nested at render time by the component, not the .lolo); OPEN_NODE is the external handoff for a selected node's id. Rebindable: pass `fields` at the call site to retarget it at any parent-pointer entity (categories, org units, comment threads). Search/filter are wired (REFETCH_QUERY/REFETCH_FILTER re-fetch the flat node set server-side). `look: rail` renders the compact sidebar-navigation form (slim caption, nav-styled rows) for mounting in an app layout's sidebarTrait; SET_CURRENT marks the open record so the row highlights and its ancestors auto-expand; `childAction: true` renders a hover plus-affordance per row emitting CHILD_REQUESTED { parentId } for the host's create-draft writer; pagination is deliberately NOT offered — a hierarchy is not a paged list, and paging a flat node set would sever children from parents that fell on another page.
+generic hierarchical node browser, split into a model and a web view. TreeBrowseModel fetches a flat TreeNode collection, keeps the open node, and announces every change as TREE_SCENE { scene } with the nodes mapped to id, label, parentId and icon; TreeBrowse draws the scene through file-tree's flat `items` mode (parentId-nested at render time by the component, not the .lolo) and hands its presses back as NODE_PRESSED, CHILD_PRESSED, QUERY_CHANGED, FILTER_CHANGED and RETRY_PRESSED. NODE_OPENED is the external handoff for a selected node's id. Rebindable: pass `fields` at the call site to retarget the model at any parent-pointer entity (categories, org units, comment threads). Search/filter are wired (REFETCH_QUERY/REFETCH_FILTER re-fetch the flat node set server-side). `look: rail` renders the compact sidebar-navigation form (slim caption, nav-styled rows) for mounting in an app layout's sidebarTrait; SET_CURRENT marks the open record so the row highlights and its ancestors auto-expand; `childAction: true` renders a hover plus-affordance per row emitting CHILD_REQUESTED { parentId } for the host's create-draft writer; pagination is deliberately NOT offered — a hierarchy is not a paged list, and paging a flat node set would sever children from parents that fell on another page.
 
 ```clojure
 uses Tree from "std/behaviors/std-tree"
@@ -3481,30 +4414,77 @@ Entity: `TreeNode` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `TreeBrowse` | `SET_CURRENT`, `TreeNodeLoaded`, `TreeNodeLoadFailed`, `REFETCH_QUERY`, `REFETCH_FILTER`, `OPEN_NODE`, `ADD_CHILD`, `RETRY` | `OPEN_NODE`, `CHILD_REQUESTED`, `TreeNodeLoaded`, `TreeNodeLoadFailed` |
+| `TreeBrowseModel` | `SET_CURRENT`, `TreeNodeLoaded`, `TreeNodeLoadFailed`, `REFETCH_QUERY`, `REFETCH_FILTER`, `OPEN_NODE`, `ADD_CHILD`, `RETRY` | `NODE_OPENED`, `CHILD_REQUESTED`, `TREE_SCENE`, `TreeNodeLoaded`, `TreeNodeLoadFailed` |
+| `TreeBrowse` | `TREE_SCENE`, `NODE_CLICK`, `CHILD_CLICK`, `QUERY_CLICK`, `FILTER_CLICK`, `RETRY_CLICK` | `NODE_PRESSED`, `CHILD_PRESSED`, `QUERY_CHANGED`, `FILTER_CHANGED`, `RETRY_PRESSED` |
+| `TreeBrowseRasm` | `TREE_SCENE`, `TREE_PAINT`, `TREE_ROW_TOGGLED`, `TREE_ROW_PICKED`, `TREE_ROW_ACTION`, `TREE_RETRY` | `TREE_PAINT`, `RASM_TEXT_SET`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `NODE_PRESSED`, `CHILD_PRESSED`, `RETRY_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `TreeBrowseModel` | `iconField` | `field` | Icon column |
+| `TreeBrowseModel` | `initialFilterField` | `field` | Which field does the first load filter on? |
+| `TreeBrowseModel` | `initialFilterValue` | `string` | What value does the first load filter for? |
+| `TreeBrowseModel` | `labelField` | `field` | Label column |
+| `TreeBrowseModel` | `maxRows` | `number` | Nodes loaded at most |
+| `TreeBrowseModel` | `parentField` | `field` | Parent column |
 | `TreeBrowse` | `bodySearch` | `boolean` | Show the tree's own search box? |
 | `TreeBrowse` | `childAction` | `boolean` | Row + affordance? |
 | `TreeBrowse` | `childActionLabel` | `string` | Row + tooltip |
 | `TreeBrowse` | `filterBarLook` | `string` | Filter bar look |
 | `TreeBrowse` | `filters` | `[FilterSpec]` | Which filters should appear above the tree? |
-| `TreeBrowse` | `iconField` | `field` | Icon column |
-| `TreeBrowse` | `initialFilterField` | `field` | Which field does the first load filter on? |
-| `TreeBrowse` | `initialFilterValue` | `string` | What value does the first load filter for? |
-| `TreeBrowse` | `labelField` | `field` | Label column |
 | `TreeBrowse` | `look` | `string` | Tree look |
-| `TreeBrowse` | `maxRows` | `number` | Nodes loaded at most |
-| `TreeBrowse` | `parentField` | `field` | Parent column |
 | `TreeBrowse` | `searchPlaceholder` | `string` | Search box placeholder text |
 | `TreeBrowse` | `title` | `string` | Section title |
+| `TreeBrowseRasm` | `childAction` | `boolean` | Row add action? |
+| `TreeBrowseRasm` | `childActionKey` | `MessageKey` | Row add label |
+| `TreeBrowseRasm` | `listId` | `string` | List id |
+| `TreeBrowseRasm` | `retryLabel` | `MessageKey` | Retry label |
+| `TreeBrowseRasm` | `stateId` | `string` | State id |
+| `TreeBrowseRasm` | `title` | `MessageKey` | Title |
+| `TreeBrowseRasm` | `titleId` | `string` | Title id |
+
+### `std-undo-toast`
+
+time-limited undo for a reversible action, split into a model and two views. UndoToastModel holds the offer and the timer: UNDO_OFFER { token, message } opens an offer and arms a timer of `seconds`; a newer offer replaces the older one. Undo emits UNDO { token }; dismissing or the timer running out emits UNDO_EXPIRED { token }. The timer is keyed by token, so an older token's timer never closes a newer offer. The model announces every change as UNDO_TOAST_SCENE { scene }. UndoToast draws the scene as the web toast; UndoToastRasm paints it on the Rasm canvas as a card at the bottom centre of the surface (the message as literal text, an Undo button with its role, Escape dismisses, rtl mirrors). Both views hand their presses back as UNDO_CLICKED and DISMISS_CLICKED.
+
+```clojure
+uses UndoToast from "std/behaviors/std-undo-toast"
+```
+
+Entity: `UndoToastView` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `UndoTimer` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
+| `UndoToastModel` | `UNDO_OFFER`, `UNDO_TIMER_ELAPSED`, `UNDO_PRESSED`, `UNDO_DISMISSED` | `UNDO`, `UNDO_EXPIRED`, `UNDO_TIMER_START`, `UNDO_TIMER_CANCEL`, `UNDO_TOAST_SCENE` |
+| `UndoToast` | `UNDO_TOAST_SCENE`, `UNDO_TOAST_UNDO`, `UNDO_TOAST_DISMISS` | `UNDO_CLICKED`, `DISMISS_CLICKED` |
+| `UndoToastRasm` | `UNDO_TOAST_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `RASM_KEYPRESS`, `UNDO_RASM_PAINT` | `UNDO_RASM_PAINT`, `RASM_PAINT`, `UNDO_CLICKED`, `DISMISS_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `UndoTimer` | `delayMs` | `number` | Delay (ms) |
+| `UndoToastModel` | `seconds` | `number` | Seconds to undo |
+| `UndoToast` | `slot` | `slot` | Where the toast shows |
+| `UndoToast` | `undoLabel` | `string` | Undo button label |
+| `UndoToastRasm` | `buttonW` | `number` | Button width |
+| `UndoToastRasm` | `height` | `number` | Height |
+| `UndoToastRasm` | `id` | `string` | Id |
+| `UndoToastRasm` | `lookSet` | `string` | Look set |
+| `UndoToastRasm` | `margin` | `number` | Margin |
+| `UndoToastRasm` | `order` | `number` | Focus order |
+| `UndoToastRasm` | `pad` | `number` | Padding |
+| `UndoToastRasm` | `undoLabel` | `MessageKey` | Undo label |
+| `UndoToastRasm` | `width` | `number` | Width |
+| `UndoToastRasm` | `z` | `number` | Z |
 
 ### `std-version-history`
 
-wiki/CMS revision history with diff + rollback. Browses revisions; opens detail in `viewing_single`; compares the opened revision with the newest in `comparing`; Rollback emits RevisionRolledBack { row } for the consumer to restore onto its source document. `RevisionManage` is a rebindable single-entity trait: a consumer rebinds it to its own entity via `linkedEntity`. `config.scopeField` names the Revision field holding the parent document id; a page-mounted `{id}` route param scopes INIT's own fetch, and a consumer forwards SHOW_HISTORY { key } (via a `listens` override) to rescope the feed to one document — unset scopeField (default) or no id keeps today's unfiltered global feed. Rollback and retry refetches stay scoped.
+wiki/CMS revision history with diff + rollback, split into a model and a web view. RevisionModel holds the revisions: it browses them, opens detail, compares the opened revision with the newest, rolls back by emitting RevisionRolledBack { row } for the consumer to restore onto its source document, and announces every change as REVISION_SCENE { scene } with a phase (loading, browsing, single, comparing, failed, rollingBack) and the values that phase draws. RevisionManage is the web view: a rebindable single-entity trait that draws the scene as the skeleton, the revision grid with its pager, the single-revision page, the side-by-side diff, the error alert or the rolling-back spinner, and hands its presses (OPEN_REVISION, COMPARE, CLOSE_VIEW, ROLLBACK, REFETCH_PAGE) back to the model. RevisionRasm drives the Rasm kit's list, pager, state block, fields and Back, Compare and Restore buttons from the same scene and hands its presses back as OPEN_PRESSED, CLOSE_PRESSED, COMPARE_PRESSED, ROLLBACK_PRESSED and PAGE_PRESSED. A consumer rebinds both to its own entity via `linkedEntity`. `config.scopeField` (on the model) names the Revision field holding the parent document id; a page-mounted `{id}` route param scopes INIT's own fetch, and a consumer forwards SHOW_HISTORY { key } (via a `listens` override) to rescope the feed to one document — unset scopeField (default) or no id keeps today's unfiltered global feed. Rollback and retry refetches stay scoped.
 
 ```clojure
 uses VersionHistory from "std/behaviors/std-version-history"
@@ -3516,24 +4496,45 @@ Entity: `Revision` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `RevisionManage` | `RevisionLoaded`, `RevisionLoadFailed`, `SHOW_HISTORY`, `REFETCH_PAGE`, `OPEN_REVISION`, `ROLLBACK`, `CLOSE_VIEW`, `COMPARE` | `OPEN_REVISION`, `CLOSE_VIEW`, `COMPARE`, `ROLLBACK`, `RevisionLoaded`, `RevisionLoadFailed`, `RevisionRolledBack` |
+| `RevisionModel` | `RevisionLoaded`, `RevisionLoadFailed`, `SHOW_HISTORY`, `REFETCH_PAGE`, `OPEN_REVISION`, `ROLLBACK`, `CLOSE_VIEW`, `COMPARE` | `RevisionLoaded`, `RevisionLoadFailed`, `RevisionRolledBack`, `REVISION_SCENE` |
+| `RevisionManage` | `REVISION_SCENE` | `OPEN_REVISION`, `CLOSE_VIEW`, `COMPARE`, `ROLLBACK`, `REFETCH_PAGE` |
+| `RevisionRasm` | `REVISION_SCENE`, `REVISION_ROW_PICKED`, `REVISION_ROW_ACTION`, `REVISION_PAGE_TAPPED`, `REVISION_RETRY`, `REVISION_BACK_TAPPED`, `REVISION_COMPARE_TAPPED`, `REVISION_RESTORE_TAPPED` | `RASM_VISIBLE`, `RASM_STATE_SET`, `RASM_LIST_ROWS`, `RASM_PAGER_SET`, `RASM_FIELDS_SET`, `OPEN_PRESSED`, `CLOSE_PRESSED`, `COMPARE_PRESSED`, `ROLLBACK_PRESSED`, `PAGE_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `RevisionModel` | `pageSize` | `number` | How many revisions to fetch per page? |
+| `RevisionModel` | `scopeField` | `field` | Scope field |
 | `RevisionManage` | `itemActions` | `[ItemAction]` | Row actions |
 | `RevisionManage` | `itemClickEvent` | `event` | Row click |
-| `RevisionManage` | `pageSize` | `number` | How many revisions to fetch per page? |
-| `RevisionManage` | `scopeField` | `field` | Scope field |
 | `RevisionManage` | `statLook` | `string` | Stat display look |
 | `RevisionManage` | `tableLook` | `string` | Table look |
 | `RevisionManage` | `title` | `string` | Section title |
 | `RevisionManage` | `viewerRole` | `string` | Viewer's role |
+| `RevisionRasm` | `authorKey` | `MessageKey` | Author label |
+| `RevisionRasm` | `backId` | `string` | Back id |
+| `RevisionRasm` | `compareId` | `string` | Compare id |
+| `RevisionRasm` | `contentKey` | `MessageKey` | Content label |
+| `RevisionRasm` | `fieldsId` | `string` | Fields id |
+| `RevisionRasm` | `listId` | `string` | List id |
+| `RevisionRasm` | `openKey` | `MessageKey` | Open label |
+| `RevisionRasm` | `owner` | `string` | Owner |
+| `RevisionRasm` | `pagerId` | `string` | Pager id |
+| `RevisionRasm` | `restoreId` | `string` | Restore id |
+| `RevisionRasm` | `retryKey` | `MessageKey` | Retry label |
+| `RevisionRasm` | `rollbackKey` | `MessageKey` | Rollback label |
+| `RevisionRasm` | `rollbackShown` | `boolean` | Offer rollback? |
+| `RevisionRasm` | `rollingBackKey` | `MessageKey` | Rolling back title |
+| `RevisionRasm` | `savedKey` | `MessageKey` | Saved label |
+| `RevisionRasm` | `stateId` | `string` | State id |
+| `RevisionRasm` | `summaryKey` | `MessageKey` | Summary label |
+| `RevisionRasm` | `typeKey` | `MessageKey` | Type label |
+| `RevisionRasm` | `versionKey` | `MessageKey` | Version label |
 
 ### `std-vote`
 
-forum-style up/down vote tally with single-vote-per-user constraint. Owns a Vote entity, rebindable so a host orbital can target its own entity in place of Vote. VOTE carries the targetId being voted on and persists it plus the new direction onto that row (toggling to none when re-clicking the active arrow), emitting VoteCasted -> external so sibling traits can react. SET_VOTE_TARGET rebinds the trait to a new targetId and refetches scoped to it, mirroring std-browse's REFETCH_FILTER.
+forum-style up/down vote tally with single-vote-per-user constraint, split into a model and two views. Owns a Vote entity, rebindable so a host orbital can target its own entity in place of Vote. VoteCastModel holds the mechanism: VOTE carries the targetId being voted on and persists it plus the new direction onto that row (toggling to none when re-clicking the active arrow), emitting VoteCasted -> external so sibling traits can react; SET_VOTE_TARGET rebinds the trait to a new targetId and refetches scoped to it, mirroring std-browse's REFETCH_FILTER. It announces every change as VOTE_SCENE { scene }. VoteCast draws the scene as the web vote stack and VoteCastRasm drives Rasm kit controls by id (an up and a down pressable and a state block); both hand a press back as VOTE_PRESSED.
 
 ```clojure
 uses Vote from "std/behaviors/std-vote"
@@ -3545,17 +4546,23 @@ Entity: `Vote` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `VoteCast` | `VoteLoaded`, `VoteLoadFailed`, `VOTE`, `SET_VOTE_TARGET`, `VoteCasted`, `VoteCastFailed` | `VOTE`, `VoteLoaded`, `VoteLoadFailed`, `VoteCasted`, `VoteCastFailed` |
+| `VoteCastModel` | `VoteLoaded`, `VoteLoadFailed`, `VOTE`, `SET_VOTE_TARGET`, `VoteCasted`, `VoteCastFailed` | `VoteLoaded`, `VoteLoadFailed`, `VoteCasted`, `VoteCastFailed`, `VOTE_SCENE` |
+| `VoteCast` | `VOTE_SCENE`, `VOTE_CLICK` | `VOTE_PRESSED` |
+| `VoteCastRasm` | `VOTE_SCENE`, `UP_CLICK`, `DOWN_CLICK` | `RASM_VISIBLE`, `RASM_STATE_SET`, `RASM_PRESS_SET`, `VOTE_ASKED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `VoteCast` | `maxRows` | `number` | Vote rows read per load |
+| `VoteCastModel` | `maxRows` | `number` | Vote rows read per load |
+| `VoteCastRasm` | `downId` | `string` | Down button id |
+| `VoteCastRasm` | `id` | `string` | Id |
+| `VoteCastRasm` | `stateId` | `string` | State block id |
+| `VoteCastRasm` | `upId` | `string` | Up button id |
 
 ### `std-voter-vote`
 
-an up/down vote stack that stores one row per voter and target. The row id is the voter's id, a colon, then the target id, so a voter holds at most one vote per target. SET_VOTE_TARGET names the target and reads this voter's own row by id: a stored row shows its direction, and no row yet shows the neutral stack. VOTE toggles (clicking the active direction clears it to none) and writes with an update; when the update answers not-found the first vote creates the row, and any other failure shows the error and writes nothing. VoteCasted -> external fires after either write so sibling traits can react. Voters who are not signed in all share the id prefix `anonymous`, so they share one row per target; compose it behind sign-in when each visitor needs a vote of their own. For a vote kept on the voted item itself, use std-vote.
+an up/down vote stack that stores one row per voter and target, split into a model and two views. VoterVoteModel holds the mechanism and announces every change as VOTE_SCENE { scene }; VoterVote draws the scene as the web vote stack and VoterVoteRasm paints it on the Rasm canvas as an up button, the label and a down button in its placed rect; both hand the press back as VOTE_PRESSED. The row id is the voter's id, a colon, then the target id, so a voter holds at most one vote per target. SET_VOTE_TARGET names the target and reads this voter's own row by id: a stored row shows its direction, and no row yet shows the neutral stack. VOTE toggles (clicking the active direction clears it to none) and writes with an update; when the update answers not-found the first vote creates the row, and any other failure shows the error and writes nothing. VoteCasted -> external fires after either write so sibling traits can react. Voters who are not signed in all share the id prefix `anonymous`, so they share one row per target; compose it behind sign-in when each visitor needs a vote of their own. For a vote kept on the voted item itself, use std-vote.
 
 ```clojure
 uses VoterVote from "std/behaviors/std-voter-vote"
@@ -3567,13 +4574,21 @@ Entity: `VoterVoteRow` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `VoterVote` | `SET_VOTE_TARGET`, `VoterVoteLoaded`, `VoterVoteLoadFailed`, `VOTE`, `VoteCasted`, `VoterVoteRowMissed`, `VoteCastFailed` | `VOTE`, `VoterVoteLoaded`, `VoterVoteLoadFailed`, `VoteCasted`, `VoterVoteRowMissed`, `VoteCastFailed` |
+| `VoterVoteModel` | `SET_VOTE_TARGET`, `VoterVoteLoaded`, `VoterVoteLoadFailed`, `VOTE`, `VoteCasted`, `VoterVoteRowMissed`, `VoteCastFailed` | `VOTE`, `VoterVoteLoaded`, `VoterVoteLoadFailed`, `VoteCasted`, `VoterVoteRowMissed`, `VoteCastFailed`, `VOTE_SCENE` |
+| `VoterVote` | `VOTE_SCENE`, `VOTE` | `VOTE_PRESSED` |
+| `VoterVoteRasm` | `VOTE_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `VOTE_RASM_PAINT` | `VOTE_RASM_PAINT`, `RASM_PAINT`, `VOTE_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `VoterVote` | `label` | `string` | Stack label |
+| `VoterVoteRasm` | `buttonH` | `number` | Button height |
+| `VoterVoteRasm` | `id` | `string` | Id |
+| `VoterVoteRasm` | `label` | `string` | Stack label |
+| `VoterVoteRasm` | `lookSet` | `string` | Look set |
+| `VoterVoteRasm` | `order` | `number` | Focus order |
+| `VoterVoteRasm` | `z` | `number` | Z |
 
 ### `std-wizard`
 
@@ -3678,7 +4693,7 @@ Entity: `WorkspaceLayoutData` (runtime)
 
 ### `std-youtube-embed`
 
-std-youtube-embed. YouTube iframe embed with ready and failed signals. Bind via `uses Youtube from "std/behaviors/std-youtube-embed"` and configure `videoId` / `autoplay` / `controls` / `start` at the call site. SPECIAL: the default render IS the embed itself, so passing `uiTrait: "@trait.YourPlayerSkin"` OVERRIDES the embed (e.g., a custom player skin) rather than supplements it. Leave `uiTrait` unset to render the atom's default embed. A replacement skin keeps the READY / FAILED producers by embedding `<Youtube.traits.YoutubePlayer />` (the shared YoutubeEmbed frame supplies the video) or its own video-embed with readyEvent READY and errorEvent FAILED.
+std-youtube-embed. YouTube iframe embed with ready and failed signals, split into a model and a web view. YoutubeEmbedModel holds the video (configure `videoId` / `autoplay` / `controls` / `start` on it; a host whose record carries the id sends VIDEO_SET { videoId }), follows the player's READY / FAILED and RETRY, emits YoutubeEmbedReady / YoutubeEmbedFailed and announces YOUTUBE_SCENE; YoutubeEmbedHost draws it. Bind via `uses Youtube from "std/behaviors/std-youtube-embed"`, compose both, and restate `<Model>.YOUTUBE_SCENE -> YOUTUBE_SCENE` on the view. SPECIAL: the default render IS the embed itself, so passing `uiTrait: "@trait.YourPlayerSkin"` OVERRIDES the embed (e.g., a custom player skin) rather than supplements it. Leave `uiTrait` unset to render the atom's default embed. A replacement skin keeps the READY / FAILED producers by embedding `<Youtube.traits.YoutubePlayer />` (the shared YoutubeEmbed frame supplies the video) or its own video-embed with readyEvent READY and errorEvent FAILED.
 
 ```clojure
 uses YoutubeEmbed from "std/behaviors/std-youtube-embed"
@@ -3693,7 +4708,8 @@ Entity: `YoutubeEmbed` (runtime)
 | `YoutubePlayer` | none | `READY`, `PLAYBACK_STARTED`, `FAILED` |
 | `VideoErrorDisplay` | none | `RETRY` |
 | `YoutubeEmbedDefaultPlayer` | `PLAYBACK_STARTED` | `PLAY` |
-| `YoutubeEmbedHost` | `READY`, `FAILED`, `YoutubeEmbedLoaded`, `YoutubeEmbedLoadFailed`, `YoutubeEmbedReady`, `YoutubeEmbedFailed`, `RETRY` | `YoutubeEmbedLoaded`, `YoutubeEmbedLoadFailed`, `YoutubeEmbedReady`, `YoutubeEmbedFailed`, `FAILED` |
+| `YoutubeEmbedModel` | `VIDEO_SET`, `READY`, `FAILED`, `YoutubeEmbedLoaded`, `YoutubeEmbedLoadFailed`, `YoutubeEmbedReady`, `YoutubeEmbedFailed`, `RETRY` | `YoutubeEmbedLoaded`, `YoutubeEmbedLoadFailed`, `YoutubeEmbedReady`, `YoutubeEmbedFailed`, `YOUTUBE_SCENE` |
+| `YoutubeEmbedHost` | `YOUTUBE_SCENE` | none |
 
 **Config knobs**
 
@@ -3755,11 +4771,11 @@ Entity: `YoutubeEmbed` (runtime)
 | `VideoErrorDisplay` | `skeleton` | `string` | Skeleton |
 | `VideoErrorDisplay` | `tabIndex` | `number` | Tab Index |
 | `VideoErrorDisplay` | `title` | `string` | Title |
-| `YoutubeEmbedHost` | `autoplay` | `boolean` | Autoplay |
-| `YoutubeEmbedHost` | `controls` | `boolean` | Show controls |
-| `YoutubeEmbedHost` | `start` | `number` | Start at seconds |
+| `YoutubeEmbedModel` | `autoplay` | `boolean` | Autoplay |
+| `YoutubeEmbedModel` | `controls` | `boolean` | Show controls |
+| `YoutubeEmbedModel` | `start` | `number` | Start at seconds |
+| `YoutubeEmbedModel` | `videoId` | `string` | YouTube video ID |
 | `YoutubeEmbedHost` | `uiTrait` | `trait` | Player skin |
-| `YoutubeEmbedHost` | `videoId` | `string` | YouTube video ID |
 
 <a id="molecules"></a>
 
