@@ -1,0 +1,380 @@
+app physics-projectile-sim [
+  version: "3.0.0",
+  description: "3D projectile-motion instrument — launches a ball from a ground pad with configurable speed, elevation, and azimuth and integrates it under gravity in scene cells every tick (z is height), demonstrating the out-of-plane launch direction a 2D canvas cannot show, tracking apex height, range, and flight time against an optional analytic target marker and a capped apex-to-impact trail; composed as the projectile-3d mode of the learning physics lab. It draws nothing itself: after every change it hands the scene to a std-rasm-scene as RASM_SCENE (pad, ball with its velocity arrow, target, and the trajectory trail) and the apex/range/flight-time narration as RASM_TEXT_SET, so a Rasm page (learning-physics-projectile-3d) shows it. The sim clock comes from the std-learn-sim-3d atom (Projectile3DSim) with its own bar off; the page's Play/Pause and Reset buttons reach it directly, the four speed buttons (SPEED_HALF, SPEED_ONE, SPEED_TWO, SPEED_FOUR) arrive here and leave as SPEED_SET, and the page's Launch button (LAUNCH) seeds the flight. The launch seeding, gravity integration and landing/apex/range/flight-time tracking live in the sibling Projectile3DPhysics trait, which transitions on the clock's SIM_3D_TICK and SIM_3D_UPDATED broadcasts and pauses the clock with an emitted PAUSE the instant the ball lands. Standalone by default; behind a lab router set matchMode and it starts only when MODE_SELECTED matches."
+]
+orbital Projectile3DEngineOrbital {
+  type RasmScenePoint = { x : number!, y : number!, z : number! }
+  type RasmSceneObject = { id : string!, kind : "sphere" | "arrow" | "label"!, x : number!, y : number!, z : number!, r : number, tone : string!, glow : number, tx : number, ty : number, tz : number, label : string }
+  type RasmSceneTrail = { id : string!, tone : string!, points : [RasmScenePoint]! }
+
+  uses Learn3DSim from "std/behaviors/std-learn-sim-3d"
+
+  type Projectile3DBody = {
+    id : string!
+    x : number!
+    y : number!
+    z : number!
+    radius : number
+    color : string
+    label : string
+    vx : number!
+    vy : number!
+    vz : number!
+    fx : number
+    fy : number
+    fz : number
+  }
+  type Projectile3DTrailPoint = {
+    x : number!
+    y : number!
+    z : number
+  }
+  type Projectile3DTrail = {
+    id : string
+    points : [Projectile3DTrailPoint]!
+    color : string
+  }
+
+  entity Projectile3DState [runtime, shared] {
+    id : string!
+    active : boolean = false
+    title : string
+    bodies : [Projectile3DBody] = []
+    trails : [Projectile3DTrail] = []
+    running : boolean = false
+    speedMultiplier : number = 1
+    landed : boolean = false
+    apex : number = 0
+    range : number = 0
+    flightTime : number = 0
+    steps : int = 0
+    simTime : number = 0
+    narration : string
+  }
+
+  trait Projectile3DSim = Learn3DSim.traits.Learn3DSimTransport -> Projectile3DState {
+    config {
+      title: "3D Projectile — Azimuth & Elevation"
+      summary: "A ball launched at a set speed, elevation and heading flies in 3D."
+      dt: 0.02
+      running: false
+      chrome: false
+    }
+
+    listens {
+      MODE_SELECTED {
+        mode : string
+      }
+      Projectile3DPhysics.LANDED -> PAUSE
+      Projectile3DPhysics.LAUNCHED -> RUN
+      Projectile3DPhysics.TOGGLE_RUN -> TOGGLE_RUN
+      Projectile3DPhysics.SPEED_SET -> SPEED_SET
+    }
+  }
+
+  trait Projectile3DPhysics -> @rebindable Projectile3DState [client] {
+    initial: idle
+
+    state idle {
+      INIT -> idle when (== @config.matchMode "")
+        (let (
+          (elRad (* @config.elevationDeg 0.01745329))
+          (azRad (* @config.azimuthDeg 0.01745329))
+        )
+        (let (
+          (predRange (default (/ (* (* @config.speed @config.speed) (math/sin (* 2 @elRad))) @config.gravity) 0))
+        )
+        (do
+          (set @entity.bodies (array/concat
+            [
+              { id: "pad", x: 0, y: 0, z: 0.4, radius: 0.4, color: "border", label: "Pad", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 },
+              { id: "ball", x: 0, y: 0, z: 1.1, radius: 0.3, color: "series-1", label: "Ball", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }
+            ]
+            (if @config.showTarget [{ id: "target", x: (* @predRange (math/cos @azRad)), y: (* @predRange (math/sin @azRad)), z: 0.35, radius: 0.35, color: "highlight", label: "Target", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }] [])))
+          (set @entity.landed false)
+          (set @entity.apex 0)
+          (set @entity.range 0)
+          (set @entity.flightTime 0)
+          (set @entity.trails [ { id: "trajectory", points: [], color: "series-1" } ])
+          (set @entity.narration (str/concat "Apex: " (math/round @entity.apex 1) " cells — range: " (math/round @entity.range 1) " cells — flight time: " (math/round @entity.flightTime 1) " s — speed " @config.speed " @ " @config.elevationDeg "° elev, " @config.azimuthDeg "° azim"))
+        )))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: (default @b.color "foreground"), glow: 0, label: (default @b.label "") }] (if (and @config.showVelocity (= @b.id "ball")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: (default @b.color "foreground") }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit PROJECTILE_3D_UPDATED { bodies: @entity.bodies, apex: @entity.apex, range: @entity.range, flightTime: @entity.flightTime, running: @entity.running })
+
+      MODE_SELECTED -> idle when (and (not (== @config.matchMode "")) (not (== ?mode @config.matchMode)))
+
+      MODE_SELECTED -> idle when (== ?mode @config.matchMode)
+        (let (
+          (elRad (* @config.elevationDeg 0.01745329))
+          (azRad (* @config.azimuthDeg 0.01745329))
+        )
+        (let (
+          (predRange (default (/ (* (* @config.speed @config.speed) (math/sin (* 2 @elRad))) @config.gravity) 0))
+        )
+        (do
+          (set @entity.bodies (array/concat
+            [
+              { id: "pad", x: 0, y: 0, z: 0.4, radius: 0.4, color: "border", label: "Pad", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 },
+              { id: "ball", x: 0, y: 0, z: 1.1, radius: 0.3, color: "series-1", label: "Ball", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }
+            ]
+            (if @config.showTarget [{ id: "target", x: (* @predRange (math/cos @azRad)), y: (* @predRange (math/sin @azRad)), z: 0.35, radius: 0.35, color: "highlight", label: "Target", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }] [])))
+          (set @entity.landed false)
+          (set @entity.apex 0)
+          (set @entity.range 0)
+          (set @entity.flightTime 0)
+          (set @entity.trails [ { id: "trajectory", points: [], color: "series-1" } ])
+          (set @entity.narration (str/concat "Apex: " (math/round @entity.apex 1) " cells — range: " (math/round @entity.range 1) " cells — flight time: " (math/round @entity.flightTime 1) " s — speed " @config.speed " @ " @config.elevationDeg "° elev, " @config.azimuthDeg "° azim"))
+        )))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: (default @b.color "foreground"), glow: 0, label: (default @b.label "") }] (if (and @config.showVelocity (= @b.id "ball")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: (default @b.color "foreground") }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit PROJECTILE_3D_UPDATED { bodies: @entity.bodies, apex: @entity.apex, range: @entity.range, flightTime: @entity.flightTime, running: @entity.running })
+
+      LAUNCH -> idle when (== @entity.active true)
+        (let (
+          (elRad (* @config.elevationDeg 0.01745329))
+          (azRad (* @config.azimuthDeg 0.01745329))
+        )
+        (let (
+          (vh (* @config.speed (math/cos @elRad)))
+          (predRange (default (/ (* (* @config.speed @config.speed) (math/sin (* 2 @elRad))) @config.gravity) 0))
+        )
+        (do
+          (set @entity.landed false)
+          (set @entity.apex 0)
+          (set @entity.range 0)
+          (set @entity.flightTime 0)
+          (set @entity.trails [ { id: "trajectory", points: [], color: "series-1" } ])
+          (set @entity.narration (str/concat "Apex: " (math/round @entity.apex 1) " cells — range: " (math/round @entity.range 1) " cells — flight time: " (math/round @entity.flightTime 1) " s — speed " @config.speed " @ " @config.elevationDeg "° elev, " @config.azimuthDeg "° azim"))
+          (set @entity.bodies (array/concat
+            [
+              { id: "pad", x: 0, y: 0, z: 0.4, radius: 0.4, color: "border", label: "Pad", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 },
+              { id: "ball", x: 0, y: 0, z: 1.1, radius: 0.3, color: "series-1", label: "Ball", vx: (* @vh (math/cos @azRad)), vy: (* @vh (math/sin @azRad)), vz: (* @config.speed (math/sin @elRad)), fx: 0, fy: 0, fz: 0 }
+            ]
+            (if @config.showTarget [{ id: "target", x: (* @predRange (math/cos @azRad)), y: (* @predRange (math/sin @azRad)), z: 0.35, radius: 0.35, color: "highlight", label: "Target", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }] [])))
+        )))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: (default @b.color "foreground"), glow: 0, label: (default @b.label "") }] (if (and @config.showVelocity (= @b.id "ball")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: (default @b.color "foreground") }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit PROJECTILE_3D_UPDATED { bodies: @entity.bodies, apex: @entity.apex, range: @entity.range, flightTime: @entity.flightTime, running: @entity.running })
+        (emit LAUNCHED { })
+
+      RESET -> idle when (== @entity.active true)
+        (let (
+          (elRad (* @config.elevationDeg 0.01745329))
+          (azRad (* @config.azimuthDeg 0.01745329))
+        )
+        (let (
+          (predRange (default (/ (* (* @config.speed @config.speed) (math/sin (* 2 @elRad))) @config.gravity) 0))
+        )
+        (do
+          (set @entity.landed false)
+          (set @entity.apex 0)
+          (set @entity.range 0)
+          (set @entity.flightTime 0)
+          (set @entity.trails [ { id: "trajectory", points: [], color: "series-1" } ])
+          (set @entity.narration (str/concat "Apex: " (math/round @entity.apex 1) " cells — range: " (math/round @entity.range 1) " cells — flight time: " (math/round @entity.flightTime 1) " s — speed " @config.speed " @ " @config.elevationDeg "° elev, " @config.azimuthDeg "° azim"))
+          (set @entity.bodies (array/concat
+            [
+              { id: "pad", x: 0, y: 0, z: 0.4, radius: 0.4, color: "border", label: "Pad", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 },
+              { id: "ball", x: 0, y: 0, z: 1.1, radius: 0.3, color: "series-1", label: "Ball", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }
+            ]
+            (if @config.showTarget [{ id: "target", x: (* @predRange (math/cos @azRad)), y: (* @predRange (math/sin @azRad)), z: 0.35, radius: 0.35, color: "highlight", label: "Target", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }] [])))
+        )))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: (default @b.color "foreground"), glow: 0, label: (default @b.label "") }] (if (and @config.showVelocity (= @b.id "ball")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: (default @b.color "foreground") }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit PROJECTILE_3D_UPDATED { bodies: @entity.bodies, apex: @entity.apex, range: @entity.range, flightTime: @entity.flightTime, running: @entity.running })
+
+      SPEED_HALF -> idle
+        (emit SPEED_SET { speed: 0.5 })
+      SPEED_ONE -> idle
+        (emit SPEED_SET { speed: 1 })
+      SPEED_TWO -> idle
+        (emit SPEED_SET { speed: 2 })
+      SPEED_FOUR -> idle
+        (emit SPEED_SET { speed: 4 })
+
+      SIM_3D_TICK -> idle when (== @entity.active true)
+        (let (
+          ;; the config always lists this body, so the fallback is never taken
+          (ball0 (default (array/find @entity.bodies (fn b (= (object/get @b id) "ball"))) { id: "", x: 0, y: 0, z: 0, radius: 0, color: "", label: "", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }))
+        )
+        (let (
+          (nvz (- (object/get @ball0 vz) (* @config.gravity ?dt)))
+          (nx (+ (object/get @ball0 x) (* (object/get @ball0 vx) ?dt)))
+          (ny (+ (object/get @ball0 y) (* (object/get @ball0 vy) ?dt)))
+        )
+        (let (
+          (nz (+ (object/get @ball0 z) (* @nvz ?dt)))
+        )
+        (let (
+          (landing (and (<= @nz 0.3) (< @nvz 0)))
+        )
+        (do
+          (set @entity.bodies (array/map @entity.bodies (fn b
+            (if (= (object/get @b id) "ball")
+              (if @landing
+                (object/merge @b { x: @nx, y: @ny, z: 0.3, vx: 0, vy: 0, vz: 0 })
+                (object/merge @b { x: @nx, y: @ny, z: @nz, vz: @nvz }))
+              @b))))
+          (set @entity.apex (if (> @nz @entity.apex) @nz @entity.apex))
+          (set @entity.landed (if @landing true @entity.landed))
+          (set @entity.range (if @landing (math/sqrt (+ (* @nx @nx) (* @ny @ny))) @entity.range))
+          (set @entity.flightTime (if @landing (+ ?simTime ?dt) @entity.flightTime))
+          (set @entity.trails (let (
+              ;; trails are seeded one per body, so the fallback is never taken
+              (prevPts (object/get (default (array/nth @entity.trails 0) { points: [] }) points))
+              (appended (array/append @prevPts { x: @nx, y: @ny, z: (if @landing 0.3 @nz) }))
+              (n (array/len @appended))
+            )
+            [ { id: "trajectory", points: (if (> @n @config.traceLength) (array/drop @appended (- @n @config.traceLength)) @appended), color: "series-1" } ]))
+          (set @entity.narration (str/concat "Apex: " (math/round @entity.apex 1) " cells — range: " (math/round @entity.range 1) " cells — flight time: " (math/round @entity.flightTime 1) " s — speed " @config.speed " @ " @config.elevationDeg "° elev, " @config.azimuthDeg "° azim"))
+          (if @landing (emit LANDED {}) null)
+        )))))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: (default @b.color "foreground"), glow: 0, label: (default @b.label "") }] (if (and @config.showVelocity (= @b.id "ball")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: (default @b.color "foreground") }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit PROJECTILE_3D_UPDATED { bodies: @entity.bodies, apex: @entity.apex, range: @entity.range, flightTime: @entity.flightTime, running: @entity.running })
+
+      SIM_3D_UPDATED -> idle when (== @entity.active true)
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: (default @b.color "foreground"), glow: 0, label: (default @b.label "") }] (if (and @config.showVelocity (= @b.id "ball")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: (default @b.color "foreground") }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+    }
+
+    listens {
+      Projectile3DSim.SIM_3D_TICK -> SIM_3D_TICK
+      Projectile3DSim.SIM_3D_UPDATED -> SIM_3D_UPDATED
+      SIM_3D_TICK {
+        dt : number!
+        simTime : number!
+      }
+        @description "Clock broadcast from the composed Learn3DSim transport — carries the effective timestep (dt x speed multiplier) and accumulated sim time that drive the gravity integration."
+        @tier "domain"
+      SIM_3D_UPDATED {
+        running : boolean
+        speedMultiplier : number
+        steps : int
+        simTime : number
+      }
+        @description "Transport-state broadcast from the composed Learn3DSim transport — every Run/Pause/Reset/speed change lands here so the scene repaints."
+        @tier "domain"
+      MODE_SELECTED {
+        mode : string
+      }
+        @description "Lab router broadcast naming the active mode; this instrument starts its scene when the mode equals matchMode."
+        @tier "domain"
+      LAUNCH { }
+        @description "The page's Launch button: seed the ball's velocity from speed, elevation and azimuth and start the clock."
+        @tier "presentation"
+      RESET { }
+        @description "The page's Reset button: put the ball back on the pad."
+        @tier "presentation"
+      SPEED_HALF { }
+        @description "The page's half-speed button."
+        @tier "presentation"
+      SPEED_ONE { }
+        @description "The page's normal-speed button."
+        @tier "presentation"
+      SPEED_TWO { }
+        @description "The page's double-speed button."
+        @tier "presentation"
+      SPEED_FOUR { }
+        @description "The page's four-times-speed button."
+        @tier "presentation"
+    }
+
+    emits {
+      LAUNCHED -> external {
+      }
+        @description "Fired at the end of a Launch so the composed transport starts ticking immediately — restores the one-click launch flow."
+        @tier "domain"
+      LANDED -> external {
+      }
+        @description "Fired the instant the ball lands so the composed transport halts its clock."
+        @tier "domain"
+      PROJECTILE_3D_UPDATED -> external {
+        bodies : [Projectile3DBody]
+        apex : number
+        range : number
+        flightTime : number
+        running : boolean
+      }
+        @description "The current 3D scene plus tracked apex height, range, and flight time each tick — a composed listener (graph, readout, mirror canvas) can subscribe; a harmless no-op when the atom runs standalone."
+        @synonyms "tick, frame, step, projectile update, trajectory, telemetry, launch"
+        @tier "domain"
+      RASM_SCENE -> external {
+        id : string!
+        objects : [RasmSceneObject]!
+        trails : [RasmSceneTrail]!
+      }
+        @description "The scene for a std-rasm-scene: pad, ball with its velocity arrow, target, and the trajectory trail."
+        @tier "presentation"
+      RASM_TEXT_SET -> external {
+        id : string!
+        text : string!
+      }
+        @description "The apex, range and flight-time narration, for the page's readout line."
+        @tier "presentation"
+      SPEED_SET -> external {
+        speed : number!
+      }
+        @description "A speed button's multiplier, for the clock."
+        @tier "presentation"
+      TOGGLE_RUN {
+      }
+        @tier "presentation"
+    }
+
+    config {
+      matchMode : string = ""
+        @label "Match Mode"
+        @description "When composed behind a lab router, the MODE_SELECTED mode value this instrument responds to. Empty string means standalone — start the scene immediately on INIT."
+        @tier "presentation"
+      sceneId : string = "scene"
+        @label "Scene id"
+        @description "The id of the std-rasm-scene the scene is sent to."
+        @tier "presentation"
+      narrationId : string = "narration"
+        @label "Narration readout id"
+        @description "The id of the Rasm text that shows the apex, range and flight-time line."
+        @tier "presentation"
+      speed : number = 12
+        @label "Launch Speed"
+        @description "Initial speed of the projectile in scene cells per second."
+        @synonyms "muzzle velocity, launch speed, initial velocity, impulse, cannon"
+        @tier "domain"
+      elevationDeg : number = 60
+        @label "Elevation (degrees)"
+        @description "Launch angle above the ground plane in degrees; 90 is straight up."
+        @synonyms "launch angle, elevation, pitch, tilt, inclination"
+        @tier "domain"
+      azimuthDeg : number = 35
+        @label "Azimuth (degrees)"
+        @description "Compass direction of the launch around the vertical axis in degrees — the out-of-plane degree of freedom a 2D canvas cannot show."
+        @synonyms "azimuth, bearing, heading, direction, yaw"
+        @tier "domain"
+      gravity : number = 9.8
+        @label "Gravity"
+        @description "Downward acceleration in scene cells per second squared, applied to the ball's vz every tick."
+        @synonyms "gravity, g, acceleration, free fall, weight"
+        @tier "domain"
+      traceLength : number = 300
+        @label "Trail Length"
+        @description "Maximum points kept in the apex-to-impact trail; older points drop off as new ones are appended each tick."
+        @tier "presentation"
+      showTarget : boolean = true
+        @label "Show Target"
+        @description "Place a marker at the analytic landing point (v²·sin(2θ)/g along the azimuth) so the integrated trajectory can be checked against theory."
+        @synonyms "target, bullseye, predicted range, analytic solution"
+        @tier "presentation"
+      showVelocity : boolean = true
+        @label "Show Velocity"
+        @description "Draw the ball's 3D velocity vector as an arrow — watch the vertical component shrink to zero at apex."
+        @tier "presentation"
+      velocityScale : number = 0.15
+        @label "Velocity Scale"
+        @description "Length multiplier for the velocity arrow, in cells per unit velocity."
+        @tier "presentation"
+    }
+  }
+
+  page boot as Projectile3DEngineStart -> Projectile3DSim, Projectile3DPhysics
+}

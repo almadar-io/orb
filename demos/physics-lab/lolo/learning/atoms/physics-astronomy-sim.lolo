@@ -1,0 +1,354 @@
+app physics-astronomy-sim [
+  version: "1.0.0",
+  description: "3D solar-system orbital instrument — integrates a config-declared planet roster about a fixed emissive Sun under softened inverse-square gravity in scene cells every tick, demonstrating real solar-system geometry a 2D canvas cannot show: the inner planets on near-circular coplanar orbits, Pluto's 17° inclination tilted off the ecliptic, and Halley's comet on a highly eccentric perihelion slingshot — with named planet/period readouts and named Kepler presets stepped through in place. It draws nothing itself: after every change it hands the scene to a std-rasm-scene as RASM_SCENE (the Sun as a glowing sphere, each planet as a lit sphere with its velocity arrow, each body's capped trajectory trail) and the roster and narration lines to two Rasm texts as RASM_TEXT_SET, so a Rasm page (learning-astronomy-orbit-3d) shows it. The sim clock comes from the std-learn-sim-3d atom (AstroOrbit3DSim) with its own bar off; the page's Play/Pause, Reset and Next Preset buttons reach it, and the four speed buttons (SPEED_HALF, SPEED_ONE, SPEED_TWO, SPEED_FOUR) arrive here and leave as SPEED_SET. The gravity physics and preset roster live in the sibling AstroOrbit3DPhysics trait, which transitions on the clock's SIM_3D_TICK (integrates the bodies from ?dt) and SIM_3D_UPDATED (repaint) broadcasts. Standalone by default; behind a lab router set matchMode and it starts only when MODE_SELECTED matches."
+]
+orbital AstroOrbit3DEngineOrbital {
+  type RasmScenePoint = { x : number!, y : number!, z : number! }
+  type RasmSceneObject = { id : string!, kind : "sphere" | "arrow" | "label"!, x : number!, y : number!, z : number!, r : number, tone : string!, glow : number, tx : number, ty : number, tz : number, label : string }
+  type RasmSceneTrail = { id : string!, tone : string!, points : [RasmScenePoint]! }
+
+  uses Learn3DSim from "std/behaviors/std-learn-sim-3d"
+
+  type AstroOrbit3DBody = {
+    id : string!
+    name : string!
+    mass : number!
+    x : number!
+    y : number!
+    z : number!
+    radius : number
+    color : string!
+    label : string
+    period : string!
+    vx : number!
+    vy : number!
+    vz : number!
+    fx : number
+    fy : number
+    fz : number
+  }
+  type AstroOrbit3DPreset = {
+    name : string!
+    bodies : [AstroOrbit3DBody]!
+  }
+  type AstroOrbit3DTrailPoint = {
+    x : number!
+    y : number!
+    z : number
+  }
+  type AstroOrbit3DTrail = {
+    id : string
+    points : [AstroOrbit3DTrailPoint]!
+    color : string
+  }
+
+  entity AstroOrbit3DState [runtime, shared] {
+    id : string!
+    active : boolean = false
+    title : string
+    bodies : [AstroOrbit3DBody] @synonyms "solar system, kepler, inclination, eccentricity, planets, 3d" = []
+    trails : [AstroOrbit3DTrail] = []
+    running : boolean = false
+    speedMultiplier : number = 1
+    steps : int = 0
+    simTime : number = 0
+    presetIndex : number = 0
+    presetName : string = ""
+    roster : string
+    narration : string
+  }
+
+  trait AstroOrbit3DSim = Learn3DSim.traits.Learn3DSimTransport -> AstroOrbit3DState {
+    config {
+      title: "3D Solar System — Orbits, Inclination & Eccentricity"
+      summary: "Planets circle the Sun; their orbits differ in tilt and shape."
+      dt: 0.02
+      chrome: false
+    }
+    listens {
+      AstroOrbit3DPhysics.TOGGLE_RUN -> TOGGLE_RUN
+      AstroOrbit3DPhysics.SPEED_SET -> SPEED_SET
+      MODE_SELECTED {
+        mode : string
+      }
+    }
+  }
+
+  trait AstroOrbit3DPhysics -> @rebindable AstroOrbit3DState [client] {
+    initial: idle
+
+    state idle {
+      INIT -> idle when (== @config.matchMode "")
+        (set @entity.bodies @config.bodies)
+        (set @entity.presetIndex 0)
+        (set @entity.presetName "Custom roster")
+        (set @entity.roster (array/reduce @entity.bodies "" (fn acc b (if (= (object/get @b id) "sun") @acc (str/concat @acc (if (== @acc "") "" " · ") (object/get @b name) " (" (object/get @b period) ")")))))
+        (set @entity.trails (array/map @entity.bodies (fn b { id: (object/get @b id), points: [ { x: (object/get @b x), y: (object/get @b y), z: (object/get @b z) } ], color: (object/get @b color) })))
+        (set @entity.narration (str/concat "Preset: " @entity.presetName " — steps: " @entity.steps " — sim time: " (math/round @entity.simTime 1) " s — speed: " @entity.speedMultiplier "x"))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "sun") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "sun")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.rosterId, text: (default @entity.roster "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit ASTRO_ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime, preset: @entity.presetName })
+
+      MODE_SELECTED -> idle when (and (not (== @config.matchMode "")) (not (== ?mode @config.matchMode)))
+
+      MODE_SELECTED -> idle when (== ?mode @config.matchMode)
+        (set @entity.bodies @config.bodies)
+        (set @entity.presetIndex 0)
+        (set @entity.presetName "Custom roster")
+        (set @entity.roster (array/reduce @entity.bodies "" (fn acc b (if (= (object/get @b id) "sun") @acc (str/concat @acc (if (== @acc "") "" " · ") (object/get @b name) " (" (object/get @b period) ")")))))
+        (set @entity.trails (array/map @entity.bodies (fn b { id: (object/get @b id), points: [ { x: (object/get @b x), y: (object/get @b y), z: (object/get @b z) } ], color: (object/get @b color) })))
+        (set @entity.narration (str/concat "Preset: " @entity.presetName " — steps: " @entity.steps " — sim time: " (math/round @entity.simTime 1) " s — speed: " @entity.speedMultiplier "x"))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "sun") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "sun")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.rosterId, text: (default @entity.roster "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit ASTRO_ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime, preset: @entity.presetName })
+
+      ;; every config preset lists the sun body, so the massless fallback is never read
+      SIM_3D_TICK -> idle when (== @entity.active true)
+        (let (
+          (gm (* @config.G (object/get (default (array/find @entity.bodies (fn s (= (object/get @s id) "sun"))) { id: "sun", name: "", mass: 0, x: 0, y: 0, z: 0, radius: 0, color: "", label: "", period: "", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }) mass)))
+          (newBodies (array/map @entity.bodies (fn b
+            (if (= (object/get @b id) "sun")
+              @b
+              (let (
+                (dx (object/get @b x))
+                (dy (object/get @b y))
+                (dz (object/get @b z))
+              )
+              (let (
+                (r2 (+ (+ (* @dx @dx) (* @dy @dy)) (+ (* @dz @dz) (* @config.softening @config.softening))))
+              )
+              (let (
+                (invCube (default (/ @gm (* @r2 (default (math/sqrt @r2) 0))) 0))
+              )
+              (let (
+                (nvx (- (object/get @b vx) (* (* @invCube @dx) ?dt)))
+                (nvy (- (object/get @b vy) (* (* @invCube @dy) ?dt)))
+                (nvz (- (object/get @b vz) (* (* @invCube @dz) ?dt)))
+              )
+              (let (
+                (nx (+ (object/get @b x) (* @nvx ?dt)))
+                (ny (+ (object/get @b y) (* @nvy ?dt)))
+                (nz (+ (object/get @b z) (* @nvz ?dt)))
+              )
+              (object/merge @b {
+                x: @nx,
+                y: @ny,
+                z: @nz,
+                vx: @nvx,
+                vy: @nvy,
+                vz: @nvz
+              }))))))))))
+          (newTrails (array/map @newBodies (fn (b index)
+            (let (
+              (prevTrail (array/nth @entity.trails @index))
+              (prevPts (if (== @prevTrail null) [] (object/get @prevTrail points)))
+              (appended (array/append @prevPts { x: (object/get @b x), y: (object/get @b y), z: (object/get @b z) }))
+              (n (array/len @appended))
+            )
+            { id: (object/get @b id), points: (if (> @n @config.traceLength) (array/drop @appended (- @n @config.traceLength)) @appended), color: (object/get @b color) }))))
+        )
+        (do
+          (set @entity.bodies @newBodies)
+          (set @entity.trails @newTrails)
+          (set @entity.narration (str/concat "Integrating gravity — t=" (math/round ?simTime 2) "s"))
+        ))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "sun") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "sun")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.rosterId, text: (default @entity.roster "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit ASTRO_ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime, preset: @entity.presetName })
+
+      SIM_3D_UPDATED -> idle when (== @entity.active true)
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "sun") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "sun")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.rosterId, text: (default @entity.roster "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+
+      ;; config.presets is a non-empty literal list and presetIndex stays inside it, so the indexed preset exists and the empty fallback is never read
+      NEXT_PRESET -> idle when (and (== @entity.active true) (> (array/len @config.presets) 0))
+        (set @entity.presetIndex (if (> (array/len @config.presets) 0) (math/mod (+ @entity.presetIndex 1) (array/len @config.presets)) @entity.presetIndex))
+        (set @entity.bodies (object/get (default (array/nth @config.presets @entity.presetIndex) { name: "", bodies: [] }) bodies))
+        (set @entity.presetName (object/get (default (array/nth @config.presets @entity.presetIndex) { name: "", bodies: [] }) name))
+        (set @entity.roster (array/reduce @entity.bodies "" (fn acc b (if (= (object/get @b id) "sun") @acc (str/concat @acc (if (== @acc "") "" " · ") (object/get @b name) " (" (object/get @b period) ")")))))
+        (set @entity.trails (array/map @entity.bodies (fn b { id: (object/get @b id), points: [ { x: (object/get @b x), y: (object/get @b y), z: (object/get @b z) } ], color: (object/get @b color) })))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "sun") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "sun")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.rosterId, text: (default @entity.roster "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit ASTRO_ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime, preset: @entity.presetName })
+
+      RESET -> idle when (== @entity.active true)
+        (set @entity.bodies @config.bodies)
+        (set @entity.presetIndex 0)
+        (set @entity.presetName "Custom roster")
+        (set @entity.roster (array/reduce @entity.bodies "" (fn acc b (if (= (object/get @b id) "sun") @acc (str/concat @acc (if (== @acc "") "" " · ") (object/get @b name) " (" (object/get @b period) ")")))))
+        (set @entity.trails (array/map @entity.bodies (fn b { id: (object/get @b id), points: [ { x: (object/get @b x), y: (object/get @b y), z: (object/get @b z) } ], color: (object/get @b color) })))
+        (set @entity.narration (str/concat "Preset: " @entity.presetName " — steps: " @entity.steps " — sim time: " (math/round @entity.simTime 1) " s — speed: " @entity.speedMultiplier "x"))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "sun") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "sun")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_SET { id: @config.rosterId, text: (default @entity.roster "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit ASTRO_ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime, preset: @entity.presetName })
+
+      SPEED_HALF -> idle
+        (emit SPEED_SET { speed: 0.5 })
+      SPEED_ONE -> idle
+        (emit SPEED_SET { speed: 1 })
+      SPEED_TWO -> idle
+        (emit SPEED_SET { speed: 2 })
+      SPEED_FOUR -> idle
+        (emit SPEED_SET { speed: 4 })
+    }
+
+    listens {
+      AstroOrbit3DSim.SIM_3D_TICK -> SIM_3D_TICK
+      AstroOrbit3DSim.SIM_3D_UPDATED -> SIM_3D_UPDATED
+      SIM_3D_TICK {
+        dt : number!
+        simTime : number!
+      }
+        @description "Clock broadcast from the composed Learn3DSim transport — carries the effective timestep (dt x speed multiplier) and accumulated sim time that drive the gravity integration; delivered by the same bare-event cascade the lab routers use."
+        @tier "domain"
+      SIM_3D_UPDATED {
+        running : boolean
+        speedMultiplier : number
+        steps : int
+        simTime : number
+      }
+        @description "Transport-state broadcast from the composed Learn3DSim transport — every Run/Pause/Reset/speed change lands here so the full shell repaints over the fresh transport state."
+        @tier "domain"
+      MODE_SELECTED {
+        mode : string
+      }
+        @description "Lab router broadcast naming the active mode; this instrument starts its scene when the mode equals matchMode."
+        @tier "domain"
+      NEXT_PRESET { }
+        @description "The page's Next Preset button: step to the next named solar-system roster."
+        @tier "presentation"
+      RESET { }
+        @description "The page's Reset button: put the planets back to their starting conditions."
+        @tier "presentation"
+      SPEED_HALF { }
+        @description "The page's half-speed button."
+        @tier "presentation"
+      SPEED_ONE { }
+        @description "The page's normal-speed button."
+        @tier "presentation"
+      SPEED_TWO { }
+        @description "The page's double-speed button."
+        @tier "presentation"
+      SPEED_FOUR { }
+        @description "The page's four-times-speed button."
+        @tier "presentation"
+    }
+
+    emits {
+      ASTRO_ORBIT_3D_UPDATED -> external {
+        bodies : [AstroOrbit3DBody]
+        trails : [AstroOrbit3DTrail]
+        steps : number
+        simTime : number
+        preset : string
+      }
+        @description "The current 3D solar-system scene, each body's capped trajectory trail, step counter, simulated elapsed time, and active preset name each tick — a composed listener (graph, readout, mirror canvas) can subscribe; a harmless no-op when the atom runs standalone."
+        @synonyms "tick, frame, step, solar system update, telemetry"
+        @tier "domain"
+      RASM_SCENE -> external {
+        id : string!
+        objects : [RasmSceneObject]!
+        trails : [RasmSceneTrail]!
+      }
+        @description "The scene for a std-rasm-scene: the Sun, each planet and its velocity arrow, and every trail."
+        @tier "presentation"
+      RASM_TEXT_SET -> external {
+        id : string!
+        text : string!
+      }
+        @description "A readout line for a Rasm text: the planet roster or the narration."
+        @tier "presentation"
+      SPEED_SET -> external {
+        speed : number!
+      }
+        @description "A speed button's multiplier, for the clock."
+        @tier "presentation"
+      TOGGLE_RUN {
+      }
+        @tier "presentation"
+    }
+
+    config {
+      matchMode : string = ""
+        @label "Match Mode"
+        @description "When composed behind a lab router, the MODE_SELECTED mode value this instrument responds to. Empty string means standalone — render immediately on INIT."
+        @tier "presentation"
+      G : number = 1
+        @label "Gravitational Constant"
+        @description "Newton's G in scene-cell units; the Sun's mass comes from its body entry, so each planet's acceleration is G·M☉/r²."
+        @synonyms "solar system, kepler, inclination, eccentricity, planets, 3d"
+        @tier "domain"
+      softening : number = 0.5
+        @label "Softening"
+        @description "Plummer softening length in cells added to r² — keeps Halley's close perihelion pass from slingshotting the comet to infinity."
+        @synonyms "solar system, kepler, inclination, eccentricity, planets, 3d"
+        @tier "domain"
+      bodies : [AstroOrbit3DBody] = [
+        { id: "sun", name: "Sun", mass: 50, x: 0, y: 0, z: 0, radius: 0.9, color: "highlight", label: "Sun", period: "—", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 },
+        { id: "mercury", name: "Mercury", mass: 0.001, x: 1.6, y: 0, z: 0, radius: 0.14, color: "series-1", label: "Mercury", period: "88 d", vx: 0, vy: 5.59, vz: 0, fx: 0, fy: 0, fz: 0 },
+        { id: "venus", name: "Venus", mass: 0.001, x: 2.4, y: 0, z: 0, radius: 0.24, color: "series-2", label: "Venus", period: "225 d", vx: 0, vy: 4.56, vz: 0, fx: 0, fy: 0, fz: 0 },
+        { id: "earth", name: "Earth", mass: 0.001, x: 3.2, y: 0, z: 0, radius: 0.25, color: "series-3", label: "Earth", period: "365 d", vx: 0, vy: 3.95, vz: 0, fx: 0, fy: 0, fz: 0 },
+        { id: "mars", name: "Mars", mass: 0.001, x: 4.4, y: 0, z: 0, radius: 0.18, color: "series-4", label: "Mars", period: "687 d", vx: 0, vy: 3.37, vz: 0, fx: 0, fy: 0, fz: 0 }
+      ]
+        @label "Bodies"
+        @description "Initial conditions in scene cells: the Sun is static at the origin; each planet starts on the +x node with the circular-orbit speed v = √(G·M☉/r) in the ecliptic (x–y) plane. The default roster is the four inner planets at compressed, cell-scale distances with real period readouts."
+        @synonyms "solar system, kepler, inclination, eccentricity, planets, 3d"
+        @tier "domain"
+      presets : [AstroOrbit3DPreset] = [
+        { name: "Inner planets", bodies: [
+          { id: "sun", name: "Sun", mass: 50, x: 0, y: 0, z: 0, radius: 0.9, color: "highlight", label: "Sun", period: "—", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 },
+          { id: "mercury", name: "Mercury", mass: 0.001, x: 1.6, y: 0, z: 0, radius: 0.14, color: "series-1", label: "Mercury", period: "88 d", vx: 0, vy: 5.59, vz: 0, fx: 0, fy: 0, fz: 0 },
+          { id: "venus", name: "Venus", mass: 0.001, x: 2.4, y: 0, z: 0, radius: 0.24, color: "series-2", label: "Venus", period: "225 d", vx: 0, vy: 4.56, vz: 0, fx: 0, fy: 0, fz: 0 },
+          { id: "earth", name: "Earth", mass: 0.001, x: 3.2, y: 0, z: 0, radius: 0.25, color: "series-3", label: "Earth", period: "365 d", vx: 0, vy: 3.95, vz: 0, fx: 0, fy: 0, fz: 0 },
+          { id: "mars", name: "Mars", mass: 0.001, x: 4.4, y: 0, z: 0, radius: 0.18, color: "series-4", label: "Mars", period: "687 d", vx: 0, vy: 3.37, vz: 0, fx: 0, fy: 0, fz: 0 }
+        ] },
+        { name: "Pluto — 17° inclination", bodies: [
+          { id: "sun", name: "Sun", mass: 50, x: 0, y: 0, z: 0, radius: 0.9, color: "highlight", label: "Sun", period: "—", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 },
+          { id: "earth", name: "Earth", mass: 0.001, x: 3.2, y: 0, z: 0, radius: 0.25, color: "series-3", label: "Earth", period: "365 d", vx: 0, vy: 3.95, vz: 0, fx: 0, fy: 0, fz: 0 },
+          { id: "pluto", name: "Pluto", mass: 0.001, x: 6, y: 0, z: 0, radius: 0.16, color: "series-5", label: "Pluto", period: "248 yr", vx: 0, vy: 2.76, vz: 0.84, fx: 0, fy: 0, fz: 0 }
+        ] },
+        { name: "Halley — eccentric 0.97", bodies: [
+          { id: "sun", name: "Sun", mass: 50, x: 0, y: 0, z: 0, radius: 0.9, color: "highlight", label: "Sun", period: "—", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 },
+          { id: "earth", name: "Earth", mass: 0.001, x: 3.2, y: 0, z: 0, radius: 0.25, color: "series-3", label: "Earth", period: "365 d", vx: 0, vy: 3.95, vz: 0, fx: 0, fy: 0, fz: 0 },
+          { id: "halley", name: "Halley's Comet", mass: 0.001, x: 1, y: 0, z: 0, radius: 0.15, color: "series-6", label: "Halley", period: "76 yr", vx: 0, vy: 9.9, vz: 0, fx: 0, fy: 0, fz: 0 }
+        ] }
+      ]
+        @label "Presets"
+        @description "Named solar-system rosters cycled by the Next Preset button: the coplanar inner planets; Pluto with its velocity tilted 17° out of the ecliptic (Earth kept for plane reference); and Halley's comet starting at perihelion with vis-viva speed for e ≈ 0.97 — watch it race through perihelion and crawl at aphelion (Kepler's second law in 3D)."
+        @synonyms "solar system, kepler, inclination, eccentricity, planets, 3d"
+        @tier "domain"
+      sceneId : string = "scene"
+        @label "Scene id"
+        @description "The id of the std-rasm-scene the scene is sent to."
+        @tier "presentation"
+      rosterId : string = "roster"
+        @label "Roster readout id"
+        @description "The id of the Rasm text that shows the planet and period roster."
+        @tier "presentation"
+      narrationId : string = "narration"
+        @label "Narration readout id"
+        @description "The id of the Rasm text that shows the preset, step, sim time and speed narration."
+        @tier "presentation"
+      showVelocity : boolean = true
+        @label "Show Velocity"
+        @description "Draw each planet's 3D velocity vector as an arrow — watch Halley's arrow stretch at perihelion and shrink at aphelion."
+        @tier "presentation"
+      velocityScale : number = 0.4
+        @label "Velocity Scale"
+        @description "Length multiplier for the velocity arrows, in cells per unit velocity."
+        @tier "presentation"
+      traceLength : number = 90
+        @label "Trail Length"
+        @description "Maximum points kept per body's trajectory trail; older points drop off as new ones are appended each tick."
+        @tier "presentation"
+    }
+  }
+
+  page boot as AstroOrbit3DEngineStart -> AstroOrbit3DSim, AstroOrbit3DPhysics
+}

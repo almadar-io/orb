@@ -1,0 +1,351 @@
+app physics-field-sim [
+  version: "3.0.0",
+  description: "3D electric-field instrument — samples the superposed Coulomb field E = Σ kq/r² · r̂ of a config-declared point-charge roster (a +/− dipole by default, with named presets stepped through in place) on a 3D grid of sample points around the charges and shows each sample as a field-vector arrow through the volume, coloured by magnitude band — the field geometry between and around spatially separated charges that a flat canvas cannot show. It draws nothing itself: after every change it hands the scene to a std-rasm-scene on the Rasm page as RASM_SCENE (each charge as a labelled sphere, each sample as an arrow) and the preset name, the Ex/Ey/Ez/|E| readout and the narration as RASM_TEXT_SET. The page's Next Preset (STEP) and Reset (RESET) buttons reach it directly. Composed as the field-3d mode of the learning physics lab. Standalone by default; behind a lab router set matchMode and it starts only when MODE_SELECTED matches."
+]
+orbital Field3DEngineOrbital {
+  type RasmScenePoint = { x : number!, y : number!, z : number! }
+  type RasmSceneObject = { id : string!, kind : "sphere" | "arrow" | "label"!, x : number!, y : number!, z : number!, r : number, tone : string!, glow : number, tx : number, ty : number, tz : number, label : string }
+  type RasmSceneTrail = { id : string!, tone : string!, points : [RasmScenePoint]! }
+
+  type Field3DCharge = {
+    id : string
+    x : number!
+    y : number!
+    z : number!
+    q : number!
+    color : string
+  }
+  type Field3DPreset = {
+    name : string!
+    charges : [Field3DCharge]!
+  }
+  type Field3DSample = {
+    id : string!
+    x : number!
+    y : number!
+    z : number!
+    ex : number!
+    ey : number!
+    ez : number!
+    fx : number
+    fy : number
+    fz : number
+  }
+
+  entity Field3DState [runtime] {
+    id : string!
+    active : boolean = false
+    title : string
+    charges : [Field3DCharge] @synonyms "electric field, coulomb, dipole, field lines, vector field, 3d" = []
+    samples : [Field3DSample] = []
+    presetIndex : number = 0
+    presetName : string = ""
+    selectedIndex : number = 0
+    selectedId : string!
+    readout : string
+    narration : string
+  }
+
+  trait Field3DSim -> @rebindable Field3DState [client] {
+    initial: idle
+
+    state idle {
+      INIT -> idle when (== @config.matchMode "")
+        (set @entity.active true)
+        (set @entity.charges @config.charges)
+        (set @entity.presetIndex 0)
+        (set @entity.presetName "Custom roster")
+        (set @entity.samples (array/flatten (array/flatten (array/map (array/range 0 @config.gridSize) (fn iz (array/map (array/range 0 @config.gridSize) (fn iy (array/map (array/range 0 @config.gridSize) (fn ix (let (
+          (sx (* (- @ix (/ (- @config.gridSize 1) 2)) @config.spacing))
+          (sy (* (- @iy (/ (- @config.gridSize 1) 2)) @config.spacing))
+          (sz (* (- @iz (/ (- @config.gridSize 1) 2)) @config.spacing))
+        ) (let (
+          (field (array/reduce @entity.charges { x: 0, y: 0, z: 0 } (fn acc c (let (
+            (dx (- @sx (object/get @c x)))
+            (dy (- @sy (object/get @c y)))
+            (dz (- @sz (object/get @c z)))
+          ) (let (
+            (r2 (+ (+ (* @dx @dx) (* @dy @dy)) (+ (* @dz @dz) 0.0001)))
+          ) (let (
+            (w (/ (* @config.coulombK (object/get @c q)) (math/max 0.000001 (* @r2 (math/hypot (math/hypot @dx @dy) (math/hypot @dz 0.01))))))
+          ) { x: (+ (object/get @acc x) (* @w @dx)), y: (+ (object/get @acc y) (* @w @dy)), z: (+ (object/get @acc z) (* @w @dz)) }))))))
+        ) (let (
+          (ex (object/get @field x))
+          (ey (object/get @field y))
+          (ez (object/get @field z))
+        ) (let (
+          (mag (math/hypot (math/hypot @ex @ey) @ez))
+        ) (let (
+          (s (if (> @mag 0) (/ (math/min @mag @config.maxField) @mag) 0))
+        ) { id: (str/concat "s-" @ix "-" @iy "-" @iz), x: @sx, y: @sy, z: @sz, ex: @ex, ey: @ey, ez: @ez, fx: (* @ex @s), fy: (* @ey @s), fz: (* @ez @s) }))))))))))))))
+        (set @entity.selectedIndex 0)
+        (set @entity.selectedId (object/get (default (array/nth @entity.samples 0) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }) id))
+        (set @entity.readout (let ((sel (default (array/nth @entity.samples @entity.selectedIndex) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }))) (str/concat "E at " (object/get @sel id) " = (" (math/round (object/get @sel ex) 3) ", " (math/round (object/get @sel ey) 3) ", " (math/round (object/get @sel ez) 3) ")  |E| = " (math/round (math/hypot (math/hypot (object/get @sel ex) (object/get @sel ey)) (object/get @sel ez)) 3))))
+        (set @entity.narration (str/concat "Preset: " @entity.presetName " — " (array/len @entity.charges) " charges, " (array/len @entity.samples) " sample points — click a sample for its field vector"))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/concat (array/map @entity.charges (fn c { id: (default @c.id ""), kind: "sphere", x: @c.x, y: @c.y, z: @c.z, r: 0.4, tone: (default @c.color "foreground"), label: (default @c.id "") })) (array/map @entity.samples (fn s (let ((mag (math/hypot (math/hypot @s.ex @s.ey) @s.ez))) { id: @s.id, kind: "arrow", x: @s.x, y: @s.y, z: @s.z, tx: (+ @s.x (* (default @s.fx 0) @config.forceScale)), ty: (+ @s.y (* (default @s.fy 0) @config.forceScale)), tz: (+ @s.z (* (default @s.fz 0) @config.forceScale)), tone: (if (== @s.id @entity.selectedId) @config.selectedTone (if (>= @mag (* @config.maxField 0.66)) @config.highTone (if (>= @mag (* @config.maxField 0.33)) @config.midTone @config.lowTone))) })))), trails: [] })
+        (emit RASM_TEXT_SET { id: @config.presetId, text: (default @entity.presetName "") })
+        (emit RASM_TEXT_SET { id: @config.readoutId, text: (default @entity.readout "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit FIELD_3D_UPDATED { charges: @entity.charges, samples: @entity.samples, preset: @entity.presetName, selectedId: @entity.selectedId })
+
+      MODE_SELECTED -> idle when (and (not (== @config.matchMode "")) (not (== ?mode @config.matchMode)))
+
+      MODE_SELECTED -> idle when (== ?mode @config.matchMode)
+        (set @entity.active true)
+        (set @entity.charges @config.charges)
+        (set @entity.presetIndex 0)
+        (set @entity.presetName "Custom roster")
+        (set @entity.samples (array/flatten (array/flatten (array/map (array/range 0 @config.gridSize) (fn iz (array/map (array/range 0 @config.gridSize) (fn iy (array/map (array/range 0 @config.gridSize) (fn ix (let (
+          (sx (* (- @ix (/ (- @config.gridSize 1) 2)) @config.spacing))
+          (sy (* (- @iy (/ (- @config.gridSize 1) 2)) @config.spacing))
+          (sz (* (- @iz (/ (- @config.gridSize 1) 2)) @config.spacing))
+        ) (let (
+          (field (array/reduce @entity.charges { x: 0, y: 0, z: 0 } (fn acc c (let (
+            (dx (- @sx (object/get @c x)))
+            (dy (- @sy (object/get @c y)))
+            (dz (- @sz (object/get @c z)))
+          ) (let (
+            (r2 (+ (+ (* @dx @dx) (* @dy @dy)) (+ (* @dz @dz) 0.0001)))
+          ) (let (
+            (w (/ (* @config.coulombK (object/get @c q)) (math/max 0.000001 (* @r2 (math/hypot (math/hypot @dx @dy) (math/hypot @dz 0.01))))))
+          ) { x: (+ (object/get @acc x) (* @w @dx)), y: (+ (object/get @acc y) (* @w @dy)), z: (+ (object/get @acc z) (* @w @dz)) }))))))
+        ) (let (
+          (ex (object/get @field x))
+          (ey (object/get @field y))
+          (ez (object/get @field z))
+        ) (let (
+          (mag (math/hypot (math/hypot @ex @ey) @ez))
+        ) (let (
+          (s (if (> @mag 0) (/ (math/min @mag @config.maxField) @mag) 0))
+        ) { id: (str/concat "s-" @ix "-" @iy "-" @iz), x: @sx, y: @sy, z: @sz, ex: @ex, ey: @ey, ez: @ez, fx: (* @ex @s), fy: (* @ey @s), fz: (* @ez @s) }))))))))))))))
+        (set @entity.selectedIndex 0)
+        (set @entity.selectedId (object/get (default (array/nth @entity.samples 0) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }) id))
+        (set @entity.readout (let ((sel (default (array/nth @entity.samples @entity.selectedIndex) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }))) (str/concat "E at " (object/get @sel id) " = (" (math/round (object/get @sel ex) 3) ", " (math/round (object/get @sel ey) 3) ", " (math/round (object/get @sel ez) 3) ")  |E| = " (math/round (math/hypot (math/hypot (object/get @sel ex) (object/get @sel ey)) (object/get @sel ez)) 3))))
+        (set @entity.narration (str/concat "Preset: " @entity.presetName " — " (array/len @entity.charges) " charges, " (array/len @entity.samples) " sample points — click a sample for its field vector"))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/concat (array/map @entity.charges (fn c { id: (default @c.id ""), kind: "sphere", x: @c.x, y: @c.y, z: @c.z, r: 0.4, tone: (default @c.color "foreground"), label: (default @c.id "") })) (array/map @entity.samples (fn s (let ((mag (math/hypot (math/hypot @s.ex @s.ey) @s.ez))) { id: @s.id, kind: "arrow", x: @s.x, y: @s.y, z: @s.z, tx: (+ @s.x (* (default @s.fx 0) @config.forceScale)), ty: (+ @s.y (* (default @s.fy 0) @config.forceScale)), tz: (+ @s.z (* (default @s.fz 0) @config.forceScale)), tone: (if (== @s.id @entity.selectedId) @config.selectedTone (if (>= @mag (* @config.maxField 0.66)) @config.highTone (if (>= @mag (* @config.maxField 0.33)) @config.midTone @config.lowTone))) })))), trails: [] })
+        (emit RASM_TEXT_SET { id: @config.presetId, text: (default @entity.presetName "") })
+        (emit RASM_TEXT_SET { id: @config.readoutId, text: (default @entity.readout "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit FIELD_3D_UPDATED { charges: @entity.charges, samples: @entity.samples, preset: @entity.presetName, selectedId: @entity.selectedId })
+
+      STEP -> idle when (== @entity.active true)
+        (set @entity.presetIndex (default (math/mod (+ @entity.presetIndex 1) (array/len @config.presets)) @entity.presetIndex))
+        (set @entity.charges (object/get (default (array/nth @config.presets @entity.presetIndex) { name: "", charges: [] }) charges))
+        (set @entity.presetName (object/get (default (array/nth @config.presets @entity.presetIndex) { name: "", charges: [] }) name))
+        (set @entity.samples (array/flatten (array/flatten (array/map (array/range 0 @config.gridSize) (fn iz (array/map (array/range 0 @config.gridSize) (fn iy (array/map (array/range 0 @config.gridSize) (fn ix (let (
+          (sx (* (- @ix (/ (- @config.gridSize 1) 2)) @config.spacing))
+          (sy (* (- @iy (/ (- @config.gridSize 1) 2)) @config.spacing))
+          (sz (* (- @iz (/ (- @config.gridSize 1) 2)) @config.spacing))
+        ) (let (
+          (field (array/reduce @entity.charges { x: 0, y: 0, z: 0 } (fn acc c (let (
+            (dx (- @sx (object/get @c x)))
+            (dy (- @sy (object/get @c y)))
+            (dz (- @sz (object/get @c z)))
+          ) (let (
+            (r2 (+ (+ (* @dx @dx) (* @dy @dy)) (+ (* @dz @dz) 0.0001)))
+          ) (let (
+            (w (/ (* @config.coulombK (object/get @c q)) (math/max 0.000001 (* @r2 (math/hypot (math/hypot @dx @dy) (math/hypot @dz 0.01))))))
+          ) { x: (+ (object/get @acc x) (* @w @dx)), y: (+ (object/get @acc y) (* @w @dy)), z: (+ (object/get @acc z) (* @w @dz)) }))))))
+        ) (let (
+          (ex (object/get @field x))
+          (ey (object/get @field y))
+          (ez (object/get @field z))
+        ) (let (
+          (mag (math/hypot (math/hypot @ex @ey) @ez))
+        ) (let (
+          (s (if (> @mag 0) (/ (math/min @mag @config.maxField) @mag) 0))
+        ) { id: (str/concat "s-" @ix "-" @iy "-" @iz), x: @sx, y: @sy, z: @sz, ex: @ex, ey: @ey, ez: @ez, fx: (* @ex @s), fy: (* @ey @s), fz: (* @ez @s) }))))))))))))))
+        (set @entity.selectedIndex 0)
+        (set @entity.selectedId (object/get (default (array/nth @entity.samples 0) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }) id))
+        (set @entity.readout (let ((sel (default (array/nth @entity.samples @entity.selectedIndex) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }))) (str/concat "E at " (object/get @sel id) " = (" (math/round (object/get @sel ex) 3) ", " (math/round (object/get @sel ey) 3) ", " (math/round (object/get @sel ez) 3) ")  |E| = " (math/round (math/hypot (math/hypot (object/get @sel ex) (object/get @sel ey)) (object/get @sel ez)) 3))))
+        (set @entity.narration (str/concat "Preset: " @entity.presetName " — " (array/len @entity.charges) " charges, " (array/len @entity.samples) " sample points — click a sample for its field vector"))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/concat (array/map @entity.charges (fn c { id: (default @c.id ""), kind: "sphere", x: @c.x, y: @c.y, z: @c.z, r: 0.4, tone: (default @c.color "foreground"), label: (default @c.id "") })) (array/map @entity.samples (fn s (let ((mag (math/hypot (math/hypot @s.ex @s.ey) @s.ez))) { id: @s.id, kind: "arrow", x: @s.x, y: @s.y, z: @s.z, tx: (+ @s.x (* (default @s.fx 0) @config.forceScale)), ty: (+ @s.y (* (default @s.fy 0) @config.forceScale)), tz: (+ @s.z (* (default @s.fz 0) @config.forceScale)), tone: (if (== @s.id @entity.selectedId) @config.selectedTone (if (>= @mag (* @config.maxField 0.66)) @config.highTone (if (>= @mag (* @config.maxField 0.33)) @config.midTone @config.lowTone))) })))), trails: [] })
+        (emit RASM_TEXT_SET { id: @config.presetId, text: (default @entity.presetName "") })
+        (emit RASM_TEXT_SET { id: @config.readoutId, text: (default @entity.readout "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit FIELD_3D_UPDATED { charges: @entity.charges, samples: @entity.samples, preset: @entity.presetName, selectedId: @entity.selectedId })
+
+      RESET -> idle when (== @entity.active true)
+        (set @entity.active true)
+        (set @entity.charges @config.charges)
+        (set @entity.presetIndex 0)
+        (set @entity.presetName "Custom roster")
+        (set @entity.samples (array/flatten (array/flatten (array/map (array/range 0 @config.gridSize) (fn iz (array/map (array/range 0 @config.gridSize) (fn iy (array/map (array/range 0 @config.gridSize) (fn ix (let (
+          (sx (* (- @ix (/ (- @config.gridSize 1) 2)) @config.spacing))
+          (sy (* (- @iy (/ (- @config.gridSize 1) 2)) @config.spacing))
+          (sz (* (- @iz (/ (- @config.gridSize 1) 2)) @config.spacing))
+        ) (let (
+          (field (array/reduce @entity.charges { x: 0, y: 0, z: 0 } (fn acc c (let (
+            (dx (- @sx (object/get @c x)))
+            (dy (- @sy (object/get @c y)))
+            (dz (- @sz (object/get @c z)))
+          ) (let (
+            (r2 (+ (+ (* @dx @dx) (* @dy @dy)) (+ (* @dz @dz) 0.0001)))
+          ) (let (
+            (w (/ (* @config.coulombK (object/get @c q)) (math/max 0.000001 (* @r2 (math/hypot (math/hypot @dx @dy) (math/hypot @dz 0.01))))))
+          ) { x: (+ (object/get @acc x) (* @w @dx)), y: (+ (object/get @acc y) (* @w @dy)), z: (+ (object/get @acc z) (* @w @dz)) }))))))
+        ) (let (
+          (ex (object/get @field x))
+          (ey (object/get @field y))
+          (ez (object/get @field z))
+        ) (let (
+          (mag (math/hypot (math/hypot @ex @ey) @ez))
+        ) (let (
+          (s (if (> @mag 0) (/ (math/min @mag @config.maxField) @mag) 0))
+        ) { id: (str/concat "s-" @ix "-" @iy "-" @iz), x: @sx, y: @sy, z: @sz, ex: @ex, ey: @ey, ez: @ez, fx: (* @ex @s), fy: (* @ey @s), fz: (* @ez @s) }))))))))))))))
+        (set @entity.selectedIndex 0)
+        (set @entity.selectedId (object/get (default (array/nth @entity.samples 0) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }) id))
+        (set @entity.readout (let ((sel (default (array/nth @entity.samples @entity.selectedIndex) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }))) (str/concat "E at " (object/get @sel id) " = (" (math/round (object/get @sel ex) 3) ", " (math/round (object/get @sel ey) 3) ", " (math/round (object/get @sel ez) 3) ")  |E| = " (math/round (math/hypot (math/hypot (object/get @sel ex) (object/get @sel ey)) (object/get @sel ez)) 3))))
+        (set @entity.narration (str/concat "Preset: " @entity.presetName " — " (array/len @entity.charges) " charges, " (array/len @entity.samples) " sample points — click a sample for its field vector"))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/concat (array/map @entity.charges (fn c { id: (default @c.id ""), kind: "sphere", x: @c.x, y: @c.y, z: @c.z, r: 0.4, tone: (default @c.color "foreground"), label: (default @c.id "") })) (array/map @entity.samples (fn s (let ((mag (math/hypot (math/hypot @s.ex @s.ey) @s.ez))) { id: @s.id, kind: "arrow", x: @s.x, y: @s.y, z: @s.z, tx: (+ @s.x (* (default @s.fx 0) @config.forceScale)), ty: (+ @s.y (* (default @s.fy 0) @config.forceScale)), tz: (+ @s.z (* (default @s.fz 0) @config.forceScale)), tone: (if (== @s.id @entity.selectedId) @config.selectedTone (if (>= @mag (* @config.maxField 0.66)) @config.highTone (if (>= @mag (* @config.maxField 0.33)) @config.midTone @config.lowTone))) })))), trails: [] })
+        (emit RASM_TEXT_SET { id: @config.presetId, text: (default @entity.presetName "") })
+        (emit RASM_TEXT_SET { id: @config.readoutId, text: (default @entity.readout "") })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit FIELD_3D_UPDATED { charges: @entity.charges, samples: @entity.samples, preset: @entity.presetName, selectedId: @entity.selectedId })
+
+      SELECT_SAMPLE -> idle when (== @entity.active true)
+        (let (
+            (clickedId ?objectId)
+            (found (array/findIndex @entity.samples (fn s (== (object/get @s id) @clickedId))))
+          )
+          (do
+            (set @entity.selectedIndex (if (>= @found 0) @found @entity.selectedIndex))
+            (set @entity.selectedId (object/get (default (array/nth @entity.samples @entity.selectedIndex) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }) id))))
+        (set @entity.readout (let ((sel (default (array/nth @entity.samples @entity.selectedIndex) { id: "", x: 0, y: 0, z: 0, ex: 0, ey: 0, ez: 0, fx: 0, fy: 0, fz: 0 }))) (str/concat "E at " (object/get @sel id) " = (" (math/round (object/get @sel ex) 3) ", " (math/round (object/get @sel ey) 3) ", " (math/round (object/get @sel ez) 3) ")  |E| = " (math/round (math/hypot (math/hypot (object/get @sel ex) (object/get @sel ey)) (object/get @sel ez)) 3))))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/concat (array/map @entity.charges (fn c { id: (default @c.id ""), kind: "sphere", x: @c.x, y: @c.y, z: @c.z, r: 0.4, tone: (default @c.color "foreground"), label: (default @c.id "") })) (array/map @entity.samples (fn s (let ((mag (math/hypot (math/hypot @s.ex @s.ey) @s.ez))) { id: @s.id, kind: "arrow", x: @s.x, y: @s.y, z: @s.z, tx: (+ @s.x (* (default @s.fx 0) @config.forceScale)), ty: (+ @s.y (* (default @s.fy 0) @config.forceScale)), tz: (+ @s.z (* (default @s.fz 0) @config.forceScale)), tone: (if (== @s.id @entity.selectedId) @config.selectedTone (if (>= @mag (* @config.maxField 0.66)) @config.highTone (if (>= @mag (* @config.maxField 0.33)) @config.midTone @config.lowTone))) })))), trails: [] })
+        (emit RASM_TEXT_SET { id: @config.readoutId, text: (default @entity.readout "") })
+        (emit FIELD_3D_UPDATED { charges: @entity.charges, samples: @entity.samples, preset: @entity.presetName, selectedId: @entity.selectedId })
+    }
+
+    listens {
+      MODE_SELECTED {
+        mode : string
+      }
+        @description "Lab router broadcast naming the active mode; this instrument starts when the mode equals matchMode."
+        @tier "domain"
+      STEP { }
+        @description "The page's Next Preset button: advance to the next charge preset."
+        @tier "presentation"
+      RESET { }
+        @description "The page's Reset button: back to the standalone charge roster."
+        @tier "presentation"
+      SELECT_SAMPLE {
+        id : string!
+        objectId : string!
+      }
+        @description "A pick on the scene (the std-rasm-scene RASM_SCENE_PICK: the scene id and the picked object id); a sample pick reads out its field vector, a charge pick keeps the current selection."
+        @tier "domain"
+    }
+
+    emits {
+      FIELD_3D_UPDATED -> external {
+        charges : [Field3DCharge]
+        samples : [Field3DSample]
+        preset : string
+        selectedId : string
+      }
+        @description "The active charge roster, the sampled field grid with raw and clamped field vectors, the preset name, and the selected sample id on every INIT/mode-select/preset-step/reset/click — a composed listener (readout, graph, mirror canvas) can subscribe; a harmless no-op when the atom runs standalone."
+        @synonyms "field update, vector field, coulomb sample, electric field, tick, frame"
+        @tier "domain"
+      RASM_SCENE -> external {
+        id : string!
+        objects : [RasmSceneObject]!
+        trails : [RasmSceneTrail]!
+      }
+        @description "The scene for a std-rasm-scene: each charge as a labelled sphere and each field sample as an arrow."
+        @tier "presentation"
+      RASM_TEXT_SET -> external {
+        id : string!
+        text : string!
+      }
+        @description "A computed string for a Rasm text: the preset name, the field readout or the narration."
+        @tier "presentation"
+    }
+
+    config {
+      matchMode : string = ""
+        @label "Match Mode"
+        @description "When composed behind a lab router, the MODE_SELECTED mode value this instrument responds to. Empty string means standalone — start immediately on INIT."
+        @tier "presentation"
+      sceneId : string = "scene"
+        @label "Scene id"
+        @description "The id of the std-rasm-scene the scene is sent to."
+        @tier "presentation"
+      presetId : string = "preset"
+        @label "Preset text id"
+        @description "The id of the Rasm text that shows the preset name."
+        @tier "presentation"
+      readoutId : string = "readout"
+        @label "Readout text id"
+        @description "The id of the Rasm text that shows the selected sample's field vector."
+        @tier "presentation"
+      narrationId : string = "narration"
+        @label "Narration text id"
+        @description "The id of the Rasm text that shows the narration line."
+        @tier "presentation"
+      charges : [Field3DCharge] = [
+        { id: "plus", x: -1, y: 0, z: 0, q: 1, color: "series-1" },
+        { id: "minus", x: 1, y: 0, z: 0, q: -1, color: "series-2" }
+      ]
+        @label "Charges"
+        @description "Standalone point-charge roster in scene cells — signed charge q (positive red, negative blue), positioned anywhere in the 3D volume; the default is a +/− dipole separated along x. This is what INIT shows until the first preset step."
+        @synonyms "electric field, coulomb, dipole, field lines, vector field, 3d"
+        @tier "domain"
+      presets : [Field3DPreset] = [
+        { name: "Dipole (+/-)", charges: [
+          { id: "plus", x: -1, y: 0, z: 0, q: 1, color: "series-1" },
+          { id: "minus", x: 1, y: 0, z: 0, q: -1, color: "series-2" }
+        ] },
+        { name: "Like charges (+/+)", charges: [
+          { id: "plus-a", x: -1, y: 0, z: 0, q: 1, color: "series-1" },
+          { id: "plus-b", x: 1, y: 0, z: 0, q: 1, color: "series-1" }
+        ] }
+      ]
+        @label "Presets"
+        @description "Named charge rosters cycled by the Next Preset button — a +/− dipole and two like positive charges, so the field's null point and repulsion geometry between like charges can be compared against the dipole."
+        @synonyms "electric field, coulomb, dipole, field lines, vector field, 3d"
+        @tier "domain"
+      coulombK : number = 1
+        @label "Coulomb Constant"
+        @description "Coulomb's k in scene-cell units; each charge contributes E = k·q/r² along the sample−charge separation, superposed over the roster."
+        @synonyms "electric field, coulomb, dipole, field lines, vector field, 3d"
+        @tier "domain"
+      gridSize : number = 3
+        @label "Grid Size"
+        @description "Samples per axis — the sampling volume is gridSize³ points centered on the origin, so 3 gives a 3×3×3 lattice of 27 field vectors."
+        @synonyms "electric field, coulomb, dipole, field lines, vector field, 3d"
+        @tier "domain"
+      spacing : number = 2
+        @label "Grid Spacing"
+        @description "Distance in scene cells between neighboring sample points along each axis."
+        @synonyms "electric field, coulomb, dipole, field lines, vector field, 3d"
+        @tier "domain"
+      maxField : number = 1.5
+        @label "Max Field"
+        @description "Arrow magnitude clamp in field units — near a charge the raw |E| blows up, so arrow lengths saturate at maxField while direction stays exact; the numeric readout always shows the unclamped vector. Also sets the low/mid/high magnitude color-band thresholds at 33%/66% of this value."
+        @tier "domain"
+      forceScale : number = 0.6
+        @label "Force Scale"
+        @description "Length multiplier for the field arrows, in cells per unit field — tuned so a clamped arrow spans just under half a grid cell and arrows never overlap."
+        @tier "presentation"
+      lowTone : string = "series-3"
+        @label "Low Field Tone"
+        @description "Arrow tone for samples below a third of maxField."
+        @tier "presentation"
+      midTone : string = "series-2"
+        @label "Mid Field Tone"
+        @description "Arrow tone for samples between a third and two thirds of maxField."
+        @tier "presentation"
+      highTone : string = "series-1"
+        @label "High Field Tone"
+        @description "Arrow tone for samples above two thirds of maxField."
+        @tier "presentation"
+      selectedTone : string = "highlight"
+        @label "Selected Sample Tone"
+        @description "Arrow tone of the sample whose field vector is read out."
+        @tier "presentation"
+    }
+  }
+
+  page boot as Field3DEngineStart -> Field3DSim
+}

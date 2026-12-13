@@ -1,0 +1,329 @@
+app physics-wave-sim [
+  version: "1.0.0",
+  description: "3D surface wave / ripple tank — a gridSize×gridSize height-field surface whose height (scene z) follows a superposition of traveling waves z = Σ A·sin(k·r − ωt) radiating from one or two config-declared sources, demonstrating circular wavefronts, straight plane waves, and the two-source interference pattern that a 2D canvas cannot show. It draws nothing itself: after every change it hands the scene to a std-rasm-scene as RASM_SCENE (the source markers as spheres and the water as one banded height surface), the narration as RASM_TEXT_SET and the sim time as RASM_TEXT_VALUE, so a Rasm page (learning-physics-wave-3d) shows it. The sim clock comes from the std-learn-sim-3d atom (Wave3DSim) with its own bar off; the page's Play/Pause and Reset buttons reach it directly, the four speed buttons (SPEED_HALF, SPEED_ONE, SPEED_TWO, SPEED_FOUR) arrive here and leave as SPEED_SET, and the Single/Double/Plane buttons arrive as PRESET_SINGLE, PRESET_DOUBLE and PRESET_PLANE. The wave physics lives in the sibling Wave3DPhysics trait, which transitions on the clock's SIM_3D_TICK and SIM_3D_UPDATED broadcasts. Standalone by default; behind a lab router set matchMode and it starts only when MODE_SELECTED matches."
+]
+orbital Wave3DEngineOrbital {
+  type RasmScenePoint = { x : number!, y : number!, z : number! }
+  type RasmSceneObject = { id : string!, kind : "sphere" | "arrow" | "label"!, x : number!, y : number!, z : number!, r : number, tone : string!, glow : number, tx : number, ty : number, tz : number, label : string }
+  type RasmSceneTrail = { id : string!, tone : string!, points : [RasmScenePoint]! }
+  type RasmSceneBand = { min : number, tone : string! }
+  type RasmSceneSurface = { id : string!, nx : int!, ny : int!, spacing : number!, heights : [number]!, bands : [RasmSceneBand]!, opacity : number }
+
+  uses Learn3DSim from "std/behaviors/std-learn-sim-3d"
+
+  type Wave3DBody = {
+    id : string
+    x : number!
+    y : number!
+    z : number
+    radius : number
+    color : string
+    label : string
+  }
+  type Wave3DSource = {
+    x : number!
+    y : number!
+    kind : string!
+  }
+
+  entity Wave3DState [runtime, shared] {
+    id : string!
+    active : boolean = false
+    title : string
+    bodies : [Wave3DBody]! @synonyms "interference, ripple, wavefront, superposition, diffraction, 3d"
+    sources : [Wave3DSource] = []
+    heights : [number]!
+    running : boolean = false
+    speedMultiplier : number = 1
+    steps : int = 0
+    simTime : number = 0
+    narration : string
+  }
+
+  trait Wave3DSim = Learn3DSim.traits.Learn3DSimTransport -> Wave3DState {
+    config {
+      title: "3D Wave — Ripple Tank & Interference"
+      summary: "Ripples spread from one or two sources and add up on a water surface."
+      dt: 0.05
+      chrome: false
+    }
+    listens {
+      Wave3DPhysics.TOGGLE_RUN -> TOGGLE_RUN
+      Wave3DPhysics.SPEED_SET -> SPEED_SET
+      MODE_SELECTED {
+        mode : string
+      }
+    }
+  }
+
+  trait Wave3DPhysics -> @rebindable Wave3DState [client] {
+    initial: idle
+
+    state idle {
+      INIT -> idle when (== @config.matchMode "")
+        (set @entity.sources @config.sources)
+        (set @entity.bodies (let ((s0 (default (array/nth @entity.sources 0) { x: 0, y: 0, kind: "" }))) (if (> (array/len @entity.sources) 1) (let ((s1 (default (array/nth @entity.sources 1) { x: 0, y: 0, kind: "" }))) [ { id: "src0", x: (object/get @s0 x), y: (object/get @s0 y), z: 0, radius: 0.3, color: @config.sourceColor, label: (object/get @s0 kind) }, { id: "src1", x: (object/get @s1 x), y: (object/get @s1 y), z: 0, radius: 0.3, color: @config.sourceColor, label: (object/get @s1 kind) } ]) [ { id: "src0", x: (object/get @s0 x), y: (object/get @s0 y), z: 0, radius: 0.3, color: @config.sourceColor, label: (object/get @s0 kind) } ])))
+        (set @entity.heights (array/map (array/range 0 (* @config.gridSize @config.gridSize)) (fn i 0)))
+        (set @entity.narration (str/concat "Ripple tank — " (array/len @entity.sources) " source(s), amplitude " @config.amplitude ", wavelength " @config.wavelength "."))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/map @entity.bodies (fn b { id: (default @b.id ""), kind: "sphere", x: @b.x, y: @b.y, z: (default @b.z 0), r: (default @b.radius 0.3), tone: (default @b.color "highlight"), label: (default @b.label "") })), trails: [], surfaces: [ { id: "water", nx: @config.gridSize, ny: @config.gridSize, spacing: @config.spacing, heights: @entity.heights, bands: [ { tone: @config.troughColor }, { min: (- 0 (* 0.25 @config.amplitude)), tone: @config.surfaceColor }, { min: (* 0.25 @config.amplitude), tone: @config.crestColor } ] } ] })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: (math/round @entity.simTime 1) })
+        (emit WAVE_3D_UPDATED { heights: @entity.heights, bodies: @entity.bodies, steps: @entity.steps, simTime: @entity.simTime })
+
+      MODE_SELECTED -> idle when (and (not (== @config.matchMode "")) (not (== ?mode @config.matchMode)))
+
+      MODE_SELECTED -> idle when (== ?mode @config.matchMode)
+        (set @entity.sources @config.sources)
+        (set @entity.bodies (let ((s0 (default (array/nth @entity.sources 0) { x: 0, y: 0, kind: "" }))) (if (> (array/len @entity.sources) 1) (let ((s1 (default (array/nth @entity.sources 1) { x: 0, y: 0, kind: "" }))) [ { id: "src0", x: (object/get @s0 x), y: (object/get @s0 y), z: 0, radius: 0.3, color: @config.sourceColor, label: (object/get @s0 kind) }, { id: "src1", x: (object/get @s1 x), y: (object/get @s1 y), z: 0, radius: 0.3, color: @config.sourceColor, label: (object/get @s1 kind) } ]) [ { id: "src0", x: (object/get @s0 x), y: (object/get @s0 y), z: 0, radius: 0.3, color: @config.sourceColor, label: (object/get @s0 kind) } ])))
+        (set @entity.heights (array/map (array/range 0 (* @config.gridSize @config.gridSize)) (fn i 0)))
+        (set @entity.narration (str/concat "Ripple tank — " (array/len @entity.sources) " source(s), amplitude " @config.amplitude ", wavelength " @config.wavelength "."))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/map @entity.bodies (fn b { id: (default @b.id ""), kind: "sphere", x: @b.x, y: @b.y, z: (default @b.z 0), r: (default @b.radius 0.3), tone: (default @b.color "highlight"), label: (default @b.label "") })), trails: [], surfaces: [ { id: "water", nx: @config.gridSize, ny: @config.gridSize, spacing: @config.spacing, heights: @entity.heights, bands: [ { tone: @config.troughColor }, { min: (- 0 (* 0.25 @config.amplitude)), tone: @config.surfaceColor }, { min: (* 0.25 @config.amplitude), tone: @config.crestColor } ] } ] })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: (math/round @entity.simTime 1) })
+        (emit WAVE_3D_UPDATED { heights: @entity.heights, bodies: @entity.bodies, steps: @entity.steps, simTime: @entity.simTime })
+
+      SIM_3D_TICK -> idle when (== @entity.active true)
+        (let (
+          (k (/ 6.283185307179586 @config.wavelength))
+          (phase (* (* @config.speed (/ 6.283185307179586 @config.wavelength)) ?simTime))
+          (half (/ (- @config.gridSize 1) 2))
+        )
+        (set @entity.heights (array/flatten (array/map (array/range 0 @config.gridSize) (fn i (array/map (array/range 0 @config.gridSize) (fn j
+          (let (
+            (bx (* (- @i @half) @config.spacing))
+            (by (* (- @j @half) @config.spacing))
+            ;; the source list has the indexed entries (guarded by its length), so the fallback is never taken
+            (s0 (default (array/nth @entity.sources 0) { x: 0, y: 0, kind: "" }))
+          )
+          (let (
+            (r0 (if (= (object/get @s0 kind) "plane")
+                  (+ (* @bx (object/get @s0 x)) (* @by (object/get @s0 y)))
+                  (math/hypot (- @bx (object/get @s0 x)) (- @by (object/get @s0 y)))))
+          )
+          (let (
+            (z0 (* @config.amplitude (math/sin (- (* @k @r0) @phase))))
+          )
+          (if (> (array/len @entity.sources) 1)
+            (let (
+              ;; the source list has the indexed entries (guarded by its length), so the fallback is never taken
+              (s1 (default (array/nth @entity.sources 1) { x: 0, y: 0, kind: "" }))
+            )
+            (let (
+              (r1 (math/hypot (- @bx (object/get @s1 x)) (- @by (object/get @s1 y))))
+            )
+            (+ @z0 (* @config.amplitude (math/sin (- (* @k @r1) @phase))))))
+            @z0))))))))))
+        )
+        (set @entity.narration (str/concat "Rippling — t=" (math/round ?simTime 2) "s"))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/map @entity.bodies (fn b { id: (default @b.id ""), kind: "sphere", x: @b.x, y: @b.y, z: (default @b.z 0), r: (default @b.radius 0.3), tone: (default @b.color "highlight"), label: (default @b.label "") })), trails: [], surfaces: [ { id: "water", nx: @config.gridSize, ny: @config.gridSize, spacing: @config.spacing, heights: @entity.heights, bands: [ { tone: @config.troughColor }, { min: (- 0 (* 0.25 @config.amplitude)), tone: @config.surfaceColor }, { min: (* 0.25 @config.amplitude), tone: @config.crestColor } ] } ] })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: (math/round @entity.simTime 1) })
+        (emit WAVE_3D_UPDATED { heights: @entity.heights, bodies: @entity.bodies, steps: @entity.steps, simTime: @entity.simTime })
+
+      SIM_3D_UPDATED -> idle when (== @entity.active true)
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/map @entity.bodies (fn b { id: (default @b.id ""), kind: "sphere", x: @b.x, y: @b.y, z: (default @b.z 0), r: (default @b.radius 0.3), tone: (default @b.color "highlight"), label: (default @b.label "") })), trails: [], surfaces: [ { id: "water", nx: @config.gridSize, ny: @config.gridSize, spacing: @config.spacing, heights: @entity.heights, bands: [ { tone: @config.troughColor }, { min: (- 0 (* 0.25 @config.amplitude)), tone: @config.surfaceColor }, { min: (* 0.25 @config.amplitude), tone: @config.crestColor } ] } ] })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: (math/round @entity.simTime 1) })
+
+      PRESET_SINGLE -> idle when (== @entity.active true)
+        (set @entity.sources [{ x: 0, y: 0, kind: "point" }])
+        (set @entity.bodies [ { id: "src0", x: 0, y: 0, z: 0, radius: 0.3, color: @config.sourceColor, label: "point" } ])
+        (set @entity.heights (array/map (array/range 0 (* @config.gridSize @config.gridSize)) (fn i 0)))
+        (set @entity.narration "Single point source — circular wavefronts radiating outward.")
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/map @entity.bodies (fn b { id: (default @b.id ""), kind: "sphere", x: @b.x, y: @b.y, z: (default @b.z 0), r: (default @b.radius 0.3), tone: (default @b.color "highlight"), label: (default @b.label "") })), trails: [], surfaces: [ { id: "water", nx: @config.gridSize, ny: @config.gridSize, spacing: @config.spacing, heights: @entity.heights, bands: [ { tone: @config.troughColor }, { min: (- 0 (* 0.25 @config.amplitude)), tone: @config.surfaceColor }, { min: (* 0.25 @config.amplitude), tone: @config.crestColor } ] } ] })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit WAVE_3D_UPDATED { heights: @entity.heights, bodies: @entity.bodies, steps: @entity.steps, simTime: @entity.simTime })
+
+      PRESET_DOUBLE -> idle when (== @entity.active true)
+        (set @entity.sources [{ x: -2, y: 0, kind: "point" }, { x: 2, y: 0, kind: "point" }])
+        (set @entity.bodies [ { id: "src0", x: -2, y: 0, z: 0, radius: 0.3, color: @config.sourceColor, label: "point" }, { id: "src1", x: 2, y: 0, z: 0, radius: 0.3, color: @config.sourceColor, label: "point" } ])
+        (set @entity.heights (array/map (array/range 0 (* @config.gridSize @config.gridSize)) (fn i 0)))
+        (set @entity.narration "Two point sources — interference pattern of nodal and antinodal lines.")
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/map @entity.bodies (fn b { id: (default @b.id ""), kind: "sphere", x: @b.x, y: @b.y, z: (default @b.z 0), r: (default @b.radius 0.3), tone: (default @b.color "highlight"), label: (default @b.label "") })), trails: [], surfaces: [ { id: "water", nx: @config.gridSize, ny: @config.gridSize, spacing: @config.spacing, heights: @entity.heights, bands: [ { tone: @config.troughColor }, { min: (- 0 (* 0.25 @config.amplitude)), tone: @config.surfaceColor }, { min: (* 0.25 @config.amplitude), tone: @config.crestColor } ] } ] })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit WAVE_3D_UPDATED { heights: @entity.heights, bodies: @entity.bodies, steps: @entity.steps, simTime: @entity.simTime })
+
+      PRESET_PLANE -> idle when (== @entity.active true)
+        (set @entity.sources [{ x: 1, y: 0, kind: "plane" }])
+        (set @entity.bodies [ { id: "src0", x: 1, y: 0, z: 0, radius: 0.3, color: @config.sourceColor, label: "plane" } ])
+        (set @entity.heights (array/map (array/range 0 (* @config.gridSize @config.gridSize)) (fn i 0)))
+        (set @entity.narration "Plane source — straight wavefronts sweeping the tank.")
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/map @entity.bodies (fn b { id: (default @b.id ""), kind: "sphere", x: @b.x, y: @b.y, z: (default @b.z 0), r: (default @b.radius 0.3), tone: (default @b.color "highlight"), label: (default @b.label "") })), trails: [], surfaces: [ { id: "water", nx: @config.gridSize, ny: @config.gridSize, spacing: @config.spacing, heights: @entity.heights, bands: [ { tone: @config.troughColor }, { min: (- 0 (* 0.25 @config.amplitude)), tone: @config.surfaceColor }, { min: (* 0.25 @config.amplitude), tone: @config.crestColor } ] } ] })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit WAVE_3D_UPDATED { heights: @entity.heights, bodies: @entity.bodies, steps: @entity.steps, simTime: @entity.simTime })
+
+      RESET -> idle when (== @entity.active true)
+        (set @entity.sources @config.sources)
+        (set @entity.bodies (let ((s0 (default (array/nth @entity.sources 0) { x: 0, y: 0, kind: "" }))) (if (> (array/len @entity.sources) 1) (let ((s1 (default (array/nth @entity.sources 1) { x: 0, y: 0, kind: "" }))) [ { id: "src0", x: (object/get @s0 x), y: (object/get @s0 y), z: 0, radius: 0.3, color: @config.sourceColor, label: (object/get @s0 kind) }, { id: "src1", x: (object/get @s1 x), y: (object/get @s1 y), z: 0, radius: 0.3, color: @config.sourceColor, label: (object/get @s1 kind) } ]) [ { id: "src0", x: (object/get @s0 x), y: (object/get @s0 y), z: 0, radius: 0.3, color: @config.sourceColor, label: (object/get @s0 kind) } ])))
+        (set @entity.heights (array/map (array/range 0 (* @config.gridSize @config.gridSize)) (fn i 0)))
+        (set @entity.narration (str/concat "Ripple tank — " (array/len @entity.sources) " source(s), amplitude " @config.amplitude ", wavelength " @config.wavelength "."))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/map @entity.bodies (fn b { id: (default @b.id ""), kind: "sphere", x: @b.x, y: @b.y, z: (default @b.z 0), r: (default @b.radius 0.3), tone: (default @b.color "highlight"), label: (default @b.label "") })), trails: [], surfaces: [ { id: "water", nx: @config.gridSize, ny: @config.gridSize, spacing: @config.spacing, heights: @entity.heights, bands: [ { tone: @config.troughColor }, { min: (- 0 (* 0.25 @config.amplitude)), tone: @config.surfaceColor }, { min: (* 0.25 @config.amplitude), tone: @config.crestColor } ] } ] })
+        (emit RASM_TEXT_SET { id: @config.narrationId, text: (default @entity.narration "") })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: 0 })
+        (emit WAVE_3D_UPDATED { heights: @entity.heights, bodies: @entity.bodies, steps: @entity.steps, simTime: @entity.simTime })
+
+      SPEED_HALF -> idle
+        (emit SPEED_SET { speed: 0.5 })
+      SPEED_ONE -> idle
+        (emit SPEED_SET { speed: 1 })
+      SPEED_TWO -> idle
+        (emit SPEED_SET { speed: 2 })
+      SPEED_FOUR -> idle
+        (emit SPEED_SET { speed: 4 })
+    }
+
+    listens {
+      Wave3DSim.SIM_3D_TICK -> SIM_3D_TICK
+      Wave3DSim.SIM_3D_UPDATED -> SIM_3D_UPDATED
+      SIM_3D_TICK {
+        dt : number!
+        simTime : number!
+      }
+        @description "Clock broadcast from the composed Learn3DSim transport — carries the effective timestep and accumulated sim time that drive the wave phase."
+        @tier "domain"
+      SIM_3D_UPDATED {
+        running : boolean
+        speedMultiplier : number
+        steps : int
+        simTime : number
+      }
+        @description "Transport-state broadcast from the composed Learn3DSim transport — every Run/Pause/Reset/speed change lands here so the scene repaints."
+        @tier "domain"
+      MODE_SELECTED {
+        mode : string
+      }
+        @description "Lab router broadcast naming the active mode; this instrument starts its scene when the mode equals matchMode."
+        @tier "domain"
+      RESET { }
+        @description "The page's Reset button: put the sources back to their configured layout and flatten the water."
+        @tier "presentation"
+      PRESET_SINGLE { }
+        @description "The page's Single button: one point source."
+        @tier "presentation"
+      PRESET_DOUBLE { }
+        @description "The page's Double button: two point sources."
+        @tier "presentation"
+      PRESET_PLANE { }
+        @description "The page's Plane button: one plane source."
+        @tier "presentation"
+      SPEED_HALF { }
+        @description "The page's half-speed button."
+        @tier "presentation"
+      SPEED_ONE { }
+        @description "The page's normal-speed button."
+        @tier "presentation"
+      SPEED_TWO { }
+        @description "The page's double-speed button."
+        @tier "presentation"
+      SPEED_FOUR { }
+        @description "The page's four-times-speed button."
+        @tier "presentation"
+    }
+
+    emits {
+      WAVE_3D_UPDATED -> external {
+        heights : [number]
+        bodies : [Wave3DBody]
+        steps : number
+        simTime : number
+      }
+        @description "The current row-major gridSize×gridSize surface height field, the source marker bodies, the step counter, and the simulated elapsed time each tick — a composed listener (graph, readout, mirror canvas) can subscribe; a harmless no-op when the atom runs standalone."
+        @synonyms "tick, frame, step, wave update, surface"
+        @tier "domain"
+      RASM_SCENE -> external {
+        id : string!
+        objects : [RasmSceneObject]!
+        trails : [RasmSceneTrail]!
+        surfaces : [RasmSceneSurface]
+      }
+        @description "The scene for a std-rasm-scene: the source markers and the banded water surface."
+        @tier "presentation"
+      RASM_TEXT_SET -> external {
+        id : string!
+        text : string!
+      }
+        @description "The narration line, for the page's narration readout."
+        @tier "presentation"
+      RASM_TEXT_VALUE -> external {
+        id : string!
+        value : number!
+      }
+        @description "The simulated time in seconds, for the page's time readout."
+        @tier "presentation"
+      SPEED_SET -> external {
+        speed : number!
+      }
+        @description "A speed button's multiplier, for the clock."
+        @tier "presentation"
+      TOGGLE_RUN {
+      }
+        @tier "presentation"
+    }
+
+    config {
+      matchMode : string = ""
+        @label "Match Mode"
+        @description "When composed behind a lab router, the MODE_SELECTED mode value this instrument responds to. Empty string means standalone — start the scene immediately on INIT."
+        @tier "presentation"
+      sceneId : string = "scene"
+        @label "Scene id"
+        @description "The id of the std-rasm-scene the scene is sent to."
+        @tier "presentation"
+      narrationId : string = "narration"
+        @label "Narration readout id"
+        @description "The id of the Rasm text that shows the narration line."
+        @tier "presentation"
+      timeId : string = "time"
+        @label "Time readout id"
+        @description "The id of the Rasm text that shows the simulated time."
+        @tier "presentation"
+      amplitude : number = 0.8
+        @label "Amplitude"
+        @description "Peak displacement of each source in scene cells; where two sources meet in phase the surface reinforces to twice this."
+        @synonyms "interference, ripple, wavefront, superposition, diffraction, 3d"
+        @tier "domain"
+      wavelength : number = 4
+        @label "Wavelength"
+        @description "Distance between successive wavefronts in scene cells; sets the wavenumber k = 2π/λ."
+        @synonyms "interference, ripple, wavefront, superposition, diffraction, 3d"
+        @tier "domain"
+      speed : number = 1.5
+        @label "Wave Speed"
+        @description "Phase speed in cells per simulated second; the angular frequency is ω = speed · k."
+        @synonyms "interference, ripple, wavefront, superposition, diffraction, 3d"
+        @tier "domain"
+      sources : [Wave3DSource] = [{ x: -2, y: 0, kind: "point" }, { x: 2, y: 0, kind: "point" }]
+        @label "Sources"
+        @description "One or two emitters. A point source radiates circular wavefronts from (x, y); a plane source treats x, y as a unit direction and emits straight wavefronts. Two point sources produce the classic interference pattern of nodal and antinodal lines."
+        @synonyms "interference, ripple, wavefront, superposition, diffraction, 3d"
+        @tier "domain"
+      gridSize : int = 9
+        @label "Grid Size"
+        @description "Surface vertices per axis — the ripple surface is a gridSize×gridSize height field centered on the origin, so 9 gives the classic 9×9 tank."
+        @synonyms "interference, ripple, wavefront, superposition, diffraction, 3d"
+        @tier "domain"
+      spacing : number = 1
+        @label "Grid Spacing"
+        @description "Distance in scene cells between neighboring surface vertices along each axis."
+        @synonyms "interference, ripple, wavefront, superposition, diffraction, 3d"
+        @tier "domain"
+      crestColor : string = "series-1"
+        @label "Crest Color"
+        @description "Surface color band where displacement exceeds a quarter of the amplitude (crests)."
+        @tier "presentation"
+      troughColor : string = "series-2"
+        @label "Trough Color"
+        @description "Surface color band where displacement drops below minus a quarter of the amplitude (troughs)."
+        @tier "presentation"
+      surfaceColor : string = "border"
+        @label "Surface Color"
+        @description "Surface color band near rest height, between crest and trough thresholds."
+        @tier "presentation"
+      sourceColor : string = "highlight"
+        @label "Source Marker Color"
+        @description "Color of the small marker sphere drawn at each source's position."
+        @tier "presentation"
+    }
+  }
+
+  page boot as Wave3DEngineStart -> Wave3DSim, Wave3DPhysics
+}

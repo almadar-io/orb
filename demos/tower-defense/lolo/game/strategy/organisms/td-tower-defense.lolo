@@ -1,0 +1,84 @@
+app td-tower-defense [
+  locales: [en, ar, sl],
+  version: "2.0.0",
+  description: "TowerDefenseBoard3D — one-lane tower-defense organism on the Rasm game stage, drawn 2.5D: move the cursor over the grass beside the lane and build turrets to stop UFOs reaching the base. Painted back row first, each row a little smaller and higher than the one in front, from the grass and space art kits (switchable)."
+]
+;; @capabilities "3D tower building, turret placement along path, UFO wave defense, base protection"
+uses NotFound from "std/behaviors/std-not-found"
+uses Stage from "std/behaviors/stage-rasm"
+uses Defense from "td/td-tower-defense-depth-play"
+uses Grass from "td/td-art-clay"
+uses Space from "td/td-art-toon"
+uses CastAtom from "std/behaviors/std-rasm-board-cast"
+
+orbital TowerDefenseBoard3DOrbital = Stage.orbitals.RasmPage {
+  traits {
+    Input {
+      config { id: "board", terrains: ["space", "grass"] }
+    }
+    Banner { listens { Game.RASM_TEXT_KEY -> RASM_TEXT_KEY  Theme.RASM_THEME -> RASM_THEME  Trend.RASM_TREND -> RASM_TREND  Surface.RASM_DIRECTION -> RASM_DIRECTION  Stage.RASM_PLACE -> RASM_PLACE } }
+    Score { config { text: "gold" } }
+    Lives { config { text: "base" } }
+    Stat { listens { Game.RASM_TEXT_KEY -> RASM_TEXT_KEY  Theme.RASM_THEME -> RASM_THEME  Trend.RASM_TREND -> RASM_TREND  Surface.RASM_DIRECTION -> RASM_DIRECTION  Hud.RASM_PLACE -> RASM_PLACE } }
+  }
+
+  trait Game = Defense.traits.Game {
+    config { playKey: "go", againKey: "again", wonKey: "won", lostKey: "lost", playingKey: "goal", statKey: "wave" }
+    listens {
+      Surface.RASM_BOOT -> GAME_BOOT
+      Left.STAGE_LEFT -> GAME_LEFT
+      Right.STAGE_RIGHT -> GAME_RIGHT
+      Up.STAGE_UP -> GAME_UP
+      Down.STAGE_DOWN -> GAME_DOWN
+      Go.STAGE_GO -> GAME_GO
+      Board.STAGE_BOARD_PRESSED -> GAME_TAP
+      Input.STAGE_LEFT -> GAME_LEFT
+      Input.STAGE_RIGHT -> GAME_RIGHT
+      Input.STAGE_UP -> GAME_UP
+      Input.STAGE_DOWN -> GAME_DOWN
+      Input.STAGE_GO -> GAME_GO
+    }
+  }
+
+  trait Cast = CastAtom.traits.RasmBoardCast {
+    config { id: "board", terrain: "space", cast: [ { kind: "building", parts: ["c-sdf","c-noise","c-frame","c-pose","c-finish","c-eyes","c-body","c-clay","c-neon","c-paint","c-toon","c-paper","c-wash","c-dither","c-facet","style"], shade: "fn td_tower(q: vec2<f32>, ps: Pose, aa: f32) -> Hit {\n  let p = ga_xf(q, ps);\n  let base = ga_slab(p, vec2<f32>(0.0, 0.72), vec2<f32>(0.5, 0.2), 0.06, 0.2, vec3<f32>(0.5, 0.5, 0.52), 0.0);\n  let mid = ga_slab(p, vec2<f32>(0.0, 0.38), vec2<f32>(0.34, 0.2), 0.05, 0.35, vec3<f32>(0.62, 0.6, 0.58), 0.0);\n  let dir = ga_rot(vec2<f32>(1.0, 0.0), 0.35 * sin(ps.t * 1.2));\n  let c0 = vec2<f32>(0.0, 0.1) - dir * (ps.atk * 0.18);\n  let barrel = ga_cap(p, c0, c0 + dir * 0.7, 0.12, 0.55, vec3<f32>(0.25, 0.27, 0.32), 2.0);\n  let hub = ga_ball(p, vec2<f32>(0.0, 0.1), 0.25, 0.5, vec3<f32>(0.7, 0.3, 0.25), 2.0);\n  return ga_on(ga_u(ga_u(base, mid, 0.08), hub, 0.06), barrel);\n}\nfn shade(px0: Pixel) -> vec4<f32> { let px = kit_px(px0); let f = ga_frame(px); let ps = ga_pose(px);\n  let a = td_tower(f.q, ps, f.aa); let bx = td_tower(f.q + vec2<f32>(f.e, 0.0), ps, f.aa); let by = td_tower(f.q + vec2<f32>(0.0, f.e), ps, f.aa);\n  return ga_finish(px, ps, f.q, kit_lit(px, f.q, a, bx.h, by.h, f.e, f.aa), 0.5); }" }, { kind: "enemy", parts: ["c-sdf","c-noise","c-frame","c-pose","c-finish","c-eyes","c-body","c-clay","c-neon","c-paint","c-toon","c-paper","c-wash","c-dither","c-facet","style"], shade: "fn td_ufo(q: vec2<f32>, ps: Pose, aa: f32) -> Hit {\n  let p = ga_xf(q, ps);\n  let c = vec2<f32>(0.0, 0.3 + 0.07 * sin(ps.t * 3.0));\n  let hull = vec3<f32>(0.66, 0.7, 0.8);\n  var o = ga_egg(p, c + vec2<f32>(0.0, 0.1), vec2<f32>(0.56, 0.16), 0.2, hull * 0.62, 2.0);\n  o = ga_u(o, ga_egg(p, c, vec2<f32>(0.94, 0.2), 0.35, hull, 2.0), 0.06);\n  o = ga_on(o, ga_ball(p, c + vec2<f32>(0.0, -0.2), 0.36, 0.6, vec3<f32>(0.5, 0.95, 0.85), 4.0));\n  o = ga_faceof(o, p, c + vec2<f32>(0.0, -0.24), 0.2, 0.5, ps, vec3<f32>(0.5, 0.95, 0.85), vec3<f32>(0.08, 0.1, 0.12), vec3<f32>(0.2, 0.45, 0.35), aa);\n  for (var i = 0; i < 5; i = i + 1) {\n    let fi = f32(i);\n    let on = step(0.5, fract(ps.t * 1.6 + fi * 0.2));\n    o = ga_decal(o, length(p - (c + vec2<f32>(-0.6 + fi * 0.3, 0.04))) - 0.06, mix(vec3<f32>(1.0, 0.45, 0.15), vec3<f32>(1.0, 0.95, 0.4), on), 5.0, aa);\n  }\n  return o;\n}\nfn shade(px0: Pixel) -> vec4<f32> { let px = kit_px(px0); let f = ga_frame(px); let ps = ga_pose(px);\n  let a = td_ufo(f.q, ps, f.aa); let bx = td_ufo(f.q + vec2<f32>(f.e, 0.0), ps, f.aa); let by = td_ufo(f.q + vec2<f32>(0.0, f.e), ps, f.aa);\n  return ga_finish(px, ps, f.q, kit_lit(px, f.q, a, bx.h, by.h, f.e, f.aa), 0.5); }" } ] }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Input.RASM_BOARD_TERRAIN -> RASM_BOARD_TERRAIN
+    }
+  }
+
+  trait ArtGrass = Grass.traits.Art {
+    config { id: "board", terrain: "grass", active: false }
+    listens {
+      Cast.RASM_BOARD_CAST -> RASM_BOARD_CAST
+      Surface.RASM_BOOT -> RASM_BOOT
+      Input.RASM_BOARD_TERRAIN -> RASM_BOARD_TERRAIN
+    }
+  }
+
+  trait ArtSpace = Space.traits.Art {
+    config { id: "board", terrain: "space", active: true }
+    listens {
+      Cast.RASM_BOARD_CAST -> RASM_BOARD_CAST
+      Surface.RASM_BOOT -> RASM_BOOT
+      Input.RASM_BOARD_TERRAIN -> RASM_BOARD_TERRAIN
+    }
+  }
+
+  listens {
+    Game.RASM_BOARD -> Board.RASM_BOARD
+    Game.RASM_BOARD_GROUND -> Board.RASM_BOARD_GROUND
+    ArtGrass.RASM_BOARD_ART -> Board.RASM_BOARD_ART
+    ArtSpace.RASM_BOARD_ART -> Board.RASM_BOARD_ART
+    Game.RASM_TEXT_VALUE -> Score.RASM_TEXT_VALUE
+    Game.RASM_TEXT_VALUE -> Lives.RASM_TEXT_VALUE
+    Game.RASM_PRESS_KEY -> Go.RASM_PRESS_KEY
+  }
+
+  pages { "/play": "/tower-defense-board-3d" -> Theme, Trend, Layers, Surface, Focus, Page, Cycle, Pin, ThemeEnter, ThemeBar, ThemePrev, ThemeNext, ThemeLabel, SoundPin, SoundToggle, Sound, ModePin, ModeToggle, Stage, Hud, Pad, Score, Lives, Stat, Banner, Board, Left, Up, Go, Down, Right, Terrain, Input, Game, ArtGrass, ArtSpace, Cast }
+}
+
+orbital NotFound = NotFound.orbitals.NotFoundOrbital {
+  config { primaryHref: "/tower-defense-board-3d" }
+}

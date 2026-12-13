@@ -1,0 +1,886 @@
+app webapps-std-note [
+  version: "1.0.0",
+  locales: [en, ar, sl],
+  description: "std-note — the personal-notes domain atom: fast personal capture, Obsidian/Apple-Notes shaped — a note that begets subpages (parentId hierarchy with a note tree), keeps real version history (creations and committed saves are snapshotted, rollback restores), carries a per-note icon, and is favorite-able from the document itself. Composes the std document substrate (std-record-detail's document look, std-related, std-tree, std-version-history); organisms bind these traits to their own entities and add app chrome + routing."
+]
+;; @capabilities "personal note, note taking, quick capture, note hierarchy, subpages, create subpage from a note, note tree, favorites, toggle favorite, note icon, version history with rollback, revision snapshots"
+type NoteDocPageScene = { phase : "composing" | "ready"!, id : string! }
+
+orbital NoteOrbital {
+    uses RecordDetail from "std/behaviors/std-record-detail"
+    uses Related from "std/behaviors/std-related"
+    uses Tree from "std/behaviors/std-tree"
+    uses Versions from "std/behaviors/std-version-history"
+    uses Divider from "std/behaviors/ui-divider"
+
+    type NoteToggleSourceLoaded = Event { data : Note, totalCount : number! } "The note reloaded so its favorite flag can be flipped"
+
+    type NoteToggleFetchFailed = Event { error : string, code : string } "Failed to reload the note for the favorite toggle"
+
+    type NoteRevisionSourceLoaded = Event { data : Note, totalCount : number! } "The saved note reloaded for revision capture"
+
+    type NoteRevisionCountLoaded = Event { data : [NoteRevision], totalCount : number! } "The newest existing revision of the saved record, read to number the next one"
+
+    type NoteRevisionFetchFailed = Event { error : string, code : string } "Failed to reload the saved note for capture"
+
+    type NoteRevisionCaptured = Event { id : string } "A revision snapshot persisted"
+
+    type NoteRevisionCaptureFailed = Event { error : string, code : string } "The revision snapshot failed to persist"
+
+  ;; Domain fields only. The substrate's intrinsic carriers (loadedRow,
+  ;; openDraft, iconName, …) ride in with the composed record-detail trait;
+  ;; @user access directives live on the ORGANISM's entity (an atom declares
+  ;; no [identity] roster, so ORB_S_ACCESS_POLICY_REQUIRES_IDENTITY forbids
+  ;; them here).
+  entity Note [persistent: notes] {
+    @create none "A program that holds these rows signs no one in, so any visitor may create them."
+    @read none "This program declares no identity entity, so it has no signed-in viewer to scope reads to: every visitor may read these rows."
+    id : string!
+    title : string! @description "The note's heading." @synonyms "label, heading, name"
+    content : string @description "The note body as rich-text HTML, written in the in-place WYSIWYG editor." @synonyms "body, text, document" = ""
+    authorId : string @description "User id of the note's author, stamped from the viewer at creation." @synonyms "creator, owner, writer" = ""
+    parentId : Note @description "The parent note — the ONE hierarchy column: the tree nests by it, the Subpages panel lists children by it, New subpage stamps it." @synonyms "parent, ancestor, parent note" = ""
+    icon : string @description "The note's icon, painted on the document header and the tree." @synonyms "symbol, glyph, emoji" = file-text
+    isFavorite : boolean @description "Whether the note is starred as a favorite." @synonyms "starred, favorite status, pinned" = false
+    createdAt : string = ""
+    updatedAt : string = ""
+    pendingId : string = ""
+    captureId : string @intrinsic = ""
+    captureVersion : number @intrinsic = 1
+  }
+
+  entity NoteDocPageView [runtime] {
+    id : string!
+    scene : NoteDocPageScene = { phase: "composing", id: "" }
+  }
+
+  entity NoteDocPageRasmView [runtime] {
+    id : string!
+    scene : NoteDocPageScene = { phase: "composing", id: "" }
+  }
+
+  entity NoteRevision [persistent: noterevisions] {
+    @create none "A program that holds these rows signs no one in, so any visitor may create them."
+    @read none "This program declares no identity entity, so it has no signed-in viewer to scope reads to: every visitor may read these rows."
+    id : string!
+    documentId : Note! @description "The note this revision snapshots." @synonyms "note, source document, parent"
+    documentType : string @description "The captured record's type tag." @synonyms "type, kind" = "Note"
+    versionNumber : number! @description "The revision's sequence number, counting up from 1." @synonyms "version, sequence" = 1
+    authorId : string @description "User id of the editor whose save was captured." @synonyms "editor, contributor" = ""
+    authorName : string @description "Display name of the editor whose save was captured." @synonyms "editor name, who changed it" = ""
+    content : string @description "The snapshotted body." @synonyms "body, snapshot" = ""
+    summary : string @description "The note title at capture time." @synonyms "title, label" = ""
+    createdAt : string = ""
+    pendingId : string = ""
+  }
+
+  ;; ——— The document surface ————————————————————————————————————————————
+
+  trait NoteDocModel = RecordDetail.traits.RecordItemDetailModel -> Note {
+    config {
+      detailLook: document
+      openOn: init
+      titleField: title
+      contentField: content
+      iconField: icon
+    }
+
+    listens {
+      NoteDoc.CONTENT_CHANGE -> CONTENT_CHANGE
+      NoteDoc.EDIT_CONTENT -> EDIT_CONTENT
+      NoteDoc.DONE_EDITING -> DONE_EDITING
+      NoteDoc.TITLE_COMMITTED -> TITLE_COMMITTED
+      NotePersistor.NOTE_UPDATED -> INIT
+    }
+  }
+
+  trait NoteDoc = RecordDetail.traits.RecordItemDetail -> Note {
+    config {
+      detailLook: document
+      loadingContent: { type: skeleton, variant: text, rows: 8 }
+      actions: [{
+        event: EDIT
+        icon: settings
+        label: "Note settings"
+        variant: secondary
+      }, {
+        event: VIEW_INFO
+        icon: info
+        label: Details
+        variant: ghost
+      }, {
+        event: VIEW_HISTORY
+        icon: history
+        label: History
+        variant: ghost
+      }, {
+        event: TOGGLE_FAVORITE
+        icon: star
+        label: Favorite
+        variant: ghost
+      }, {
+        event: VIEW_TREE
+        icon: list-tree
+        label: "Tree view"
+        variant: ghost
+      }, {
+        event: REQUEST_DELETE
+        icon: trash-2
+        label: Delete
+        variant: ghost
+      }]
+      viewerRole: @config.viewerRole
+    }
+
+    listens {
+      NoteDocModel.DETAIL_SCENE -> DETAIL_SCENE
+    }
+
+    ;; EDIT's surface (the edit form) lives in the composing organism —
+    ;; forwarded, not serviced here.
+    emitsScope external
+  }
+
+  ;; The note's info rail as an on-demand drawer. Notes route by id only —
+  ;; no slug arms anywhere in this atom.
+  trait NoteDocDetails = RecordDetail.traits.RecordItemDetails -> Note {
+    events {
+      OPEN_DETAILS: VIEW_INFO
+    }
+    config {
+      metaFields: [{
+        format: boolean
+        icon: star
+        key: isFavorite
+        kind: readonly
+        label: Favorite
+      }, {
+        key: icon
+        kind: readonly
+        label: Icon
+      }, {
+        format: date
+        key: updatedAt
+        kind: readonly
+        label: Updated
+      }]
+    }
+
+    listens {
+      NoteDocModel.RecordItemLoaded -> SHOW_DETAILS with { data: ?data }
+      NoteDoc.VIEW_INFO -> VIEW_INFO
+    }
+
+    ;; RELATION_OPEN's destination lives in the composing organism —
+    ;; forwarded, not serviced here.
+    emitsScope external
+  }
+
+  ;; Child notes ("Notes" card) — the open note's direct children by parentId.
+  trait NoteSubpagesModel = Related.traits.RelatedItemListModel -> Note {
+    config {
+      labelField: title
+      relationField: parentId
+    }
+
+    listens {
+      NoteDocModel.RecordItemLoaded -> SHOW_RELATED with { key: ?data.id }
+      NoteSubpages.ROW_PRESSED -> ROW_PRESSED
+      NoteSubpages.PAGE_PRESSED -> REFETCH_PAGE
+      NoteSubpages.RETRY_PRESSED -> RETRY
+    }
+  }
+
+  trait NoteSubpages = Related.traits.RelatedItemList {
+    config {
+      title: Notes
+    }
+
+    listens {
+      NoteSubpagesModel.RELATED_SCENE -> RELATED_SCENE
+    }
+  }
+
+  ;; All notes as a tree — the hierarchy view nested by parentId. OPEN_NODE
+  ;; is routed by the organism to its detail route.
+  trait NoteTreeModel = Tree.traits.TreeBrowseModel -> Note {
+    config {
+      labelField: title
+    }
+
+    listens {
+      NoteTree.NODE_PRESSED -> OPEN_NODE
+      NoteTree.CHILD_PRESSED -> ADD_CHILD
+      NoteTree.QUERY_CHANGED -> REFETCH_QUERY
+      NoteTree.FILTER_CHANGED -> REFETCH_FILTER
+      NoteTree.RETRY_PRESSED -> RETRY
+      SET_CURRENT {
+        id : string!
+      }
+        @description "Mark this note as the open one; its row highlights and its ancestors auto-expand."
+        @tier "domain"
+      ADD_CHILD {
+        id : string!
+      }
+        @description "The row's hover + affordance was clicked."
+        @tier "presentation"
+      REFETCH_QUERY {
+        searchTerm : string!
+      }
+        @description "Triggers a tree refresh based on the current search query."
+        @tier "domain"
+      REFETCH_FILTER {
+        entity : string!
+        field : string!
+        value : string!
+        query : string
+      }
+        @description "Triggers a tree refresh based on current filter criteria."
+        @tier "domain"
+      OPEN_NODE {
+        id : string!
+      }
+        @description "A tree node was selected for external handoff."
+        @tier "domain"
+      RETRY
+        @description "The load failed and the person asked to try again."
+        @tier "presentation"
+    }
+  }
+
+  trait NoteTree = Tree.traits.TreeBrowse {
+    listens {
+      NoteTreeModel.TREE_SCENE -> TREE_SCENE
+    }
+
+    config {
+      bodySearch: true
+      searchPlaceholder: "Search notes…"
+      title: Notes
+    }
+  }
+
+  ;; Scoped version history over the atom's own revision entity.
+  trait NoteHistoryModel = Versions.traits.RevisionModel -> NoteRevision {
+    config {
+      scopeField: "documentId"
+    }
+
+    listens {
+      NoteHistory.OPEN_REVISION -> OPEN_REVISION
+      NoteHistory.CLOSE_VIEW -> CLOSE_VIEW
+      NoteHistory.COMPARE -> COMPARE
+      NoteHistory.ROLLBACK -> ROLLBACK
+      NoteHistory.REFETCH_PAGE -> REFETCH_PAGE
+    }
+  }
+
+  trait NoteHistory = Versions.traits.RevisionManage -> NoteRevision {
+    listens {
+      NoteHistoryModel.REVISION_SCENE -> REVISION_SCENE
+    }
+
+    config {
+      title: "Version History"
+    }
+  }
+
+  ;; ——— Domain machinery ————————————————————————————————————————————————
+
+  trait NoteDivider = Divider.traits.DividerRender -> NoteDocPageView {
+    config {}
+  }
+
+  ;; Page composition around the document: doc card (icon + title + body),
+  ;; then the hierarchy affordances (New subpage + Subpages). Record
+  ;; machinery lives in NoteDoc (the substrate), never here.
+  trait NoteDocPageModel -> Note {
+    @description "The note page's mechanism with no drawing: it follows the open note's load, mints a subpage, opens history and the tree and asks to delete, and announces NOTE_PAGE_SCENE for a view to draw."
+    initial: composing
+
+    state composing {
+      INIT -> composing
+        (emit NOTE_PAGE_SCENE { scene: { phase: "composing", id: @entity.id } })
+      DOC_LOADED -> ready
+        (set @entity.id ?id)
+        (emit NOTE_PAGE_SCENE { scene: { phase: "ready", id: ?id } })
+    }
+
+    state ready {
+      ;; A page navigation (another note, a just-minted subpage) delivers
+      ;; INIT — repaint the bare composition and let DOC_LOADED rebuild the
+      ;; full page, or a detail→detail navigation leaves the content blank.
+      INIT -> composing
+        (emit NOTE_PAGE_SCENE { scene: { phase: "composing", id: @entity.id } })
+      ;; Re-set only, no scene: a refetch mid-session must not remount the
+      ;; document under the author.
+      DOC_LOADED -> ready
+        (set @entity.id ?id)
+      NEW_SUBPAGE -> ready
+        (emit SUBPAGE_REQUESTED { parentId: @entity.id })
+      VIEW_HISTORY -> ready
+        (emit HISTORY_REQUESTED { id: (default ?id @entity.id) })
+      VIEW_TREE -> ready
+        (navigate @config.browsePath)
+      REQUEST_DELETE -> ready
+        (emit DELETE_REQUESTED { id: (default ?id @entity.id), row: ?row })
+    }
+
+    emits {
+      SUBPAGE_REQUESTED -> external {
+        parentId : string!
+      }
+        @description "The author asked for a new subpage under the open note. Document-first: the persistor mints a blank child (parentId stamped from this note) and the author lands in its editor."
+        @synonyms "new child note, add subpage, create nested note"
+        @tier "domain"
+      HISTORY_REQUESTED -> external {
+        id : string!
+      }
+        @description "The document's History action; the organism routes it to its scoped history route for this note."
+        @synonyms "view history, open revisions"
+        @tier "domain"
+      DELETE_REQUESTED -> external {
+        id : string!
+        row : Note
+      }
+        @description "The document header's Delete action; the organism routes it into its delete-confirmation trait."
+        @synonyms "delete note, remove, trash"
+        @tier "domain"
+      NOTE_PAGE_SCENE -> external {
+        scene : NoteDocPageScene!
+      }
+        @description "The note page changed: composing (bare document) or ready (the note loaded, with its id), for a view to draw."
+        @tier "presentation"
+    }
+
+    listens {
+      NoteDocModel.RecordItemLoaded -> DOC_LOADED with { id: ?data.id }
+      NoteDocPage.SUBPAGE_PRESSED -> NEW_SUBPAGE
+      NoteDocPage.HISTORY_PRESSED -> VIEW_HISTORY
+      NoteDocPage.TREE_PRESSED -> VIEW_TREE
+      NoteDocPage.DELETE_PRESSED -> REQUEST_DELETE
+      NoteDocPageRasm.SUBPAGE_PRESSED -> NEW_SUBPAGE
+      DOC_LOADED {
+        id : string!
+      }
+        @description "The open note finished loading; carries its id so New subpage can stamp parentId."
+        @synonyms "note loaded, document ready"
+        @tier "internal"
+      NEW_SUBPAGE
+        @description "The New note button under the open note (mints a child of it)."
+        @synonyms "new child, add subpage"
+        @tier "presentation"
+      VIEW_TREE
+        @description "The document's Tree view action was clicked; opens the all-notes hierarchy browser."
+        @synonyms "tree view, hierarchy, browse notes"
+        @tier "presentation"
+      VIEW_HISTORY {
+        id : string
+        row : Note
+        title : string
+      }
+        @description "The document's History action was clicked."
+        @synonyms "view history, revisions"
+        @tier "presentation"
+      REQUEST_DELETE {
+        id : string
+        row : Note
+      }
+        @description "The document header's Delete action was clicked."
+        @synonyms "delete, remove, trash"
+        @tier "presentation"
+    }
+
+    config {
+      browsePath : string = "/notes-atom/tree"
+        @label "Browse route"
+        @description "Page the Back-to-browse action navigates to; an organism mounting this page trait on its own routes sets its own note list route."
+        @tier "internal"
+      viewerRole : string = ""
+        @label "Viewer's role"
+        @description "The signed-in viewer's role that each action's `roles` is checked against. Bind it explicitly at the call site (e.g. `viewerRole: @user.role`) in an app whose identity carries a role; left empty, only actions with no `roles` show."
+        @tier "policy"
+    }
+  }
+
+  trait NoteDocPage -> NoteDocPageView [client] {
+    @description "The web view of the note page: paints the bare document or the full page from NOTE_PAGE_SCENE and hands the New note, History, Tree and Delete presses to NoteDocPageModel."
+    initial: idle
+
+    state idle {
+      INIT -> idle
+      NOTE_PAGE_SCENE -> idle when (= ?scene.phase "composing")
+        (set @entity.scene ?scene)
+        (render-ui main @config.composingContent)
+      NOTE_PAGE_SCENE -> idle when (= ?scene.phase "ready")
+        (set @entity.scene ?scene)
+        (render-ui main @config.readyContent)
+      NEW_SUBPAGE -> idle
+        (emit SUBPAGE_PRESSED {})
+      VIEW_HISTORY -> idle
+        (emit HISTORY_PRESSED { id: (default ?id @entity.scene.id) })
+      VIEW_TREE -> idle
+        (emit TREE_PRESSED {})
+      REQUEST_DELETE -> idle
+        (emit DELETE_PRESSED { id: (default ?id @entity.scene.id), row: ?row })
+    }
+
+    listens {
+      NoteDocPageModel.NOTE_PAGE_SCENE -> NOTE_PAGE_SCENE
+      NOTE_PAGE_SCENE {
+        scene : NoteDocPageScene!
+      }
+        @description "The scene to draw."
+        @tier "presentation"
+      NEW_SUBPAGE
+        @description "The New note button under the open note (mints a child of it)."
+        @synonyms "new child, add subpage"
+        @tier "presentation"
+      VIEW_TREE
+        @description "The document's Tree view action was clicked; opens the all-notes hierarchy browser."
+        @synonyms "tree view, hierarchy, browse notes"
+        @tier "presentation"
+      VIEW_HISTORY {
+        id : string
+        row : Note
+        title : string
+      }
+        @description "The document's History action was clicked."
+        @synonyms "view history, revisions"
+        @tier "presentation"
+      REQUEST_DELETE {
+        id : string
+        row : Note
+      }
+        @description "The document header's Delete action was clicked."
+        @synonyms "delete, remove, trash"
+        @tier "presentation"
+    }
+
+    emits {
+      SUBPAGE_PRESSED -> external {
+      }
+        @description "The person pressed New note; NoteDocPageModel announces SUBPAGE_REQUESTED."
+        @tier "presentation"
+      HISTORY_PRESSED -> external {
+        id : string
+      }
+        @description "The person pressed History; NoteDocPageModel announces HISTORY_REQUESTED."
+        @tier "presentation"
+      TREE_PRESSED -> external {
+      }
+        @description "The person pressed Tree view; NoteDocPageModel navigates to the browse route."
+        @tier "presentation"
+      DELETE_PRESSED -> external {
+        id : string
+        row : Note
+      }
+        @description "The person pressed Delete; NoteDocPageModel announces DELETE_REQUESTED."
+        @tier "presentation"
+    }
+
+    config {
+      composingContent : render-ui = {
+        children: [@trait.NoteDoc]
+        direction: vertical
+        gap: lg
+        type: stack
+      }
+        @label "Bare composition (before the note loads / between navigations)"
+        @description "Render-ui SExpr painted on INIT: just the document surface, so DOC_LOADED can rebuild the full page."
+        @tier "internal"
+      readyContent : render-ui = {
+        children: [@trait.NoteDoc, @trait.NoteDivider, {
+          children: [{
+            align: center
+            children: [{
+              action: NEW_SUBPAGE
+              icon: plus
+              label: (i18n/t "newNote")
+              type: button
+              variant: ghost
+            }]
+            direction: horizontal
+            gap: sm
+            justify: end
+            type: stack
+          }, {
+            children: [@trait.NoteSubpages]
+            type: card
+          }]
+          direction: vertical
+          gap: sm
+          type: stack
+        }]
+        direction: vertical
+        gap: lg
+        type: stack
+      }
+        @label "Loaded page composition"
+        @description "Render-ui SExpr painted on DOC_LOADED: the document and the hierarchy affordances (the \"New note\" child-minting button + the \"Notes\" child-notes card). Organisms override this to weave in their own sections (tags rail, backlinks card) around the same @trait refs."
+        @tier "internal"
+    }
+  }
+
+  trait NoteDocPageRasm -> NoteDocPageRasmView [client] {
+    @description "The Rasm view of the note page: it drives the std-rasm-pressable New note button by id, enabled once the note is loaded, and hands its press back as SUBPAGE_PRESSED. It paints nothing itself."
+    initial: shown
+
+    state shown {
+      INIT -> shown
+      NOTE_PAGE_SCENE -> shown
+        (set @entity.scene ?scene)
+        (emit RASM_PRESS_SET { id: @config.newId, disabled: (!= ?scene.phase "ready") })
+      NOTE_NEW_PRESSED -> shown when (= @entity.scene.phase "ready")
+        (emit SUBPAGE_PRESSED {})
+    }
+
+    listens {
+      NoteDocPageModel.NOTE_PAGE_SCENE -> NOTE_PAGE_SCENE
+      NOTE_PAGE_SCENE {
+        scene : NoteDocPageScene!
+      }
+        @description "The scene to drive the kit atoms from."
+        @tier "presentation"
+      NOTE_NEW_PRESSED {
+      }
+        @description "The New note button was pressed; the composing Rasm page routes the std-rasm-pressable's action to this event."
+        @tier "presentation"
+    }
+
+    emits {
+      RASM_PRESS_SET -> external {
+        id : string!
+        disabled : boolean
+      }
+        @description "Disables the New note button until the note is loaded."
+        @tier "presentation"
+      SUBPAGE_PRESSED -> external {
+      }
+        @description "The person pressed New note; NoteDocPageModel announces SUBPAGE_REQUESTED."
+        @tier "presentation"
+    }
+
+    config {
+      newId : string = "noteNew"
+        @label "New note id"
+        @description "The id of the std-rasm-pressable that paints the New note button."
+        @tier "presentation"
+    }
+  }
+
+  ;; The single writer of Note. Document-first creation, the autosave
+  ;; triple, and the favorite toggle (fetch the row, flip the flag, write it
+  ;; back through the same NOTE_UPDATED the document refetches on).
+  trait NotePersistor -> Note {
+    initial: idle
+
+    state idle {
+      INIT -> idle
+      DO_CREATE_DRAFT -> idle
+        (persist create Note {
+          title: @config.draftTitle
+          content: ""
+          authorId: @user.id
+          icon: file-text
+          isFavorite: false
+          parentId: ?parentId
+        } {
+          emit: { failure: NOTE_WRITE_FAILED, success: NOTE_CREATED }
+        })
+      DO_UPDATE -> idle
+        (persist update Note ?data {
+          emit: { failure: NOTE_WRITE_FAILED, success: NOTE_UPDATED }
+        })
+      ;; The autosave stream: partial update (id + content only), emitting
+      ;; the QUIET success — the open document must not refetch on it (a
+      ;; repaint unmounts the editor mid-keystroke) and no revision is cut.
+      DO_UPDATE_CONTENT -> idle
+        (persist update Note { id: ?id, content: ?content } {
+          emit: { failure: NOTE_WRITE_FAILED, success: NOTE_CONTENT_SAVED }
+        })
+      DO_DELETE -> idle
+        (persist delete Note ?id {
+          emit: { failure: NOTE_WRITE_FAILED, success: NOTE_DELETED }
+        })
+      ;; Keep the action's own event NAME — the orphan checker requires a
+      ;; transition handler keyed by it; the domain arm follows on the hop.
+      TOGGLE_FAVORITE -> idle
+        (emit DO_TOGGLE_FAVORITE { id: ?id })
+      ;; The toggle's persist success lands here AFTER 'toggling' has already
+      ;; returned — handled as a no-op so the cascade never lands deaf.
+      NOTE_UPDATED -> idle
+      DO_TOGGLE_FAVORITE -> toggling
+        (fetch Note {
+          id: ?id
+          emit: { failure: NoteToggleFetchFailed, success: NoteToggleSourceLoaded }
+        })
+      NOTE_WRITE_FAILED -> idle
+        (notify error (str/concat "Couldn't save the note — " (default ?error "")))
+    }
+
+    state toggling {
+      INIT -> idle
+      NoteToggleSourceLoaded -> idle
+        ;; a note without the flag is not a favorite, the entity's declared default
+        (persist update Note { id: ?data.id, isFavorite: (not (default ?data.isFavorite false)) } {
+          emit: { failure: NOTE_WRITE_FAILED, success: NOTE_UPDATED }
+        })
+      NoteToggleFetchFailed -> idle
+        (notify error (if (validate/required ?error) (str/concat "Couldn't reload the note to toggle favorite — " ?error) "Couldn't reload the note to toggle favorite"))
+    }
+
+    emits {
+      NOTE_CREATED -> external {
+        id : string
+        title : string
+      }
+        @description "Signals a new note has been created; carries the saved row's id and title so the author lands on the note they just made instead of back on an unchanged list."
+        @synonyms "added, new, generated"
+        @tier "domain"
+      NOTE_UPDATED -> external {
+        id : string
+      }
+        @description "Signals a note's content or metadata has been modified and the editing session is over — the detail refetches and version history snapshots on this."
+        @synonyms "changed, modified, refreshed"
+        @tier "domain"
+      NOTE_CONTENT_SAVED -> external {
+        id : string
+      }
+        @description "An autosave landed while the author is still typing. Lists refresh their metadata on it; the open detail must NOT — refetching would unmount the editor mid-keystroke."
+        @synonyms "autosaved, draft saved, content saved"
+        @tier "internal"
+      NOTE_DELETED -> external {
+        id : string
+      }
+        @description "Signals a note has been removed from the system."
+        @synonyms "removed, discarded, purged"
+        @tier "presentation"
+      DO_TOGGLE_FAVORITE {
+        id : string!
+      }
+        @description "Internal hop from the document's Favorite action to the toggle machinery."
+        @synonyms "toggle favorite"
+        @tier "internal"
+      NoteToggleSourceLoaded {
+        data : Note
+        totalCount : number!
+      }
+        @description "The note was reloaded so its favorite flag can be flipped."
+        @synonyms "loaded, fetched, reloaded"
+        @tier "internal"
+      NoteToggleFetchFailed {
+        error : string
+        code : string
+      }
+        @description "Failed to reload the note for the favorite toggle."
+        @synonyms "error, failure"
+        @tier "internal"
+      NOTE_WRITE_FAILED {
+        error : string
+        code : string
+      }
+        @description "A note write was rejected: the create, update, autosave, delete or favorite toggle did not persist."
+        @synonyms "error, failure, rejected"
+        @tier "internal"
+    }
+
+    listens {
+      DO_CREATE_DRAFT {
+        source : string
+        parentId : string
+      }
+        @description "Mint a new note with defaults only — document-first creation asks for nothing up front. parentId, when present, stamps the draft as a subpage."
+        @synonyms "new note, add, create note"
+        @tier "domain"
+      DO_UPDATE {
+        data : @entity!
+      }
+        @description "A note's content or metadata changed."
+        @synonyms "modified, changed, save note"
+        @tier "domain"
+      DO_UPDATE_CONTENT {
+        id : string!
+        content : string
+      }
+        @description "An autosave tick from the in-place editor: persist this partial content quietly."
+        @synonyms "save content, autosave"
+        @tier "domain"
+      DO_DELETE {
+        id : string
+      }
+        @description "Confirms a deletion request."
+        @synonyms "remove, discard, trash"
+        @tier "presentation"
+      TOGGLE_FAVORITE {
+        id : string!
+        row : Note
+      }
+        @description "The document's Favorite action was clicked."
+        @synonyms "favorite, star, unstar"
+        @tier "presentation"
+      DO_TOGGLE_FAVORITE {
+        id : string!
+      }
+        @description "Flip the note's favorite flag: reload the row, negate isFavorite, write it back."
+        @synonyms "toggle favorite, star note, unstar note"
+        @tier "domain"
+      NoteToggleSourceLoaded {
+        data : Note
+        totalCount : number!
+      }
+        @description "The note was reloaded for the favorite toggle."
+        @synonyms "loaded, reloaded"
+        @tier "internal"
+      NoteToggleFetchFailed {
+        error : string
+        code : string
+      }
+        @description "Failed to reload the note for the favorite toggle."
+        @synonyms "error, failure"
+        @tier "internal"
+      NoteDocPageModel.SUBPAGE_REQUESTED -> DO_CREATE_DRAFT with { parentId: ?parentId }
+      NoteDocModel.CONTENT_SAVED -> DO_UPDATE_CONTENT
+      NoteDocModel.CONTENT_COMMITTED -> DO_UPDATE with { data: { id: ?id, content: ?content } }
+      NoteDoc.TITLE_COMMITTED -> DO_UPDATE with { data: { id: ?id, title: ?title } }
+      NoteDoc.TOGGLE_FAVORITE -> TOGGLE_FAVORITE
+      ;; Restore: rolling back a revision rewrites the note's body from the
+      ;; snapshot — without this route, rollback updates only the revision
+      ;; row and the note itself never changes (a dead affordance).
+      NoteHistoryModel.RevisionRolledBack -> DO_UPDATE with { data: { id: ?row.documentId, content: ?row.content } }
+    }
+
+    config {
+      draftTitle : string = Untitled
+        @label "What should a brand-new note be called before it is named?"
+        @synonyms "untitled, placeholder title, default name"
+        @tier "presentation"
+    }
+  }
+
+  ;; Creations and committed saves both become revisions (autosaves are
+  ;; deliberately excluded — history records editorial moments, not
+  ;; keystrokes). The scoped history feed at the organism's history route is
+  ;; populated by THIS trait; documentId is the scope key.
+  trait NoteRevisionCapture -> Note {
+    initial: idle
+
+    state idle {
+      INIT -> idle
+      CAPTURE -> capturing
+        (set @entity.captureId ?id)
+        (fetch NoteRevision {
+          filter: (= (object/get @entity documentId) ?id)
+          emit: { failure: NoteRevisionFetchFailed, success: NoteRevisionCountLoaded }
+          limit: 1
+          offset: 0
+          orderBy: "versionNumber:desc"
+        })
+      ;; The persist's own success|failure resolves AFTER 'capturing' has
+      ;; already transitioned back to 'idle' — handled here, not in
+      ;; 'capturing', or the machine wedges deaf to its own result.
+      NoteRevisionCaptured -> idle
+      NoteRevisionCaptureFailed -> idle
+        (notify error (if (validate/required ?error) (str/concat "Couldn't save the revision — " ?error) "Couldn't save the revision"))
+    }
+
+    state capturing {
+      INIT -> idle
+      NoteRevisionCountLoaded -> capturing
+        (set @entity.captureVersion (let ((rows (default ?data []))) (if (> (array/len @rows) 0) (+ (object/get (array/first @rows) versionNumber) 1) 1)))
+        (fetch Note {
+          id: @entity.captureId
+          emit: { failure: NoteRevisionFetchFailed, success: NoteRevisionSourceLoaded }
+        })
+      NoteRevisionSourceLoaded -> idle
+        (persist create NoteRevision {
+          documentId: ?data.id
+          documentType: "Note"
+          authorId: @user.id
+          authorName: @user.name
+          content: ?data.content
+          summary: ?data.title
+          versionNumber: @entity.captureVersion
+        } {
+          emit: { failure: NoteRevisionCaptureFailed, success: NoteRevisionCaptured }
+        })
+      NoteRevisionFetchFailed -> idle
+        (notify error (if (validate/required ?error) (str/concat "Couldn't reload the note to capture a revision — " ?error) "Couldn't reload the note to capture a revision"))
+    }
+
+    emits {
+      NoteRevisionCountLoaded {
+        data : [NoteRevision]
+        totalCount : number!
+      }
+        @description "The newest existing revision was read to number the next one."
+        @synonyms "counted, revisions read"
+        @tier "internal"
+      NoteRevisionSourceLoaded {
+        data : Note
+        totalCount : number!
+      }
+        @description "The saved note was reloaded so its content can be snapshotted."
+        @synonyms "loaded, fetched, reloaded"
+        @tier "internal"
+      NoteRevisionFetchFailed {
+        error : string
+        code : string
+      }
+        @description "Failed to reload the saved note for revision capture."
+        @synonyms "error, failure"
+        @tier "internal"
+      NoteRevisionCaptured -> external {
+        id : string
+      }
+        @description "A snapshot of the note's saved content was recorded to version history."
+        @synonyms "revision saved, snapshot recorded"
+        @tier "domain"
+      NoteRevisionCaptureFailed {
+        error : string
+        code : string
+      }
+        @description "Failed to record a version-history snapshot."
+        @synonyms "error, snapshot failed"
+        @tier "internal"
+    }
+
+    listens {
+      CAPTURE {
+        id : string
+      }
+        @description "A saved note is ready to be snapshotted into version history."
+        @synonyms "capture, snapshot, record version"
+        @tier "domain"
+      NotePersistor.NOTE_CREATED -> CAPTURE
+      NotePersistor.NOTE_UPDATED -> CAPTURE
+      NoteRevisionCountLoaded {
+        data : [NoteRevision]
+        totalCount : number!
+      }
+        @description "The newest existing revision was read to number the next one."
+        @synonyms "counted, revisions read"
+        @tier "internal"
+      NoteRevisionSourceLoaded {
+        data : Note
+        totalCount : number!
+      }
+        @description "The saved note was reloaded for revision capture."
+        @synonyms "loaded, reloaded"
+        @tier "internal"
+      NoteRevisionFetchFailed {
+        error : string
+        code : string
+      }
+        @description "Failed to reload the saved note."
+        @synonyms "error, failure"
+        @tier "internal"
+    }
+  }
+
+  page "/notes-atom/:id" as NoteDetailPage -> NoteDocPageModel, NoteDocPage, NoteDocPageRasm, NoteDocModel, NoteDoc, NoteDocDetails, NoteDivider, NoteSubpagesModel, NoteSubpages, NotePersistor, NoteRevisionCapture
+
+  page "/notes-atom/tree" as NoteTreePage -> NoteTreeModel, NoteTree
+
+  page "/notes-atom/history/:id" as NoteHistoryPage -> NoteHistoryModel, NoteHistory
+}

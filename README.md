@@ -215,6 +215,20 @@ The documentation lives in [`docs/`](docs/README.md), generated from the same so
 | Tutorials | [A complete orbital](docs/tutorials/beginner/complete-orbital.md) · [A task manager](docs/tutorials/beginner/task-manager.md) · [Guards](docs/tutorials/intermediate/guards.md) · [Cross-orbital events](docs/tutorials/intermediate/cross-orbital.md) · [A full app](docs/tutorials/advanced/full-app.md) |
 | Reference | [Operators](docs/reference/operators.md) · [Behaviors](docs/reference/behaviors.md) · [Validation codes](docs/reference/validation.md) · [Reading state diagrams](docs/reference/avl.md) · [CLI](docs/downloads/cli.md) |
 
+## Demos
+
+Five programs built with Orb, each in its own folder under [`demos/`](demos) with its source, a README and a static build script. Each runs entirely in the browser and is live on [orb.almadar.io](https://orb.almadar.io).
+
+| Demo | What it is |
+|---|---|
+| [Tower Defense](demos/tower-defense) | A space tower-defense game: the rules are one state machine, the art is WGSL shaders, drawn by Rasm on the GPU. |
+| [Physics Lab 3D](demos/physics-lab) | Five 3D physics simulations (orbits, a projectile, waves, an electric field, a planetary system) you can turn and step. |
+| [Web Apps](demos/web-apps) | Six everyday apps (tasks, CRM, notes, booking, a shop, a help desk) composed from the standard library, rows kept in your browser. |
+| [Fieldnote landing](demos/landing) | A launch-campaign landing page with kinetic type, every pixel drawn by Rasm. |
+| [Rasm Gallery](demos/rasm-gallery) | Every Rasm control, layout and motion atom on one canvas, under one switchable look. |
+
+[Orb Coder](https://github.com/almadar-io/almadar-orb-coder), a coding agent that writes `.lolo` and checks it with `orb validate`, has its own repository.
+
 ## This repository
 
 This repo is how `orb` reaches you, and the source of [orb.almadar.io](https://orb.almadar.io). It holds:

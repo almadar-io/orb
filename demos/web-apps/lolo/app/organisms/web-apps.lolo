@@ -1,0 +1,1728 @@
+app web-apps [
+  locales: [en, ar, sl],
+  version: "1.0.0",
+  description: "orb-demo-web-apps — six everyday web apps that keep their rows in the browser: a task board, a CRM, notes, bookings, a shop and a help desk. Each composes the same std atoms as the full app it is cut from, with no sign-in, no server and no assistant, and one app nav switches between them.",
+  theme: "linear-clean-light"
+]
+config {
+  navItems : [NavItem] = [{
+    href: "/apps/tasks"
+    icon: kanban-square
+    label: Tasks
+  }, {
+    href: "/apps/crm"
+    icon: users
+    label: CRM
+  }, {
+    href: "/apps/notes"
+    icon: notebook-pen
+    label: Notes
+  }, {
+    href: "/apps/booking"
+    icon: calendar
+    label: Booking
+  }, {
+    href: "/apps/shop"
+    icon: shopping-bag
+    label: Shop
+  }, {
+    href: "/apps/helpdesk"
+    icon: life-buoy
+    label: "Help desk"
+  }]
+    @label "Which apps does the nav list?"
+    @description "The app nav's entries, one per app page."
+    @tier "presentation"
+}
+type NavItem = { label : string!, href : string!, icon : string, badge : string, children : [NavItem], roles : [string] }
+type NavCount = { href : string!, count : number! }
+type NotificationSpec = { id : string, message : string, variant : string, createdAt : string, read : boolean, link : string }
+type TaskStatusValue = "todo" | "in-progress" | "review" | "done"
+type TaskPriorityValue = "low" | "medium" | "high" | "urgent"
+
+orbital TasksDemo {
+  uses TaskAtom from "std/behaviors/std-task"
+  uses AppShell from "std/behaviors/std-app-layout"
+  uses Board from "std/behaviors/std-board"
+  uses Confirmation from "std/behaviors/std-confirmation"
+  uses Stack from "std/behaviors/ui-stack"
+
+  entity AppsShellState [persistent: demo_shell, browser] {
+    @create none "This demo signs no one in and keeps its rows in the visitor's own browser."
+    @read none "This demo declares no identity entity: every visitor reads their own browser's rows."
+    @update none "This demo signs no one in: every visitor changes their own browser's rows."
+    @delete none "This demo signs no one in: every visitor deletes their own browser's rows."
+    id : string!
+    unreadItems : [NotificationSpec] = []
+    navCounts : [NavCount] = []
+    layoutRoute : string = ""
+    instances [
+      { id: "shell" }
+    ]
+  }
+
+  entity Task [persistent: demo_tasks, browser] {
+    @create none "This demo signs no one in and keeps its rows in the visitor's own browser, so any visitor may create them."
+    @read none "This demo declares no identity entity: every visitor reads the rows in their own browser."
+    @update none "This demo signs no one in: every visitor may change the rows in their own browser."
+    @delete none "This demo signs no one in: every visitor may delete the rows in their own browser."
+    id : string!
+    title : string! @description "A short, user-facing name for the task."
+    description : string @description "A textual explanation of the task." = ""
+    status : "todo" | "in-progress" | "review" | "done" @description "Current stage of completion." = todo
+    priority : "low" | "medium" | "high" | "urgent" @description "How important the task is." = medium
+    dueDate : date @description "When the task should be done."
+    assignee : string @description "Who does the task." = ""
+    tags : [string] @description "Labels for the task." = []
+    completedAt : datetime @description "When the task was marked done."
+    storyPoints : number @description "Effort estimate." = 0
+    createdAt : datetime = @now
+    instances [
+      { id: "t1", title: "Sketch the launch page", status: "todo", priority: "high", storyPoints: 3 },
+      { id: "t2", title: "Write the onboarding email", status: "todo", priority: "medium", storyPoints: 2 },
+      { id: "t3", title: "Wire the sign-up form", status: "in-progress", priority: "urgent", storyPoints: 5 },
+      { id: "t4", title: "Review the pricing copy", status: "review", priority: "medium", storyPoints: 1 },
+      { id: "t5", title: "Pick the brand colours", status: "done", priority: "low", storyPoints: 2 },
+      { id: "t6", title: "Record the demo film", status: "in-progress", priority: "high", storyPoints: 8 }
+    ]
+  }
+
+  trait TasksLayout = AppShell.traits.AppLayout -> AppsShellState [client] {
+    config {
+      viewerRole: "guest"
+      viewerName: "Guest"
+      viewerEmail: ""
+      contentTrait: <trait.TasksContent />
+      appName: "Orb web apps"
+      navItems: @config.navItems
+      notifications: []
+    }
+  }
+
+  trait TasksContent [client] {
+    initial: composing
+
+    state composing {
+      INIT -> composing
+        (render-ui main <Stack direction={vertical} gap={lg}>
+          <trait.TaskBoard />
+        </Stack>)
+    }
+  }
+
+  trait TaskBoardModel = Board.traits.BoardItemBoardModel -> Task [client] {
+    config {
+      groupByField: status
+      columns: [{ icon: inbox, key: todo, label: "To Do", variant: default }, { icon: circle, key: in-progress, label: "In Progress", variant: primary }, { icon: eye, key: review, label: "In Review", variant: warning }, { icon: check-circle, key: done, label: Done, variant: success }]
+    }
+
+    listens {
+      TaskRules.TASK_CREATED -> INIT
+      TaskRules.TASK_UPDATED -> INIT
+      TaskRules.TASK_DELETED -> INIT
+      TaskBoard.OPEN_CARD -> OPEN_CARD
+      TaskBoard.CLOSE_CARD -> CLOSE_CARD
+      TaskBoard.ADD_CARD -> ADD_CARD
+      TaskBoard.CANCEL_ADD -> CANCEL_ADD
+      TaskBoard.SAVE_CARD -> SAVE_CARD
+      TaskBoard.MOVE_CARD -> MOVE_CARD
+      TaskBoard.MOVE_PICKED -> MOVE_PICKED
+      TaskBoard.REORDER_CARD -> REORDER_CARD
+      TaskBoard.BOARD_POSITION_PRESSED -> REORDER_POSITION
+      TaskBoard.DELETE_CARD -> DELETE_CARD
+      TaskBoard.BOARD_SEARCH_PRESSED -> REFETCH_QUERY
+      TaskBoard.BOARD_FILTERS_PRESSED -> APPLY_FILTERS
+    }
+  }
+
+  trait TaskBoard = Board.traits.BoardItemBoard -> Task [client] {
+    config {
+      title: "Task Board"
+      gridCols: 4
+      formFields: (title description status priority dueDate storyPoints)
+      cardLook: ticket
+      boardLook: kanban-classic
+      cardStageBinding: @item.priority
+      cardNotesBinding: ""
+      viewerRole: "guest"
+      cardActions: [{ event: DELETE_CARD, icon: trash-2, label: Delete, variant: danger }]
+    }
+
+    listens {
+      TaskBoardModel.BOARD_SCENE -> BOARD_SCENE
+    }
+  }
+
+  trait TaskDeleteModel = Confirmation.traits.ConfirmActionModel -> Task [client] {
+    events {
+      REQUEST: DELETE
+      CONFIRM: CONFIRM_DELETE
+    }
+
+    listens {
+      TaskDelete.CONFIRM_PRESSED -> CONFIRM_DELETE
+      TaskDelete.CANCEL_PRESSED -> CANCEL
+      TaskDelete.CLOSE_PRESSED -> CLOSE
+      TaskBoard.DELETE_CARD -> DELETE
+      DELETE {
+        id : string
+      }
+        @description "A request to remove a task."
+        @tier "domain"
+      TaskRules.TASK_DELETED -> INIT
+    }
+  }
+
+  trait TaskDelete = Confirmation.traits.ConfirmActionConfirmation [client] {
+    config {
+      icon: alert-triangle
+      title: "Delete Task"
+      alertMessage: "This action cannot be undone."
+      confirmLabel: Delete
+    }
+
+    listens {
+      TaskDeleteModel.CONFIRM_SCENE -> CONFIRM_SCENE
+    }
+  }
+
+  trait TaskRules = TaskAtom.traits.TaskRules -> Task [client] {
+    listens {
+      DO_CREATE -> input {
+        data : @entity!
+      }
+        @description "Create a task."
+        @tier "domain"
+      DO_UPDATE -> input {
+        data : @entity!
+      }
+        @description "Change a task."
+        @tier "domain"
+      DO_DELETE {
+        id : string
+      }
+        @description "Remove a task."
+        @tier "presentation"
+      TASK_CREATED
+        @tier "internal"
+      TASK_UPDATED
+        @tier "internal"
+      TASK_DELETED
+        @tier "internal"
+      TASK_SAVE_FAILED {
+        error : string
+        code : string
+      }
+        @tier "internal"
+      TaskDeleteModel.CONFIRM_DELETE -> DO_DELETE
+    }
+  }
+
+  page "/apps/tasks" as TasksPage -> TasksLayout, TasksContent, TaskBoardModel, TaskBoard, TaskDeleteModel, TaskDelete, TaskRules
+}
+
+orbital CrmDemo {
+  uses AppShell from "std/behaviors/std-app-layout"
+  uses Modal from "std/behaviors/std-modal"
+  uses Confirmation from "std/behaviors/std-confirmation"
+  uses Search from "std/behaviors/std-search"
+  uses Browse from "std/behaviors/std-browse"
+  uses Stack from "std/behaviors/ui-stack"
+  uses PageHeader from "std/behaviors/ui-page-header"
+  uses Button from "std/behaviors/ui-button"
+
+  entity CrmContact [persistent: demo_crm, browser] {
+    @create none "This demo signs no one in and keeps its rows in the visitor's own browser, so any visitor may create them."
+    @read none "This demo declares no identity entity: every visitor reads the rows in their own browser."
+    @update none "This demo signs no one in: every visitor may change the rows in their own browser."
+    @delete none "This demo signs no one in: every visitor may delete the rows in their own browser."
+    id : string!
+    name : string! @description "The full name of the contact." @synonyms "full name, contact name"
+    company : string @description "The name of the organization the contact is associated with." @synonyms "organization, employer, business" = ""
+    industry : string @description "The sector or business area the contact operates in." @synonyms "sector, business, market, type" = ""
+    lifecycleStage : "lead" | "mql" | "sql" | "customer" @description "Current stage in the sales process." @synonyms "status, phase, progress" = lead
+    email : email @description "The electronic mail address for contact." @synonyms "email address, mail, e-mail"
+    phone : phone @description "The contact's telephone number." @synonyms "telephone, number, phone number"
+    pendingId : string @description "Identifier for a related, pending record." @synonyms "referenceId, relatedId, externalId" = ""
+    owner : string @description "The team member who owns this contact." @synonyms "account owner, assigned rep, contact owner" = ""
+    instances [
+      { id: "c1", name: "Priya Raman", company: "Northwind Analytics", industry: "technology", lifecycleStage: "customer", email: "priya.raman@northwind.example", phone: "+1 415 555 0141" },
+      { id: "c2", name: "Marcus Hale", company: "Hale & Brooks Capital", industry: "finance", lifecycleStage: "sql", email: "marcus@halebrooks.example", phone: "+1 212 555 0178" },
+      { id: "c3", name: "Elena Sorokina", company: "Meridian Health Group", industry: "healthcare", lifecycleStage: "mql", email: "e.sorokina@meridianhealth.example", phone: "+1 617 555 0109" },
+      { id: "c4", name: "Tomas Eriksen", company: "Fjord Retail", industry: "retail", lifecycleStage: "lead", email: "tomas@fjordretail.example", phone: "+47 22 55 01 33" },
+      { id: "c5", name: "Aisha Bello", company: "Kano Manufacturing", industry: "manufacturing", lifecycleStage: "sql", email: "aisha.bello@kanomfg.example", phone: "+234 80 5550 112" },
+      { id: "c6", name: "Daniel Okafor", company: "Lattice Cloud", industry: "technology", lifecycleStage: "customer", email: "daniel@latticecloud.example", phone: "+1 206 555 0155" },
+      { id: "c7", name: "Sofia Marchetti", company: "Marchetti Logistics", industry: "other", lifecycleStage: "lead", email: "sofia@marchettilogistics.example", phone: "+39 02 5550 7741" },
+      { id: "c8", name: "Hiro Tanaka", company: "Sakura Pay", industry: "finance", lifecycleStage: "mql", email: "hiro.tanaka@sakurapay.example", phone: "+81 3 5550 2290" }
+    ]
+  }
+
+  trait CrmLayout = AppShell.traits.AppLayout -> AppsShellState [client] {
+    config {
+      viewerRole: "guest"
+      viewerName: "Guest"
+      viewerEmail: ""
+      contentTrait: <trait.CrmContent />
+      appName: "Orb web apps"
+      navItems: @config.navItems
+      notifications: []
+    }
+  }
+
+  trait CrmContactPageHeader = PageHeader.traits.PageHeaderRender [client] {
+    config {
+      title: "Contacts"
+    }
+  }
+
+  trait CrmContactCreateButton = Button.traits.ButtonRender -> CrmContact [client] {
+    config {
+      action: CRM_CONTACT_CREATE
+      icon: plus-circle
+      label: "New Contact"
+      variant: primary
+    }
+  }
+
+  trait CrmContactToolbar = Stack.traits.StackRender [client] {
+    config {
+      align: center
+      direction: horizontal
+      gap: md
+      wrap: true
+      children: [
+        <trait.CrmContactSearch />
+        <trait.CrmContactCreateButton />
+      ]
+    }
+  }
+
+  trait CrmContent [client] {
+    initial: composing
+
+    state composing {
+      INIT -> composing
+        (render-ui main <Stack direction={vertical} gap={lg}>
+          <trait.CrmContactPageHeader />
+          <trait.CrmContactToolbar />
+          <trait.CrmContactBrowseList />
+        </Stack>)
+    }
+  }
+
+  trait CrmContactSearch = Search.traits.SearchResultSearch [client] {
+    config {
+      placeholder: "Search contacts…"
+    }
+  }
+
+  trait CrmContactBrowseListModel = Browse.traits.BrowseItemModel -> CrmContact [client] {
+    listens {
+      CrmContactSearch.SEARCH -> INIT
+      CrmContactPersistor.CRM_CONTACT_CREATED -> INIT
+      CrmContactPersistor.CRM_CONTACT_DELETED -> INIT
+      CrmContactBrowseList.REFETCH_QUERY_PRESSED -> REFETCH_QUERY
+      CrmContactBrowseList.REFETCH_FILTER_PRESSED -> REFETCH_FILTER
+      CrmContactBrowseList.REFETCH_PAGE_PRESSED -> REFETCH_PAGE
+      CrmContactBrowseList.BROWSE_RESHOW_PRESSED -> BROWSE_RESHOW
+    }
+  }
+
+  trait CrmContactBrowseList = Browse.traits.BrowseItemBrowse -> CrmContact [client] {
+    config {
+      viewerRole: "guest"
+      emptyTitle: "No contacts yet"
+      emptyDescription: "Contacts you add will appear here."
+      fields: [{
+        name: name
+        label: Name
+        variant: h4
+      }, {
+        name: company
+        label: Company
+        variant: caption
+      }, {
+        name: lifecycleStage
+        label: "Lifecycle Stage"
+        variant: badge
+        colorMap: { lead: neutral, mql: info, sql: warning, customer: success }
+      }]
+      maxInlineActions: 2
+      bodySearch: false
+      browseLook: master-detail
+      detailFields: [{
+        label: Name
+        name: name
+        variant: h4
+      }, {
+        label: Company
+        name: company
+      }, {
+        label: Industry
+        name: industry
+      }, {
+        label: "Lifecycle Stage"
+        name: lifecycleStage
+        variant: badge
+      }, {
+        label: Email
+        name: email
+      }, {
+        label: Phone
+        name: phone
+      }]
+      itemActions: [{
+        event: VIEW
+        label: View
+        variant: ghost
+      }, {
+        event: CRM_DELETE
+        label: Delete
+        variant: danger
+      }]
+    }
+
+    listens {
+      CrmContactBrowseListModel.BROWSE_SCENE -> BROWSE_SCENE
+    }
+  }
+
+  trait CrmContactCreateModel = Modal.traits.ModalRecordModel -> CrmContact [client] {
+    events {
+      OPEN: CRM_CONTACT_CREATE
+    }
+
+    config {
+      mode: create
+    }
+
+    listens {
+      CrmContactCreateButton.CRM_CONTACT_CREATE -> CRM_CONTACT_CREATE
+      CrmContactCreate.SAVE_PRESSED -> SUBMIT
+      CrmContactCreate.CLOSE_PRESSED -> CLOSE
+      CRM_CONTACT_CREATE {
+        id : string
+        row : CrmContact
+      }
+        @description "A new record has been created."
+        @synonyms "new, added, added record"
+        @tier "domain"
+      ModalRecordLoadFailed {
+        error : string
+        code : string
+      }
+        @description "Indicates a failure to load a modal record."
+        @synonyms "error, failure, failed, problem"
+        @tier "internal"
+    }
+  }
+
+  trait CrmContactCreate = Modal.traits.ModalRecordModal -> CrmContact [client] {
+    config {
+      icon: plus-circle
+      title: "New Contact"
+      fields: (name company industry lifecycleStage email phone)
+    }
+
+    listens {
+      CrmContactCreateModel.MODAL_SCENE -> MODAL_SCENE
+    }
+  }
+
+  trait CrmContactDeleteModel = Confirmation.traits.ConfirmActionModel -> CrmContact [client] {
+    events {
+      REQUEST: CRM_DELETE
+      CONFIRM: CRM_CONFIRM_DELETE
+    }
+
+    listens {
+      CrmContactDelete.CONFIRM_PRESSED -> CRM_CONFIRM_DELETE
+      CrmContactDelete.CANCEL_PRESSED -> CANCEL
+      CrmContactDelete.CLOSE_PRESSED -> CLOSE
+      CrmContactBrowseList.CRM_DELETE -> CRM_DELETE
+      CRM_DELETE {
+        id : string
+        row : CrmContact
+      }
+        @description "Indicates a record has been removed."
+        @synonyms "remove, purge, discard"
+        @tier "domain"
+      ConfirmActionLoadFailed {
+        error : string
+        code : string
+      }
+        @description "Indicates a failure during data loading."
+        @synonyms "error, failure, problem, unsuccessful"
+        @tier "internal"
+    }
+  }
+
+  trait CrmContactDelete = Confirmation.traits.ConfirmActionConfirmation [client] {
+    config {
+      icon: alert-triangle
+      title: "Delete Contact"
+      alertMessage: "This action cannot be undone."
+      confirmLabel: Delete
+    }
+
+    listens {
+      CrmContactDeleteModel.CONFIRM_SCENE -> CONFIRM_SCENE
+    }
+  }
+
+  trait CrmContactPersistor -> CrmContact [client] {
+    initial: idle
+
+    state idle {
+      INIT -> idle
+      CRM_DO_CREATE -> idle
+        (persist create CrmContact ?data {
+          emit: { failure: CRM_CONTACT_WRITE_FAILED, success: CRM_CONTACT_CREATED }
+        })
+      CRM_DO_DELETE -> idle
+        (persist delete CrmContact ?id {
+          emit: { failure: CRM_CONTACT_WRITE_FAILED, success: CRM_CONTACT_DELETED }
+        })
+      CRM_CONTACT_WRITE_FAILED -> idle
+        (notify error (str/concat "Couldn't save the contact — " (default ?error "")))
+    }
+
+    emits {
+      CRM_CONTACT_CREATED -> external {
+        id : string
+      }
+        @description "A new contact record has been successfully created."
+        @synonyms "new contact, added contact, contact added"
+        @tier "domain"
+      CRM_CONTACT_DELETED -> external {
+        id : string
+      }
+        @description "Signals a contact record has been removed."
+        @synonyms "removed, purged, discarded"
+        @tier "domain"
+      CRM_CONTACT_WRITE_FAILED {
+        error : string
+        code : string
+      }
+        @description "A contact write failed."
+        @synonyms "error, failure, rejected"
+        @tier "internal"
+    }
+
+    listens {
+      CRM_DO_CREATE -> input {
+        data : @entity!
+      }
+        @description "Initiates the creation of a new record."
+        @synonyms "new, add, generate, initiate"
+        @tier "domain"
+      CRM_DO_DELETE {
+        id : string
+      }
+        @description "Indicates a request to remove a record."
+        @synonyms "remove, discard, purge"
+        @tier "domain"
+      CrmContactCreateModel.SAVE -> CRM_DO_CREATE
+      CrmContactDeleteModel.CRM_CONFIRM_DELETE -> CRM_DO_DELETE
+    }
+  }
+
+  page "/apps/crm" as CrmPage -> CrmLayout, CrmContent, CrmContactPageHeader, CrmContactToolbar, CrmContactCreateButton, CrmContactSearch, CrmContactBrowseListModel, CrmContactBrowseList, CrmContactCreateModel, CrmContactCreate, CrmContactDeleteModel, CrmContactDelete, CrmContactPersistor
+}
+
+orbital NotesDemo {
+  uses AppShell from "std/behaviors/std-app-layout"
+  uses Modal from "std/behaviors/std-modal"
+  uses Confirmation from "std/behaviors/std-confirmation"
+  uses Search from "std/behaviors/std-search"
+  uses Browse from "std/behaviors/std-browse"
+  uses Stack from "std/behaviors/ui-stack"
+  uses PageHeader from "std/behaviors/ui-page-header"
+  uses Divider from "std/behaviors/ui-divider"
+  uses PageAtom from "webapps/webapps-std-note"
+
+  entity Note [persistent: demo_notes, browser] {
+    @create none "This demo signs no one in and keeps its rows in the visitor's own browser, so any visitor may create them."
+    @read none "This demo declares no identity entity: every visitor reads the rows in their own browser."
+    @update none "This demo signs no one in: every visitor may change the rows in their own browser."
+    @delete none "This demo signs no one in: every visitor may delete the rows in their own browser."
+    id : string!
+    authorId : string = ""
+    title : string! @description "The descriptive name of the note." @synonyms "name, heading, label"
+    content : string @description "The note body." @synonyms "body, text, data, document" = ""
+    parentId : string = ""
+    path : string @description "Folder path that groups the note, such as meetings or recipes." @synonyms "folder, notebook, section" = ""
+    icon : string @description "A visual representation for the note." @synonyms "image, symbol, graphic" = file-text
+    isFavorite : boolean @description "Indicates whether the note is marked as a favorite." @synonyms "starred, marked, favorite status" = false
+    lastEditedAt : datetime @description "Timestamp of the last modification." @synonyms "modified, updated, lastUpdate"
+    createdAt : string = ""
+    updatedAt : string = ""
+    instances [
+      { id: "c1", title: "Weekly product sync", content: "Agreed to ship the onboarding revamp on Thursday. Dana owns the copy, Ravi owns the checklist. Revisit analytics next week.", path: "meetings", icon: users, isFavorite: true, createdAt: "2026-12-01T09:00:00Z", updatedAt: "2026-12-08T10:30:00Z" },
+      { id: "c2", title: "Lemon olive oil cake", content: "Two lemons, 150 ml olive oil, 3 eggs, 200 g sugar, 250 g flour. Bake at 170 C for 40 minutes. Glaze with lemon juice and icing sugar.", path: "recipes", icon: cake, isFavorite: true, createdAt: "2026-11-20T18:00:00Z", updatedAt: "2026-11-21T08:15:00Z" },
+      { id: "c3", title: "App idea: shared pantry", content: "A tiny app where housemates log what is in the pantry and get a shopping list when something runs low. Start with a barcode scan.", path: "ideas", icon: lightbulb, isFavorite: false, createdAt: "2026-11-25T21:10:00Z", updatedAt: "2026-11-25T21:10:00Z" },
+      { id: "c4", title: "Design review feedback", content: "Tighten the spacing on the settings page, make the empty states friendlier, and replace the grey icons with the brand set.", path: "meetings", icon: message-square, isFavorite: false, createdAt: "2026-12-03T14:00:00Z", updatedAt: "2026-12-04T09:45:00Z" },
+      { id: "c5", title: "Slow-cooked chickpea stew", content: "Soak the chickpeas overnight. Simmer with onion, garlic, cumin, smoked paprika and tomatoes for 90 minutes. Finish with lemon and parsley.", path: "recipes", icon: soup, isFavorite: false, createdAt: "2026-11-12T19:30:00Z", updatedAt: "2026-11-12T19:30:00Z" },
+      { id: "c6", title: "Weekend reading list", content: "The Design of Everyday Things, A Pattern Language, and the long essay on small software that a friend sent over.", path: "ideas", icon: book-open, isFavorite: false, createdAt: "2026-12-05T11:00:00Z", updatedAt: "2026-12-06T16:20:00Z" },
+      { id: "c7", title: "Quarterly planning notes", content: "Three bets for next quarter: faster first run, a template gallery, and a public changelog. Each needs an owner by Friday.", path: "meetings", icon: calendar, isFavorite: true, createdAt: "2026-12-09T08:00:00Z", updatedAt: "2026-12-10T12:00:00Z" }
+    ]
+  }
+
+  trait NotesLayout = AppShell.traits.AppLayout -> AppsShellState [client] {
+    config {
+      viewerRole: "guest"
+      viewerName: "Guest"
+      viewerEmail: ""
+      contentTrait: <trait.NotesContent />
+      appName: "Orb web apps"
+      navItems: @config.navItems
+      notifications: []
+    }
+  }
+
+  trait NotesDivider = Divider.traits.DividerRender -> Note [client] {
+  }
+
+  trait NotesContent [client] {
+    initial: composing
+
+    state composing {
+      INIT -> composing
+        (render-ui main <Stack direction={vertical} gap={lg}>
+          <PageHeader.traits.PageHeaderRender linkedEntity={Note} title={Notes} icon={file-text} actions={[{ event: CREATE_DRAFT, icon: plus, label: "New Note", variant: primary }]} />
+          <trait.NotesDivider />
+          <Stack align={center} direction={horizontal} gap={md}>
+            <trait.NotesSearch />
+          </Stack>
+          <trait.NotesDivider />
+          <trait.NotesBrowseList />
+        </Stack>)
+    }
+
+    emits {
+      CREATE_DRAFT -> external {
+        source : string
+      }
+        @description "The visitor asked for a new note: NotesPersistor mints a blank Untitled note that they can then rename from its settings."
+        @synonyms "new, add, create note, start writing, compose"
+        @tier "domain"
+    }
+  }
+
+  trait NotesSearch = Search.traits.SearchResultSearch [client] {
+    config {
+      placeholder: "Search notes…"
+    }
+  }
+
+  trait NotesBrowseListModel = Browse.traits.BrowseItemModel -> Note [client] {
+    config {
+      searchField: title
+    }
+
+    listens {
+      NotesSearch.SEARCH -> REFETCH_QUERY
+      NotesPersistor.NOTE_CREATED -> INIT
+      NotesPersistor.NOTE_UPDATED -> INIT
+      NotesPersistor.NOTE_DELETED -> INIT
+      NotesBrowseList.REFETCH_QUERY_PRESSED -> REFETCH_QUERY
+      NotesBrowseList.REFETCH_FILTER_PRESSED -> REFETCH_FILTER
+      NotesBrowseList.REFETCH_PAGE_PRESSED -> REFETCH_PAGE
+      NotesBrowseList.BROWSE_RESHOW_PRESSED -> BROWSE_RESHOW
+    }
+  }
+
+  trait NotesBrowseList = Browse.traits.BrowseItemBrowse -> Note [client] {
+    config {
+      emptyTitle: "No notes yet"
+      emptyDescription: "Notes you add will appear here."
+      emptyIcon: file-text
+      bodySearch: false
+      browseLook: table
+      fields: [{
+        icon: file-text
+        label: Title
+        name: title
+        variant: h4
+      }, {
+        label: Excerpt
+        name: content
+        variant: body
+      }, {
+        format: date
+        label: Edited
+        name: updatedAt
+        variant: caption
+      }]
+      cols: 2
+      itemActions: [{
+        event: EDIT
+        label: Edit
+        variant: ghost
+      }, {
+        event: DELETE
+        label: Delete
+        variant: danger
+      }]
+    }
+
+    listens {
+      NotesBrowseListModel.BROWSE_SCENE -> BROWSE_SCENE
+    }
+  }
+
+  trait NotesEditModel = Modal.traits.ModalRecordModel -> Note [client] {
+    events {
+      OPEN: EDIT
+    }
+
+    config {
+      mode: edit
+    }
+
+    listens {
+      NotesBrowseList.EDIT -> EDIT
+      NotesEdit.SAVE_PRESSED -> SUBMIT
+      NotesEdit.CLOSE_PRESSED -> CLOSE
+      EDIT {
+        id : string
+        row : Note
+      }
+        @description "A note's content has been modified."
+        @synonyms "change, update, modify"
+        @tier "domain"
+      ModalRecordLoadFailed {
+        error : string
+        code : string
+      }
+        @description "Indicates a failure to load a record into a modal window."
+        @synonyms "error, failure, load failed"
+        @tier "internal"
+    }
+  }
+
+  trait NotesEdit = Modal.traits.ModalRecordModal -> Note [client] {
+    config {
+      icon: settings
+      title: "Note settings"
+      fields: (title content icon isFavorite)
+    }
+
+    listens {
+      NotesEditModel.MODAL_SCENE -> MODAL_SCENE
+    }
+  }
+
+  trait NotesDeleteModel = Confirmation.traits.ConfirmActionModel -> Note [client] {
+    events {
+      REQUEST: DELETE
+      CONFIRM: CONFIRM_DELETE
+    }
+
+    listens {
+      NotesDelete.CONFIRM_PRESSED -> CONFIRM_DELETE
+      NotesDelete.CANCEL_PRESSED -> CANCEL
+      NotesDelete.CLOSE_PRESSED -> CLOSE
+      NotesBrowseList.DELETE -> DELETE
+      DELETE {
+        id : string
+        row : Note
+      }
+        @description "A note has been removed from the system."
+        @synonyms "removed, discarded, purged"
+        @tier "domain"
+      ConfirmActionLoadFailed {
+        error : string
+        code : string
+      }
+        @description "Indicates a failure to load requested data."
+        @synonyms "error, failure, problem, unsuccessful"
+        @tier "internal"
+    }
+  }
+
+  trait NotesDelete = Confirmation.traits.ConfirmActionConfirmation [client] {
+    config {
+      icon: alert-triangle
+      title: "Delete Note"
+      alertMessage: "This action cannot be undone."
+      confirmLabel: Delete
+    }
+
+    listens {
+      NotesDeleteModel.CONFIRM_SCENE -> CONFIRM_SCENE
+    }
+  }
+
+  trait NotesPersistor = PageAtom.traits.NotePersistor -> Note [client] {
+    config {}
+
+    listens {
+      NotesContent.CREATE_DRAFT -> DO_CREATE_DRAFT
+      NotesEditModel.SAVE -> DO_UPDATE
+      NotesDeleteModel.CONFIRM_DELETE -> DO_DELETE
+    }
+  }
+
+  page "/apps/notes" as NotesPage -> NotesLayout, NotesContent, NotesDivider, NotesSearch, NotesBrowseListModel, NotesBrowseList, NotesEditModel, NotesEdit, NotesDeleteModel, NotesDelete, NotesPersistor
+}
+
+orbital HelpdeskDemo {
+  uses AppShell from "std/behaviors/std-app-layout"
+  uses Modal from "std/behaviors/std-modal"
+  uses Confirmation from "std/behaviors/std-confirmation"
+  uses Search from "std/behaviors/std-search"
+  uses Stack from "std/behaviors/ui-stack"
+  uses Typography from "std/behaviors/ui-typography"
+  uses Button from "std/behaviors/ui-button"
+  uses Icon from "std/behaviors/ui-icon"
+  uses PageHeader from "std/behaviors/ui-page-header"
+  uses Divider from "std/behaviors/ui-divider"
+
+  type HelpTicketLoaded = Event { data : [DemoTicket], totalCount : number! }
+
+  type HelpTicketLoadFailed = Event { error : string, code : string }
+
+  entity DemoTicket [persistent: demo_tickets, browser] {
+    @create none "This demo signs no one in and keeps its rows in the visitor's own browser, so any visitor may create them."
+    @read none "This demo declares no identity entity: every visitor reads the rows in their own browser."
+    @update none "This demo signs no one in: every visitor may change the rows in their own browser."
+    @delete none "This demo signs no one in: every visitor may delete the rows in their own browser."
+    id : string!
+    subject : string! @description "A brief title or summary of the ticket's issue." @synonyms "title, heading, summary, topic"
+    description : string @description "Detailed explanation of the issue or request." @synonyms "details, notes, explanation, text" = ""
+    priority : "low" | "medium" | "high" | "critical" @description "Indicates the level of urgency or importance." @synonyms "severity, importance, urgency, level" = medium
+    status : "open" | "in-progress" | "resolved" | "closed" @description "Current stage of the item in a workflow." @synonyms "state, condition, phase" = open
+    assignee : string @description "The user responsible for handling this item." @synonyms "owner, responsible, assigned user" = ""
+    requester : string = ""
+    customerEmail : email @description "The email address of the customer associated with the ticket." @synonyms "email, contact email, customer address"
+    createdAt : datetime
+    page : number @intrinsic @description "The page the ticket list shows." = 1
+    totalCount : number @intrinsic @description "Tickets the list's search and filter match, across every page." = 0
+    searchTerm : string @intrinsic @description "The text the ticket list is searched by; blank shows every ticket." = ""
+    filterField : string @intrinsic @description "The field the ticket list is filtered on; blank means no filter." = ""
+    filterValue : string @intrinsic @description "The value the filtered field must equal; blank means no filter." = ""
+    instances [
+      { id: "c1", subject: "Cannot reset my password", description: "The reset email never arrives.", priority: "high", status: "open", assignee: "Maya", requester: "c1", customerEmail: "ana.ortiz@example.com" },
+      { id: "c2", subject: "Invoice shows the wrong amount", description: "March invoice is charged twice.", priority: "critical", status: "in-progress", assignee: "Omar", requester: "c2", customerEmail: "ben.hart@example.com" },
+      { id: "c3", subject: "Export to CSV is empty", description: "The export button downloads a blank file.", priority: "medium", status: "open", assignee: "", requester: "c3", customerEmail: "chloe.wu@example.com" },
+      { id: "c4", subject: "How do I invite a teammate?", description: "Looking for the invite link in settings.", priority: "low", status: "resolved", assignee: "Maya", requester: "c4", customerEmail: "dev.patel@example.com" },
+      { id: "c5", subject: "App crashes on startup", description: "Crashes right after the splash screen on Android 14.", priority: "critical", status: "open", assignee: "Lena", requester: "c5", customerEmail: "eli.kern@example.com" },
+      { id: "c6", subject: "Request a dark theme", description: "The bright theme is hard on the eyes at night.", priority: "low", status: "closed", assignee: "Omar", requester: "c6", customerEmail: "fay.lund@example.com" },
+      { id: "c7", subject: "Slow dashboard loading", description: "The dashboard takes about 20 seconds to load.", priority: "high", status: "in-progress", assignee: "Lena", requester: "c7", customerEmail: "gus.rios@example.com" },
+      { id: "c8", subject: "Change the billing email", description: "Please send invoices to finance instead.", priority: "medium", status: "resolved", assignee: "Maya", requester: "c8", customerEmail: "hana.sato@example.com" }
+    ]
+  }
+
+  trait HelpLayout = AppShell.traits.AppLayout -> AppsShellState [client] {
+    config {
+      viewerRole: "guest"
+      viewerName: "Guest"
+      viewerEmail: ""
+      contentTrait: <trait.HelpContent />
+      appName: "Orb web apps"
+      navItems: @config.navItems
+      notifications: []
+    }
+  }
+
+  trait HelpContent [client] {
+    initial: composing
+
+    state composing {
+      INIT -> composing
+        (render-ui main <Stack direction={vertical} gap={lg}>
+          <PageHeader.traits.PageHeaderRender linkedEntity={DemoTicket} title={"All Tickets"} icon={list} actions={[{ event: CREATE, icon: plus, label: "New Ticket", variant: primary }]} />
+          <Divider.traits.DividerRender linkedEntity={DemoTicket} />
+          <Stack align={center} direction={horizontal} gap={md}>
+            <trait.HelpSearch />
+          </Stack>
+          <trait.HelpTable />
+        </Stack>)
+    }
+
+    emits {
+      CREATE -> external {
+        source : string
+      }
+        @description "Open the new-ticket modal."
+        @synonyms "new, add"
+        @tier "domain"
+    }
+  }
+
+  trait HelpSearch = Search.traits.SearchResultSearch [client] {
+    config {
+      placeholder: "Search tickets…"
+    }
+  }
+
+  trait HelpTable -> DemoTicket [client] {
+    initial: loading
+
+    state loading {
+      INIT -> loading
+        (set @entity.page 1)
+        (fetch DemoTicket {
+          emit: { failure: HelpTicketLoadFailed, success: HelpTicketLoaded }
+          filter: (and (or (= @entity.searchTerm "") (str/includes (object/get @entity subject) @entity.searchTerm)) (or (= @entity.filterValue "") (= (object/get @entity @entity.filterField) @entity.filterValue)))
+          limit: @config.pageSize
+          offset: 0
+        })
+        (render-ui main { type: skeleton, variant: list, rows: 6 })
+      HelpTicketLoadFailed -> error
+        (render-ui main <Stack align={center} className={py-12} direction={vertical} gap={md}>
+          <Icon.traits.IconRender linkedEntity={DemoTicket} color={error} name={alert-triangle} />
+          <Typography.traits.TypographyRender linkedEntity={DemoTicket} content={"Failed to load tickets"} variant={h3} />
+          <Button.traits.ButtonRender linkedEntity={DemoTicket} action={RETRY} icon={rotate-ccw} label={Retry} variant={primary} />
+        </Stack>)
+      HelpTicketLoaded -> browsing
+        (set @entity.totalCount ?totalCount)
+        (render-ui main <Stack className={"rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] shadow-sm overflow-hidden"} direction={vertical} gap={none}>
+          {{
+            type: data-list
+            entity: ?data
+            itemClickEvent: ""
+            fields: [{
+            label: Subject
+            name: subject
+            variant: h4
+          }, {
+            label: Priority
+            name: priority
+            variant: badge
+          }, {
+            label: Status
+            name: status
+            variant: badge
+          }, {
+            label: Assignee
+            name: assignee
+            variant: caption
+          }, {
+            label: Requester
+            name: customerEmail
+            variant: caption
+          }]
+            itemActions: [{
+            event: DELETE
+            icon: trash-2
+            label: Delete
+            variant: danger
+          }]
+            maxInlineActions: 2
+            variant: compact
+            pageSize: 0
+          }}
+          <Pagination currentPage={@entity.page} totalPages={(math/max 1 (math/ceil (/ ?totalCount @config.pageSize)))} pageChangeEvent={REFETCH_PAGE} showPageSize={false} />
+        </Stack>)
+    }
+
+    state browsing {
+      INIT -> loading
+        (set @entity.page 1)
+        (fetch DemoTicket {
+          emit: { failure: HelpTicketLoadFailed, success: HelpTicketLoaded }
+          filter: (and (or (= @entity.searchTerm "") (str/includes (object/get @entity subject) @entity.searchTerm)) (or (= @entity.filterValue "") (= (object/get @entity @entity.filterField) @entity.filterValue)))
+          limit: @config.pageSize
+          offset: 0
+        })
+        (render-ui main { type: skeleton, variant: list, rows: 6 })
+      REFETCH_QUERY -> browsing
+        (set @entity.searchTerm ?searchTerm)
+        (set @entity.page 1)
+        (fetch DemoTicket {
+          emit: { failure: HelpTicketLoadFailed, success: HelpTicketLoaded }
+          filter: (and (or (= ?searchTerm "") (str/includes (object/get @entity subject) ?searchTerm)) (or (= @entity.filterValue "") (= (object/get @entity @entity.filterField) @entity.filterValue)))
+          limit: @config.pageSize
+          offset: 0
+        })
+      REFETCH_FILTER -> browsing
+        (set @entity.filterField ?field)
+        (set @entity.filterValue ?value)
+        (set @entity.page 1)
+        (fetch DemoTicket {
+          emit: { failure: HelpTicketLoadFailed, success: HelpTicketLoaded }
+          filter: (and (or (= @entity.searchTerm "") (str/includes (object/get @entity subject) @entity.searchTerm)) (or (= ?value "") (= (object/get @entity ?field) ?value)))
+          limit: @config.pageSize
+          offset: 0
+        })
+      REFETCH_PAGE -> browsing
+        (set @entity.page ?page)
+        (fetch DemoTicket {
+          emit: { failure: HelpTicketLoadFailed, success: HelpTicketLoaded }
+          filter: (and (or (= @entity.searchTerm "") (str/includes (object/get @entity subject) @entity.searchTerm)) (or (= @entity.filterValue "") (= (object/get @entity @entity.filterField) @entity.filterValue)))
+          limit: @config.pageSize
+          offset: (* (- ?page 1) @config.pageSize)
+        })
+      HelpTicketLoadFailed -> error
+        (render-ui main <Stack align={center} className={py-12} direction={vertical} gap={md}>
+          <Icon.traits.IconRender linkedEntity={DemoTicket} color={error} name={alert-triangle} />
+          <Typography.traits.TypographyRender linkedEntity={DemoTicket} content={"Failed to load tickets"} variant={h3} />
+          <Button.traits.ButtonRender linkedEntity={DemoTicket} action={RETRY} icon={rotate-ccw} label={Retry} variant={primary} />
+        </Stack>)
+      HelpTicketLoaded -> browsing
+        (set @entity.totalCount ?totalCount)
+        (render-ui main <Stack className={"rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] shadow-sm overflow-hidden"} direction={vertical} gap={none}>
+          {{
+            type: data-list
+            entity: ?data
+            itemClickEvent: ""
+            fields: [{
+            label: Subject
+            name: subject
+            variant: h4
+          }, {
+            label: Priority
+            name: priority
+            variant: badge
+          }, {
+            label: Status
+            name: status
+            variant: badge
+          }, {
+            label: Assignee
+            name: assignee
+            variant: caption
+          }, {
+            label: Requester
+            name: customerEmail
+            variant: caption
+          }]
+            itemActions: [{
+            event: DELETE
+            icon: trash-2
+            label: Delete
+            variant: danger
+          }]
+            maxInlineActions: 2
+            variant: compact
+            pageSize: 0
+          }}
+          <Pagination currentPage={@entity.page} totalPages={(math/max 1 (math/ceil (/ ?totalCount @config.pageSize)))} pageChangeEvent={REFETCH_PAGE} showPageSize={false} />
+        </Stack>)
+    }
+
+    state error {
+      INIT -> loading
+        (set @entity.page 1)
+        (fetch DemoTicket {
+          emit: { failure: HelpTicketLoadFailed, success: HelpTicketLoaded }
+          filter: (and (or (= @entity.searchTerm "") (str/includes (object/get @entity subject) @entity.searchTerm)) (or (= @entity.filterValue "") (= (object/get @entity @entity.filterField) @entity.filterValue)))
+          limit: @config.pageSize
+          offset: 0
+        })
+        (render-ui main { type: skeleton, variant: list, rows: 6 })
+      RETRY -> loading
+        (set @entity.page 1)
+        (fetch DemoTicket {
+          emit: { failure: HelpTicketLoadFailed, success: HelpTicketLoaded }
+          filter: (and (or (= @entity.searchTerm "") (str/includes (object/get @entity subject) @entity.searchTerm)) (or (= @entity.filterValue "") (= (object/get @entity @entity.filterField) @entity.filterValue)))
+          limit: @config.pageSize
+          offset: 0
+        })
+        (render-ui main { type: skeleton, variant: list, rows: 6 })
+    }
+
+    emits {
+      DELETE -> external {
+        id : string
+        row : DemoTicket
+      }
+        @description "Delete ticket."
+        @tier "presentation"
+      HelpTicketLoaded {
+        data : [DemoTicket]
+        totalCount : number!
+      }
+        @description "A page of tickets loaded."
+        @tier "internal"
+      HelpTicketLoadFailed {
+        error : string
+        code : string
+      }
+        @description "Loading the ticket list failed."
+        @tier "internal"
+    }
+
+    listens {
+      HelpSearch.SEARCH -> REFETCH_QUERY
+      REFETCH_QUERY {
+        searchTerm : string!
+      }
+        @description "Search query refetch."
+        @tier "domain"
+      REFETCH_FILTER {
+        entity : string!
+        field : string!
+        value : string!
+        query : string
+      }
+        @description "Filter refetch."
+        @tier "domain"
+      REFETCH_PAGE {
+        page : number!
+      }
+        @description "Load another page of tickets."
+        @synonyms "paginate, next page, previous page"
+        @tier "domain"
+      HelpTicketLoaded {
+        data : [DemoTicket]
+        totalCount : number!
+      }
+        @description "A page of tickets loaded."
+        @tier "internal"
+      HelpTicketLoadFailed {
+        error : string
+        code : string
+      }
+        @description "Loading the ticket list failed."
+        @tier "internal"
+    }
+
+    config {
+      pageSize : number = 25
+        @label "How many tickets to fetch per page?"
+        @description "Ticket rows fetched per page request; later pages load through REFETCH_PAGE."
+        @synonyms "fetch limit, records per page, batch size, page limit"
+        @tier "presentation"
+    }
+  }
+
+  trait HelpCreateModel = Modal.traits.ModalRecordModel -> DemoTicket [client] {
+    events {
+      OPEN: CREATE
+    }
+
+    config {
+      mode: create
+    }
+
+    listens {
+      HelpContent.CREATE -> CREATE
+      HelpCreate.SAVE_PRESSED -> SUBMIT
+      HelpCreate.CLOSE_PRESSED -> CLOSE
+      CREATE {
+        id : string
+        row : DemoTicket
+      }
+        @description "A new ticket is being created."
+        @synonyms "new, add"
+        @tier "domain"
+      ModalRecordLoadFailed {
+        error : string
+        code : string
+      }
+        @description "Modal load failed."
+        @tier "internal"
+    }
+  }
+
+  trait HelpCreate = Modal.traits.ModalRecordModal -> DemoTicket [client] {
+    config {
+      icon: plus-circle
+      title: "New Ticket"
+      fields: (subject description priority status assignee customerEmail)
+    }
+
+    listens {
+      HelpCreateModel.MODAL_SCENE -> MODAL_SCENE
+    }
+  }
+
+  trait HelpDeleteModel = Confirmation.traits.ConfirmActionModel -> DemoTicket [client] {
+    events {
+      REQUEST: DELETE
+      CONFIRM: CONFIRM_DELETE
+    }
+
+    listens {
+      HelpDelete.CONFIRM_PRESSED -> CONFIRM_DELETE
+      HelpDelete.CANCEL_PRESSED -> CANCEL
+      HelpDelete.CLOSE_PRESSED -> CLOSE
+      HelpTable.DELETE -> DELETE
+      DELETE {
+        id : string
+        row : DemoTicket
+      }
+        @description "Ticket deletion requested."
+        @tier "presentation"
+      ConfirmActionLoadFailed {
+        error : string
+        code : string
+      }
+        @description "Confirmation load failed."
+        @tier "internal"
+    }
+  }
+
+  trait HelpDelete = Confirmation.traits.ConfirmActionConfirmation [client] {
+    config {
+      icon: alert-triangle
+      title: "Delete Ticket"
+      alertMessage: "This action cannot be undone."
+      confirmLabel: Delete
+    }
+
+    listens {
+      HelpDeleteModel.CONFIRM_SCENE -> CONFIRM_SCENE
+    }
+  }
+
+  trait HelpPersistor -> DemoTicket [client] {
+    initial: idle
+
+    state idle {
+      INIT -> idle
+      DO_CREATE -> idle
+        (persist create DemoTicket ?data {
+          emit: { failure: HELP_TICKET_WRITE_FAILED, success: HELP_TICKET_CREATED }
+        })
+      DO_DELETE -> idle
+        (persist delete DemoTicket ?id {
+          emit: { failure: HELP_TICKET_WRITE_FAILED, success: HELP_TICKET_DELETED }
+        })
+      HELP_TICKET_WRITE_FAILED -> idle
+        (emit HELP_TICKET_SAVE_FAILED { error: ?error })
+    }
+
+    emits {
+      HELP_TICKET_SAVE_FAILED -> external {
+        error : string
+      }
+        @description "A ticket could not be saved in the browser store."
+        @tier "domain"
+      HELP_TICKET_CREATED -> external {
+        id : string
+      }
+        @description "A new ticket was created from the list view."
+        @tier "domain"
+      HELP_TICKET_DELETED -> external {
+        id : string
+      }
+        @description "A ticket was deleted from the list view."
+        @tier "domain"
+      HELP_TICKET_WRITE_FAILED {
+        error : string
+        code : string
+      }
+        @description "A ticket create or delete failed to persist."
+        @synonyms "error, failure, rejected"
+        @tier "internal"
+    }
+
+    listens {
+      DO_CREATE -> input {
+        data : @entity!
+      }
+        @description "Create ticket intent."
+        @tier "domain"
+      DO_DELETE {
+        id : string
+      }
+        @description "Delete ticket intent."
+        @tier "presentation"
+      HelpCreateModel.SAVE -> DO_CREATE
+      HelpDeleteModel.CONFIRM_DELETE -> DO_DELETE
+    }
+  }
+
+  page "/apps/helpdesk" as HelpPage -> HelpLayout, HelpContent, HelpSearch, HelpTable, HelpCreateModel, HelpCreate, HelpDeleteModel, HelpDelete, HelpPersistor
+}
+
+orbital BookingDemo {
+  uses AppointmentAtom from "std/behaviors/std-appointment"
+  uses AppShell from "std/behaviors/std-app-layout"
+  uses Agenda from "std/behaviors/std-calendar"
+  uses AppSearch from "std/behaviors/std-app-search"
+  uses Icon from "std/behaviors/ui-icon"
+  uses Typography from "std/behaviors/ui-typography"
+  uses Button from "std/behaviors/ui-button"
+  uses Divider from "std/behaviors/ui-divider"
+  uses Stack from "std/behaviors/ui-stack"
+
+  entity Appointment [persistent: demo_appointments, browser] {
+    @create none "This demo signs no one in and keeps its rows in the visitor's own browser, so any visitor may create them."
+    @read none "This demo declares no identity entity: every visitor reads the rows in their own browser."
+    @update none "This demo signs no one in: every visitor may change the rows in their own browser."
+    @delete none "This demo signs no one in: every visitor may delete the rows in their own browser."
+    id : string!
+    providerName : string! @description "The name of the service provider." @synonyms "name, designation, title"
+    customerName : string! @description "The full name of the customer associated with the booking." @synonyms "client name, patient name, user name"
+    customerId : string @description "The customer this appointment is for." @synonyms "customer, client, patient" = ""
+    summary : string! @description "A brief overview or synopsis of the provider." @synonyms "overview, synopsis, abstract, details"
+    scheduledAt : datetime! @description "The date and time when the appointment is scheduled." @synonyms "appointment time, date, time, scheduled date"
+    time : string! @description "The date and time of the appointment or event." @synonyms "datetime, timestamp, timepoint"
+    status : "scheduled" | "confirmed" | "completed" | "cancelled" | "no-show" @description "Current operational state of the entity." @synonyms "state, condition, mode" = scheduled
+    notes : string @description "Free-text comments or additional information." @synonyms "comment, remark, details, information"
+    pendingId : string @description "Unique identifier for a pending booking or related process." @synonyms "pending booking id, pending reference, pending identifier" = ""
+    browsePage : number @intrinsic @description "The page the list shows." = 1
+    browseTotalCount : number @intrinsic @description "Rows the list's filter matches, across every page." = 0
+    browseParentId : string @intrinsic @description "The detail page's :id the list is scoped to when parentField is set." = ""
+    browseTerm : string @intrinsic @description "The search text a relation search is matching, kept for the row's own searchField match." = ""
+    instances [
+      { id: "c1", providerName: "Dr. Amira Haddad", customerName: "Lena Fischer", summary: "Annual check-up", scheduledAt: "2026-12-14T09:00:00Z", time: "09:00", status: "confirmed", notes: "Bring previous lab results" },
+      { id: "c2", providerName: "Marcus Webb", customerName: "Tomas Rivera", summary: "Haircut and beard trim", scheduledAt: "2026-12-14T14:30:00Z", time: "14:30", status: "scheduled", notes: "" },
+      { id: "c3", providerName: "Dr. Priya Nair", customerName: "Hana Sato", summary: "Dental cleaning", scheduledAt: "2026-12-15T10:15:00Z", time: "10:15", status: "scheduled", notes: "First visit" },
+      { id: "c4", providerName: "Studio Oren", customerName: "Jonas Becker", summary: "Portrait photo session", scheduledAt: "2026-12-16T11:00:00Z", time: "11:00", status: "confirmed", notes: "Two outfit changes" },
+      { id: "c5", providerName: "Elena Rossi", customerName: "Noor Khalil", summary: "Piano lesson", scheduledAt: "2026-12-16T16:00:00Z", time: "16:00", status: "scheduled", notes: "Grade 3 exam piece" },
+      { id: "c6", providerName: "Dr. Amira Haddad", customerName: "Oliver Grant", summary: "Follow-up consultation", scheduledAt: "2026-12-17T08:45:00Z", time: "08:45", status: "scheduled", notes: "" },
+      { id: "c7", providerName: "Marcus Webb", customerName: "Sofia Mendes", summary: "Colour and style", scheduledAt: "2026-12-18T13:00:00Z", time: "13:00", status: "cancelled", notes: "Asked to rebook next month" },
+      { id: "c8", providerName: "Studio Oren", customerName: "Eli Kaplan", summary: "Headshots for the team", scheduledAt: "2026-12-19T10:00:00Z", time: "10:00", status: "confirmed", notes: "Team of four" }
+    ]
+  }
+
+  trait BookingLayout = AppShell.traits.AppLayout -> AppsShellState [client] {
+    config {
+      viewerRole: "guest"
+      viewerName: "Guest"
+      viewerEmail: ""
+      contentTrait: <trait.BookingContent />
+      appName: "Orb web apps"
+      navItems: @config.navItems
+      notifications: []
+    }
+    events {
+      LAYOUT_SEARCH: BOOKING_SEARCH
+    }
+  }
+
+  trait BookingContent = AppSearch.traits.AppSearch -> Appointment [client] {
+    config {
+      searchField: summary
+      idleContent: <trait.AppointmentDashboard />
+      resultsTitle: "Appointment results"
+      resultFields: [{
+        label: Summary
+        name: summary
+        variant: h4
+      }, {
+        label: Provider
+        name: providerName
+        variant: body
+      }, {
+        label: Customer
+        name: customerName
+        variant: caption
+      }, {
+        label: Status
+        name: status
+        variant: badge
+      }]
+    }
+
+    listens {
+      BookingLayout.BOOKING_SEARCH -> APP_SEARCH
+    }
+  }
+
+  trait AppointmentDashboard [client] {
+    initial: composing
+
+    state composing {
+      INIT -> composing
+        (render-ui main <Stack direction={vertical} gap={lg}>
+          <Stack align={center} direction={horizontal} gap={md} justify={between}>
+            <Stack align={center} direction={horizontal} gap={sm}>
+              <trait.BookingIconHeader />
+              <trait.BookingTitleTypography />
+            </Stack>
+            <Stack direction={horizontal} gap={sm}>
+              <trait.BookingButtonCreate />
+            </Stack>
+          </Stack>
+          <trait.BookingDividerCalendar />
+          <trait.AppointmentAgenda />
+        </Stack>)
+    }
+
+    emits {
+      CREATE -> external {
+        source : string
+      }
+        @description "A new item has been generated."
+        @synonyms "new, generate, add, instantiate"
+        @tier "domain"
+    }
+  }
+
+  trait AppointmentAgendaModel = Agenda.traits.CalendarEventCalendarModel -> Appointment [client] {
+    config {
+      searchField: summary
+      startField: scheduledAt
+    }
+
+    listens {
+      AppointmentAgenda.SELECT_DAY_PRESSED -> SELECT_DAY
+      AppointmentAgenda.CALENDAR_PREV_WEEK_PRESSED -> CALENDAR_PREV_WEEK
+      AppointmentAgenda.CALENDAR_NEXT_WEEK_PRESSED -> CALENDAR_NEXT_WEEK
+      AppointmentAgenda.REFETCH_QUERY_PRESSED -> REFETCH_QUERY
+      AppointmentAgenda.REFETCH_FILTER_PRESSED -> REFETCH_FILTER
+      AppointmentAgenda.RETRY_PRESSED -> RETRY
+      AppointmentRules.APPOINTMENT_CREATED -> INIT
+      AppointmentRules.APPOINTMENT_DELETED -> INIT
+      AppointmentRules.APPOINTMENT_UPDATED -> INIT
+    }
+  }
+
+  trait AppointmentAgenda = Agenda.traits.CalendarEventCalendar -> Appointment [client] {
+    config {
+      startField: scheduledAt
+      badgeBinding: @item.status
+      calendarLook: agenda-list
+      descriptionBinding: @item.providerName
+      timeBinding: @item.time
+      titleBinding: @item.summary
+      viewerRole: "guest"
+      agendaItemActions: [{
+        event: EDIT
+        label: Edit
+      }, {
+        event: DELETE
+        label: Delete
+        variant: danger
+      }]
+    }
+
+    listens {
+      AppointmentAgendaModel.CALENDAR_SCENE -> CALENDAR_SCENE
+    }
+  }
+
+  trait AppointmentCreateModel = AppointmentAtom.traits.AppointmentCreateModel -> Appointment [client] {
+  }
+
+  trait AppointmentCreate = AppointmentAtom.traits.AppointmentCreate [client] {
+  }
+
+  trait AppointmentEditModel = AppointmentAtom.traits.AppointmentEditModel -> Appointment [client] {
+  }
+
+  trait AppointmentEdit = AppointmentAtom.traits.AppointmentEdit [client] {
+  }
+
+  trait AppointmentDeleteModel = AppointmentAtom.traits.AppointmentDeleteModel -> Appointment [client] {
+  }
+
+  trait AppointmentDelete = AppointmentAtom.traits.AppointmentDelete [client] {
+  }
+
+  trait AppointmentRules = AppointmentAtom.traits.AppointmentRules -> Appointment [client] {
+    listens {
+      APPOINTMENT_CREATE_REQUESTED {
+        data : @entity
+      }
+        @description "An appointment was submitted from the create form."
+        @synonyms "create appointment, schedule appointment"
+        @tier "domain"
+      APPOINTMENT_UPDATE_REQUESTED {
+        data : @entity
+      }
+        @description "An appointment was submitted from the edit form."
+        @synonyms "update appointment, reschedule"
+        @tier "domain"
+      APPOINTMENT_DELETE_REQUESTED {
+        id : string
+      }
+        @description "An appointment removal was confirmed."
+        @synonyms "remove appointment, delete appointment"
+        @tier "domain"
+      AppointmentSaved {
+        id : string
+      }
+        @tier "internal"
+      AppointmentSaveFailed {
+        error : string
+        code : string
+      }
+        @tier "internal"
+      AppointmentUpdated {
+        id : string
+      }
+        @tier "internal"
+      AppointmentUpdateFailed {
+        error : string
+        code : string
+      }
+        @tier "internal"
+      AppointmentDeleted {
+        id : string
+      }
+        @tier "internal"
+      AppointmentDeleteFailed {
+        error : string
+        code : string
+      }
+        @tier "internal"
+      AppointmentCreateModel.APPOINTMENT_CREATE_REQUESTED -> APPOINTMENT_CREATE_REQUESTED
+      AppointmentEditModel.APPOINTMENT_UPDATE_REQUESTED -> APPOINTMENT_UPDATE_REQUESTED
+      AppointmentDeleteModel.APPOINTMENT_DELETE_REQUESTED -> APPOINTMENT_DELETE_REQUESTED
+    }
+  }
+
+  trait BookingIconHeader = Icon.traits.IconRender -> Appointment [client] {
+    config {
+      name: calendar
+    }
+  }
+
+  trait BookingTitleTypography = Typography.traits.TypographyRender -> Appointment [client] {
+    config {
+      content: Appointments
+      variant: h2
+    }
+  }
+
+  trait BookingButtonCreate = Button.traits.ButtonRender -> Appointment [client] {
+    config {
+      action: CREATE
+      icon: plus
+      label: "Create Appointment"
+      variant: primary
+    }
+  }
+
+  trait BookingDividerCalendar = Divider.traits.DividerRender -> Appointment [client] {
+  }
+
+  page "/apps/booking" as BookingPage -> BookingLayout, BookingContent, AppointmentDashboard, AppointmentAgendaModel, AppointmentAgenda, AppointmentCreateModel, AppointmentCreate, AppointmentEditModel, AppointmentEdit, AppointmentDeleteModel, AppointmentDelete, AppointmentRules
+}
+
+orbital ShopDemo {
+  uses ProductAtom from "std/behaviors/std-product"
+  uses AppShell from "std/behaviors/std-app-layout"
+  uses Gallery from "std/behaviors/std-browse"
+  uses Modal from "std/behaviors/std-modal"
+  uses Confirmation from "std/behaviors/std-confirmation"
+  uses Icon from "std/behaviors/ui-icon"
+  uses Typography from "std/behaviors/ui-typography"
+  uses Button from "std/behaviors/ui-button"
+  uses Stack from "std/behaviors/ui-stack"
+
+  entity DemoProduct [persistent: demo_shop, browser] {
+    @create none "This demo signs no one in and keeps its rows in the visitor's own browser, so any visitor may create them."
+    @read none "This demo declares no identity entity: every visitor reads the rows in their own browser."
+    @update none "This demo signs no one in: every visitor may change the rows in their own browser."
+    @delete none "This demo signs no one in: every visitor may delete the rows in their own browser."
+    id : string!
+    name : string! @description "The product's identifier or title." @synonyms "title, label, identifier"
+    description : string @description "A brief explanation of the product." @synonyms "details, summary, explanation"
+    imageUrl : image @description "URL pointing to an image file." @synonyms "image, picture, photo, link"
+    price : money! @description "The monetary value of the item." @synonyms "cost, amount, value"
+    category : "electronics" | "clothing" | "home" | "sports" | "books" | "other" @description "The product's classification or grouping." @synonyms "type, group, section" = other
+    sku : string @description "Unique identifier for the product, often alphanumeric." @synonyms "product code, item number, identifier"
+    inStock : boolean @description "Indicates whether the product is currently available for purchase." @synonyms "availability, stock status, isAvailable" = true
+    stockQuantity : number @description "The number of units currently in stock." @synonyms "stock level, quantity on hand, inventory count" = 0
+    instances [
+      { id: "c1", name: "Burr Grinder", description: "Conical steel burrs with 40 grind settings.", price: 129, category: "electronics", sku: "GR-100", inStock: true, stockQuantity: 14 },
+      { id: "c2", name: "Gooseneck Kettle", description: "Precise pour spout with a variable temperature dial.", price: 89, category: "electronics", sku: "KT-210", inStock: true, stockQuantity: 22 },
+      { id: "c3", name: "Pour-Over Dripper", description: "Ceramic cone dripper for one to four cups.", price: 34, category: "home", sku: "DR-045", inStock: true, stockQuantity: 40 },
+      { id: "c4", name: "Stoneware Mug", description: "Hand-glazed 12 oz mug, dishwasher safe.", price: 22, category: "home", sku: "MG-012", inStock: true, stockQuantity: 65 },
+      { id: "c5", name: "Barista Apron", description: "Waxed canvas apron with leather straps.", price: 48, category: "clothing", sku: "AP-030", inStock: true, stockQuantity: 9 },
+      { id: "c6", name: "Brewing Scale", description: "Timer scale with 0.1 g resolution.", price: 59, category: "electronics", sku: "SC-077", inStock: false, stockQuantity: 0 },
+      { id: "c7", name: "The Coffee Atlas", description: "A field guide to beans and origins.", price: 28, category: "books", sku: "BK-901", inStock: true, stockQuantity: 18 },
+      { id: "c8", name: "Travel Press", description: "Insulated French press that fits a cup holder.", price: 42, category: "sports", sku: "TP-118", inStock: true, stockQuantity: 3 }
+    ]
+  }
+
+  trait ShopLayout = AppShell.traits.AppLayout -> AppsShellState [client] {
+    config {
+      viewerRole: "guest"
+      viewerName: "Guest"
+      viewerEmail: ""
+      contentTrait: <trait.ShopContent />
+      appName: "Orb web apps"
+      navItems: @config.navItems
+      notifications: []
+    }
+  }
+
+  trait ShopContent [client] {
+    initial: composing
+
+    state composing {
+      INIT -> composing
+        (render-ui main <Stack direction={vertical} gap={lg}>
+          <Stack align={center} direction={horizontal} gap={md} justify={between}>
+            <Stack align={center} direction={horizontal} gap={sm}>
+              <trait.ShopHeaderIcon />
+              <trait.ShopHeaderTitle />
+            </Stack>
+            <Stack direction={horizontal} gap={sm}>
+              <trait.ShopCreateButton />
+            </Stack>
+          </Stack>
+          <trait.ShopBrowse />
+        </Stack>)
+    }
+  }
+
+  trait ShopHeaderIcon = Icon.traits.IconRender -> DemoProduct [client] {
+    config {
+      name: package
+    }
+  }
+
+  trait ShopHeaderTitle = Typography.traits.TypographyRender -> DemoProduct [client] {
+    config {
+      content: Products
+      variant: h2
+    }
+  }
+
+  trait ShopCreateButton = Button.traits.ButtonRender -> DemoProduct [client] {
+    config {
+      action: CREATE
+      icon: plus-circle
+      label: "Create Product"
+      variant: primary
+    }
+  }
+
+  trait ShopBrowseModel = Gallery.traits.BrowseItemModel -> DemoProduct [client] {
+    listens {
+      ShopRules.PRODUCT_CREATED -> INIT
+      ShopRules.PRODUCT_UPDATED -> INIT
+      ShopRules.PRODUCT_DELETED -> INIT
+      ShopBrowse.REFETCH_QUERY_PRESSED -> REFETCH_QUERY
+      ShopBrowse.REFETCH_FILTER_PRESSED -> REFETCH_FILTER
+      ShopBrowse.REFETCH_PAGE_PRESSED -> REFETCH_PAGE
+      ShopBrowse.BROWSE_RESHOW_PRESSED -> BROWSE_RESHOW
+    }
+  }
+
+  trait ShopBrowse = Gallery.traits.BrowseItemBrowse -> DemoProduct [client] {
+    config {
+      viewerRole: "guest"
+      emptyTitle: "No products yet"
+      emptyDescription: "Products you add will appear in your store."
+      emptyIcon: package
+      browseLook: gallery
+      imageField: imageUrl
+      fields: [{
+        label: Name
+        name: name
+        variant: h4
+      }, {
+        label: Description
+        name: description
+        variant: caption
+      }, {
+        format: currency
+        label: Price
+        name: price
+        variant: badge
+      }, {
+        label: Category
+        name: category
+        variant: badge
+      }]
+      itemActions: [{
+        event: DELETE
+        label: Delete
+        variant: danger
+      }]
+    }
+
+    listens {
+      ShopBrowseModel.BROWSE_SCENE -> BROWSE_SCENE
+    }
+  }
+
+  trait ShopCreateModel = Modal.traits.ModalRecordModel -> DemoProduct [client] {
+    events {
+      OPEN: CREATE
+    }
+
+    config {
+      mode: create
+    }
+
+    listens {
+      ShopCreate.SAVE_PRESSED -> SUBMIT
+      ShopCreate.CLOSE_PRESSED -> CLOSE
+      CREATE
+        @description "Indicates a request to create a new product."
+        @synonyms "new, add, open composer"
+        @tier "domain"
+    }
+  }
+
+  trait ShopCreate = Modal.traits.ModalRecordModal -> DemoProduct [client] {
+    config {
+      icon: plus-circle
+      title: "Create Product"
+      fields: (name description price category sku inStock stockQuantity)
+    }
+
+    listens {
+      ShopCreateModel.MODAL_SCENE -> MODAL_SCENE
+    }
+  }
+
+  trait ShopDeleteModel = Confirmation.traits.ConfirmActionModel -> DemoProduct [client] {
+    events {
+      REQUEST: DELETE
+      CONFIRM: CONFIRM_DELETE
+    }
+
+    listens {
+      ShopDelete.CONFIRM_PRESSED -> CONFIRM_DELETE
+      ShopDelete.CANCEL_PRESSED -> CANCEL
+      ShopDelete.CLOSE_PRESSED -> CLOSE
+      ShopBrowse.DELETE -> DELETE
+      DELETE {
+        id : string
+        row : DemoProduct
+      }
+        @description "A request to remove a product."
+        @tier "domain"
+      ShopRules.PRODUCT_DELETED -> INIT
+    }
+  }
+
+  trait ShopDelete = Confirmation.traits.ConfirmActionConfirmation [client] {
+    config {
+      icon: alert-triangle
+      title: "Delete Product"
+      alertMessage: "This action cannot be undone."
+      confirmLabel: Delete
+    }
+
+    listens {
+      ShopDeleteModel.CONFIRM_SCENE -> CONFIRM_SCENE
+    }
+  }
+
+  trait ShopRules = ProductAtom.traits.ProductRules -> DemoProduct [client] {
+    listens {
+      CREATE_PRODUCT -> input {
+        data : @entity!
+      }
+        @description "Create a product."
+        @tier "domain"
+      DELETE_PRODUCT {
+        id : string!
+      }
+        @tier "domain"
+      ProductSaved
+        @tier "internal"
+      ProductDeleted
+        @tier "internal"
+      ProductSaveFailed {
+        error : string
+        code : string
+      }
+        @tier "internal"
+      ProductDeleteFailed {
+        error : string
+        code : string
+      }
+        @tier "internal"
+      ShopCreateModel.SAVE -> CREATE_PRODUCT
+      ShopDeleteModel.CONFIRM_DELETE -> DELETE_PRODUCT
+    }
+  }
+
+  page "/apps/shop" as ShopPage -> ShopLayout, ShopContent, ShopHeaderIcon, ShopHeaderTitle, ShopCreateButton, ShopBrowseModel, ShopBrowse, ShopCreateModel, ShopCreate, ShopDeleteModel, ShopDelete, ShopRules
+}

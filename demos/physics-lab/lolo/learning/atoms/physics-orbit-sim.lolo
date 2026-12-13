@@ -1,0 +1,290 @@
+app physics-orbit-sim [
+  version: "1.0.0",
+  description: "3D orbital-mechanics instrument — integrates up to three bodies under softened inverse-square gravity about a fixed emissive central star in scene cells every tick, demonstrating orbital inclination and node geometry (equatorial, 45°, and polar planes) that a 2D canvas cannot show. It draws nothing itself: after every change it hands the scene to a std-rasm-scene as RASM_SCENE (the star as a glowing sphere, each orbiter as a lit sphere with its velocity arrow, each body's capped trajectory trail) and the sim time as RASM_TEXT_VALUE, so a Rasm page (learning-physics-orbit-3d) shows it. The sim clock comes from the std-learn-sim-3d atom (Orbit3DSim) with its own bar off; the page's Play/Pause and Reset buttons reach it directly, and the four speed buttons (SPEED_HALF, SPEED_ONE, SPEED_TWO, SPEED_FOUR) arrive here and leave as SPEED_SET. The gravity physics lives in the sibling Orbit3DPhysics trait, which transitions on the clock's SIM_3D_TICK (integrates the bodies from ?dt) and SIM_3D_UPDATED (repaint) broadcasts."
+]
+orbital Orbit3DEngineOrbital {
+  type RasmScenePoint = { x : number!, y : number!, z : number! }
+  type RasmSceneObject = { id : string!, kind : "sphere" | "arrow" | "label"!, x : number!, y : number!, z : number!, r : number, tone : string!, glow : number, tx : number, ty : number, tz : number, label : string }
+  type RasmSceneTrail = { id : string!, tone : string!, points : [RasmScenePoint]! }
+
+  uses Learn3DSim from "std/behaviors/std-learn-sim-3d"
+
+  type Orbit3DBody = {
+    id : string!
+    name : string
+    mass : number!
+    x : number!
+    y : number!
+    z : number!
+    radius : number
+    color : string!
+    label : string
+    vx : number!
+    vy : number!
+    vz : number!
+    fx : number
+    fy : number
+    fz : number
+  }
+  type Orbit3DTrailPoint = {
+    x : number!
+    y : number!
+    z : number
+  }
+  type Orbit3DTrail = {
+    id : string
+    points : [Orbit3DTrailPoint]!
+    color : string
+  }
+
+  entity Orbit3DState [runtime, shared] {
+    id : string!
+    active : boolean = false
+    title : string
+    bodies : [Orbit3DBody] @synonyms "3d, orbit, inclination, orbital plane, ascending node, apoapsis, periapsis, gravity, kepler, space" = []
+    trails : [Orbit3DTrail] = []
+    running : boolean = false
+    speedMultiplier : number = 1
+    steps : int = 0
+    simTime : number = 0
+    narration : string
+  }
+
+  trait Orbit3DSim = Learn3DSim.traits.Learn3DSimTransport -> Orbit3DState {
+    config {
+      title: "3D Orbit — Inclination & Nodes"
+      summary: "Three bodies orbit a star in planes tilted 0°, 45° and 90°."
+      chrome: false
+    }
+    listens {
+      Orbit3DPhysics.TOGGLE_RUN -> TOGGLE_RUN
+      Orbit3DPhysics.SPEED_SET -> SPEED_SET
+      MODE_SELECTED {
+        mode : string
+      }
+    }
+  }
+
+  trait Orbit3DPhysics -> @rebindable Orbit3DState [client] {
+    initial: idle
+
+    state idle {
+      INIT -> idle when (== @config.matchMode "")
+        (set @entity.bodies @config.bodies)
+        (set @entity.trails (array/map @config.bodies (fn b { id: (object/get @b id), points: [ { x: (object/get @b x), y: (object/get @b y), z: (object/get @b z) } ], color: (object/get @b color) })))
+        (set @entity.narration (str/concat (- (array/len @config.bodies) 1) " orbiting bodies around the central star."))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "star") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "star")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: (math/round @entity.simTime 1) })
+        (emit ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime })
+
+      MODE_SELECTED -> idle when (and (not (== @config.matchMode "")) (not (== ?mode @config.matchMode)))
+
+      MODE_SELECTED -> idle when (== ?mode @config.matchMode)
+        (set @entity.bodies @config.bodies)
+        (set @entity.trails (array/map @config.bodies (fn b { id: (object/get @b id), points: [ { x: (object/get @b x), y: (object/get @b y), z: (object/get @b z) } ], color: (object/get @b color) })))
+        (set @entity.narration (str/concat (- (array/len @config.bodies) 1) " orbiting bodies around the central star."))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "star") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "star")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: (math/round @entity.simTime 1) })
+        (emit ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime })
+
+      RESET -> idle when (== @entity.active true)
+        (set @entity.bodies @config.bodies)
+        (set @entity.trails (array/map @config.bodies (fn b { id: (object/get @b id), points: [ { x: (object/get @b x), y: (object/get @b y), z: (object/get @b z) } ], color: (object/get @b color) })))
+        (set @entity.narration (str/concat (- (array/len @config.bodies) 1) " orbiting bodies around the central star."))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "star") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "star")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: 0 })
+        (emit ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime })
+
+      SPEED_HALF -> idle
+        (emit SPEED_SET { speed: 0.5 })
+      SPEED_ONE -> idle
+        (emit SPEED_SET { speed: 1 })
+      SPEED_TWO -> idle
+        (emit SPEED_SET { speed: 2 })
+      SPEED_FOUR -> idle
+        (emit SPEED_SET { speed: 4 })
+
+      SIM_3D_TICK -> idle when (== @entity.active true)
+        (let (
+            ;; the central star is always in the roster, so the fallback is never taken
+          (star (default (array/find @entity.bodies (fn s (= (object/get @s id) "star"))) { id: "", name: "", mass: 0, x: 0, y: 0, z: 0, radius: 0, color: "", label: "", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 }))
+          (gm (* @config.G (object/get @star mass)))
+          (newBodies (array/map @entity.bodies (fn b
+            (if (= (object/get @b id) "star")
+              @b
+              (let (
+                (dx (object/get @b x))
+                (dy (object/get @b y))
+                (dz (object/get @b z))
+              )
+              (let (
+                (r (math/hypot (math/hypot @dx @dy) (math/hypot @dz @config.softening)))
+              )
+              (if (> @r 0)
+              (let (
+                (invCube (/ (/ (/ @gm @r) @r) @r))
+              )
+              (let (
+                (nvx (- (object/get @b vx) (* (* @invCube @dx) ?dt)))
+                (nvy (- (object/get @b vy) (* (* @invCube @dy) ?dt)))
+                (nvz (- (object/get @b vz) (* (* @invCube @dz) ?dt)))
+              )
+              (let (
+                (nx (+ (object/get @b x) (* @nvx ?dt)))
+                (ny (+ (object/get @b y) (* @nvy ?dt)))
+                (nz (+ (object/get @b z) (* @nvz ?dt)))
+              )
+              (object/merge @b {
+                x: @nx,
+                y: @ny,
+                z: @nz,
+                vx: @nvx,
+                vy: @nvy,
+                vz: @nvz
+              })))) @b)))))))
+          (newTrails (array/map @newBodies (fn (b index)
+            (let (
+              ;; trails are seeded one per body, so the fallback is never taken
+              (prevPts (object/get (default (array/nth @entity.trails @index) { points: [] }) points))
+              (appended (array/append @prevPts { x: (object/get @b x), y: (object/get @b y), z: (object/get @b z) }))
+              (n (array/len @appended))
+            )
+            { id: (object/get @b id), points: (if (> @n @config.traceLength) (array/drop @appended (- @n @config.traceLength)) @appended), color: (object/get @b color) }))))
+        )
+        (do
+          (set @entity.bodies @newBodies)
+          (set @entity.trails @newTrails)
+          (set @entity.narration (str/concat "Integrating gravity — t=" (math/round ?simTime 2) "s"))
+        ))
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "star") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "star")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: (math/round ?simTime 1) })
+        (emit ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime })
+
+      SIM_3D_UPDATED -> idle when (== @entity.active true)
+        (emit RASM_SCENE { id: @config.sceneId, objects: (array/flatten (array/map @entity.bodies (fn b (array/concat [{ id: @b.id, kind: "sphere", x: @b.x, y: @b.y, z: @b.z, r: (default @b.radius 0.3), tone: @b.color, glow: (if (= @b.id "star") 1 0), label: (default @b.label "") }] (if (and @config.showVelocity (!= @b.id "star")) [{ id: (str/concat @b.id ":v"), kind: "arrow", x: @b.x, y: @b.y, z: @b.z, tx: (+ @b.x (* @b.vx @config.velocityScale)), ty: (+ @b.y (* @b.vy @config.velocityScale)), tz: (+ @b.z (* @b.vz @config.velocityScale)), tone: @b.color }] []))))), trails: (array/map @entity.trails (fn t { id: (default @t.id ""), tone: (default @t.color "foreground"), points: (array/map @t.points (fn q { x: @q.x, y: @q.y, z: (default @q.z 0) })) })) })
+        (emit RASM_TEXT_VALUE { id: @config.timeId, value: (math/round @entity.simTime 1) })
+        (emit ORBIT_3D_UPDATED { bodies: @entity.bodies, trails: @entity.trails, steps: @entity.steps, simTime: @entity.simTime })
+    }
+
+    listens {
+      Orbit3DSim.SIM_3D_TICK -> SIM_3D_TICK
+      Orbit3DSim.SIM_3D_UPDATED -> SIM_3D_UPDATED
+      SIM_3D_TICK {
+        dt : number!
+        simTime : number!
+      }
+        @description "Clock broadcast from the composed Learn3DSim transport — carries the effective timestep that drives the gravity integration."
+        @tier "domain"
+      SIM_3D_UPDATED {
+        running : boolean
+        speedMultiplier : number
+        steps : int
+        simTime : number
+      }
+        @description "Transport-state broadcast from the composed Learn3DSim transport — every Run/Pause/Reset/speed change lands here so the scene repaints."
+        @tier "domain"
+      MODE_SELECTED {
+        mode : string
+      }
+        @description "Lab router broadcast naming the active mode; this instrument starts its scene when the mode equals matchMode."
+        @tier "domain"
+      RESET { }
+        @description "The page's Reset button: put the bodies back to their starting conditions."
+        @tier "presentation"
+      SPEED_HALF { }
+        @description "The page's half-speed button."
+        @tier "presentation"
+      SPEED_ONE { }
+        @description "The page's normal-speed button."
+        @tier "presentation"
+      SPEED_TWO { }
+        @description "The page's double-speed button."
+        @tier "presentation"
+      SPEED_FOUR { }
+        @description "The page's four-times-speed button."
+        @tier "presentation"
+    }
+
+    emits {
+      ORBIT_3D_UPDATED -> external {
+        bodies : [Orbit3DBody]
+        trails : [Orbit3DTrail]
+        steps : number
+        simTime : number
+      }
+        @description "The current 3D scene, each body's capped trajectory trail, the step counter, and the simulated elapsed time each tick — a composed listener (graph, readout, mirror canvas) can subscribe; a harmless no-op when the atom runs standalone."
+        @synonyms "tick, frame, step, orbit update, telemetry"
+        @tier "domain"
+      RASM_SCENE -> external {
+        id : string!
+        objects : [RasmSceneObject]!
+        trails : [RasmSceneTrail]!
+      }
+        @description "The scene for a std-rasm-scene: the star, each orbiter and its velocity arrow, and every trail."
+        @tier "presentation"
+      RASM_TEXT_VALUE -> external {
+        id : string!
+        value : number!
+      }
+        @description "The simulated time in seconds, for the page's time readout."
+        @tier "presentation"
+      SPEED_SET -> external {
+        speed : number!
+      }
+        @description "A speed button's multiplier, for the clock."
+        @tier "presentation"
+      TOGGLE_RUN {
+      }
+        @tier "presentation"
+    }
+
+    config {
+      matchMode : string = ""
+        @label "Match Mode"
+        @description "When composed behind a lab router, the MODE_SELECTED mode value this instrument responds to. Empty string means standalone — start the scene immediately on INIT."
+        @tier "presentation"
+      sceneId : string = "scene"
+        @label "Scene id"
+        @description "The id of the std-rasm-scene the scene is sent to."
+        @tier "presentation"
+      timeId : string = "time"
+        @label "Time readout id"
+        @description "The id of the Rasm text that shows the simulated time."
+        @tier "presentation"
+      G : number = 1
+        @label "Gravitational Constant"
+        @description "Newton's G in scene-cell units; the central star's mass comes from its body entry, so acceleration is G·M/r²."
+        @synonyms "gravity, newton, inverse square, gravitational parameter"
+        @tier "domain"
+      softening : number = 0.5
+        @label "Softening"
+        @description "Plummer softening length in cells added to r² — keeps a close periapsis pass from slingshotting a body to infinity."
+        @synonyms "periapsis, close approach, singularity"
+        @tier "domain"
+      traceLength : number = 90
+        @label "Trail Length"
+        @description "Maximum points kept per body's trajectory trail; older points drop off as new ones are appended each tick."
+        @tier "presentation"
+      bodies : [Orbit3DBody] = [
+        { id: "star", name: "Central Star", mass: 50, x: 0, y: 0, z: 0, radius: 0.9, color: "highlight", label: "Star", vx: 0, vy: 0, vz: 0, fx: 0, fy: 0, fz: 0 },
+        { id: "terra", name: "Terra — equatorial", mass: 0.001, x: 4, y: 0, z: 0, radius: 0.3, color: "series-1", label: "0°", vx: 0, vy: 3.54, vz: 0, fx: 0, fy: 0, fz: 0 },
+        { id: "inclined", name: "Inclined 45°", mass: 0.001, x: 5.5, y: 0, z: 0, radius: 0.26, color: "series-2", label: "45°", vx: 0, vy: 2.05, vz: 2.05, fx: 0, fy: 0, fz: 0 },
+        { id: "polar", name: "Polar 90°", mass: 0.001, x: 7, y: 0, z: 0, radius: 0.22, color: "series-3", label: "90°", vx: 0, vy: 0, vz: 2.67, fx: 0, fy: 0, fz: 0 }
+      ]
+        @label "Bodies"
+        @description "Initial conditions in scene cells: the star is static at the origin; each orbiter starts on the +x node with velocity tilted out of the equatorial plane — 0° (equatorial), ~45° (inclined, slightly elliptical), and 90° (polar) — so inclination and the line of nodes are visible."
+        @synonyms "3d, orbit, inclination, orbital plane, ascending node, apoapsis, periapsis, gravity, kepler, space"
+        @tier "presentation"
+      showVelocity : boolean = true
+        @label "Show Velocity"
+        @description "Draw each body's 3D velocity vector as an arrow — watch it stay tangent to the inclined orbital plane."
+        @tier "presentation"
+      velocityScale : number = 0.4
+        @label "Velocity Scale"
+        @description "Length multiplier for the velocity arrows, in cells per unit velocity."
+        @tier "presentation"
+    }
+  }
+
+  page boot as Orbit3DEngineStart -> Orbit3DSim, Orbit3DPhysics
+}

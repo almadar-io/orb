@@ -1,0 +1,422 @@
+app physics-orbit-3d [
+  version: "0.1.0",
+  description: "learning-physics-orbit-3d — the 3D orbit instrument as a Rasm page: a std-rasm-page in the Ghost HUD design system holding a stage stack with the title and the one-line concept, a std-rasm-scene the learner can drag to turn, a control row (Play/Pause, Reset and the 0.5×, 1×, 2× and 4× speeds) and the simulated time. The gravity and the clock come from std-physics-orbit-3d; the page holds no physics.",
+  locales: [en, ar, sl]
+]
+;; @capabilities "3d orbit, orbital inclination, gravity simulation, physics lab, rasm 3d scene"
+
+uses Shell from "std/behaviors/std-rasm-system-ghost-hud"
+uses StackAtom from "std/behaviors/std-rasm-stack"
+uses TextAtom from "std/behaviors/std-rasm-text"
+uses PressAtom from "std/behaviors/std-rasm-pressable"
+uses SceneAtom from "std/behaviors/std-rasm-scene"
+uses Orbit3D from "physics/physics-orbit-sim"
+
+orbital RasmPage = Shell.orbitals.RasmPage {
+  config {
+    sections: [{ id: "stage", size: "fixed", main: 760 }]
+  }
+
+  trait Stage = StackAtom.traits.RasmStack {
+    config {
+      id: "stage"
+      axis: "vertical"
+      gap: 12
+      padding: 24
+      look: "stack/panel/idle"
+      z: 1
+      children: [{ id: "title", size: "fixed", main: 34 }, { id: "summary", size: "fixed", main: 22 }, { id: "scene", size: "fill" }, { id: "controls", size: "fixed", main: 44 }, { id: "time", size: "fixed", main: 22 }]
+    }
+    listens {
+      Surface.RASM_PAGE_ORIGINS -> RASM_PAGE_ORIGINS
+      Trend.RASM_TREND -> RASM_TREND
+      Theme.RASM_THEME -> RASM_THEME
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Page.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_MEASURED -> RASM_MEASURED
+    }
+  }
+
+  trait Controls = StackAtom.traits.RasmStack {
+    config {
+      id: "controls"
+      axis: "horizontal"
+      gap: 8
+      padding: 0
+      look: ""
+      z: 1
+      children: [{ id: "play", size: "fill" }, { id: "reset", size: "fill" }, { id: "half", size: "fill" }, { id: "one", size: "fill" }, { id: "two", size: "fill" }, { id: "four", size: "fill" }]
+    }
+    listens {
+      Surface.RASM_PAGE_ORIGINS -> RASM_PAGE_ORIGINS
+      Trend.RASM_TREND -> RASM_TREND
+      Theme.RASM_THEME -> RASM_THEME
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Stage.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_MEASURED -> RASM_MEASURED
+    }
+  }
+
+  trait Title = TextAtom.traits.RasmText {
+    config {
+      id: "title"
+      text: "title"
+      intent: "title"
+      fit: "shrink"
+      minSize: 14
+      z: 4
+    }
+    listens {
+      Theme.RASM_THEME -> RASM_THEME
+      Trend.RASM_TREND -> RASM_TREND
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Stage.RASM_PLACE -> RASM_PLACE
+    }
+  }
+
+  trait Summary = TextAtom.traits.RasmText {
+    config {
+      id: "summary"
+      text: "summary"
+      intent: "caption"
+      fit: "shrink"
+      minSize: 11
+      z: 4
+    }
+    listens {
+      Theme.RASM_THEME -> RASM_THEME
+      Trend.RASM_TREND -> RASM_TREND
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Stage.RASM_PLACE -> RASM_PLACE
+    }
+  }
+
+  trait Time = TextAtom.traits.RasmText {
+    config {
+      id: "time"
+      text: "time"
+      intent: "caption"
+      fit: "shrink"
+      minSize: 11
+      param: "n"
+      value: 0
+      z: 4
+    }
+    listens {
+      Theme.RASM_THEME -> RASM_THEME
+      Trend.RASM_TREND -> RASM_TREND
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Stage.RASM_PLACE -> RASM_PLACE
+      Physics.RASM_TEXT_VALUE -> RASM_TEXT_VALUE
+    }
+  }
+
+  trait Scene = SceneAtom.traits.RasmScene {
+    config {
+      id: "scene"
+      renderer: "gpu"
+      z: 3
+      fill: "background"
+      distance: 20
+      gridHalf: 8
+      light: { x: 0, y: 0, z: 0 }
+    }
+    listens {
+      Stage.RASM_PLACE -> RASM_PLACE
+      Physics.RASM_SCENE -> RASM_SCENE
+      Surface.RASM_POINTER -> RASM_POINTER
+    }
+  }
+
+  trait Play = PressAtom.traits.RasmPressable {
+    config {
+      id: "play"
+      label: "play"
+      intent: "primary"
+      action: TOGGLE_RUN
+      order: 1
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Controls.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait Reset = PressAtom.traits.RasmPressable {
+    config {
+      id: "reset"
+      label: "reset"
+      intent: "secondary"
+      action: RESET
+      order: 2
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Controls.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait Half = PressAtom.traits.RasmPressable {
+    config {
+      id: "half"
+      label: "half"
+      intent: "secondary"
+      action: SPEED_HALF
+      order: 3
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Controls.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait One = PressAtom.traits.RasmPressable {
+    config {
+      id: "one"
+      label: "one"
+      intent: "secondary"
+      action: SPEED_ONE
+      order: 4
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Controls.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait Two = PressAtom.traits.RasmPressable {
+    config {
+      id: "two"
+      label: "two"
+      intent: "secondary"
+      action: SPEED_TWO
+      order: 5
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Controls.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait Four = PressAtom.traits.RasmPressable {
+    config {
+      id: "four"
+      label: "four"
+      intent: "secondary"
+      action: SPEED_FOUR
+      order: 6
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Controls.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait Sim = Orbit3D.traits.Orbit3DSim {
+    listens {
+      Play.TOGGLE_RUN -> TOGGLE_RUN
+      Reset.RESET -> RESET
+      Physics.SPEED_SET -> SPEED_SET
+    }
+  }
+
+  trait Physics = Orbit3D.traits.Orbit3DPhysics {
+    listens {
+      Sim.SIM_3D_TICK -> SIM_3D_TICK
+      Sim.SIM_3D_UPDATED -> SIM_3D_UPDATED
+      Reset.RESET -> RESET
+      Half.SPEED_HALF -> SPEED_HALF
+      One.SPEED_ONE -> SPEED_ONE
+      Two.SPEED_TWO -> SPEED_TWO
+      Four.SPEED_FOUR -> SPEED_FOUR
+    }
+  }
+
+  trait Lab = StackAtom.traits.RasmStack {
+    config {
+      id: "lab"
+      axis: "horizontal"
+      gap: 8
+      padding: 0
+      look: ""
+      z: 1
+      children: [{ id: "labOrbit", size: "fill" }, { id: "labProjectile", size: "fill" }, { id: "labWave", size: "fill" }, { id: "labField", size: "fill" }, { id: "labAstronomy", size: "fill" }]
+    }
+    listens {
+      Surface.RASM_PAGE_ORIGINS -> RASM_PAGE_ORIGINS
+      Trend.RASM_TREND -> RASM_TREND
+      Theme.RASM_THEME -> RASM_THEME
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Stage.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_MEASURED -> RASM_MEASURED
+    }
+  }
+
+  trait LabOrbit = PressAtom.traits.RasmPressable {
+    config {
+      id: "labOrbit"
+      label: "lab.orbit"
+      intent: "primary"
+      hidden: true
+      order: 20
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Lab.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait LabProjectile = PressAtom.traits.RasmPressable {
+    config {
+      id: "labProjectile"
+      label: "lab.projectile"
+      intent: "secondary"
+      hidden: true
+      order: 21
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Lab.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait LabWave = PressAtom.traits.RasmPressable {
+    config {
+      id: "labWave"
+      label: "lab.wave"
+      intent: "secondary"
+      hidden: true
+      order: 22
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Lab.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait LabField = PressAtom.traits.RasmPressable {
+    config {
+      id: "labField"
+      label: "lab.field"
+      intent: "secondary"
+      hidden: true
+      order: 23
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Lab.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  trait LabAstronomy = PressAtom.traits.RasmPressable {
+    config {
+      id: "labAstronomy"
+      label: "lab.astronomy"
+      intent: "secondary"
+      hidden: true
+      order: 24
+      z: 6
+    }
+    listens {
+      Surface.RASM_BOOT -> RASM_BOOT
+      Surface.RASM_DIRECTION -> RASM_DIRECTION
+      Theme.RASM_THEME -> RASM_THEME
+      Lab.RASM_PLACE -> RASM_PLACE
+      Surface.RASM_POINTER -> RASM_POINTER
+      Focus.RASM_FOCUS -> RASM_FOCUS
+      Focus.RASM_ACTIVATE -> RASM_ACTIVATE
+    }
+  }
+
+  listens {
+    Lab.RASM_ORIGIN -> Surface.RASM_ORIGIN
+    Lab.RASM_PLACE -> Surface.RASM_PLACE
+    Lab.RASM_EXTENT -> Surface.RASM_EXTENT
+    Lab.RASM_PAINT -> Surface.RASM_PAINT
+    LabOrbit.RASM_PAINT -> Surface.RASM_PAINT
+    LabProjectile.RASM_PAINT -> Surface.RASM_PAINT
+    LabWave.RASM_PAINT -> Surface.RASM_PAINT
+    LabField.RASM_PAINT -> Surface.RASM_PAINT
+    LabAstronomy.RASM_PAINT -> Surface.RASM_PAINT
+    Stage.RASM_ORIGIN -> Surface.RASM_ORIGIN
+    Stage.RASM_PLACE -> Surface.RASM_PLACE
+    Stage.RASM_EXTENT -> Surface.RASM_EXTENT
+    Controls.RASM_ORIGIN -> Surface.RASM_ORIGIN
+    Controls.RASM_PLACE -> Surface.RASM_PLACE
+    Controls.RASM_EXTENT -> Surface.RASM_EXTENT
+    Stage.RASM_PAINT -> Surface.RASM_PAINT
+    Controls.RASM_PAINT -> Surface.RASM_PAINT
+    Title.RASM_PAINT -> Surface.RASM_PAINT
+    Summary.RASM_PAINT -> Surface.RASM_PAINT
+    Time.RASM_PAINT -> Surface.RASM_PAINT
+    Scene.RASM_PAINT -> Surface.RASM_PAINT
+    Play.RASM_PAINT -> Surface.RASM_PAINT
+    Reset.RASM_PAINT -> Surface.RASM_PAINT
+    Half.RASM_PAINT -> Surface.RASM_PAINT
+    One.RASM_PAINT -> Surface.RASM_PAINT
+    Two.RASM_PAINT -> Surface.RASM_PAINT
+    Four.RASM_PAINT -> Surface.RASM_PAINT
+  }
+
+  pages { "/page": "/physics-orbit-3d" -> Theme, Trend, Layers, Surface, Focus, Page, Cycle, Pin, ThemeEnter, ThemeBar, ThemePrev, ThemeNext, ThemeLabel, SoundPin, SoundToggle, Sound, ModePin, ModeToggle, Stage, Controls, Title, Summary, Time, Scene, Play, Reset, Half, One, Two, Four, Sim, Physics, Lab, LabOrbit, LabProjectile, LabWave, LabField, LabAstronomy }
+}
