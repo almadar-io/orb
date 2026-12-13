@@ -1034,12 +1034,12 @@ Entity: `ZoneCardData` (runtime)
 
 ## organism
 
-### `std-arcade-board-3d`
+### `stage-arcade-3d`
 
 3D arcade-hall FRAME: composes hero-nav (free roam) + arcade-play (token/ticket economy) + fx-particles + arcade-flow (win/lose) onto one shared GameState with a single render authority. Games consume this molecule and supply only theme/assets/units/tiles/machines via config.
 
 ```clojure
-uses ArcadeBoard3d from "std/behaviors/std-arcade-board-3d"
+uses ArcadeBoard3d from "std/behaviors/stage-arcade-3d"
 ```
 
 Entity: `GameState` (runtime)
@@ -1141,12 +1141,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-crew-board-2d`
+### `stage-crew-flat`
 
 2D multi-unit crew-management board FRAME: composes hero-nav (unit-by-id move authority, no combat) + fx-particles onto one shared GameState with a canvas-2d render and select/deselect/move intent. Games consume this molecule and supply only theme/assets/units/tiles via config.
 
 ```clojure
-uses CrewBoard2d from "std/behaviors/std-crew-board-2d"
+uses CrewBoard2d from "std/behaviors/stage-crew-flat"
 ```
 
 Entity: `GameState` (runtime)
@@ -1245,12 +1245,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-dungeon-board-2d`
+### `stage-dungeon-flat`
 
 2D key-move dungeon-crawl board FRAME: composes hero-nav (key-move intent) + dungeon-combat (bump-attack, monster chase, hero HP) + objective-reach (exit/chest) + fx-particles + objective-flow (win) onto one shared GameState with a canvas-2d render. Games consume this molecule and supply only theme/assets/tiles/units/enemies/features via config.
 
 ```clojure
-uses DungeonBoard2d from "std/behaviors/std-dungeon-board-2d"
+uses DungeonBoard2d from "std/behaviors/stage-dungeon-flat"
 ```
 
 Entity: `GameState` (runtime)
@@ -1357,12 +1357,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-market-board-3d`
+### `stage-market-3d`
 
 3D single-hero market-service board FRAME: composes hero-nav (hero movement) + patience (stationary customers + starve timers) + fx-particles + market-flow (win/lose) onto one shared GameState with a single render authority. Games consume this molecule and supply only theme/assets/units/customers via config.
 
 ```clojure
-uses MarketBoard3d from "std/behaviors/std-market-board-3d"
+uses MarketBoard3d from "std/behaviors/stage-market-3d"
 ```
 
 Entity: `GameState` (runtime)
@@ -1464,12 +1464,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-objective-board-3d`
+### `stage-objective-3d`
 
 3D single-hero objective board FRAME: composes hero-nav (units + move budget) + objective-reach (targets) + fx-particles + objective-flow (win/lose) onto one shared GameState with a single render authority. Games consume this molecule and supply only theme/assets/units/targets via config.
 
 ```clojure
-uses ObjectiveBoard3d from "std/behaviors/std-objective-board-3d"
+uses ObjectiveBoard3d from "std/behaviors/stage-objective-3d"
 ```
 
 Entity: `GameState` (runtime)
@@ -1570,12 +1570,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-platformer-board-2d`
+### `stage-platformer-side`
 
 2D run/jump platformer board FRAME: composes platformer-body (run/jump physics, one-way AABB collision, hazard/goal/fall signals) + fx-particles + objective-flow (win/lose gate) onto one shared GameState with a side-view canvas render. The intent trait owns only game RULES — input forwarding (LEFT/RIGHT/STOP/JUMP → STEER/JUMP intents), goal scoring, hazard/pit lives with respawn, PLAY_AGAIN reset — physics, particles, and the win gate belong to the atoms. Games consume this organism and supply level geometry (platforms, in both BodyAuthority.platforms for collision and the render-side platforms knob), theme/assets, and physics feel via config/traitOverrides.
 
 ```clojure
-uses PlatformerBoard2d from "std/behaviors/std-platformer-board-2d"
+uses PlatformerBoard2d from "std/behaviors/stage-platformer-side"
 ```
 
 Entity: `GameState` (runtime)
@@ -1663,12 +1663,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-platformer-puzzle`
+### `stage-platformer-puzzle-side`
 
 Platformer + puzzle genre substrate organism. Composes the standard authorities — platformer-body, pickup, objective-flow, choice-gate, fx-particles, fx-narrative, tutorial-overlay — as the pillars a level rebinds: agency (body), challenge (choice), goal (objective), reward (pickup), feedback (fx, narrative, tutorial). Levels rebind these authorities locally and add their own geometry, render, and math rules. Math targets and grade levels stay downstream in the domain package; this substrate is domain-agnostic.
 
 ```clojure
-uses PlatformerPuzzle from "std/behaviors/std-platformer-puzzle"
+uses PlatformerPuzzle from "std/behaviors/stage-platformer-puzzle-side"
 ```
 
 Entity: `PlatformerPuzzleData` (runtime)
@@ -1756,12 +1756,12 @@ Entity: `PlatformerPuzzleData` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-survival-board-3d`
+### `stage-survival-3d`
 
 3D single-hero survival board FRAME: composes hero-nav (units + move budget as energy) + gather (wood/stone resource nodes) + fx-particles + survival-flow (build-camp win / energy-out loss) onto one shared GameState with a single render authority. Games consume this molecule and supply only theme/assets/units/tiles/features/camp thresholds via config.
 
 ```clojure
-uses SurvivalBoard3d from "std/behaviors/std-survival-board-3d"
+uses SurvivalBoard3d from "std/behaviors/stage-survival-3d"
 ```
 
 Entity: `GameState` (runtime)
@@ -1862,12 +1862,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-tactics-board-2d`
+### `stage-tactics-flat`
 
 2D player-controlled grid-tactics board FRAME: composes grid-tactics (units authority) + fx-particles + round-flow + a player-intent/render trait onto one shared GameState with a canvas-2d render. Games consume this molecule and supply only theme/assets/units via config.
 
 ```clojure
-uses TacticsBoard2d from "std/behaviors/std-tactics-board-2d"
+uses TacticsBoard2d from "std/behaviors/stage-tactics-flat"
 ```
 
 Entity: `GameState` (runtime)
@@ -1972,12 +1972,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-tactics-board-3d`
+### `stage-tactics-3d`
 
 3D player-controlled grid-tactics board FRAME: composes grid-tactics (units authority) + fx-particles + round-flow + a player-intent/render trait onto one shared GameState. Games consume this molecule and supply only theme/assets/units via config.
 
 ```clojure
-uses TacticsBoard3d from "std/behaviors/std-tactics-board-3d"
+uses TacticsBoard3d from "std/behaviors/stage-tactics-3d"
 ```
 
 Entity: `GameState` (runtime)
@@ -2071,12 +2071,12 @@ Entity: `GameState` (runtime)
 | `NotFoundNotFoundHero` | `surface` | `string` | Surface |
 | `NotFoundNotFoundHero` | `texture` | `boolean` | Texture |
 
-### `std-worldmap-board-2d`
+### `stage-worldmap-iso`
 
 2D isometric overworld-travel board FRAME: composes grid-tactics (units authority) + round-flow (win/lose) + gold + a player-intent/render trait onto one shared GameState with an isometric canvas-2d render. Games consume this molecule and supply theme/assets/units/tiles/features via config.
 
 ```clojure
-uses WorldmapBoard2d from "std/behaviors/std-worldmap-board-2d"
+uses WorldmapBoard2d from "std/behaviors/stage-worldmap-iso"
 ```
 
 Entity: `GameState` (runtime)
