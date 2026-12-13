@@ -64,12 +64,6 @@ What orb validate rejects, by family, and why each check exists.
 
 ## Localization
 
-| Code | Rejects |
-|---|---|
-| `ORB_I18N_KEY_MISSING` / `_KEY_UNTRANSLATED` / `_KEY_UNUSED` | A key missing from `en` or another locale, or a catalog key nothing uses |
-| `ORB_I18N_PARAM_MISMATCH` | Parameters that differ from the message's placeholders |
-| `ORB_I18N_RENDER_ONLY` | `i18n/t` or `@locale` outside `render-ui` |
-
 <a id="after"></a>
 
 ## After validation

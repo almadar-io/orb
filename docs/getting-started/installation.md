@@ -4,8 +4,6 @@
 
 Install the orb CLI. It is one native binary with no runtime dependencies.
 
-The `orb` command is a native binary built from Rust. It validates, verifies, compiles and serves programs. The installer also puts the standard library (`@almadar/std`) in your user store at `~/.orb`, so `uses ... from "std/behaviors/..."` resolves out of the box.
-
 <a id="script"></a>
 
 ## macOS and Linux
@@ -20,12 +18,6 @@ The script detects your platform, downloads the matching binary and adds it to y
 
 ## Any platform, with npm
 
-```bash
-npm install -g @almadar/orb
-```
-
-`pnpm add -g @almadar/orb` works too. The package is a thin wrapper: its postinstall step downloads the native binary for your platform and installs the standard library. Both `orb` and `orbital` (the same binary) end up on your `PATH`. This is the route for Windows.
-
 <a id="verify"></a>
 
 ## Check the install
@@ -34,8 +26,6 @@ npm install -g @almadar/orb
 orb --version
 orb list --global
 ```
-
-The second command lists what `orb` installed: the language data (`@almadar/core`), the standard library (`@almadar/std`), the language packs, the TypeScript shell and `orb-desktop`, each marked `ok` when it loads.
 
 <a id="engines"></a>
 

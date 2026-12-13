@@ -199,27 +199,6 @@ Headless coefficient-pad mechanic for graph-riding boards: floor pads that resha
 uses CoefPad from "std/behaviors/std-coef-pad"
 ```
 
-Entity: `CoefPadData` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `CoefPadLock` | `BODY_MOVED`, `SET_PADS`, `RESTART` | `COEF_PAD_APPLIED`, `COEF_PAD_SET_COMPLETED` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `CoefPadLock` | `coefPads` | `[CoefPad]` | Coefficient Pads |
-| `CoefPadLock` | `reachX` | `number` | Reach X |
-| `CoefPadLock` | `reachY` | `number` | Reach Y |
-| `CoefPadLock` | `running` | `boolean` | Running |
-
-### `std-curve-fog`
-
-Headless prediction-fog mechanic for graph-riding boards: in configured world regions the road ahead is only partially REVEALED — the atom listens BODY_MOVED and stamps fogX (the reveal horizon = player x + the region's lookAhead) onto the shared entity, and the board's render layer clips or ghosts every road sample past it, so the player must commit to jumps before the landing is visible and internalize where the function GOES (blowup, flattening, slow growth, divergence). Outside every region fogX sits at a large sentinel, i.e. fully revealed. Physics is untouched: the collider keeps the whole curve — the fog is purely visual. Renders nothing; boards clip their own curve/region samples against @entity.fogX (the render authority).
-
 ```clojure
 uses CurveFog from "std/behaviors/std-curve-fog"
 ```
@@ -981,24 +960,6 @@ Headless win/lose authority for the nature-survival board: owns only result. Lis
 ```clojure
 uses SurvivalFlow from "std/behaviors/std-survival-flow"
 ```
-
-Entity: `SurvivalFlowData` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `SurvivalFlow` | `RESOURCES`, `BUILD_CAMP`, `RESTART` | `GAME_END` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `SurvivalFlow` | `running` | `boolean` | Running |
-
-### `std-svg-asset-art`
-
-SvgAssetArtCollector — SOLE writer of @entity.svgAssetArt: collects vector asset catalogs published on the bus (SVG_ASSET_PUBLISH { kind, states }) into one kind → (state → draw-group items) map that board frames select per-row per anim state. INIT seeds from config and emits SVG_ASSET_SYNC so already-mounted catalogs republish regardless of mount order; the SYNC self-hop re-applies the seed after sibling canvas stashes exist (Almadar_Runtime_Gaps.md R-INIT-SEED-REPAINT-RACE). Renders nothing — render authority stays with the frame.
 
 ```clojure
 uses SvgAssetArt from "std/behaviors/std-svg-asset-art"

@@ -430,55 +430,6 @@ Generic annotated-diagram instrument. Contract: a config-declared roster of labe
 uses LearnDiagram from "std/behaviors/std-learn-diagram"
 ```
 
-Entity: `LearnDiagramScene` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `LearnDiagramModel` | `MODE_SELECTED`, `ROSTER_LOADED`, `SELECT_PART`, `CLEAR_PART` | `LEARN_DIAGRAM_SCENE`, `PART_SELECTED`, `SELECTION_CLEARED` |
-| `LearnDiagramSim` | `LEARN_DIAGRAM_SCENE`, `SELECT_PART`, `CLEAR_PART` | `PART_PICKED`, `CLEAR_PRESSED` |
-| `LearnDiagramRasm` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `LEARN_DIAGRAM_SCENE`, `RASM_MEASURED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `DIAGRAM_RASM_PAINT` | `DIAGRAM_RASM_PAINT`, `RASM_PAINT`, `RASM_EXTENT`, `PART_PICKED`, `CLEAR_PRESSED` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `LearnDiagramModel` | `links` | `[LearnDiagramLink]` | Links |
-| `LearnDiagramModel` | `matchMode` | `string` | Match Mode |
-| `LearnDiagramModel` | `overviewText` | `string` | Overview Text |
-| `LearnDiagramModel` | `parts` | `[LearnDiagramPart]` | Parts |
-| `LearnDiagramModel` | `rosterSource` | `string` | Roster Source |
-| `LearnDiagramModel` | `title` | `string` | Title |
-| `LearnDiagramSim` | `backgroundColor` | `string` | Background Color |
-| `LearnDiagramSim` | `clearLabel` | `string` | Clear Button Label |
-| `LearnDiagramSim` | `height` | `number` | Height |
-| `LearnDiagramSim` | `highlightColor` | `string` | Highlight Color |
-| `LearnDiagramSim` | `summary` | `string` | Concept |
-| `LearnDiagramSim` | `width` | `number` | Width |
-| `LearnDiagramRasm` | `badgeW` | `number` | Badge width |
-| `LearnDiagramRasm` | `buttonH` | `number` | Button height |
-| `LearnDiagramRasm` | `buttonW` | `number` | Button width |
-| `LearnDiagramRasm` | `captionLineH` | `number` | Caption line height |
-| `LearnDiagramRasm` | `clearLabel` | `string` | Clear Button Label |
-| `LearnDiagramRasm` | `gap` | `number` | Gap |
-| `LearnDiagramRasm` | `height` | `number` | Chart height |
-| `LearnDiagramRasm` | `highlightColor` | `string` | Highlight Color |
-| `LearnDiagramRasm` | `id` | `string` | Id |
-| `LearnDiagramRasm` | `metaH` | `number` | Readout height |
-| `LearnDiagramRasm` | `order` | `number` | Order |
-| `LearnDiagramRasm` | `overviewLabel` | `string` | Overview badge |
-| `LearnDiagramRasm` | `padding` | `number` | Padding |
-| `LearnDiagramRasm` | `summary` | `string` | Concept |
-| `LearnDiagramRasm` | `summaryH` | `number` | Summary height |
-| `LearnDiagramRasm` | `titleH` | `number` | Title height |
-| `LearnDiagramRasm` | `width` | `number` | Chart width |
-| `LearnDiagramRasm` | `z` | `number` | Z |
-
-### `std-learn-doser`
-
-Generic monotone-accumulation dosing instrument — the learner adds a quantity in large or small config-declared increments (or lets it auto-drip on its own inline clock) and watches an accumulated dose climb through a config-declared roster of bands/zones (thresholds, labels, colors all config), rendered as a reservoir/source vessel pair plus a dose-history trace on a canvas. Crossing into a terminal band is irreversible — done latches true and only Reset revives it. Standalone by default it renders its own control strip AND scene canvas; set showCanvas false to embed only the control strip (via @trait.<name>) beneath a composed sibling trait that owns the domain-accurate scene — see std-chem-titration for the transport-sibling shape. Behind a lab router set matchMode and it renders only when MODE_SELECTED matches.
-
 ```clojure
 uses LearnDoser from "std/behaviors/std-learn-doser"
 ```

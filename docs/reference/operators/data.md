@@ -120,10 +120,6 @@ Returns: `number`
 
 **Example**
 
-```clojure
-(array/count [{"status":"done"},{"status":"todo"}] ["fn","t",["=","@t.status","done"]])
-```
-
 ### `array/drop`
 
 Skip first n elements
@@ -189,10 +185,6 @@ Returns: `boolean`
 
 **Example**
 
-```clojure
-(array/every [{"price":5},{"price":10}] ["fn","x",[">","@x.price",0]])
-```
-
 ### `array/filter`
 
 Keep elements matching predicate (returns same array element type as input)
@@ -211,10 +203,6 @@ Keep elements matching predicate (returns same array element type as input)
 Returns: `array`
 
 **Example**
-
-```clojure
-(array/filter [{"price":50},{"price":150}] ["fn","x",[">","@x.price",100]])
-```
 
 ### `array/find`
 
@@ -235,10 +223,6 @@ Returns: `any`
 
 **Example**
 
-```clojure
-(array/find [{"status":"active"},{"status":"archived"}] ["fn","x",["=","@x.status","active"]])
-```
-
 ### `array/findIndex`
 
 Find index of first element matching predicate (-1 if none)
@@ -257,10 +241,6 @@ Find index of first element matching predicate (-1 if none)
 Returns: `number`
 
 **Example**
-
-```clojure
-(array/findIndex [{"status":"active"},{"status":"archived"}] ["fn","x",["=","@x.status","active"]])
-```
 
 ### `array/first`
 
@@ -462,10 +442,6 @@ Returns: `array`
 
 **Example**
 
-```clojure
-(array/map [{"price":100},{"price":200}] ["fn","x",["*","@x.price",1.1]])
-```
-
 ### `array/max`
 
 Maximum value (optionally by field)
@@ -577,10 +553,6 @@ Returns: `array`
 
 **Example**
 
-```clojure
-(array/partition [{"price":30},{"price":80}] ["fn","x",[">","@x.price",50]])
-```
-
 ### `array/prepend`
 
 Add item to start (returns new array)
@@ -646,10 +618,6 @@ Returns: `any`
 
 **Example**
 
-```clojure
-(array/reduce [{"price":10},{"price":25}] 0 ["fn",["acc","x"],["+","@acc","@x.price"]])
-```
-
 ### `array/reject`
 
 Remove elements matching predicate (returns same array element type as input)
@@ -668,10 +636,6 @@ Remove elements matching predicate (returns same array element type as input)
 Returns: `array`
 
 **Example**
-
-```clojure
-(array/reject [{"status":"active"},{"status":"deleted"}] ["fn","x",["=","@x.status","deleted"]])
-```
 
 ### `array/remove`
 
@@ -805,10 +769,6 @@ Check if any element matches predicate
 Returns: `boolean`
 
 **Example**
-
-```clojure
-(array/some [{"status":"archived"},{"status":"active"}] ["fn","x",["=","@x.status","active"]])
-```
 
 ### `array/sort`
 
@@ -1806,10 +1766,6 @@ Returns: `any`
 
 **Example**
 
-```clojure
-(object/filter {"a":1,"b":null} ["fn",["k","v"],["!=","@v",null]])
-```
-
 ### `object/fromEntries`
 
 Create object from [key, value] pairs
@@ -1920,10 +1876,6 @@ Returns: `any`
 
 **Example**
 
-```clojure
-(object/mapKeys {"a":1,"b":2} ["fn","k",["str/upper","@k"]])
-```
-
 ### `object/mapValues`
 
 Transform all values
@@ -1942,10 +1894,6 @@ Transform all values
 Returns: `any`
 
 **Example**
-
-```clojure
-(object/mapValues {"a":0.5,"b":0.25} ["fn","v",["*","@v",100]])
-```
 
 ### `object/merge`
 
@@ -2010,10 +1958,6 @@ Select only specified keys (return type is subset of input object shape)
 Returns: `any`
 
 **Example**
-
-```clojure
-(object/pick {"name":"Ann","email":"ann@example.com","age":30} ["name","email"])
-```
 
 ### `object/set`
 

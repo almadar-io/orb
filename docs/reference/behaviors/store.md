@@ -1350,38 +1350,6 @@ uploads one chosen file through object storage, split into a model and two views
 uses FileUpload from "std/behaviors/std-file-upload"
 ```
 
-Entity: `UploadTarget` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `FileUploadModel` | `UPLOAD`, `UPLOAD_KEY_DRAWN`, `UPLOAD_KEY_FAILED`, `FILE_STORED`, `FILE_STORE_FAILED` | `STORAGE_UPLOAD`, `UPLOAD_KEY_DRAWN`, `UPLOAD_KEY_FAILED`, `FILE_UPLOADED`, `FILE_UPLOAD_SCENE` |
-| `FileUpload` | `FILE_UPLOAD_SCENE` | none |
-| `FileUploadRasm` | `FILE_UPLOAD_SCENE` | `RASM_VISIBLE` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `FileUploadModel` | `acl` | `string` | Access |
-| `FileUploadModel` | `bucket` | `string` | Bucket |
-| `FileUploadModel` | `failedMessage` | `string` | Failed message |
-| `FileUploadModel` | `keyPrefix` | `string` | Key prefix |
-| `FileUploadModel` | `maxSize` | `number` | Max size |
-| `FileUploadModel` | `randomKey` | `boolean` | Random key |
-| `FileUploadModel` | `storedMessage` | `string` | Stored message |
-| `FileUpload` | `formTrait` | `trait` | Form trait |
-| `FileUpload` | `headless` | `boolean` | Headless |
-| `FileUpload` | `uploadingTrait` | `trait` | Uploading trait |
-| `FileUploadRasm` | `formIds` | `[string]` | Form ids |
-| `FileUploadRasm` | `id` | `string` | Id |
-| `FileUploadRasm` | `uploadingIds` | `[string]` | Uploading ids |
-
-### `std-firestore`
-
-a row-store driver over the Firestore REST API, the std twin of runtime/src/stores/firestore.rs (contract: spec/store/firestore.lolo). It answers the same typed row verbs as every RowStoreDriver (spec/store/row-store.lolo): ROW_READ, ROW_LIST, ROWS_QUERY and ROWS_WRITE in, ROW_FOUND, ROWS_LISTED, ROWS_PAGE, ROWS_IDS, ROWS_WRITTEN, STORE_UNSUPPORTED or STORE_FAILED out, each carrying the asked key. Layout: with a root document path (an even number of segments) rows live at <root>/entities/<key>/rows/<id>, with an empty root at the top-level collection <key>/<id>, where <key> is the collection the kernel names on the verb (the entity's declared [persistent: tbl], per entity type on a write) else the entity type name; a document holds the row's fields and its id and a read stamps the document name's id over it. Wire (POST <origin>/v1/projects/<project>/databases/<database>/documents<suffix>?$alt=json%3Benum-encoding=int, JSON in and out, Authorization Bearer): a read is :batchGet with documents [<document name>], a list is <parent>:runQuery with from [{collectionId}], a query is <parent>:runQuery with the structured query the plan builds, a count is <parent>:runAggregationQuery, a write batch is one transaction (:batchGet with newTransaction {readWrite: {}} over every touched document, then :commit with the net change and the transaction id). The parent path segments are URI-encoded. Values use Firestore's typed encoding: stringValue, integerValue (a decimal string, whole numbers below 2^63), doubleValue, booleanValue, nullValue, arrayValue ({} when empty), mapValue {fields}; timestampValue and referenceValue read back as text. Query push-down: == and the four range operators, member (IN, at most 30 values), hasElement (ARRAY_CONTAINS), all, and an any over one field and one leaf kind (IN or ARRAY_CONTAINS_ANY); an id comparison is a referenceValue on __name__. A not is pushed onto its leaves first (not all is any of the negations, not any is all of them, not == v is != v, not != v is == v, not == null is true, not != null is isNull, not isNull flips it, not of a constant is the other constant); a not left over a range, member, hasElement or contains declines (combinator-unsupported). The carried fields are the id, config.orderableFields and the order fields of the verb's index paths: every document holds them non-null. != of a scalar is NOT_EQUAL on a carried field and declines (leaf-unsupported) on any other, since Firestore skips documents lacking the field; != null and isNull false are IS_NOT_NULL; != of an array or object holds on every row; isNull true matches nothing on a carried field and declines on any other. NOT_EQUAL and IS_NOT_NULL are inequalities (the first sort is on their field) and a query holds at most one of them. Index paths: the kernel sends each entity's declared `@index` paths on every query and write verb (indexes); an orderBy path's field is orderable, and a nearest path (`@index { fields, nearest: { field, dimension } }`) declares a vector field; ROWS_ENSURE_INDEXES is answered without learning anything, since a driver ask runs on a fresh row. a write stores such a field as a Firestore vector (mapValue {__type__: "__vector__", value: arrayValue of doubleValue}), a read answers every Firestore vector as its numbers, and a nearest query over such a field is the plan's where plus findNearest (COSINE, limit k, distance in __orb_distance) with no orderBy, its rows ordered by distance then id with the distance field dropped and its total the rows returned; a nearest over any other field declines. The vector index itself is the deployment's (orb firestore-indexes). A query Firestore cannot run answers STORE_UNSUPPORTED with the plan's reason word (leaf-unsupported, combinator-unsupported, value-kind-unsupported, order-field, nearest) and so does a Firestore refusal with status FAILED_PRECONDITION or INVALID_ARGUMENT (the reason is that status); a query that can match nothing answers an empty page without a request. The total is settled from the window when it can be (a non-empty window that ended before its limit, an empty first page), else counted. Writes: every touched document is read inside the transaction, the ops run over those rows with the reference semantics (create on a taken id is duplicate-id, update or delete of a miss is not-found, a guard that does not hold is refused, an id-less create or upsert fails with 'create needs a string id' or 'upsert needs a string id'), an atomic batch that fails commits nothing and reports rolled-back for the earlier ops, a stop batch commits what was applied; only changed documents are written, deletes before sets per entity type. A commit that Firestore aborts (ABORTED) repeats the whole transaction from its read, at most config.transactionAttempts times, then STORE_FAILED 'the Firestore transaction kept aborting: <last error text>'. A rekey op is STORE_FAILED 'rekey is unsupported by this store' before any request. Failures: a non-2xx reply is STORE_FAILED with the reply text, a transport failure with the transport's error text, a 2xx reply that is not JSON 'Firestore answered an unreadable reply', a count reply with no result 'Firestore answered a count with no result'. A root with an odd number of segments is STORE_FAILED. Auth: config.auth token sends Bearer <the access-token credential>, service-account mints an RS256 service-account bearer through the http jwt-bearer auth (scope https://www.googleapis.com/auth/datastore, audience https://oauth2.googleapis.com/token, refreshed a minute before expiry), and metadata asks the credential store's metadata grant for the token of the account the process runs as, with the same scope and no key, renewed by the store when it expires). One request is in flight per frame: the store seam asks the driver in a frame keyed by the ask (EXEC-STORE-4), and orb validate refuses a trait outside the driver that emits a row verb (ORB_STORE_VERB_OUTSIDE_SEAM).
-
 ```clojure
 uses Firestore from "std/behaviors/std-firestore"
 ```
@@ -2086,18 +2054,6 @@ the read-time owner overlay as data. OVERLAY_PICK chooses which of a set of shar
 uses OwnerOverlay from "std/behaviors/std-owner-overlay"
 ```
 
-Entity: `OverlayRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `OwnerOverlay` | `OVERLAY_PICK`, `OVERLAY_APPLY` | `OVERLAY_PICKED`, `OVERLAY_APPLIED` |
-
-### `std-postgres`
-
-one read-only SQL query on a real Postgres server, over the held session of std-row-store-postgres (the v3 wire protocol is .lolo over os/tcp-connect, os/send and os/recv). PG_QUERY carries one SELECT (or WITH ... SELECT) and its bind values for $1, $2, ...; std-sql-select-guard refuses anything that writes before the session is touched. PG_RESULT answers the rows (maps of column name to value), the row count the server's CommandComplete reported and the columns with their type OIDs. A statement that is refused, a server error (with its SQLSTATE), an unreachable server or a rejected login answers PG_FAILED. Values: booleans, numbers, null, text and lists of those; an int8 past 2^53, numeric, json, jsonb, uuid, date, time, timestamp and every other type arrive as the text Postgres prints, timestamptz as UTC ISO text and bytea as base64. The connection is the DATABASE_URL form without the password (postgres://user@host:port/database) with an sslmode; the login password is the password credential (default POSTGRES_PASSWORD), which the kernel holds and the program never sees; the host and port knobs are the net grant the app declares. Every session opens read-only (default_transaction_read_only on in the startup message), so the server refuses a write the guard did not catch; PG_QUERY may name another database on the same server by its url.
-
 ```clojure
 uses Postgres from "std/behaviors/std-postgres"
 ```
@@ -2604,84 +2560,6 @@ S3-compatible object storage over SigV4-signed HTTP, signed in .lolo and sent th
 ```clojure
 uses Storage from "std/behaviors/std-storage"
 ```
-
-Entity: `StorageObject` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `StorageSigner` | `SIGV4_SIGN` | `SIGV4_SIGNED`, `SIGV4_FAILED` |
-| `StorageKeyed` | `STORAGE_NET_SEND`, `STORAGE_NET_CANCEL`, `KEY_REFUSED` | `STORAGE_NET_KEY_FAILED`, `DELIVERY_REJECTED`, `KEYED_SEND`, `KEYED_CANCEL` |
-| `StorageHttp` | `HC_CLOSED`, `STORAGE_NET_ROW_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `STORAGE_NET_ROW_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `STORAGE_NET_REPLIED`, `HTTP_STREAM_EVENT`, `STORAGE_NET_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `StorageTimeout` | `STORAGE_CLOCK_START`, `STORAGE_CLOCK_SUCCEEDED`, `STORAGE_CLOCK_FAILED`, `STORAGE_CLOCK_CANCEL`, `STORAGE_CLOCK_TIMER_DUE` | `STORAGE_CLOCK_STARTED`, `STORAGE_CLOCK_COMPLETED`, `STORAGE_CLOCK_ASK_FAILED`, `STORAGE_CLOCK_TIMED_OUT`, `STORAGE_CLOCK_TIMER_DUE` |
-| `StorageRetry` | `STORAGE_RUN_START`, `STORAGE_RUN_SUCCEEDED`, `STORAGE_RUN_FAILED`, `STORAGE_RUN_CANCEL`, `STORAGE_RUN_TIMER_DUE` | `STORAGE_RUN_ATTEMPT`, `STORAGE_RUN_SCHEDULED`, `STORAGE_RUN_COMPLETED`, `STORAGE_RUN_GAVE_UP`, `STORAGE_RUN_TIMER_DUE` |
-| `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_UPLOAD_MANY`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL`, `STORAGE_DO_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_UPLOAD`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL`, `STORAGE_REQUEST` |
-| `StorageGate` | `STORAGE_ENV_HOST`, `STORAGE_ENV_HOST_UNREAD`, `STORAGE_ENV_REGION`, `STORAGE_ENV_REGION_UNREAD`, `STORAGE_ENV_KEY_ID`, `STORAGE_ENV_KEY_ID_UNREAD`, `STORAGE_ENV_PUBLIC`, `STORAGE_ENV_PUBLIC_UNREAD`, `STORAGE_REQUEST` | `STORAGE_FAILED`, `STORAGE_READY` |
-| `StorageCall` | `STORAGE_CALL_READY`, `STORAGE_ATTEMPT`, `STORAGE_GAVE_UP`, `STORAGE_PUT_REPLIED`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_DOWNLOAD_REPLIED`, `STORAGE_LIST_REPLIED`, `STORAGE_DELETE_REPLIED`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_HTTP_FAILED`, `STORAGE_SIGN_FAILED`, `STORAGE_CLEAR`, `STORAGE_SIGN`, `STORAGE_SIGNED`, `STORAGE_SIGV4_FAILED` | `STORAGE_UPLOADED`, `STORAGE_DOWNLOADED`, `STORAGE_LISTED`, `STORAGE_DELETED`, `STORAGE_SIGNED_URL`, `STORAGE_FAILED`, `STORAGE_BATCH_DONE`, `STORAGE_PUT_PRESIGNED`, `STORAGE_PUT_DONE`, `STORAGE_SIGNED_REPLIED`, `STORAGE_HTTP_ERROR`, `STORAGE_SIGN_FAILED`, `STORAGE_SIGN`, `STORAGE_SIGV4`, `STORAGE_HTTP_SEND`, `STORAGE_RETRY_START`, `STORAGE_RETRY_FAILED`, `STORAGE_RETRY_END`, `STORAGE_CLEAR` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `StorageSigner` | `secretAccessKey` | `secret` | Secret access key credential |
-| `StorageHttp` | `alpn` | `[string]` | ALPN |
-| `StorageHttp` | `bodyMethods` | `[string]` | Body methods |
-| `StorageHttp` | `chunkSizePattern` | `string` | Chunk size |
-| `StorageHttp` | `credential` | `secret` | Credential |
-| `StorageHttp` | `credentialEncode` | `string` | Credential encode |
-| `StorageHttp` | `credentialHeader` | `string` | Credential header |
-| `StorageHttp` | `credentialHeaders` | `[string]` | Credential headers |
-| `StorageHttp` | `credentialIn` | `string` | Credential placement |
-| `StorageHttp` | `credentialName` | `string` | Credential name |
-| `StorageHttp` | `credentialOptional` | `boolean` | Credential optional |
-| `StorageHttp` | `credentialPrefix` | `string` | Credential prefix |
-| `StorageHttp` | `credentialScope` | `string` | Credential scope |
-| `StorageHttp` | `dynamicHost` | `boolean` | Dynamic host |
-| `StorageHttp` | `framingHeaders` | `[string]` | Framing headers |
-| `StorageHttp` | `hexDigits` | `string` | Hex digits |
-| `StorageHttp` | `host` | `std-http-client::HttpHostPart` | Host |
-| `StorageHttp` | `keepAlive` | `boolean` | Keep the connection |
-| `StorageHttp` | `lengthPattern` | `string` | Content length |
-| `StorageHttp` | `maxBody` | `number` | Largest body |
-| `StorageHttp` | `maxHead` | `number` | Largest head |
-| `StorageHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
-| `StorageHttp` | `pool` | `string` | Connection pool |
-| `StorageHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `StorageHttp` | `port` | `number` | Port |
-| `StorageHttp` | `recvBytes` | `number` | Read size |
-| `StorageHttp` | `serverName` | `string` | Server name |
-| `StorageHttp` | `signatureHeaders` | `[string]` | Signature headers |
-| `StorageHttp` | `statusLinePattern` | `string` | Status line |
-| `StorageHttp` | `streams` | `[string]` | Streams |
-| `StorageHttp` | `targetPattern` | `string` | Target |
-| `StorageHttp` | `tls` | `boolean` | TLS |
-| `StorageHttp` | `tokenPattern` | `string` | Token |
-| `StorageHttp` | `valuePattern` | `string` | Header value |
-| `StorageTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
-| `StorageTimeout` | `timeoutMs` | `number` | Deadline (ms) |
-| `StorageRetry` | `baseDelayMs` | `number` | First backoff (ms) |
-| `StorageRetry` | `maxAttempts` | `number` | Maximum attempts |
-| `StorageRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
-| `StorageRetry` | `multiplier` | `number` | Backoff multiplier |
-| `StorageClient` | `bucket` | `string` | Default bucket |
-| `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
-| `StorageClient` | `clientOps` | `[string]` | What a client may do |
-| `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
-| `StorageGate` | `hostEnv` | `string` | Host variable |
-| `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
-| `StorageGate` | `port` | `number` | Port |
-| `StorageGate` | `publicUrlEnv` | `string` | Public url variable |
-| `StorageGate` | `region` | `string` | Signing region |
-| `StorageGate` | `regionEnv` | `string` | Region variable |
-| `StorageGate` | `tls` | `boolean` | TLS |
-| `StorageCall` | `bucketPublic` | `boolean` | Is the bucket itself publicly readable? |
-| `StorageCall` | `pathPrefix` | `string` | Path prefix |
-| `StorageCall` | `pathStyle` | `boolean` | Bucket in the path |
-
-### `std-store-copy-run`
-
-the copy logic of `orb store copy <from.lolo> <to.lolo>` (spec/store/store-copy.lolo), one orbital with no store driver of its own: it reads both programs by their paths (program/read with resolve). Each side's location is the one its own program declares on the driver trait of the orbital its header `store` names (the trait whose config declares queryCapabilities, as the kernel finds it): the source must bind a Firestore driver with fromEnv true (its projectId, databaseId and root ride every Firestore ask, and the environment of the run overrides project, database and auth as it does for the app), the destination a Postgres driver whose host and port equal config.pgHost and config.pgPort (its url rides every Postgres ask, so each app lands in its own database). Every persistent non-browser entity of the destination (once per entity name; name, declared collection, stored fields without the @intrinsic and @derived ones, declared @index paths) is read from the collection the source declares for the same entity name (an entity the source does not declare fails), and collections no program declares are never read. Per entity it asks for the typed table (PG_ENSURE), reads Firestore pages of config.pageSize rows ordered by id (FS_QUERY) and upserts each page by id in one atomic batch (PG_WRITE), one ask at a time. A failed ensure, read or write is reported against the entity and counted. The check asks each side for the exact row count and the first config.sampleSize ids and compares those rows field by field over the stored fields; any failure or mismatch answers 500, else 200; a destination with no persistent entity answers 200 with nothing copied. The std-store-copy organism (cli/organisms) wires the asks and replies to the two drivers.
 
 ```clojure
 uses StoreCopyRun from "std/behaviors/std-store-copy-run"

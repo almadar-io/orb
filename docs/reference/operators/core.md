@@ -339,16 +339,6 @@ Despawn an entity instance (games)
 (despawn entityId)
 ```
 
-**Parameters**
-
-| Name | Type | Description |
-|---|---|---|
-| `entityId` | `string` | Target entity id (defaults to @entity.id) |
-
-Returns: `void` · Runs on: `any`
-
-**Example**
-
 ```clojure
 (despawn)
 ```
@@ -459,10 +449,6 @@ Lambda expression (used for per-item renders and transforms)
 Returns: `function`
 
 **Example**
-
-```clojure
-(fn x (> @x.price 100))
-```
 
 ### `if`
 

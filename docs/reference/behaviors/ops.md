@@ -978,31 +978,6 @@ runs one command-line program as a child process through os/spawn, os/read and o
 uses Cli from "std/behaviors/std-cli"
 ```
 
-Entity: `CliCall` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `CliRunner` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `CliRunner` | `binaryOutput` | `boolean` | Binary output |
-| `CliRunner` | `commands` | `[CliCommand]` | Commands |
-| `CliRunner` | `cwd` | `string` | Working directory |
-| `CliRunner` | `env` | `Map<string,string>` | Environment |
-| `CliRunner` | `lines` | `boolean` | Line events |
-| `CliRunner` | `passEnv` | `[string]` | Host variables passed through |
-| `CliRunner` | `priority` | `string` | Scheduling priority |
-| `CliRunner` | `stdio` | `string` | Standard streams |
-
-### `std-cli-keyed`
-
-concurrent command-line runs by key (spec/ops/cli-keyed.lolo), the std-cli counterpart of std-http-keyed: one std-cli trait (KeyedCli) whose rows are addressed by the run's stage. A caller routes its CLI_RUN { stage, argv, env?, stdin? } and CLI_CANCEL { stage } to CliKeyed, which re-emits them and KeyedCli hears each with `per @payload.stage`; the kernel gives each stage its own row of the runner, so its own child process, descriptors and output (EXEC-STEP-1a), created on first use, and each run's os/* completions return to the row that asked. Runs on different stages proceed at once, each its own child (EXEC-CONC-6); a second CLI_RUN on a stage whose run is in flight answers CLI_FAILED code cli_busy from that row. The answers are std-cli's, unchanged and carrying the stage: CLI_DONE { stage, exitCode, signal, stdout, stdoutBytes, stderr } and CLI_FAILED { stage, error, code }. A stage that is not a non-empty string is refused by the `per` clause as DELIVERY_REJECTED (reason key-invalid) from CliKeyed, which hears it and answers CLI_FAILED { stage: "", code: cli_refused } for a run (a refused cancel has no answer). std-cli returns a row to its defaults when its run ends, so the row is dropped (EXEC-STEP-1b). No slot count or queue: how many stages run at once is the caller's. The command, passEnv, env, cwd, priority, stdio and binaryOutput knobs are set once on KeyedCli and the composing program's exec grant names the command; a call site that restates KeyedCli's listens restates every `per` clause with it.
-
 ```clojure
 uses CliKeyed from "std/behaviors/std-cli-keyed"
 ```
@@ -1432,80 +1407,6 @@ audits the dependencies of one or more projects under the root knob's directory.
 ```clojure
 uses DependencyAudit from "std/behaviors/std-dependency-audit"
 ```
-
-Entity: `AuditRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `PnpmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `NpmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `NodeCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `SafetyCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `PipCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `PythonCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `DependencyAuditor` | `AUDIT`, `AUD_REPORT`, `AUD_STARTED`, `AUD_CLOCK_FAILED`, `AUD_NEXT`, `AUD_PROJECT_CHECKED`, `AUD_PROJECT_MISSING`, `AUD_CHECK`, `AUD_CHECKED`, `AUD_CHECK_FAILED`, `AUD_DETECT`, `AUD_PACKAGE_READ`, `AUD_PACKAGE_UNREAD`, `AUD_NODE_CONFIG`, `AUD_NPMRC_READ`, `AUD_NPMRC_UNREAD`, `AUD_NODE_AUDIT`, `AUD_RAN`, `AUD_RUN_FAILED`, `AUD_NODE_OUTDATED`, `AUD_NODE_VERSION`, `AUD_PY_START`, `AUD_PYPROJECT_READ`, `AUD_SETUP_READ`, `AUD_PY_META_UNREAD`, `AUD_PY_REQUIREMENTS`, `AUD_REQUIREMENTS_READ`, `AUD_REQUIREMENTS_UNREAD`, `AUD_PY_SAFETY`, `AUD_PY_OUTDATED`, `AUD_PY_CONFIG`, `AUD_PACKAGE_DONE`, `AUD_ENDED`, `AUD_END_CLOCK_FAILED` | `AUDIT_DONE`, `AUDIT_FAILED`, `AUD_PNPM_RUN`, `AUD_NPM_RUN`, `AUD_NODE_RUN`, `AUD_SAFETY_RUN`, `AUD_PIP_RUN`, `AUD_PYTHON_RUN`, `AUD_STARTED`, `AUD_CLOCK_FAILED`, `AUD_ENDED`, `AUD_END_CLOCK_FAILED`, `AUD_NEXT`, `AUD_PROJECT_CHECKED`, `AUD_PROJECT_MISSING`, `AUD_CHECK`, `AUD_CHECKED`, `AUD_CHECK_FAILED`, `AUD_DETECT`, `AUD_PACKAGE_READ`, `AUD_PACKAGE_UNREAD`, `AUD_NODE_CONFIG`, `AUD_NPMRC_READ`, `AUD_NPMRC_UNREAD`, `AUD_NODE_AUDIT`, `AUD_NODE_OUTDATED`, `AUD_NODE_VERSION`, `AUD_PY_START`, `AUD_PYPROJECT_READ`, `AUD_SETUP_READ`, `AUD_PY_META_UNREAD`, `AUD_PY_REQUIREMENTS`, `AUD_REQUIREMENTS_READ`, `AUD_REQUIREMENTS_UNREAD`, `AUD_PY_SAFETY`, `AUD_PY_OUTDATED`, `AUD_PY_CONFIG`, `AUD_PACKAGE_DONE`, `AUD_REPORT` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `PnpmCli` | `binaryOutput` | `boolean` | Binary output |
-| `PnpmCli` | `commands` | `[std-cli::CliCommand]` | Commands |
-| `PnpmCli` | `cwd` | `string` | Working directory |
-| `PnpmCli` | `env` | `Map<string,string>` | Environment |
-| `PnpmCli` | `lines` | `boolean` | Line events |
-| `PnpmCli` | `passEnv` | `[string]` | Host variables passed through |
-| `PnpmCli` | `priority` | `string` | Scheduling priority |
-| `PnpmCli` | `stdio` | `string` | Standard streams |
-| `NpmCli` | `binaryOutput` | `boolean` | Binary output |
-| `NpmCli` | `commands` | `[std-cli::CliCommand]` | Commands |
-| `NpmCli` | `cwd` | `string` | Working directory |
-| `NpmCli` | `env` | `Map<string,string>` | Environment |
-| `NpmCli` | `lines` | `boolean` | Line events |
-| `NpmCli` | `passEnv` | `[string]` | Host variables passed through |
-| `NpmCli` | `priority` | `string` | Scheduling priority |
-| `NpmCli` | `stdio` | `string` | Standard streams |
-| `NodeCli` | `binaryOutput` | `boolean` | Binary output |
-| `NodeCli` | `commands` | `[std-cli::CliCommand]` | Commands |
-| `NodeCli` | `cwd` | `string` | Working directory |
-| `NodeCli` | `env` | `Map<string,string>` | Environment |
-| `NodeCli` | `lines` | `boolean` | Line events |
-| `NodeCli` | `passEnv` | `[string]` | Host variables passed through |
-| `NodeCli` | `priority` | `string` | Scheduling priority |
-| `NodeCli` | `stdio` | `string` | Standard streams |
-| `SafetyCli` | `binaryOutput` | `boolean` | Binary output |
-| `SafetyCli` | `commands` | `[std-cli::CliCommand]` | Commands |
-| `SafetyCli` | `cwd` | `string` | Working directory |
-| `SafetyCli` | `env` | `Map<string,string>` | Environment |
-| `SafetyCli` | `lines` | `boolean` | Line events |
-| `SafetyCli` | `passEnv` | `[string]` | Host variables passed through |
-| `SafetyCli` | `priority` | `string` | Scheduling priority |
-| `SafetyCli` | `stdio` | `string` | Standard streams |
-| `PipCli` | `binaryOutput` | `boolean` | Binary output |
-| `PipCli` | `commands` | `[std-cli::CliCommand]` | Commands |
-| `PipCli` | `cwd` | `string` | Working directory |
-| `PipCli` | `env` | `Map<string,string>` | Environment |
-| `PipCli` | `lines` | `boolean` | Line events |
-| `PipCli` | `passEnv` | `[string]` | Host variables passed through |
-| `PipCli` | `priority` | `string` | Scheduling priority |
-| `PipCli` | `stdio` | `string` | Standard streams |
-| `PythonCli` | `binaryOutput` | `boolean` | Binary output |
-| `PythonCli` | `commands` | `[std-cli::CliCommand]` | Commands |
-| `PythonCli` | `cwd` | `string` | Working directory |
-| `PythonCli` | `env` | `Map<string,string>` | Environment |
-| `PythonCli` | `lines` | `boolean` | Line events |
-| `PythonCli` | `passEnv` | `[string]` | Host variables passed through |
-| `PythonCli` | `priority` | `string` | Scheduling priority |
-| `PythonCli` | `stdio` | `string` | Standard streams |
-| `DependencyAuditor` | `env` | `Map<string,string>` | Environment |
-| `DependencyAuditor` | `markers` | `[string]` | Marker files |
-| `DependencyAuditor` | `root` | `string` | Projects root |
-
-### `std-deploy-host`
-
-deploys resolved apps and the orb runtime to one server over ssh and rsync, or to this machine when the host knob is local. The knobs are host (the ssh target, e.g. deploy@box, or local to run every server command here through sh -c), root (default /srv/orb), runtime (docker or systemd), service (the systemd unit), image (the docker image name), healthUrl, keep (releases kept per app and docker images kept, default 3) and systemctlArgs. Apps deploy concurrently, one row of AppRelease per app (`per @payload.app`, EXEC-STEP-1a): DEPLOY_APP { app, localDir } asks the server for the highest number under <root>/apps/<app>/releases (the release folders are the app's history) and takes the next one, n, rsyncs localDir/ to <root>/apps/<app>/releases/<n>/, then on the server moves a plain current directory left by an older deploy to releases/0, points current at releases/<n> with a relative link swapped in by one rename (so a reader sees the old release or the new one, never neither), removes releases beyond keep, and answers APP_DEPLOYED { app, version }, or DEPLOY_FAILED { app, step, error } naming the failed step (config, busy, number, rsync, link); a failed rsync or link leaves current where it was, and an app deploy restarts nothing: the central host serves the new release when it sees the link change. A second DEPLOY_APP for an app in flight answers DEPLOY_FAILED step busy; other apps are not held. The exclusive calls run only while no app deploy is in flight and refuse as busy otherwise: DEPLOY_RUNTIME { contextDir, stackDir, tag } (runtime docker) rsyncs the build context to <root>/build/ and the stack files to <root>/stack/ (its .env is never touched), builds <image>:<tag> on the server, puts the context's central/ folder (the host program the image serves), when it has one, in place of <root>/central (the one before is kept as central.prev), reads the ORB_IMAGE the stack ran, writes the call's env (each key one KEY=value line, the .env before kept as .env.prev; nothing when env is empty) and ORB_IMAGE=<image>:<tag> into <root>/stack/.env, links <root>/stack/srv to .. (the root, so a relative local root works too), makes each ownedDirs folder under root and hands it to the owner knob's uid:gid when both are set (a folder another user made since is writable again), runs docker compose up -d and checks healthUrl with curl; a failed health check or start puts central.prev, .env.prev (when env was written) and the previous ORB_IMAGE back, starts it again and answers RUNTIME_ROLLED_BACK { error }, success removes the image's tags beyond keep and answers RUNTIME_DEPLOYED { image }. DEPLOY_BINARY { localPath } (runtime systemd) rsyncs the binary to <root>/bin/orb.new, keeps orb.prev, moves orb.new over orb, restarts the unit and checks healthUrl, rolling back to orb.prev on failure (BINARY_DEPLOYED, BINARY_ROLLED_BACK). An app spec with database { name } makes DEPLOY_APP first ensure a Postgres database and role of that name in <root>/stack's postgres service (created when absent, left alone when present, the role's password the stack's POSTGRES_PASSWORD, a line for it in <root>/stack/pgpass.d/pgpass owned by the owner knob; a failure answers DEPLOY_FAILED step database and ships nothing). A fleet app with no program is a prebuilt site: its clientBuild runs with sh -c, the shell origin as $1 and its client origin as $2 (step build), and <clientDir>/web-client is published with <clientDir>/web-shell as its shell build, with no server release. PUBLISH_CLIENT { app, dir, shellDir, authIssuer, googleClientId, authApp } copies the shell builds in shellDir, when given, to <root>/public/_shell/ (never replacing a published file: a build folder is named by its content), then a built web client to <root>/public/<app>/releases/<n>, writes __/auth.json { issuer, app, googleClientId } when authIssuer is set (app is authApp, the issuer client from the app spec's auth.app, else the app's own name) (else __/firebase/init.json from the clientFirebaseInit knob when that is set), swaps <root>/public/<app>/current by one rename and answers CLIENT_RELEASED { app, version } or CLIENT_RELEASE_FAILED { app, step, error } (config, busy, number, shell, rsync, publish). ROLLBACK_APP { app, version } points current at that release folder (APP_ROLLED_BACK). SET_STACK_ENV { name, value, apply } replaces the name's line in <root>/stack/.env and, when apply, runs docker compose up -d so the container takes it (STACK_ENV_SET). Every command is an argument array built from knobs and payload fields; paths and values inside a server command are single-quoted, an app name is letters, digits, dot, dash and underscore (not starting with a dot) so no name reaches a server shell or path as syntax, and every run is its own child on its own std-cli-keyed row, named by stage <app>|<step> or #<op>|<step>.
 
 ```clojure
 uses DeployHost from "std/behaviors/std-deploy-host"
@@ -2353,61 +2254,6 @@ closed-loop virtual users of one HTTP server, one keyed row each (spec/ops/load-
 uses LoadUser from "std/behaviors/std-load-user"
 ```
 
-Entity: `LoadUser` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `LoadUsers` | `VU_START`, `VU_STOP` | `USER_START`, `USER_STOP` |
-| `LoadKeyed` | `HTTP_SEND`, `HTTP_CANCEL`, `KEY_REFUSED` | `HTTP_FAILED`, `DELIVERY_REJECTED`, `KEYED_SEND`, `KEYED_CANCEL` |
-| `LoadHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `LoadThink` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
-| `LoadVu` | `VU_START`, `VU_REPLIED`, `VU_FAILED`, `VU_STREAM_LOST`, `VU_STOP`, `VU_NEXT`, `VU_WAKE` | `LOAD_HTTP_SEND`, `LOAD_HTTP_CANCEL`, `LOAD_SAMPLE`, `VU_NEXT`, `VU_STREAM_LOST`, `VU_THINK` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `LoadHttp` | `alpn` | `[string]` | ALPN |
-| `LoadHttp` | `bodyMethods` | `[string]` | Body methods |
-| `LoadHttp` | `chunkSizePattern` | `string` | Chunk size |
-| `LoadHttp` | `credential` | `secret` | Credential |
-| `LoadHttp` | `credentialEncode` | `string` | Credential encode |
-| `LoadHttp` | `credentialHeader` | `string` | Credential header |
-| `LoadHttp` | `credentialHeaders` | `[string]` | Credential headers |
-| `LoadHttp` | `credentialIn` | `string` | Credential placement |
-| `LoadHttp` | `credentialName` | `string` | Credential name |
-| `LoadHttp` | `credentialOptional` | `boolean` | Credential optional |
-| `LoadHttp` | `credentialPrefix` | `string` | Credential prefix |
-| `LoadHttp` | `credentialScope` | `string` | Credential scope |
-| `LoadHttp` | `dynamicHost` | `boolean` | Dynamic host |
-| `LoadHttp` | `framingHeaders` | `[string]` | Framing headers |
-| `LoadHttp` | `hexDigits` | `string` | Hex digits |
-| `LoadHttp` | `host` | `std-http-client::HttpHostPart` | Host |
-| `LoadHttp` | `keepAlive` | `boolean` | Keep the connection |
-| `LoadHttp` | `lengthPattern` | `string` | Content length |
-| `LoadHttp` | `maxBody` | `number` | Largest body |
-| `LoadHttp` | `maxHead` | `number` | Largest head |
-| `LoadHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
-| `LoadHttp` | `pool` | `string` | Connection pool |
-| `LoadHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LoadHttp` | `port` | `number` | Port |
-| `LoadHttp` | `recvBytes` | `number` | Read size |
-| `LoadHttp` | `serverName` | `string` | Server name |
-| `LoadHttp` | `signatureHeaders` | `[string]` | Signature headers |
-| `LoadHttp` | `statusLinePattern` | `string` | Status line |
-| `LoadHttp` | `streams` | `[string]` | Streams |
-| `LoadHttp` | `targetPattern` | `string` | Target |
-| `LoadHttp` | `tls` | `boolean` | TLS |
-| `LoadHttp` | `tokenPattern` | `string` | Token |
-| `LoadHttp` | `valuePattern` | `string` | Header value |
-| `LoadThink` | `delayMs` | `number` | Delay (ms) |
-
-### `std-log-discover`
-
-Discover over the logs of several boxes, each answering std-log-search's log-search hook: the local box (127.0.0.1:8088), this Mac's launchpad (127.0.0.1:4790) and, when its host is set, the remote box, each read by its own std-http-client whose credential knob puts the box's fleet key in the x-fleet-key header (the program never holds it). A search is a lolo predicate over @line (time, level, namespace, message, app, release, box, data), a time window (a preset of the last 15 minutes, hour, day or week, or the range a histogram bar narrows it to) and the levels to read. Run starts a job on every box, one after another (the boxes' clients share one call frame), then polls them, waiting pollMs between rounds on the composed std-delay, until each is done or failed; the board then shows each box's status, the total, a histogram whose bars sum every box's counts over the window (a click on a bar narrows the window to it and runs again), the top values of level, namespace, app, release and box with their counts (a click adds `(= @line.<field> "<value>")` to the query with and, and runs), and the newest hitsShown kept lines of all boxes, newest first, each opening to its whole JSON; Load older runs the same search for the window up to the oldest line shown and appends what it finds. Live tail runs the search again tailMs after each run ends, over the preset window ending now, until it is turned off. Saves keep a search (name, query, preset, levels) as a LogSavedSearch row in the LogSavedRows store, a std-row-store-file under $HOME/.almadar/rows/, so they survive a restart; a saved search opens and runs by name (LD_OPEN_SAVED, which a composer's route can send for a link) and can be deleted.
-
 ```clojure
 uses LogDiscover from "std/behaviors/std-log-discover"
 ```
@@ -2557,25 +2403,6 @@ keeps a folder of daily log files to a retention per level. The folder (the dir 
 ```clojure
 uses LogRetention from "std/behaviors/std-log-retention"
 ```
-
-Entity: `LogRetentionRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `LogRetention` | `RETENTION_SWEEP`, `RETENTION_GLOBBED`, `RETENTION_UNGLOBBED`, `RETENTION_REMOVE`, `RETENTION_REMOVED`, `RETENTION_UNREMOVED` | `RETENTION_SWEEP`, `RETENTION_REMOVE` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `LogRetention` | `dir` | `string` | Log folder |
-| `LogRetention` | `keep` | `[RetentionRule]` | Days kept per level |
-
-### `std-log-search`
-
-searches a host's log files with a lolo predicate, as jobs an operator starts and polls over the inbound hook log-search (POST /api/hooks/log-search), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (unset answers 401 and runs nothing). The files are the orb's ALMADAR_LOG_DIR layout: <logDir><level>/<YYYY-MM-DD>.jsonl, one JSON line per log line { severity, time, namespace, message, data }. `{ op: "start", query, from, to, levels }` queues a job and answers 202 { job }: query is a lolo expression over @line, each line read as { time, level (the file's folder), namespace, message, app and release (from data, empty when the line has none), box (the ORB_BOX environment variable, else the box knob), data }; from and to are ISO instants; levels the level folders read (empty reads all). `{ op: "poll", job }` answers 200 with the job: status queued, running, done or failed, the error of a failed one, scanned (lines read in the range), total (lines the predicate kept), hits (the newest sampleSize kept lines, newest first), histogram (buckets counts of kept lines over from..to, equal widths), fields (one { field, value, count } per value of each tracked field among kept lines) and the files read so far of all; an unknown job answers 404. One job runs at a time, the rest wait in order. A job compiles the query with program/read into a program whose one trait keeps `(array/filter @payload.lines (fn line <query>))`, opens it with program/open and no grants (so a query can read nothing and reach nothing), reads the day files in range (levels as asked, days from from to to) in chunks of chunkBytes with os/open and os/read (chunksPerStep chunks per dispatch, a 100 ms tick carrying the scan on, since the kernel caps one cascade), parses each line, keeps the ones whose time lies in range and hands them to the guest one chunk at a time with program/dispatch; a query that does not read or open fails the job with the reason, and a line that is not the declared shape is skipped and counted in skipped. A finished job is kept for jobTtlMs after it ends. Subject-agnostic: it knows nothing of the apps whose lines it reads.
 
 ```clojure
 uses LogSearch from "std/behaviors/std-log-search"
@@ -2751,92 +2578,6 @@ OpenTelemetry export over OTLP/HTTP JSON. START_SPAN mints W3C trace and span id
 ```clojure
 uses Otel from "std/behaviors/std-otel"
 ```
-
-Entity: `OtelSpan` (persistent)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `OtelHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
-| `OtelHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `OtelTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
-| `OtelExporter` | `START_SPAN`, `OTEL_SPAN_DRAWN`, `OTEL_RANDOM_FAILED`, `OTEL_SPAN_STORED`, `OTEL_STORE_FAILED`, `ADD_EVENT`, `OTEL_EVENT_STORED`, `OTEL_EVENT_REFUSED`, `END_SPAN`, `OTEL_SPAN_NOT_ENDED`, `OTEL_SPAN_STAMPED`, `OTEL_ENDING_LOADED`, `OTEL_EVENTS_LOADED`, `RECORD_METRIC`, `OTEL_METRIC_DRAWN`, `OTEL_METRIC_STORED`, `OTEL_METRIC_NOT_STORED`, `OTEL_SEND`, `OTEL_SEND_FAILED`, `OTEL_REPLIED`, `OTEL_TRACES_MARKED`, `OTEL_METRIC_MARKED`, `OTEL_MARK_FAILED`, `GET_SPAN`, `OTEL_SPAN_MISSING`, `OTEL_SPAN_LOADED`, `OTEL_SPAN_EVENTS_LOADED`, `GET_METRICS`, `OTEL_METRICS_LOADED`, `OTEL_READ_FAILED` | `START_SPAN_RESULT`, `END_SPAN_RESULT`, `ADD_EVENT_RESULT`, `RECORD_METRIC_RESULT`, `GET_SPAN_RESULT`, `GET_METRICS_RESULT`, `OTEL_EXPORTED`, `OTEL_EXPORT_FAILED`, `OTEL_SPAN_DRAWN`, `OTEL_METRIC_DRAWN`, `OTEL_RANDOM_FAILED`, `OTEL_SPAN_STORED`, `OTEL_STORE_FAILED`, `OTEL_EVENT_STORED`, `OTEL_EVENT_REFUSED`, `OTEL_SPAN_STAMPED`, `OTEL_SPAN_NOT_ENDED`, `OTEL_ENDING_LOADED`, `OTEL_EVENTS_LOADED`, `OTEL_METRIC_STORED`, `OTEL_METRIC_NOT_STORED`, `OTEL_SEND`, `OTEL_HTTP_SEND`, `OTEL_TRACES_MARKED`, `OTEL_METRIC_MARKED`, `OTEL_MARK_FAILED`, `OTEL_SPAN_LOADED`, `OTEL_SPAN_MISSING`, `OTEL_SPAN_EVENTS_LOADED`, `OTEL_METRICS_LOADED`, `OTEL_READ_FAILED` |
-| `OtelMetricRetention` | `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` | `LifecycleDeleted`, `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` |
-| `OtelSpanRetention` | `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` | `LifecycleDeleted`, `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` |
-| `OtelSpanEventRetention` | `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` | `LifecycleDeleted`, `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `OtelHttp` | `alpn` | `[string]` | ALPN |
-| `OtelHttp` | `bodyMethods` | `[string]` | Body methods |
-| `OtelHttp` | `chunkSizePattern` | `string` | Chunk size |
-| `OtelHttp` | `credential` | `secret` | Credential |
-| `OtelHttp` | `credentialEncode` | `string` | Credential encode |
-| `OtelHttp` | `credentialHeader` | `string` | Credential header |
-| `OtelHttp` | `credentialHeaders` | `[string]` | Credential headers |
-| `OtelHttp` | `credentialIn` | `string` | Credential placement |
-| `OtelHttp` | `credentialName` | `string` | Credential name |
-| `OtelHttp` | `credentialOptional` | `boolean` | Credential optional |
-| `OtelHttp` | `credentialPrefix` | `string` | Credential prefix |
-| `OtelHttp` | `credentialScope` | `string` | Credential scope |
-| `OtelHttp` | `dynamicHost` | `boolean` | Dynamic host |
-| `OtelHttp` | `framingHeaders` | `[string]` | Framing headers |
-| `OtelHttp` | `hexDigits` | `string` | Hex digits |
-| `OtelHttp` | `host` | `std-http-client::HttpHostPart` | Host |
-| `OtelHttp` | `keepAlive` | `boolean` | Keep the connection |
-| `OtelHttp` | `lengthPattern` | `string` | Content length |
-| `OtelHttp` | `maxBody` | `number` | Largest body |
-| `OtelHttp` | `maxHead` | `number` | Largest head |
-| `OtelHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
-| `OtelHttp` | `pool` | `string` | Connection pool |
-| `OtelHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `OtelHttp` | `port` | `number` | Port |
-| `OtelHttp` | `recvBytes` | `number` | Read size |
-| `OtelHttp` | `serverName` | `string` | Server name |
-| `OtelHttp` | `signatureHeaders` | `[string]` | Signature headers |
-| `OtelHttp` | `statusLinePattern` | `string` | Status line |
-| `OtelHttp` | `streams` | `[string]` | Streams |
-| `OtelHttp` | `targetPattern` | `string` | Target |
-| `OtelHttp` | `tls` | `boolean` | TLS |
-| `OtelHttp` | `tokenPattern` | `string` | Token |
-| `OtelHttp` | `valuePattern` | `string` | Header value |
-| `OtelTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
-| `OtelTimeout` | `timeoutMs` | `number` | Deadline (ms) |
-| `OtelExporter` | `batchSize` | `number` | Export batch size |
-| `OtelExporter` | `epoch` | `instant` | Epoch |
-| `OtelExporter` | `maxBatchEvents` | `number` | Event cap per export batch |
-| `OtelExporter` | `maxMetricRows` | `number` | Metric sample cap |
-| `OtelExporter` | `maxRows` | `number` | Row cap per read |
-| `OtelExporter` | `scopeName` | `string` | Instrumentation scope |
-| `OtelExporter` | `serviceName` | `string` | Service name |
-| `OtelMetricRetention` | `ageDays` | `number` | How old (in days) before a record is deleted? |
-| `OtelMetricRetention` | `dateEncoding` | `string` | How is the date field stored? |
-| `OtelMetricRetention` | `dateField` | `string` | Which date field measures the record's age? |
-| `OtelMetricRetention` | `dryRun` | `boolean` | Run in dry-run mode (nothing deleted)? |
-| `OtelMetricRetention` | `enabled` | `boolean` | Delete old records |
-| `OtelMetricRetention` | `epoch` | `instant` | Epoch |
-| `OtelMetricRetention` | `targetEntity` | `entity` | Target entity |
-| `OtelSpanRetention` | `ageDays` | `number` | How old (in days) before a record is deleted? |
-| `OtelSpanRetention` | `dateField` | `string` | Which date field measures the record's age? |
-| `OtelSpanRetention` | `dryRun` | `boolean` | Run in dry-run mode (nothing deleted)? |
-| `OtelSpanRetention` | `enabled` | `boolean` | Delete old records in a status |
-| `OtelSpanRetention` | `fromStatus` | `string` | Delete aged records in which status? |
-| `OtelSpanRetention` | `statusField` | `string` | Which field holds the status the sweep matches? |
-| `OtelSpanRetention` | `targetEntity` | `entity` | Target entity |
-| `OtelSpanEventRetention` | `ageDays` | `number` | How old (in days) before a record is deleted? |
-| `OtelSpanEventRetention` | `dateEncoding` | `string` | How is the date field stored? |
-| `OtelSpanEventRetention` | `dateField` | `string` | Which date field measures the record's age? |
-| `OtelSpanEventRetention` | `dryRun` | `boolean` | Run in dry-run mode (nothing deleted)? |
-| `OtelSpanEventRetention` | `enabled` | `boolean` | Delete old records |
-| `OtelSpanEventRetention` | `epoch` | `instant` | Epoch |
-| `OtelSpanEventRetention` | `targetEntity` | `entity` | Target entity |
-
-### `std-package-registry`
-
-the package registry server as one atom, following spec/ops/package-registry.lolo (not bound with uses: its PackageRegistry @ensures obligations are stated on PackageVersion as the trait's own entity, which this atom keeps separate from its request state). It listens to REQUEST_RECEIVED from std-http1 for paths under apiPrefix/packages/ and answers RESPOND { requestId, status, headers, body }, one request at a time with later ones queued: PUT /packages/:name/:version publishes (the bearer must be a live std-api-keys key, verified by std-api-key-verifier: a missing, unknown, revoked or expired key answers 401 UNAUTHORIZED, a verifier that cannot decide 503 STORE_UNAVAILABLE; empty body 400 EMPTY_TARBALL; a stored name+version 409 VERSION_EXISTS), GET /packages/:name/:version answers the version row (404 NOT_FOUND), GET /packages/:name/:version/tarball streams the stored bytes as application/gzip (410 YANKED when yanked), GET /packages/:name lists versions newest publish first, POST /packages/:name/:version/yank (bearer key, verified as for publish) marks the version yanked and is idempotent; every error answers { error, code }, and an unmatched path under the prefix answers 404 NOT_FOUND. PackageVersion rows live in the row store seam (persistent: package_versions); a deployment binds the store. A publish that passes auth, the empty check and the duplicate check is hashed by std-sha256 (sha256 over the tarball bytes, hex), stored as a PackageVersion with that integrity, and answered 201 { name, version, url, integrity } with PACKAGE_PUBLISHED; a tarball std-sha256 cannot hash answers 501 INTEGRITY_UNAVAILABLE and stores nothing. Answers carry no CORS headers (the router owns the policy headers). A server composing it sets std-http-router's `externalPrefix` to apiPrefix/packages/ so the router leaves those paths to this atom (composition pending G-STD-086).
 
 ```clojure
 uses PackageRegistry from "std/behaviors/std-package-registry"

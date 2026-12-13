@@ -12,53 +12,6 @@ Here is a complete program. It runs on this page:
 
 The program above as state machines, one per trait: each box is a state, each arrow an event that moves it, and the icons on an arrow are the effects that event runs. A ◇ on an arrow is a guard; hover it to read the check. [How to read AVL](../reference/avl.md)
 
-`std-orb-docex-counter.lolo`
-
-```clojure
-app std-orb-docex-counter [
-  version: "1.0.0",
-  description: "std-orb-docex-counter — the smallest complete orbital: one entity, one trait with one state, three buttons and a closed circuit."
-]
-orbital CounterOrbital {
-  entity Counter [runtime] {
-    id : string!
-    count : number = 0
-  }
-
-  trait Counting -> Counter [client] {
-    initial: ready
-
-    state ready {
-      INIT -> ready
-        (render-ui main { type: stack, direction: horizontal, gap: md, align: center, children: [
-          { type: button, label: "−", action: DECREMENT, variant: secondary, aria-label: "Decrease" },
-          { type: typography, content: @entity.count, variant: h2, as: p },
-          { type: button, label: "+", action: INCREMENT, variant: primary, aria-label: "Increase" },
-          { type: button, label: "Reset", action: RESET, variant: ghost }
-        ] })
-      INCREMENT -> ready
-        (emit MOVED { event: "INCREMENT" })
-        (set @entity.count (+ @entity.count 1))
-      DECREMENT -> ready
-        (emit MOVED { event: "DECREMENT" })
-        (set @entity.count (- @entity.count 1))
-      RESET -> ready
-        (emit MOVED { event: "RESET" })
-        (set @entity.count 0)
-    }
-
-    emits {
-      MOVED -> external {
-        event : string!
-      }
-        @description "Each move names the event it took, so the diagram beside the demo can follow it."
-    }
-  }
-
-  page "/counter" -> Counting
-}
-```
-
 What happens when **INCREMENT** fires:
 
 ▶ This example runs live on the site: [try it there](https://orb.almadar.io/docs/getting-started/introduction)
@@ -89,10 +42,6 @@ Each interaction follows the same loop:
 ```text
 Event → Guard → Transition → Effects → UI → Event
 ```
-
-Pressing **+** sends `INCREMENT`. The trait is in state `ready`, which has a transition for `INCREMENT`, so it fires: its effect `(set @entity.count (+ @entity.count 1))` updates the entity, and the screen, which is bound to `@entity.count`, shows the new value. The new screen offers the same buttons again, so the loop closes.
-
-The compiler enforces the loop. A button whose event no state handles, a state you can never leave, an event emitted to nobody, or a page that renders nothing are all errors at `orb validate`, before anything runs.
 
 <a id="why"></a>
 

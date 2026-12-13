@@ -379,28 +379,6 @@ works out, from resolved programs alone, which pages of the installed behaviors 
 uses GuestReadPlan from "std/behaviors/std-guest-read-plan"
 ```
 
-Entity: `GuestReadPlanRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `GuestReadPlan` | `READ_PLAN_START`, `READ_PLAN_LISTED`, `READ_PLAN_LIST_FAILED`, `READ_PLAN_NEXT`, `READ_PLAN_RESOLVED`, `READ_PLAN_UNRESOLVED`, `READ_PLAN_PAGES`, `READ_PLAN_PAGED` | `READ_PLAN_NEXT`, `READ_PLAN_PAGES`, `READ_PLAN_PAGED`, `READ_PLAN_READY`, `READ_PLAN_FAILED` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `GuestReadPlan` | `exposure` | `[string]` | Catalog exposure |
-| `GuestReadPlan` | `level` | `string` | Catalog level |
-| `GuestReadPlan` | `paths` | `[string]` | Catalog paths |
-| `GuestReadPlan` | `skipTopics` | `[string]` | Catalog topics left out |
-| `GuestReadPlan` | `writeHeads` | `[string]` | Operators that count as a write |
-
-### `std-guest-session`
-
-runs a program picked at run time as a guest session on the kernel, and paints it. GuestSession (server) resolves std-mock-page-seed as it mounts, and takes GUEST_OPEN { program, route? } (a resolved program value, closing any guest already open; a non-empty route is opened in the guest with program/navigate as soon as it is open), resolves std-mock-page-seed once, composes it with the program (program/compose, unless the program already declares the mock_seed_marks store) and opens the composed program with program/open, so the guest seeds each routed page's entities on its first visit inside its own kernel (EXEC-SEED-7), keeps the latest paint of every trait per slot (embedded children included) and emits GUEST_PAINTS { guest, paints } and GUEST_MOVED { guest, moves } (the transitions its traits took); a failed open is GUEST_ERROR { message }, a failed step is GUEST_NOTICE { message }, and GUEST_FAIL { message } lets the host that could not obtain a program say so the same way. GUEST_NAVIGATE { guest, route } opens that route in the guest with program/navigate. GUEST_SEND { guest, address, event, payload } (from the stage, or from a composer through GuestOpener STAGE_SEND) steps the guest with program/dispatch when guest is the open one and is ignored for any other; GUEST_RESET closes it. GUEST_CLEARED tells the painter the guest is gone. GuestStage (client) keeps the paint, shows one guest-view for the configured slot holding the paint of every page-root trait in paint order (never an embedded child's; its source is the first root), and hands it every paint of the guest so an embedded @trait.X resolves to the guest's trait (a skeleton until the guest has painted, an alert when it failed) and turns a control of the guest it shows into GUEST_SEND. The host composes the traits under these names, supplies the program value, and embeds GuestStage inside its own chrome with @trait.GuestStage. Knob runs (server by default, on GuestSession and GuestLocal, keep them equal): with runs client, meant only for mock integrations, GuestSession ignores GUEST_OPEN and GuestLocal (client) opens the guest inside the viewer's browser kernel with program/open local, steps it with program/dispatch, navigates it with program/navigate and closes it with program/close, each carrying local, and emits the same GUEST_PAINTS, GUEST_MOVED, GUEST_ERROR, GUEST_NOTICE and GUEST_CLEARED GuestStage paints. program/compose runs only on the server, so under runs client the caller must pass an already composed program (std-mock-page-seed composed in) with GUEST_OPEN, and its seed trait is GuestLocal seedTrait. A local guest keeps its rows in its own in-memory store; persisting them to IndexedDB across reloads is not built. A split guest's host-run dispatches and pushed emits for its viewer (the dispatches of a GUEST_TICKED: a dispatch for this viewer, a push to this viewer as origin, or a push to the peers of another viewer) reach the stage as GUEST_DISPATCHED, and the view folds them into the viewer's kernel as host-run dispatches and pushes.
-
 ```clojure
 uses GuestSession from "std/behaviors/std-guest-session"
 ```
@@ -619,18 +597,6 @@ the transitions a .lolo text declares, with where they sit in it. TRANSITIONS_OF
 uses LoloTransitions from "std/behaviors/std-lolo-transitions"
 ```
 
-Entity: `TransitionsRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `LoloTransitions` | `TRANSITIONS_OF`, `LT_INSPECTED`, `LT_FAILED` | `TRANSITIONS`, `TRANSITIONS_FAILED` |
-
-### `std-machine`
-
-a program's state machine as data. MACHINE_READ carries a resolved program (the .orb IR program/read answers once its imports are inlined) and MACHINE_ANSWERED returns one row per transition of every inline trait, orbital by orbital in declaration order. Transitions sharing a (from, event) are one group: with no guard anywhere in the group there is one row per distinct target and guarded is false; with any guard there is one row per arm and guarded says whether that arm carries its own. A transition whose from is a list of states joins the group of each listed state, in the listed order, and a trait with no transitions has no rows. Each row carries the payload slots its event declares (name, type, required, optional values and entity). The walk is bounded array maps in one event, no cascade. MACHINE_FACTS_READ carries the same resolved program and MACHINE_FACTS returns its delivery facts: routes, one per listens entry of every inline trait in declaration order (orbital, trait, at the entry's position among the trait's listens, trigger as the triggers field or else the event, event, sourceKind any for a wildcard or no source, trait for a trait-name source, orbital for Orbital.Trait, sourceOrbital which for a trait-name source is the listener's own orbital and empty for any, sourceTrait, and keyed, guarded, mapped for the per key, when guard and with mapping); and mounts, one per page of every orbital in declaration order (orbital, page, path and protocol defaulting to empty, listed as the trait refs of the page in order, and embedded as the traits of the same orbital named by an @trait.Name string in a listed trait's config or state machine, naming a trait of any orbital of the program other than itself, followed transitively breadth first, each once in the order first met and never repeating a listed trait; ticks and listens are not read, as the kernel's route mount reads them); and hosts, one per trait that something embeds, in trait-name order, with its chain of embedding traits innermost first, as the kernel's seed bubble reads it (EXEC-SEED-3): a trait's direct host is the first trait in name order whose traitEmbedIds names its id, else the first in name order naming it by an @trait.Name string in its config or state machine, and the chain follows direct hosts until one repeats. A program without orbitals answers MACHINE_FACTS_UNREAD.
-
 ```clojure
 uses Machine from "std/behaviors/std-machine"
 ```
@@ -650,18 +616,6 @@ the mock call-service answer for a response shape, no randomness and no clock. M
 ```clojure
 uses MockAnswer from "std/behaviors/std-mock-answer"
 ```
-
-Entity: `MockAnswerRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `MockAnswerer` | `MOCK_VALUE`, `MOCK_ANSWER` | `MOCK_ANSWERED` |
-
-### `std-mock-random`
-
-the seeded mock-data stream. One 32-bit linear congruential generator (state' = (state * 1664525 + 1013904223) mod 2^32, draw = state / 2^32) held on the entity; SEED resets it, every DRAW_* event advances it by a fixed number of draws and answers one value (integer, boolean, words, email, url, phone, uuid, a past date, a date straddling now). The same seed yields the same values on every host, matching the stream @almadar/core/mock seeds.
 
 ```clojure
 uses MockRandom from "std/behaviors/std-mock-random"
@@ -975,33 +929,9 @@ the kernel's StepWire::expectation (orbital-core verify/plan_wire.rs, verifyExpe
 uses VerifyExpect from "std/behaviors/std-verify-expect"
 ```
 
-Entity: `ExpectRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `Expect` | `EXPECT_REQUEST` | `EXPECT_ANSWERED` |
-
-### `std-verify-judge`
-
-the kernel's verdict logic (orbital-core verify/observers.rs) as data. JUDGE_REQUEST carries the items to judge, each a PlannedStep (std-verify-plan), the PlayedResult program/step answered for it and its rendered nodes, plus the resolved program, and is judged in one event (array/map), so a walk of any size is one hop; JUDGE_ANSWERED returns one result per item in request order: step_completed (failed with the played result's failure, such as a dispatch the kernel refused), then the verdicts as the Rust Verdict {name, passed, detail} plus the classes not yet ported with their Rust reason. effects_fired mirrors the Rust rule: every effect of the played arm that failed is an offender, detail 'N offender(s): trait:event type(target) failed: error', and a step the planner left unplanned is not evidence. The routed-http exemption: a failed effect carrying a routed event (the declared emit.failure the program routed it to) is handled, not an offender. proposition_held reads the @ensures the kernel judged on the played arm (PlayedResult.ensures, each held, broken with counterexample bindings, or inconclusive with its reason): broken ones are offenders (detail trait:from--event-->to @ensures <json>), inconclusive is never a failure; the answer's proposition is broken, else the first inconclusive, else held. entity_data_bound (optional rendered nodes) is the render-probe binding verdict, with read-gated empty lists in accessScopedEmpty. renderer_supported fails a dynamic, unsupported or stubbed node using the same render-probe flags. Ported-not-yet, listed in unported and never passed: proposition_held when the played result carries no ensures, and rendered checks when no nodes are supplied.
-
 ```clojure
 uses VerifyJudge from "std/behaviors/std-verify-judge"
 ```
-
-Entity: `JudgeRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `Judge` | `JUDGE_REQUEST` | `JUDGE_ANSWERED` |
-
-### `std-verify-plan`
-
-the kernel's verify planner (orbital-core planner.rs plan_trait) as data. PLAN_REQUEST carries a resolved program (.orb IR) and std-machine rows; PLAN_ANSWERED returns one PlannedStep per row in row order. Planned: the payload of every unguarded row from its declared slots (row-key slot and id slot = the seed row id, values slot = first declared value, entity slot or bound @entity slot = a full sample row of that entity from the composed std-mock-seed (one SAMPLE_BATCH for every pending entity, so a plan costs a fixed number of deliveries however many entities it samples) carrying the seed id (a one-row array for an array slot), number and money 1, date 2026-01-01, datetime, timestamp and instant 2026-01-01T00:00:00Z, a Map slot {}, boolean true, email, url, image, phone, uuid, array [], other string 'verify', a slot of a declared record type (a key of the program's or an orbital's types) is left out when optional; a required one makes the row object-slot-unplanned). Unplanned with the Rust reason code: guard-unsolved (guarded row, the symbolic guard solver is not ported) and object-slot-unplanned (object or [object] slot, its properties are not on the row). Each planned step also carries `entity`: its linked row seeded with the seed id and a full std-mock-seed sample, so a transition played alone runs on a row with the fields an earlier transition would have set. With no viewer the planner samples one row of the program's one identity entity (with that entity's seed id) as the viewer, runs the baseline probes as it and returns it as PLAN_ANSWERED's viewer; with no identity entity the viewer stays anonymous, and several identity entities with no viewer are refused (which roster is the viewer is never picked by order). The walk is bounded array maps in one event, no cascade.
 
 ```clojure
 uses VerifyPlan from "std/behaviors/std-verify-plan"

@@ -20,12 +20,6 @@ emits {
 }
 ```
 
-```clojure
-SHIP -> shipped
-  (set @entity.status shipped)
-  (emit ORDER_SHIPPED { orderId: "A-1042" })
-```
-
 <a id="listen"></a>
 
 ## 2. Listen across orbitals
@@ -52,107 +46,6 @@ The program above as state machines, one per trait: each box is a state, each ar
 ▶ This example runs live on the site: [try it there](https://orb.almadar.io/docs/tutorials/intermediate/cross-orbital)
 
 How the traits talk to each other, in order:
-
-```mermaid
-sequenceDiagram
-  actor U as User
-  participant OrderLifecycle as OrderOrbital.OrderLifecycle
-  participant NoticeBoard as NotificationOrbital.NoticeBoard
-  U->>OrderLifecycle: SHIP
-  OrderLifecycle->>OrderLifecycle: set @entity.status shipped
-  OrderLifecycle-)NoticeBoard: ORDER_SHIPPED → SHOW
-  NoticeBoard->>NoticeBoard: set @entity.message
-  NoticeBoard->>U: render-ui main
-```
-
-`std-orb-docex-relay.lolo`
-
-```clojure
-app std-orb-docex-relay [
-  version: "1.0.0",
-  description: "std-orb-docex-relay — two orbitals: one emits an external event, the other listens with the qualified three-part source."
-]
-orbital OrderOrbital {
-  entity Order [runtime] {
-    id : string!
-    status : "pending" | "shipped" = pending
-  }
-
-  trait OrderLifecycle -> Order [client] {
-    initial: pending
-
-    state pending {
-      INIT -> pending
-        (render-ui main { type: stack, direction: horizontal, gap: md, align: center, children: [
-          { type: badge, label: "Pending", variant: warning },
-          { type: button, label: "Ship order", action: SHIP, variant: primary }
-        ] })
-      SHIP -> shipped
-        (set @entity.status shipped)
-        (emit ORDER_SHIPPED { orderId: "A-1042" })
-        (render-ui main { type: stack, direction: horizontal, gap: md, align: center, children: [
-          { type: badge, label: "Shipped", variant: success },
-          { type: button, label: "New order", action: RESET, variant: ghost },
-          { type: button, label: "See notifications", href: "/notices", variant: link }
-        ] })
-    }
-
-    state shipped {
-      INIT -> pending
-        (render-ui main { type: stack, direction: horizontal, gap: md, align: center, children: [
-          { type: badge, label: "Pending", variant: warning },
-          { type: button, label: "Ship order", action: SHIP, variant: primary }
-        ] })
-      RESET -> pending
-        (set @entity.status pending)
-        (render-ui main { type: stack, direction: horizontal, gap: md, align: center, children: [
-          { type: badge, label: "Pending", variant: warning },
-          { type: button, label: "Ship order", action: SHIP, variant: primary }
-        ] })
-    }
-
-    emits {
-      ORDER_SHIPPED -> external {
-        orderId : string!
-      }
-        @description "An order left the warehouse."
-    }
-  }
-
-  page "/orders" -> OrderLifecycle
-}
-
-orbital NotificationOrbital {
-  entity Notice [runtime] {
-    id : string!
-    message : string = ""
-  }
-
-  trait NoticeBoard -> Notice [client] {
-    initial: idle
-
-    state idle {
-      INIT -> idle
-        (render-ui main { type: stack, direction: vertical, gap: sm, children: [
-          { type: typography, content: "No notifications yet.", variant: body, color: muted },
-          { type: button, label: "Back to orders", href: "/orders", variant: link }
-        ] })
-      SHOW -> idle
-        (set @entity.message (str/concat "Order " ?orderId " shipped"))
-        (render-ui main { type: alert, variant: info, message: @entity.message })
-    }
-
-    listens {
-      OrderOrbital.OrderLifecycle.ORDER_SHIPPED -> SHOW
-      SHOW {
-        orderId : string!
-      }
-    }
-  }
-
-  page "/notices" -> NoticeBoard
-}
-```
 
 The validator checks the wiring end to end: the event is declared, its payload matches what the listener reads, and an external event with no listener anywhere is reported.
 

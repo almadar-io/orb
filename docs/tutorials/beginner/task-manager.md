@@ -49,13 +49,6 @@ state loading {
 `itemActions` put buttons on each row. A row action sends its event with `{ id, row }`, and `when` decides per row whether the button shows:
 
 ```clojure
-itemActions: [
-  { label: "Complete", event: COMPLETE, variant: ghost, when: (fn row (not (object/get @row done false))) },
-  { label: "Delete", event: DELETE, variant: danger }
-]
-```
-
-```clojure
 COMPLETE -> loading
   (persist update Task (object/merge ?row { done: true }))
   (fetch Task { emit: { success: TasksLoaded, failure: TasksFailed } })
@@ -91,121 +84,6 @@ listens {
 ▶ This example runs live on the site: [try it there](https://orb.almadar.io/docs/tutorials/beginner/task-manager)
 
 The program above as state machines, one per trait: each box is a state, each arrow an event that moves it, and the icons on an arrow are the effects that event runs. A ◇ on an arrow is a guard; hover it to read the check. [How to read AVL](../../reference/avl.md)
-
-`std-orb-docex-tasks.lolo`
-
-```clojure
-app std-orb-docex-tasks [
-  version: "1.0.0",
-  description: "std-orb-docex-tasks — a task manager: stored tasks, a form that adds one, row actions that complete or delete, and a list that reloads after every write."
-]
-orbital TasksOrbital {
-  entity Task [persistent: docex_tasks, browser] {
-    id : string!
-    title : string!
-    done : boolean = false
-    instances [
-      { id: "T-1", title: "Sketch the states", done: true },
-      { id: "T-2", title: "Write the transitions", done: false },
-      { id: "T-3", title: "Run orb validate", done: false }
-    ]
-  }
-
-  trait TaskList -> Task [client] {
-    initial: loading
-
-    state loading {
-      INIT -> loading
-        (fetch Task { emit: { success: TasksLoaded, failure: TasksFailed } })
-        (render-ui main { type: skeleton, variant: list, rows: 3 })
-      TasksLoaded -> ready
-        (emit MOVED { event: "TasksLoaded" })
-        (render-ui main { type: data-list, entity: ?data, fields: [{ name: "title", label: "Task", variant: h3 }, { name: "done", label: "Done", variant: badge, labels: { "true": "Done", "false": "Open" } }], itemActions: [{ label: "Complete", event: COMPLETE, variant: ghost, when: (fn row (not (object/get @row done false))) }, { label: "Delete", event: DELETE, variant: danger }], emptyTitle: "Nothing to do", emptyDescription: "Add a task with the form.", emptyIcon: "check-circle" })
-      TasksFailed -> ready
-        (emit MOVED { event: "TasksFailed" })
-        (render-ui main { type: alert, variant: error, message: ?error })
-    }
-
-    state ready {
-      COMPLETE -> loading
-        (emit MOVED { event: "COMPLETE" })
-        (persist update Task (object/merge ?row { done: true }))
-        (fetch Task { emit: { success: TasksLoaded, failure: TasksFailed } })
-      DELETE -> loading
-        (emit MOVED { event: "DELETE" })
-        (persist delete Task ?id)
-        (fetch Task { emit: { success: TasksLoaded, failure: TasksFailed } })
-      RELOAD -> loading
-        (emit MOVED { event: "RELOAD" })
-        (fetch Task { emit: { success: TasksLoaded, failure: TasksFailed } })
-    }
-
-    emits {
-      TasksLoaded {
-        data : [Task]!
-      }
-      TasksFailed {
-        error : string
-      }
-      MOVED -> external {
-        event : string!
-      }
-        @description "Each move names the event it took, so the diagram beside the demo can follow it."
-    }
-
-    listens {
-      TaskForm.TASK_ADDED -> RELOAD
-      COMPLETE {
-        id : Task.id!
-        row : Task!
-      }
-      DELETE {
-        id : Task.id!
-      }
-    }
-  }
-
-  trait TaskForm -> Task [client] {
-    initial: editing
-
-    state editing {
-      INIT -> editing
-        (render-ui main { type: form-section, fields: ["title"], submitEvent: SAVE, mode: create, entity: {} })
-      SAVE -> editing
-        (emit MOVED { event: "SAVE" })
-        (persist create Task ?data)
-        (emit TASK_ADDED)
-        (render-ui main { type: form-section, fields: ["title"], submitEvent: SAVE, mode: create, entity: {} })
-    }
-
-    emits {
-      TASK_ADDED
-        @description "A task was stored."
-      MOVED -> external {
-        event : string!
-      }
-        @description "Each move names the event it took, so the diagram beside the demo can follow it."
-    }
-
-    listens {
-      SAVE {
-        data : @entity!
-      }
-    }
-  }
-
-  trait TasksStage -> Task [client] {
-    initial: idle
-
-    state idle {
-      INIT -> idle
-        (render-ui main { type: stack, direction: vertical, gap: lg, children: [@trait.TaskList, @trait.TaskForm] })
-    }
-  }
-
-  page "/tasks" -> TasksStage
-}
-```
 
 What happens when **COMPLETE** fires:
 

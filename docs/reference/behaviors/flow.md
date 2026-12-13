@@ -8,10 +8,6 @@
 
 ## atom
 
-### `std-anim-tick`
-
-sprite animation clock atom. Owns a global animation counter and exposes the current frame NAME (@entity.frameName = frames[counter % len]) every 100ms tick. Boards compose it via `uses` + a trait-ref rebound (linkedEntity) to the board entity; render-ui merges @entity.frameName onto the animated sprite's asset, replacing the inlined animTick frame counters that were duplicated across game boards. 1.1.0 redesign: the 1.0.0 units-frame-advance / effects-aging sets were removed — numeric unit frames served the pre-animation-contract regime (draw-sprite paints atlas sub-texture NAMES, which is exactly what frameName now exposes; zero consumers existed), effects aging is owned by std-fx-particles, and the shared-entity one-writer rule (ORB_SHARED_ENTITY_FIELD_CONFLICT) forbids a shared atom co-writing fields a board's own ticks also write. Tick interval is a language-level literal (100ms); the config surface is `frames`.
-
 ```clojure
 uses AnimTick from "std/behaviors/std-anim-tick"
 ```
@@ -1690,37 +1686,6 @@ scheduled rules over a target entity: deadline reminders by default, or threshol
 uses ReminderScheduler from "std/behaviors/std-reminder-scheduler"
 ```
 
-Entity: `ReminderRunLog` (persistent)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `ReminderScheduler` | `ScanRecordsLoaded`, `ScanFailed`, `ReminderStepped` | `ReminderDue`, `ReminderScanFailed`, `ScanRecordsLoaded`, `ScanFailed`, `ReminderStepped` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `ReminderScheduler` | `dateField` | `string` | Which date field is the deadline? |
-| `ReminderScheduler` | `direction` | `string` | Scan which side of now? |
-| `ReminderScheduler` | `divisorField` | `string` | Measured as a percentage of which field? |
-| `ReminderScheduler` | `enabled` | `boolean` | Send deadline reminders |
-| `ReminderScheduler` | `guardField` | `string` | Which field is measured? |
-| `ReminderScheduler` | `guardOp` | `string` | How is it compared? |
-| `ReminderScheduler` | `guardValue` | `number` | Against what value? |
-| `ReminderScheduler` | `markField` | `string` | Which field marks a record as done? |
-| `ReminderScheduler` | `matches` | `[ReminderMatch]` | Only records where |
-| `ReminderScheduler` | `offsetHours` | `number` | How many hours before the deadline to remind? |
-| `ReminderScheduler` | `rule` | `string` | What makes a record due? |
-| `ReminderScheduler` | `severity` | `string` | How urgent are the reminders? |
-| `ReminderScheduler` | `targetEntity` | `entity` | Target entity |
-| `ReminderScheduler` | `template` | `string` | What should the reminder message say? |
-
-### `std-restart-intensity`
-
-the Erlang restart-intensity window, one row per supervised key, subject-agnostic. RESTART_ASKED { key } drops the key's log entries older than periodMs, then answers RESTART_ALLOWED { key, restarts } when fewer than maxRestarts remain in the window (restarts counts this one, which is logged at @now) and RESTART_REFUSED { key, restarts } when the window is full (nothing is logged). RESTART_COUNT { key } reads the key's window without logging: it drops the aged-out entries and answers RESTART_COUNTED { key, restarts } with what is left. RESTART_RESET { key } clears the key's log. The row is the key: a composer routes both inputs with per @payload.key (a listens edge `Source.RESTART_ASKED -> RESTART_ASKED per @payload.key`), so one atom counts many supervised things apart; a composer that adds no per clause counts every key together on the one row.
-
 ```clojure
 uses RestartIntensity from "std/behaviors/std-restart-intensity"
 ```
@@ -1795,24 +1760,6 @@ run named steps strictly in order. START emits STEP for steps[0]; the caller doe
 ```clojure
 uses Sequence from "std/behaviors/std-sequence"
 ```
-
-Entity: `SequenceRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `Sequence` | `START`, `STEP_DONE`, `STEP_FAILED`, `CANCEL` | `STEP`, `COMPLETED`, `FAILED` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `Sequence` | `steps` | `[string]` | Steps |
-
-### `std-share-link-review`
-
-approval by shared link, for a reviewer with no account (a client signing off a design, a draft or a video). The link's token is a std-opaque-token (LinkMint mints it, LinkResolve finds its link): a signed-in person issues a link for one item with ISSUE_LINK { targetId, title, mediaUrl, mediaType, days }, which mints a token, stores only its SHA-256 as the link's id with the item and an expiry `days` from now, and answers LINK_ISSUED { targetId, url } once. Opening `/review-link/:token` (a public route) runs the guest trait on the server: LinkResolve reads exactly the link the token hashes to (the entity is `@read server`, so no visitor can list links), and the guest shows the item with its title, and lets the reviewer approve it or request changes with their name and a note; an expired, revoked or already-decided link says so and takes no decision. The decision is stored on the link and announced as LINK_DECIDED { targetId, decision, reviewerName, note, scopeId, version }, for the host app to act on (mark the asset approved, notify its owner). A link may point at a hub instead of one item (ISSUE_HUB_LINK { scopeId, title, days }): its public page lists the requests of that scope (ReviewRequest rows added with ADD_REQUEST: kind, title, description, due, status, and for an item its body text, image or video and publish time) as Waiting for you, Done and Coming up, each request opens its own item page under the same token (`/review-link/:token/:itemId`, same scope, no second sign-in), and the holder can invite a colleague by e-mail (COLLEAGUE_INVITED { email, url }), which mints a second token for the same scope. Every public handler resolves the token hash first and refuses anything outside the token scope. On an item page the reviewer leaves pins with the typed name (an image x, y; a video at a second) through the std-review-pins link-holder author (ReviewLinkPins), compares a version with the one before (which pins were resolved), reads the decision history of the item (ReviewDecision rows per version), and approves or requests changes with a note.
 
 ```clojure
 uses ShareLinkReview from "std/behaviors/std-share-link-review"
@@ -2109,28 +2056,6 @@ Infra substrate: data-driven entity status lifecycle. The statuses and the allow
 uses StatusLifecycle from "std/behaviors/std-status-lifecycle"
 ```
 
-Entity: `StatusRecord` (persistent)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `StatusMachine` | `ChangeStatusRequested`, `StatusPersisted`, `StatusChangeFailed` | `StatusChanged`, `StatusPersisted`, `StatusChangeFailed` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `StatusMachine` | `enabled` | `boolean` | Enforce status lifecycle rules? |
-| `StatusMachine` | `states` | `[string]` | What are the possible statuses? |
-| `StatusMachine` | `statusField` | `string` | Which field holds the status? |
-| `StatusMachine` | `targetEntity` | `entity` | Target entity |
-| `StatusMachine` | `transitions` | `[TransitionSpec]` | Which status moves are allowed? |
-
-### `std-supervisor`
-
-Erlang-style supervisor for OS child processes. START spawns every configured child (or the child specs it carries) in order (os/spawn) and watches each (os/wait). A child exit, or a DOWN event naming a child index, is judged by the child's restart policy (permanent always restarts, transient restarts on abnormal exit, temporary never). A restart stops siblings per strategy (os/kill: one-for-one none, one-for-all every other child, rest-for-one the children after it) and respawns them in order. RESTART { index } signals a running child with os/kill, waits for its exit and respawns it alone, never counted. Restarts are counted by the composed std-restart-intensity (SupervisorRestarts, one row, sliding periodMs window of @now stamps, the maxRestarts and periodMs knobs of the orbital); one more than maxRestarts stops the remaining children and emits SUPERVISOR_GAVE_UP. A composer of the Supervisor trait also composes SupervisorRestarts (or std-restart-intensity itself) and routes RESTART_ASKED, RESTART_COUNT and RESTART_RESET to it per @payload.key and its answers back. Needs the exec grant for every configured command.
-
 ```clojure
 uses Supervisor from "std/behaviors/std-supervisor"
 ```
@@ -2203,10 +2128,6 @@ Entity: `TimeoutRun` (runtime)
 <a id="organisms"></a>
 
 ## organism
-
-### `std-status-lifecycle-control`
-
-Status lifecycle control — infra molecule pairing std-status-lifecycle's StatusMachine, which deliberately surfaces no UI of its own. Pure presentational: shows the current status and one button per legal next move (config.transitions filtered on config.currentStatus), emitting ChangeStatusRequested with the picked move's id/from/to on click. Driven entirely by config (currentStatus/recordId/transitions) rather than a bound entity, so a host embeds it inline at the record it's viewing (currentStatus={@entity.status} recordId={@entity.id} transitions matching the paired StatusMachine's own config.transitions) and points that StatusMachine's `listens` at this trait's emit (`<Composer>.ChangeStatusRequested -> ChangeStatusRequested`) instead of at a dead declared-only event.
 
 ```clojure
 uses StatusLifecycleControl from "std/behaviors/std-status-lifecycle-control"

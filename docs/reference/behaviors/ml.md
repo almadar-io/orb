@@ -489,25 +489,6 @@ pure buffer-accumulation atom, parameterized for any ML domain. Collects data po
 uses DataCollector from "std/behaviors/std-data-collector"
 ```
 
-Entity: `DataPoint` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `DataCollectorRun` | `COLLECT` | `BUFFER_READY` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `DataCollectorRun` | `bufferSize` | `int` | Buffer size |
-| `DataCollectorRun` | `rowEntity` | `entity` | Entity of the points |
-
-### `std-eval-harness`
-
-golden set in, metrics report out, for LLM and RAG systems. EVAL_RUN scores each prediction against its golden case: retrieval metrics (recall@k, precision@k, hit@k, MRR, per case and aggregated; a case with no relevantIds is reported as not scored for retrieval), optional normalized exact match of answer against reference, and LLM-as-judge verdicts (pass or fail with a reason) per configured criterion, one sequential std-llm call per case per criterion. Judge calibration compares one criterion's verdicts with the human labels, and every judge pass rate carries a Beta credible interval so a small golden set shows its uncertainty. Predictions whose caseId is not in the golden set are listed as unmatchedPredictions, never dropped. Vocabulary, criteria and judge instructions live in config.
-
 ```clojure
 uses EvalHarness from "std/behaviors/std-eval-harness"
 ```

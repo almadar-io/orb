@@ -10,22 +10,6 @@ An Orb program can be a single `.lolo` file. As it grows, a few more files join 
 
 ## What you write
 
-```text
-my-app/
-├── app.lolo                 the program: orbitals, entities, traits, pages
-├── locales/
-│   ├── en/my-app.json       copy for (i18n/t "key") in each declared locale
-│   └── ar/my-app.json
-├── blocks/
-│   └── Invoices.lolo        your own building blocks, imported as "@app/blocks/Invoices"
-└── public/                  files copied as-is to the built site (logos, downloads)
-```
-
-- **`.lolo`** is the language you write. It is a Lisp-flavoured notation: every operator call is a parenthesised list, `(op args…)`.
-- **`locales/<locale>/<app>.json`** holds the text for each language a program declares with `locales: [en, ar, sl]`. See [localization](../core-concepts/localization.md).
-- **`blocks/`** holds building blocks you import with `uses X from "@app/blocks/<Name>"`.
-- **`public "./public"`** in the `app` header names a folder copied verbatim to the built site's root.
-
 <a id="generated"></a>
 
 ## What the compiler writes
@@ -39,12 +23,6 @@ my-app/
 ## Imports
 
 `uses` names where a behavior comes from:
-
-```text
-uses Browse from "std/behaviors/std-browse"           the public standard library
-uses Invoices from "@app/blocks/Invoices"             your own blocks
-uses lazy Guide from "./guide"                        loaded only when one of its pages opens
-```
 
 Behavior packages are installed, not built in: `orb list` shows what is available, and `orb add <package>` adds one to a project.
 

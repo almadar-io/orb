@@ -38,8 +38,6 @@ app greeting [
 ] })
 ```
 
-`(i18n/t "key")` and `@locale` are render-time: they belong inside `render-ui`, never in a guard, a `set` or an emit. `orb validate` checks the catalogs against the calls: a key missing from any declared locale, placeholders that do not match the parameters, and keys nothing uses are all reported. Keys are qualified with the app's name when the program lowers, so catalogs from many imported behaviors merge without collisions.
-
 <a id="instances"></a>
 
 ## Records per locale
@@ -47,84 +45,6 @@ app greeting [
 A browser-stored entity can seed different rows for each language:
 
 ▶ This example runs live on the site: [try it there](https://orb.almadar.io/docs/core-concepts/localization)
-
-`std-orb-docex-greeting.lolo`
-
-```clojure
-app std-orb-docex-greeting [
-  version: "1.0.0",
-  description: "std-orb-docex-greeting — one program in three languages: copy from per-locale catalogs, records seeded per locale.",
-  locales: [en, ar, sl]
-]
-
-orbital GreetingOrbital {
-  entity City [persistent: docex_cities, browser] {
-    id : string!
-    name : string!
-    instances [
-      { id: "C-1", name: "Ljubljana" },
-      { id: "C-2", name: "Riyadh" }
-    ]
-    instances ar [
-      { id: "C-1", name: "ليوبليانا" },
-      { id: "C-2", name: "الرياض" }
-    ]
-    instances sl [
-      { id: "C-1", name: "Ljubljana" },
-      { id: "C-2", name: "Rijad" }
-    ]
-  }
-
-  trait GreetingView -> City [client] {
-    initial: idle
-
-    state idle {
-      INIT -> idle
-        (render-ui main { type: stack, direction: vertical, gap: none, children: [@trait.Greeting] })
-    }
-  }
-
-  trait Greeting -> City [client] {
-    initial: loading
-
-    state loading {
-      INIT -> loading
-        (fetch City { emit: { success: CitiesLoaded, failure: CitiesFailed } })
-      CitiesLoaded -> ready
-        (emit MOVED { event: "CitiesLoaded" })
-        (render-ui main { type: stack, direction: vertical, gap: sm, children: [
-          { type: typography, content: (i18n/t "hello"), variant: h3 },
-          { type: typography, content: (i18n/t "cities" { n: (array/len ?data) }), variant: small, color: muted },
-          { type: data-list, entity: ?data, fields: [{ name: "name", label: (i18n/t "city"), variant: h3 }] }
-        ] })
-      CitiesFailed -> ready
-        (emit MOVED { event: "CitiesFailed" })
-        (render-ui main { type: alert, variant: error, message: ?error })
-    }
-
-    state ready {
-      INIT -> loading
-        (emit MOVED { event: "INIT" })
-        (fetch City { emit: { success: CitiesLoaded, failure: CitiesFailed } })
-    }
-
-    emits {
-      CitiesLoaded {
-        data : [City]!
-      }
-      CitiesFailed {
-        error : string
-      }
-      MOVED -> external {
-        event : string!
-      }
-        @description "Each move names the event it took, so the diagram beside the demo can follow it."
-    }
-  }
-
-  page "/greeting" -> GreetingView
-}
-```
 
 `instances` holds the default locale's rows; once one `instances <locale>` block is written, every other declared locale needs one. Each locale gets its own browser database, so a visitor's records stay in one language.
 

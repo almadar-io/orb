@@ -402,18 +402,6 @@ response compression for an HTTP server program, between the answer emitters (ro
 uses HttpCompress from "std/behaviors/std-http-compress"
 ```
 
-Entity: `CompressRequest` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `HttpCompress` | `REQUEST_RECEIVED`, `STREAM_CLOSED`, `ANSWER`, `HTTP_DECIDED`, `GZIP_ANSWERED`, `BROTLI_ANSWERED`, `GZIP_REFUSED`, `BROTLI_REFUSED`, `CANDIDATE`, `ENCODE_REFUSED` | `RESPOND`, `HTTP_DECIDE`, `GZIP`, `BROTLI`, `CANDIDATE`, `ENCODE_REFUSED` |
-
-### `std-http-dispatch`
-
-the dispatch routes of the HTTP server program that replace orbital-server's events, inputs and hooks routes, bound to spec/net/server-dispatch.lolo. It listens to REQUEST_RECEIVED from std-http1 for paths under dispatchPrefix and hooksPrefix and answers RESPOND { requestId, status, headers, body }; set std-http-router's externalPrefix to dispatchPrefix so the router counts such a request and leaves it here. Routes: POST orbitals/:orbital/events and POST orbitals/:orbital/traits/:trait/entities/:id/events dispatch an EventRequest { event, targetTrait?, entityId?, payload?, clientId?, locale?, traits?, mount?, delivery?, dispatchLog? } through a program/dispatch keyed dispatch-<requestId> (so it runs after the request's dispatch commits and its answer is matched by that key) with the option wire: true and the request’s stream flag, which asks the host for the EventResponse itself (success, transitioned, states, emittedEvents, clientEffectsByTrait, rejections, guardFailed, ...) instead of the model outcome; the body of the answer IS that wire, 200, except a rejection not-an-external-input, inbound-only-event or not-client-sendable (an event no client can send, G-CROSS-959), which is 403 with the same body. A failed dispatch answers { error, code } with 404 ORBITAL_NOT_FOUND, 400 LOCALE_NOT_DECLARED or NO_TRAIT, else 500 EVENT_PROCESSING_ERROR. A request naming no trait (discovery), a traits list (declared) or a mount list is the host's to resolve: the atom passes targetTrait, entityId, traits, mount, clientId and locale as options and does not guess. POST orbitals/:orbital/inputs dispatches only a declared external input (the host refuses the rest as not-an-external-input, 403) and GET orbitals/inputs answers 200 { success: true, inputs } from program/inputs. ?stream=true or an Accept of text/event-stream answers the same dispatch as server-sent events through std-sse: the host’s ordered items unchanged, including their timestamps and terminal { type: complete, data: the response, timestamp }, and { type: error, data: { message } } on failure. Every dispatch route presents its bearer and the clientId of its body (BEARER_VERIFY, answered by std-identity-binding with IDENTITY_BOUND, IDENTITY_ANONYMOUS or IDENTITY_REFUSED { requestId, reason }): a verified one is admitted once std-identity-binding has signed the request's client session in (the request event then runs with @user the identity row; the dispatch carries no viewer, and a request naming no client session cannot carry an identity), a refused one is 401 { error: Unauthorized, code: UNAUTHORIZED }, and a request with no bearer runs anonymous, or is 401 when requireSignIn is on. When the client session has ended (EXEC-DIST-9), the kernel refuses a request that is not a mount and it is answered 409 { error, code: SESSION_ENDED }, so the client mounts again; the bearer binds an ended session like any other, so the mount that revives it runs as that viewer (EXEC-IDENTITY-3). POST hooks/:name, outside the guard, emits HOOK_DELIVERED { name, headers, body } and delivers the body text and headers to the program's inbound handler of that name with a keyed program/dispatch { inbound, body, headers }, which runs after the request's dispatch commits; the answer is the handler's { status, body } as application/json, which is 404 for a hook the program does not serve and 500 inbound-unanswered for a handler that answers nothing in its delivering dispatch, and a failed delivery is 500 { error, code: HOOK_DELIVERY_FAILED }. POST orbitals/resolve-rows reads { ref, clientId? }, emits RESOLVE_ROWS_REQUESTED and resolves that reference with (program/resolve-rows ref { clientId }), so the kernel applies that client session's identity, answering 200 { rows, total }, or the failure the host names (a malformed reference is its 400 INVALID_REQUEST) else 500 RESOLVE_ROWS_ERROR; malformed JSON answers 400. Any other path under dispatchPrefix is 404 { error, code: NOT_FOUND }. Requests are told apart by requestId, and each in-flight request is its own keyed row of DispatchRequest (id req-<requestId>) holding its route, body, answer headers and server-sent frames, reached by a listens per clause on requestId (std-http-server keys REQUEST_RECEIVED, ROUTE_EXTERNAL, REQUEST_ANSWERED and the IDENTITY_* answers that way); a row's own keyed program/dispatch, program/resolve-rows and program/inputs answers return to it, and it returns to its defaults, and is dropped, when its request is answered or its stream closed. No step scans a list of requests, and no request waits for another: the kernel's dispatch lane orders the program/dispatch asks in admission order.
-
 ```clojure
 uses HttpDispatch from "std/behaviors/std-http-dispatch"
 ```
@@ -475,18 +463,6 @@ the one stream framer of the HTTP clients (spec/net/http-frame.lolo): std-http-c
 ```clojure
 uses HttpFrame from "std/behaviors/std-http-frame"
 ```
-
-Entity: `HttpFrameRun` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `HttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
-
-### `std-http-keyed`
-
-concurrent HTTP calls by key (spec/net/http-keyed.lolo): one std-http-client trait (KeyedHttp) whose rows are addressed by the call key, and its one stream framer (KeyedFrame). A caller routes its HTTP_SEND { key, method, target, headers, body, stream } and HTTP_CANCEL { key } to HttpKeyed, which re-emits them and KeyedHttp hears each with `per @payload.key`; the kernel gives each key its own row of the client, so its own socket, head and body state, and creates it on first use (INIT runs once). The client's answers are keyed and unchanged: HTTP_REPLIED { key, status, headers, body }, HTTP_FAILED { key, error, kind } and, for a stream of sse or jsonl, HTTP_STREAM_EVENT { key, data, event, id }. The framer is stateless, so every row shares KeyedFrame, and the frames it answers return to their row by `per @payload.key`. A second HTTP_SEND on a key whose call is in flight answers HTTP_FAILED kind refused (std-http-client's one call per frame); a key that is not a non-empty string is refused by the `per` clause as DELIVERY_REJECTED (reason key-invalid) from HttpKeyed, which hears it and answers HTTP_FAILED with an empty key and kind refused itself (a refused HTTP_CANCEL has no answer, as a cancel never has one). A row returns to its defaults, and so is dropped, when its call ends and its socket is closed. Every key is one call, so KeyedHttp keeps no socket on its row (keepAlive false): a kept socket would hold the row and the socket for good with no later call to reuse it; a composer that wants connections reused sets keepAlive true with a pool, which parks each answered socket in the program-wide pool instead of on the row. No slot count or queue: the number of keys in flight is the caller's. The host, port, tls, serverName and credential knobs are set once on KeyedHttp (the net grant names that host); a call site that restates KeyedHttp's listens restates every `per` clause with it. The answers come from KeyedHttp.
 
 ```clojure
 uses HttpKeyed from "std/behaviors/std-http-keyed"
@@ -1411,31 +1387,6 @@ the client served beside the API of an HTTP server program, mirroring orbital-se
 ```clojure
 uses StaticFiles from "std/behaviors/std-static-files"
 ```
-
-Entity: `StaticServe` (runtime)
-
-**Traits**
-
-| Trait | events | emits |
-|---|---|---|
-| `StaticFiles` | `ROUTE_CLIENT`, `STATIC_PLAN`, `STATIC_TRY`, `STATIC_STAT`, `STATIC_MISS`, `STATIC_ADVANCE`, `STATIC_UNREAD`, `STATIC_MISSING`, `AUTH_ENV_PROVIDER`, `AUTH_ENV_ISSUER`, `AUTH_ENV_APP`, `AUTH_ENV_GOOGLE`, `STATIC_DONE`, `STATIC_GOT` | `RESPOND`, `REQUEST_ANSWERED`, `STATIC_PLAN`, `STATIC_TRY`, `STATIC_STAT`, `STATIC_MISS`, `STATIC_GOT`, `STATIC_UNREAD`, `STATIC_ADVANCE`, `STATIC_DONE`, `AUTH_ENV_PROVIDER`, `AUTH_ENV_ISSUER`, `AUTH_ENV_APP`, `AUTH_ENV_GOOGLE`, `STATIC_MISSING` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `StaticFiles` | `apiPrefix` | `string` | API prefix |
-| `StaticFiles` | `assetsDir` | `string` | Assets directory |
-| `StaticFiles` | `authDeclaration` | `boolean` | Sign-in declaration |
-| `StaticFiles` | `authPath` | `string` | Sign-in declaration path |
-| `StaticFiles` | `clientAnchor` | `string` | Client anchor |
-| `StaticFiles` | `clientDir` | `string` | Client directory |
-| `StaticFiles` | `hostingPrefix` | `string` | Hosting prefix |
-| `StaticFiles` | `immutableDir` | `string` | Content-hashed directory |
-
-### `std-stream-ticket`
-
-single-use tickets for a live-event stream, whose client (an EventSource) sends no Authorization header. MINT_TICKET { clientId } mints a std-opaque-token: 32 bytes from the host CSPRNG in base64url is the ticket, and only its SHA-256 is stored, as the row id, with the issuing client and an expiry ttlMs from now (60000 by default); it answers TICKET_MINTED { ticket, expiresAt }. TAKE_TICKET { ticket } spends it (single use): the issuing client is answered once in TICKET_TAKEN { ticket, clientId }. A forged, expired or already spent ticket answers TICKET_REFUSED (unknown, expired or used); a failed draw or write answers seed or store. Requests that arrive while one is in flight wait in arrival order, up to maxQueue; one beyond it is refused busy. The viewer is a typed Viewer record: the @user fields id, email, name, role and permissions.
 
 ```clojure
 uses StreamTicket from "std/behaviors/std-stream-ticket"

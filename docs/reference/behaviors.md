@@ -4,8 +4,6 @@
 
 The public @almadar/std library: every behavior a program can import with `uses`, by topic.
 
-A standard behavior is an orbital you import with `uses Alias from "std/behaviors/<name>"` and compose trait by trait (`trait Local = Alias.traits.Trait -> Entity { … }`) or whole (`orbital Local = Alias.orbitals.Orbital { … }`). Each entry lists what a call site may touch: the traits, their events (renameable with `events {}`), what they emit, and their config knobs (set with `config {}`). States and transitions belong to the behavior and cannot change at a call site. Generated from the @almadar/std registry.
-
 <a id="topics"></a>
 
 ## Behaviors

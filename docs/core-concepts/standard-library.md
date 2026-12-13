@@ -4,8 +4,6 @@
 
 Hundreds of behaviors, from lists and forms to games and learning instruments, ready to import and bind.
 
-`@almadar/std` is the public standard library: behaviors you import with `uses Alias from "std/behaviors/<name>"`. Each one is an orbital with its own state machines, already validated and verified. You bind it to your data and set its knobs.
-
 <a id="tiers"></a>
 
 ## Two tiers
@@ -50,8 +48,6 @@ Read a behavior's entry in the reference to see what it emits; to react, add a s
 <a id="your-own"></a>
 
 ## Your own behaviors
-
-The same rules apply to blocks you write. A block in `blocks/Invoices.lolo` is imported as `uses Invoices from "@app/blocks/Invoices"`, and behavior packages (any npm package whose `package.json` declares an `orb` block) install with `orb add <package>`.
 
 <a id="next"></a>
 
