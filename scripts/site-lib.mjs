@@ -28,3 +28,18 @@ export function posterSources(schema, exists) {
   }
   return [...sources];
 }
+
+/**
+ * The overrides that keep the generated app on the release the site's compiler came from: each installed `@almadar/*`
+ * package the generated manifests also depend on resolves to that exact installed version, so pnpm never falls back to
+ * the template's lowest range (G-CROSS-787). `installed` maps package name to its installed version.
+ */
+export function releaseOverrides(installed, manifests) {
+  const wanted = new Set();
+  for (const manifest of manifests) {
+    for (const field of ['dependencies', 'devDependencies']) {
+      for (const dep of Object.keys(manifest[field] ?? {})) if (dep.startsWith('@almadar/') && installed[dep] !== undefined) wanted.add(dep);
+    }
+  }
+  return Object.fromEntries([...wanted].sort().map((dep) => [dep, installed[dep]]));
+}

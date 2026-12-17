@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { posterSources } from './site-lib.mjs';
+import { posterSources, releaseOverrides } from './site-lib.mjs';
 
 const tourTrait = (name, from, config) => ({
   name,
@@ -39,4 +39,13 @@ test('edge: an image demo with no poster is refused, naming the trait', () => {
 test('edge: an image demo that is not composed from a behavior is refused', () => {
   const schema = site({ name: 'Inline', config: { presentation: { default: 'image' }, poster: { default: '/p.webp' } } });
   assert.throws(() => posterSources(schema, none), /Inline/);
+});
+
+test('the generated app is held to the installed release for every @almadar package it names', () => {
+  const manifests = [{ dependencies: { '@almadar/core': '^11.8.0', react: '^18.0.0' } }, { devDependencies: { '@almadar/std': '^17.6.0', '@almadar/kernel': '^19.6.0' } }];
+  assert.deepEqual(releaseOverrides({ '@almadar/core': '11.9.0', '@almadar/std': '17.7.0' }, manifests), { '@almadar/core': '11.9.0', '@almadar/std': '17.7.0' });
+});
+
+test('control: a package the site did not install keeps the generated range', () => {
+  assert.deepEqual(releaseOverrides({}, [{ dependencies: { '@almadar/kernel': '^19.6.0' } }]), {});
 });
