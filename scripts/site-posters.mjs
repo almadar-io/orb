@@ -72,7 +72,7 @@ if (shellOrigin) {
       return r.fulfill({ status: 200, path: file, headers: { 'access-control-allow-origin': '*' } });
     });
   }
-}
+}>>>>>>> orb docs: pending README/site-build script work from parallel sessions (owner-requested checkpoint)
 // The shell paints Rasm text into the canvas; the DOM holds only its accessibility mirror (opacity 0 elements carrying each
 // text's name and rect). A program that names text but whose canvas shows nothing at those rects drew its shapes without its glyphs
 // (G-CROSS-787), so the check reads the pixels under the mirror's text rects, as a visitor sees them.
