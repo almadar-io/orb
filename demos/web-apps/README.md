@@ -45,4 +45,4 @@ npm run build      # a fresh static build in dist/
 
 ## License
 
-[FSL-1.1-ALv2](LICENSE).
+[MIT](LICENSE).

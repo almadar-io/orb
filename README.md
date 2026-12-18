@@ -258,4 +258,4 @@ Report bugs and ask for features in [Issues](https://github.com/almadar-io/orb/i
 
 ## License
 
-Documentation and site content: [CC BY 4.0](./LICENSE). The `orb` CLI and its npm packages: FSL-1.1-ALv2, free for any use except a competing product or service; each release becomes Apache 2.0 two years after it ships.
+[MIT](./LICENSE). This covers the documentation, the site content, the `orb` CLI and its npm packages.
