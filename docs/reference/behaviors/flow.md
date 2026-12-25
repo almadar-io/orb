@@ -272,8 +272,6 @@ Entity: `ApprovalRequest` (persistent)
 | `CloseButton` | `isLoading` | `boolean` | Is Loading |
 | `CloseButton` | `label` | `string` | Label |
 | `CloseButton` | `lang` | `string` | Lang |
-| `CloseButton` | `leftIcon` | `icon` | Left Icon |
-| `CloseButton` | `rightIcon` | `icon` | Right Icon |
 | `CloseButton` | `role` | `string` | Role |
 | `CloseButton` | `size` | `string` | Size |
 | `CloseButton` | `skeleton` | `string` | Skeleton |
@@ -785,8 +783,6 @@ Entity: `ServiceNode` (runtime)
 | `ResetButton` | `isLoading` | `boolean` | Is Loading |
 | `ResetButton` | `label` | `string` | Label |
 | `ResetButton` | `lang` | `string` | Lang |
-| `ResetButton` | `leftIcon` | `icon` | Left Icon |
-| `ResetButton` | `rightIcon` | `icon` | Right Icon |
 | `ResetButton` | `role` | `string` | Role |
 | `ResetButton` | `size` | `string` | Size |
 | `ResetButton` | `skeleton` | `string` | Skeleton |
@@ -964,13 +960,14 @@ a generic one-at-a-time job runner over a composed std-queue; it knows nothing a
 uses JobRunner from "std/behaviors/std-job-runner"
 ```
 
-Entity: `RunnerJob` (persistent)
+Entity: `SchedulerState` (runtime)
 
 **Traits**
 
 | Trait | events | emits |
 |---|---|---|
 | `JobRunnerProducer` | `ENQUEUE`, `EnqCreated`, `EnqAheadLoaded`, `EnqFailed`, `CANCEL`, `CancelJobLoaded`, `CancelClaimed`, `CancelDeleted`, `CancelFailed` | `JOB_ENQUEUED`, `JOB_CANCELLED`, `QUEUE_FAILED`, `EnqCreated`, `EnqAheadLoaded`, `EnqFailed`, `CancelJobLoaded`, `CancelClaimed`, `CancelDeleted`, `CancelFailed` |
+| `JobRefillProducer` | `ENQUEUE`, `EnqCreated`, `EnqAheadLoaded`, `EnqFailed`, `CANCEL`, `CancelJobLoaded`, `CancelClaimed`, `CancelDeleted`, `CancelFailed` | `JOB_ENQUEUED`, `JOB_CANCELLED`, `QUEUE_FAILED`, `EnqCreated`, `EnqAheadLoaded`, `EnqFailed`, `CancelJobLoaded`, `CancelClaimed`, `CancelDeleted`, `CancelFailed` |
 | `JobRunnerConsumer` | `DEQUEUE`, `DeqTopLoaded`, `DeqCandLoaded`, `DeqGaveUpClaimed`, `DeqGaveUp`, `DeqClaimed`, `DeqMarked`, `DeqFailed`, `DeqSlotLoaded`, `DeqHealed` | `JOB_DEQUEUED`, `JOB_GAVE_UP`, `QUEUE_EMPTY`, `QUEUE_FAILED`, `DeqTopLoaded`, `DeqCandLoaded`, `DeqClaimed`, `DeqMarked`, `DeqSlotLoaded`, `DeqHealed`, `DeqGaveUpClaimed`, `DeqGaveUp`, `DeqFailed` |
 | `JobRunnerFinisher` | `COMPLETE`, `FAIL`, `FinJobLoaded`, `FinWon`, `FinMarked`, `FinFailed` | `JOB_COMPLETED`, `JOB_FAILED`, `LEASE_LOST`, `QUEUE_FAILED`, `FinJobLoaded`, `FinWon`, `FinMarked`, `FinFailed` |
 | `JobRunnerRenewer` | `RENEW`, `RenewJobLoaded`, `RenewMarked`, `RenewFailed` | `LEASE_RENEWED`, `LEASE_LOST`, `QUEUE_FAILED`, `RenewJobLoaded`, `RenewMarked`, `RenewFailed` |
@@ -982,6 +979,7 @@ Entity: `RunnerJob` (persistent)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `JobRunnerProducer` | `jobEntity` | `entity` | Job entity |
+| `JobRefillProducer` | `jobEntity` | `entity` | Job entity |
 | `JobRunnerConsumer` | `jobEntity` | `entity` | Job entity |
 | `JobRunnerConsumer` | `leaseMs` | `number` | Lease length (ms) |
 | `JobRunnerConsumer` | `maxAttempts` | `number` | Maximum attempts |
@@ -1043,6 +1041,12 @@ Entity: `KnowledgeClaim` (runtime)
 | `FailedButton` | none | `FAILED` |
 | `ChecksAgreeButton` | none | `CHECKS_AGREE` |
 | `ChecksDisagreeButton` | none | `CHECKS_DISAGREE` |
+| `MeasureDifferenceButton` | none | `MEASURE_DIFFERENCE` |
+| `FormGuessButton` | none | `FORM_GUESS` |
+| `ExtrapolateButton` | none | `EXTRAPOLATE` |
+| `StripToEssentialsButton` | none | `STRIP_TO_ESSENTIALS` |
+| `FindCauseButton` | none | `FIND_AND_CONTROL_CAUSE` |
+| `CombineButton` | none | `COMBINE_WITH_TRUSTED` |
 | `ChooseNextTargetButton` | none | `CHOOSE_NEXT_TARGET` |
 | `KnowledgeLoop` | `KnowledgeLoopLoadFailed`, `CHANGE_CONDITION`, `MEASURE_DIFFERENCE`, `FORM_GUESS`, `EXTRAPOLATE`, `SURVIVED`, `FAILED`, `CHECKS_AGREE`, `CHECKS_DISAGREE`, `STRIP_TO_ESSENTIALS`, `FIND_AND_CONTROL_CAUSE`, `COMBINE_WITH_TRUSTED`, `CONFIRM_SCORE`, `CANCEL_SCORE`, `CHOOSE_NEXT_TARGET` | `KnowledgeLoopLoadFailed`, `FalsificationRequested`, `VerificationRequested`, `CalibrationRequested`, `LoopConcluded` |
 
@@ -1189,8 +1193,6 @@ Entity: `KnowledgeClaim` (runtime)
 | `SurvivedButton` | `isLoading` | `boolean` | Is Loading |
 | `SurvivedButton` | `label` | `string` | Label |
 | `SurvivedButton` | `lang` | `string` | Lang |
-| `SurvivedButton` | `leftIcon` | `icon` | Left Icon |
-| `SurvivedButton` | `rightIcon` | `icon` | Right Icon |
 | `SurvivedButton` | `role` | `string` | Role |
 | `SurvivedButton` | `size` | `string` | Size |
 | `SurvivedButton` | `skeleton` | `string` | Skeleton |
@@ -1221,8 +1223,6 @@ Entity: `KnowledgeClaim` (runtime)
 | `FailedButton` | `isLoading` | `boolean` | Is Loading |
 | `FailedButton` | `label` | `string` | Label |
 | `FailedButton` | `lang` | `string` | Lang |
-| `FailedButton` | `leftIcon` | `icon` | Left Icon |
-| `FailedButton` | `rightIcon` | `icon` | Right Icon |
 | `FailedButton` | `role` | `string` | Role |
 | `FailedButton` | `size` | `string` | Size |
 | `FailedButton` | `skeleton` | `string` | Skeleton |
@@ -1253,8 +1253,6 @@ Entity: `KnowledgeClaim` (runtime)
 | `ChecksAgreeButton` | `isLoading` | `boolean` | Is Loading |
 | `ChecksAgreeButton` | `label` | `string` | Label |
 | `ChecksAgreeButton` | `lang` | `string` | Lang |
-| `ChecksAgreeButton` | `leftIcon` | `icon` | Left Icon |
-| `ChecksAgreeButton` | `rightIcon` | `icon` | Right Icon |
 | `ChecksAgreeButton` | `role` | `string` | Role |
 | `ChecksAgreeButton` | `size` | `string` | Size |
 | `ChecksAgreeButton` | `skeleton` | `string` | Skeleton |
@@ -1285,13 +1283,191 @@ Entity: `KnowledgeClaim` (runtime)
 | `ChecksDisagreeButton` | `isLoading` | `boolean` | Is Loading |
 | `ChecksDisagreeButton` | `label` | `string` | Label |
 | `ChecksDisagreeButton` | `lang` | `string` | Lang |
-| `ChecksDisagreeButton` | `leftIcon` | `icon` | Left Icon |
-| `ChecksDisagreeButton` | `rightIcon` | `icon` | Right Icon |
 | `ChecksDisagreeButton` | `role` | `string` | Role |
 | `ChecksDisagreeButton` | `size` | `string` | Size |
 | `ChecksDisagreeButton` | `skeleton` | `string` | Skeleton |
 | `ChecksDisagreeButton` | `tabIndex` | `number` | Tab Index |
 | `ChecksDisagreeButton` | `variant` | `string` | Variant |
+| `MeasureDifferenceButton` | `action` | `event` | Action |
+| `MeasureDifferenceButton` | `actionPayload` | `MeasureDifferencePayload` | Action Payload |
+| `MeasureDifferenceButton` | `ariaBusy` | `boolean` | Aria-busy |
+| `MeasureDifferenceButton` | `ariaCurrent` | `string` | Aria-current |
+| `MeasureDifferenceButton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `MeasureDifferenceButton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `MeasureDifferenceButton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `MeasureDifferenceButton` | `ariaLabel` | `string` | Aria-label |
+| `MeasureDifferenceButton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `MeasureDifferenceButton` | `ariaLive` | `string` | Aria-live |
+| `MeasureDifferenceButton` | `ariaPressed` | `string` | Aria-pressed |
+| `MeasureDifferenceButton` | `ariaSelected` | `boolean` | Aria-selected |
+| `MeasureDifferenceButton` | `className` | `string` | Class Name |
+| `MeasureDifferenceButton` | `dir` | `string` | Dir |
+| `MeasureDifferenceButton` | `disabled` | `boolean` | Disabled |
+| `MeasureDifferenceButton` | `enter` | `string` | Enter |
+| `MeasureDifferenceButton` | `enterDelay` | `number` | Enter Delay |
+| `MeasureDifferenceButton` | `href` | `string` | Href |
+| `MeasureDifferenceButton` | `htmlType` | `string` | HTML Type |
+| `MeasureDifferenceButton` | `icon` | `icon` | Icon |
+| `MeasureDifferenceButton` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
+| `MeasureDifferenceButton` | `iconRight` | `icon` | Icon Right |
+| `MeasureDifferenceButton` | `isLoading` | `boolean` | Is Loading |
+| `MeasureDifferenceButton` | `label` | `string` | Label |
+| `MeasureDifferenceButton` | `lang` | `string` | Lang |
+| `MeasureDifferenceButton` | `role` | `string` | Role |
+| `MeasureDifferenceButton` | `size` | `string` | Size |
+| `MeasureDifferenceButton` | `skeleton` | `string` | Skeleton |
+| `MeasureDifferenceButton` | `tabIndex` | `number` | Tab Index |
+| `MeasureDifferenceButton` | `variant` | `string` | Variant |
+| `FormGuessButton` | `action` | `event` | Action |
+| `FormGuessButton` | `actionPayload` | `FormGuessPayload` | Action Payload |
+| `FormGuessButton` | `ariaBusy` | `boolean` | Aria-busy |
+| `FormGuessButton` | `ariaCurrent` | `string` | Aria-current |
+| `FormGuessButton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `FormGuessButton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `FormGuessButton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `FormGuessButton` | `ariaLabel` | `string` | Aria-label |
+| `FormGuessButton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `FormGuessButton` | `ariaLive` | `string` | Aria-live |
+| `FormGuessButton` | `ariaPressed` | `string` | Aria-pressed |
+| `FormGuessButton` | `ariaSelected` | `boolean` | Aria-selected |
+| `FormGuessButton` | `className` | `string` | Class Name |
+| `FormGuessButton` | `dir` | `string` | Dir |
+| `FormGuessButton` | `disabled` | `boolean` | Disabled |
+| `FormGuessButton` | `enter` | `string` | Enter |
+| `FormGuessButton` | `enterDelay` | `number` | Enter Delay |
+| `FormGuessButton` | `href` | `string` | Href |
+| `FormGuessButton` | `htmlType` | `string` | HTML Type |
+| `FormGuessButton` | `icon` | `icon` | Icon |
+| `FormGuessButton` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
+| `FormGuessButton` | `iconRight` | `icon` | Icon Right |
+| `FormGuessButton` | `isLoading` | `boolean` | Is Loading |
+| `FormGuessButton` | `label` | `string` | Label |
+| `FormGuessButton` | `lang` | `string` | Lang |
+| `FormGuessButton` | `role` | `string` | Role |
+| `FormGuessButton` | `size` | `string` | Size |
+| `FormGuessButton` | `skeleton` | `string` | Skeleton |
+| `FormGuessButton` | `tabIndex` | `number` | Tab Index |
+| `FormGuessButton` | `variant` | `string` | Variant |
+| `ExtrapolateButton` | `action` | `event` | Action |
+| `ExtrapolateButton` | `actionPayload` | `ExtrapolatePayload` | Action Payload |
+| `ExtrapolateButton` | `ariaBusy` | `boolean` | Aria-busy |
+| `ExtrapolateButton` | `ariaCurrent` | `string` | Aria-current |
+| `ExtrapolateButton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `ExtrapolateButton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `ExtrapolateButton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `ExtrapolateButton` | `ariaLabel` | `string` | Aria-label |
+| `ExtrapolateButton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `ExtrapolateButton` | `ariaLive` | `string` | Aria-live |
+| `ExtrapolateButton` | `ariaPressed` | `string` | Aria-pressed |
+| `ExtrapolateButton` | `ariaSelected` | `boolean` | Aria-selected |
+| `ExtrapolateButton` | `className` | `string` | Class Name |
+| `ExtrapolateButton` | `dir` | `string` | Dir |
+| `ExtrapolateButton` | `disabled` | `boolean` | Disabled |
+| `ExtrapolateButton` | `enter` | `string` | Enter |
+| `ExtrapolateButton` | `enterDelay` | `number` | Enter Delay |
+| `ExtrapolateButton` | `href` | `string` | Href |
+| `ExtrapolateButton` | `htmlType` | `string` | HTML Type |
+| `ExtrapolateButton` | `icon` | `icon` | Icon |
+| `ExtrapolateButton` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
+| `ExtrapolateButton` | `iconRight` | `icon` | Icon Right |
+| `ExtrapolateButton` | `isLoading` | `boolean` | Is Loading |
+| `ExtrapolateButton` | `label` | `string` | Label |
+| `ExtrapolateButton` | `lang` | `string` | Lang |
+| `ExtrapolateButton` | `role` | `string` | Role |
+| `ExtrapolateButton` | `size` | `string` | Size |
+| `ExtrapolateButton` | `skeleton` | `string` | Skeleton |
+| `ExtrapolateButton` | `tabIndex` | `number` | Tab Index |
+| `ExtrapolateButton` | `variant` | `string` | Variant |
+| `StripToEssentialsButton` | `action` | `event` | Action |
+| `StripToEssentialsButton` | `actionPayload` | `StripToEssentialsPayload` | Action Payload |
+| `StripToEssentialsButton` | `ariaBusy` | `boolean` | Aria-busy |
+| `StripToEssentialsButton` | `ariaCurrent` | `string` | Aria-current |
+| `StripToEssentialsButton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `StripToEssentialsButton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `StripToEssentialsButton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `StripToEssentialsButton` | `ariaLabel` | `string` | Aria-label |
+| `StripToEssentialsButton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `StripToEssentialsButton` | `ariaLive` | `string` | Aria-live |
+| `StripToEssentialsButton` | `ariaPressed` | `string` | Aria-pressed |
+| `StripToEssentialsButton` | `ariaSelected` | `boolean` | Aria-selected |
+| `StripToEssentialsButton` | `className` | `string` | Class Name |
+| `StripToEssentialsButton` | `dir` | `string` | Dir |
+| `StripToEssentialsButton` | `disabled` | `boolean` | Disabled |
+| `StripToEssentialsButton` | `enter` | `string` | Enter |
+| `StripToEssentialsButton` | `enterDelay` | `number` | Enter Delay |
+| `StripToEssentialsButton` | `href` | `string` | Href |
+| `StripToEssentialsButton` | `htmlType` | `string` | HTML Type |
+| `StripToEssentialsButton` | `icon` | `icon` | Icon |
+| `StripToEssentialsButton` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
+| `StripToEssentialsButton` | `iconRight` | `icon` | Icon Right |
+| `StripToEssentialsButton` | `isLoading` | `boolean` | Is Loading |
+| `StripToEssentialsButton` | `label` | `string` | Label |
+| `StripToEssentialsButton` | `lang` | `string` | Lang |
+| `StripToEssentialsButton` | `role` | `string` | Role |
+| `StripToEssentialsButton` | `size` | `string` | Size |
+| `StripToEssentialsButton` | `skeleton` | `string` | Skeleton |
+| `StripToEssentialsButton` | `tabIndex` | `number` | Tab Index |
+| `StripToEssentialsButton` | `variant` | `string` | Variant |
+| `FindCauseButton` | `action` | `event` | Action |
+| `FindCauseButton` | `actionPayload` | `FindAndControlCausePayload` | Action Payload |
+| `FindCauseButton` | `ariaBusy` | `boolean` | Aria-busy |
+| `FindCauseButton` | `ariaCurrent` | `string` | Aria-current |
+| `FindCauseButton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `FindCauseButton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `FindCauseButton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `FindCauseButton` | `ariaLabel` | `string` | Aria-label |
+| `FindCauseButton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `FindCauseButton` | `ariaLive` | `string` | Aria-live |
+| `FindCauseButton` | `ariaPressed` | `string` | Aria-pressed |
+| `FindCauseButton` | `ariaSelected` | `boolean` | Aria-selected |
+| `FindCauseButton` | `className` | `string` | Class Name |
+| `FindCauseButton` | `dir` | `string` | Dir |
+| `FindCauseButton` | `disabled` | `boolean` | Disabled |
+| `FindCauseButton` | `enter` | `string` | Enter |
+| `FindCauseButton` | `enterDelay` | `number` | Enter Delay |
+| `FindCauseButton` | `href` | `string` | Href |
+| `FindCauseButton` | `htmlType` | `string` | HTML Type |
+| `FindCauseButton` | `icon` | `icon` | Icon |
+| `FindCauseButton` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
+| `FindCauseButton` | `iconRight` | `icon` | Icon Right |
+| `FindCauseButton` | `isLoading` | `boolean` | Is Loading |
+| `FindCauseButton` | `label` | `string` | Label |
+| `FindCauseButton` | `lang` | `string` | Lang |
+| `FindCauseButton` | `role` | `string` | Role |
+| `FindCauseButton` | `size` | `string` | Size |
+| `FindCauseButton` | `skeleton` | `string` | Skeleton |
+| `FindCauseButton` | `tabIndex` | `number` | Tab Index |
+| `FindCauseButton` | `variant` | `string` | Variant |
+| `CombineButton` | `action` | `event` | Action |
+| `CombineButton` | `actionPayload` | `CombineWithTrustedPayload` | Action Payload |
+| `CombineButton` | `ariaBusy` | `boolean` | Aria-busy |
+| `CombineButton` | `ariaCurrent` | `string` | Aria-current |
+| `CombineButton` | `ariaDescribedby` | `string` | Aria-describedby |
+| `CombineButton` | `ariaExpanded` | `boolean` | Aria-expanded |
+| `CombineButton` | `ariaHidden` | `boolean` | Aria-hidden |
+| `CombineButton` | `ariaLabel` | `string` | Aria-label |
+| `CombineButton` | `ariaLabelledby` | `string` | Aria-labelledby |
+| `CombineButton` | `ariaLive` | `string` | Aria-live |
+| `CombineButton` | `ariaPressed` | `string` | Aria-pressed |
+| `CombineButton` | `ariaSelected` | `boolean` | Aria-selected |
+| `CombineButton` | `className` | `string` | Class Name |
+| `CombineButton` | `dir` | `string` | Dir |
+| `CombineButton` | `disabled` | `boolean` | Disabled |
+| `CombineButton` | `enter` | `string` | Enter |
+| `CombineButton` | `enterDelay` | `number` | Enter Delay |
+| `CombineButton` | `href` | `string` | Href |
+| `CombineButton` | `htmlType` | `string` | HTML Type |
+| `CombineButton` | `icon` | `icon` | Icon |
+| `CombineButton` | `iconAsset` | `ui-button::ButtonIconAsset` | Icon Asset |
+| `CombineButton` | `iconRight` | `icon` | Icon Right |
+| `CombineButton` | `isLoading` | `boolean` | Is Loading |
+| `CombineButton` | `label` | `string` | Label |
+| `CombineButton` | `lang` | `string` | Lang |
+| `CombineButton` | `role` | `string` | Role |
+| `CombineButton` | `size` | `string` | Size |
+| `CombineButton` | `skeleton` | `string` | Skeleton |
+| `CombineButton` | `tabIndex` | `number` | Tab Index |
+| `CombineButton` | `variant` | `string` | Variant |
 | `ChooseNextTargetButton` | `action` | `event` | Action |
 | `ChooseNextTargetButton` | `actionPayload` | `ChooseNextTargetPayload` | Action Payload |
 | `ChooseNextTargetButton` | `ariaBusy` | `boolean` | Aria-busy |
@@ -1317,8 +1493,6 @@ Entity: `KnowledgeClaim` (runtime)
 | `ChooseNextTargetButton` | `isLoading` | `boolean` | Is Loading |
 | `ChooseNextTargetButton` | `label` | `string` | Label |
 | `ChooseNextTargetButton` | `lang` | `string` | Lang |
-| `ChooseNextTargetButton` | `leftIcon` | `icon` | Left Icon |
-| `ChooseNextTargetButton` | `rightIcon` | `icon` | Right Icon |
 | `ChooseNextTargetButton` | `role` | `string` | Role |
 | `ChooseNextTargetButton` | `size` | `string` | Size |
 | `ChooseNextTargetButton` | `skeleton` | `string` | Skeleton |
@@ -1398,6 +1572,7 @@ Entity: `ModQueueItem` (persistent)
 | `ErrorAlert` | none | none |
 | `ModQueueItemModel` | `ModQueueItemLoaded`, `ModQueueItemLoadFailed`, `OPEN`, `ModQueueEscalationScanned`, `ModQueueItemReviewed`, `ModQueueItemReviewFailed`, `CLOSE`, `APPROVE`, `REJECT`, `ESCALATE`, `REFETCH_PAGE` | `ModQueueItemLoaded`, `ModQueueEscalationScanned`, `ModQueueItemLoadFailed`, `ModQueueItemReviewed`, `ModQueueItemReviewFailed`, `MOD_QUEUE_SCENE` |
 | `ModQueueItemReview` | `CLOSE`, `MOD_QUEUE_SCENE` | `MOD_QUEUE_ITEM_OPENED`, `APPROVE`, `REJECT`, `ESCALATE`, `CLOSE`, `REFETCH_PAGE` |
+| `ModQueueItemRasm` | `MOD_QUEUE_SCENE`, `QUEUE_PREV`, `QUEUE_NEXT`, `QUEUE_ROW_ACTION` | `MOD_QUEUE_OPEN_REQUESTED`, `RASM_LIST_ROWS`, `RASM_STATE_SET`, `RASM_PRESS_SET`, `RASM_TEXT_SET`, `REFETCH_PAGE`, `APPROVE`, `REJECT`, `ESCALATE` |
 
 **Config knobs**
 
@@ -1555,8 +1730,6 @@ Entity: `ModQueueItem` (persistent)
 | `CloseButton` | `isLoading` | `boolean` | Is Loading |
 | `CloseButton` | `label` | `string` | Label |
 | `CloseButton` | `lang` | `string` | Lang |
-| `CloseButton` | `leftIcon` | `icon` | Left Icon |
-| `CloseButton` | `rightIcon` | `icon` | Right Icon |
 | `CloseButton` | `role` | `string` | Role |
 | `CloseButton` | `size` | `string` | Size |
 | `CloseButton` | `skeleton` | `string` | Skeleton |
@@ -1622,6 +1795,16 @@ Entity: `ModQueueItem` (persistent)
 | `ModQueueItemReview` | `tableLook` | `string` | Table look |
 | `ModQueueItemReview` | `title` | `string` | Section title |
 | `ModQueueItemReview` | `viewerRole` | `string` | Viewer's role |
+| `ModQueueItemRasm` | `emptyKey` | `MessageKey` | Empty title key |
+| `ModQueueItemRasm` | `failedKey` | `MessageKey` | Load failed key |
+| `ModQueueItemRasm` | `itemActions` | `[ModQueueRasmAction]` | Row actions |
+| `ModQueueItemRasm` | `listId` | `string` | List id |
+| `ModQueueItemRasm` | `nextId` | `string` | Next id |
+| `ModQueueItemRasm` | `pageSize` | `number` | Page size |
+| `ModQueueItemRasm` | `pagerId` | `string` | Page counter id |
+| `ModQueueItemRasm` | `prevId` | `string` | Previous id |
+| `ModQueueItemRasm` | `stateId` | `string` | State id |
+| `ModQueueItemRasm` | `viewerRole` | `string` | Viewer's role |
 
 ### `std-queue`
 
@@ -1631,7 +1814,7 @@ a durable job queue over a persisted job entity named by the jobEntity knob (the
 uses Queue from "std/behaviors/std-queue"
 ```
 
-Entity: `QueueJob` (persistent)
+Entity: `QueueProducerCursor` (runtime)
 
 **Traits**
 
@@ -1641,6 +1824,7 @@ Entity: `QueueJob` (persistent)
 | `QueueConsumer` | `DEQUEUE`, `DeqTopLoaded`, `DeqCandLoaded`, `DeqGaveUpClaimed`, `DeqGaveUp`, `DeqClaimed`, `DeqMarked`, `DeqFailed`, `DeqSlotLoaded`, `DeqHealed` | `JOB_DEQUEUED`, `JOB_GAVE_UP`, `QUEUE_EMPTY`, `QUEUE_FAILED`, `DeqTopLoaded`, `DeqCandLoaded`, `DeqClaimed`, `DeqMarked`, `DeqSlotLoaded`, `DeqHealed`, `DeqGaveUpClaimed`, `DeqGaveUp`, `DeqFailed` |
 | `QueueFinisher` | `COMPLETE`, `FAIL`, `FinJobLoaded`, `FinWon`, `FinMarked`, `FinFailed` | `JOB_COMPLETED`, `JOB_FAILED`, `LEASE_LOST`, `QUEUE_FAILED`, `FinJobLoaded`, `FinWon`, `FinMarked`, `FinFailed` |
 | `QueueRenewer` | `RENEW`, `RenewJobLoaded`, `RenewMarked`, `RenewFailed` | `LEASE_RENEWED`, `LEASE_LOST`, `QUEUE_FAILED`, `RenewJobLoaded`, `RenewMarked`, `RenewFailed` |
+| `QueueLeaseKeeper` | `KEEP`, `RELEASE`, `KEEP_DUE` | `LEASE_RENEW_DUE`, `KEEP_DUE` |
 | `QueueInspector` | `JOB_STATUS`, `QUEUE_SIZE`, `SizePendingLoaded`, `StatJobLoaded`, `SizeLoaded`, `InspectFailed` | `JOB_STATUS_REPORTED`, `JOB_NOT_FOUND`, `QUEUE_SIZED`, `QUEUE_FAILED`, `StatJobLoaded`, `SizePendingLoaded`, `SizeLoaded`, `InspectFailed` |
 
 **Config knobs**
@@ -1654,6 +1838,7 @@ Entity: `QueueJob` (persistent)
 | `QueueFinisher` | `jobEntity` | `entity` | Job entity |
 | `QueueRenewer` | `jobEntity` | `entity` | Job entity |
 | `QueueRenewer` | `leaseMs` | `number` | Lease length (ms) |
+| `QueueLeaseKeeper` | `leaseMs` | `number` | Lease length (ms) |
 | `QueueInspector` | `jobEntity` | `entity` | Job entity |
 
 ### `std-race`
@@ -1729,6 +1914,7 @@ Entity: `RetryRun` (runtime)
 | `Retry` | `maxAttempts` | `number` | Maximum attempts |
 | `Retry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `Retry` | `multiplier` | `number` | Backoff multiplier |
+| `Retry` | `stepOwner` | `string` |  |
 
 ### `std-review-cycle`
 
@@ -1765,20 +1951,21 @@ uses Sequence from "std/behaviors/std-sequence"
 uses ShareLinkReview from "std/behaviors/std-share-link-review"
 ```
 
-Entity: `ReviewLink` (persistent)
+Entity: `ReviewLinkDraft` (runtime)
 
 **Traits**
 
 | Trait | events | emits |
 |---|---|---|
-| `ReviewLinkIssuer` | `ISSUE_LINK`, `ISSUE_HUB_LINK`, `ADD_REQUEST`, `REQUEST_ADDED`, `REQUEST_NOT_ADDED`, `REVOKE_LINK`, `LINK_WRITE_FAILED`, `LINK_TOKEN_MINTED`, `LINK_TOKEN_REFUSED` | `LINK_ISSUED`, `REQUEST_ADDED`, `REQUEST_NOT_ADDED`, `LINK_REVOKED`, `LINK_FAILED`, `LINK_TOKEN_MINT`, `LINK_WRITE_FAILED` |
-| `ReviewLinkGuest` | `LINK_FOUND`, `LINK_REFUSED`, `REQUESTS_READ`, `REQUESTS_UNREAD`, `HUB_PAINT`, `ROW_OPEN`, `DECISIONS_READ`, `DECISIONS_UNREAD`, `ROW_EXPAND`, `ROW_CLOSE`, `ROW_PAINT`, `INVITE_EMAIL_TYPED`, `INVITE_COLLEAGUE`, `OPEN_REQUEST`, `SHORTCUT_OPEN`, `COLLEAGUE_MINTED`, `COLLEAGUE_REFUSED`, `COLLEAGUE_DENIED`, `NAME_TYPED`, `NOTE_TYPED`, `PAINT`, `LINK_PINS`, `LINK_PIN_REFUSED`, `PIN_START`, `PIN_PLACE`, `PIN_BODY_TYPED`, `PIN_SAVE`, `PIN_CANCEL`, `VERSION_PICK`, `FILE_PICK`, `FILE_BACK`, `HISTORY_OPEN`, `HISTORY_PAINT`, `HISTORY_CLOSE`, `MOMENT_APPLY`, `COMPARE_TOGGLE`, `BACK_TO_HUB`, `APPROVE`, `APPROVE_CANCEL`, `APPROVE_CONFIRM`, `REQUEST_CHANGES`, `DecisionSaved`, `DecisionFailed` | `LINK_DECIDED`, `COLLEAGUE_INVITED`, `LINK_TOKEN_RESOLVE`, `COLLEAGUE_ASK`, `LINK_PINS_ASK`, `LINK_PIN_ADD`, `PAINT`, `HUB_PAINT`, `ROW_PAINT`, `MOMENT_APPLY`, `HISTORY_PAINT`, `DecisionSaved`, `DecisionFailed` |
+| `ReviewLinkIssuer` | `EXTEND_LINK`, `ISSUE_LINK`, `ISSUE_HUB_LINK`, `ADD_REQUEST`, `REQUEST_ADDED`, `REQUEST_NOT_ADDED`, `REVOKE_LINK`, `LINK_WRITE_FAILED`, `LINK_TOKEN_MINTED`, `LINK_TOKEN_REFUSED` | `LINK_ISSUED`, `REQUEST_ADDED`, `REQUEST_NOT_ADDED`, `LINK_REVOKED`, `LINK_EXTENDED`, `LINK_FAILED`, `LINK_TOKEN_MINT`, `LINK_WRITE_FAILED` |
+| `ReviewLinkGuest` | `GUEST_LOCALE_BOUND`, `GUEST_LOCALE_REFUSED`, `LINK_FOUND`, `LINK_REFUSED`, `REQUESTS_READ`, `REQUESTS_UNREAD`, `HUB_PAINT`, `ROW_OPEN`, `DECISIONS_READ`, `DECISIONS_UNREAD`, `ROW_EXPAND`, `ROW_CLOSE`, `ROW_PAINT`, `INVITE_EMAIL_TYPED`, `INVITE_COLLEAGUE`, `OPEN_REQUEST`, `SHORTCUT_OPEN`, `COLLEAGUE_MINTED`, `COLLEAGUE_REFUSED`, `COLLEAGUE_DENIED`, `NAME_TYPED`, `NOTE_TYPED`, `PAINT`, `LINK_PINS`, `LINK_PIN_REFUSED`, `SUGGEST_TYPED`, `SUGGEST_SAVE`, `SuggestionSaved`, `SuggestionFailed`, `PIN_START`, `PIN_PLACE`, `PIN_BODY_TYPED`, `PIN_SAVE`, `PIN_CANCEL`, `VERSION_PICK`, `FILE_PICK`, `FILE_BACK`, `HISTORY_OPEN`, `HISTORY_PAINT`, `HISTORY_CLOSE`, `MOMENT_APPLY`, `COMPARE_TOGGLE`, `BACK_TO_HUB`, `APPROVE`, `APPROVE_CANCEL`, `APPROVE_CONFIRM`, `REQUEST_CHANGES`, `DecisionSaved`, `DecisionFailed` | `GUEST_LOCALE_BOUND`, `GUEST_LOCALE_REFUSED`, `SUGGESTION_MADE`, `SuggestionSaved`, `SuggestionFailed`, `LINK_DECIDED`, `COLLEAGUE_INVITED`, `LINK_TOKEN_RESOLVE`, `COLLEAGUE_ASK`, `LINK_PINS_ASK`, `LINK_PIN_ADD`, `PAINT`, `HUB_PAINT`, `ROW_PAINT`, `MOMENT_APPLY`, `HISTORY_PAINT`, `DecisionSaved`, `DecisionFailed` |
 | `ColleagueGate` | `COLLEAGUE_ASK`, `MINT_SEEN`, `MINT_REFUSED_SEEN`, `HOLDER_FOUND`, `HOLDER_ABSENT` | `COLLEAGUE_LINK_MINTED`, `COLLEAGUE_LINK_REFUSED`, `COLLEAGUE_MINT_ASK`, `COLLEAGUE_DENIED`, `HOLDER_FOUND`, `HOLDER_ABSENT` |
 | `ColleagueMint` | `MINT_TOKEN`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` | `TOKEN_MINTED`, `TOKEN_REFUSED`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` |
 | `LinkMint` | `MINT_TOKEN`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` | `TOKEN_MINTED`, `TOKEN_REFUSED`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` |
 | `LinkScope` | `SCOPE_ASK`, `SCOPE_RESOLVED`, `SCOPE_REFUSED` | `LINK_SCOPE_RESOLVE`, `LINK_SCOPE_FOUND`, `LINK_SCOPE_REFUSED` |
-| `HubDesk` | `HUB_CHECK_FAILED`, `ENSURE_HUB_LINK`, `COMPLETE_REQUEST`, `HUB_CHECKED`, `REQUESTS_FOUND` | `HUB_LINK_EXISTS`, `HUB_LINK_NEEDED`, `HUB_LINK_FAILED`, `REQUEST_COMPLETED`, `HUB_CHECKED`, `REQUESTS_FOUND`, `HUB_CHECK_FAILED` |
+| `HubDesk` | `HUB_CHECK_FAILED`, `ENSURE_HUB_LINK`, `EXTEND_LINKS`, `REVOKE_LINKS`, `ANSWER_SUGGESTION`, `COMPLETE_REQUEST`, `HUB_CHECKED`, `LINKS_TO_EXTEND`, `LINKS_TO_REVOKE`, `SUGGESTIONS_FOUND`, `REQUESTS_FOUND` | `HUB_LINK_EXISTS`, `HUB_LINK_NEEDED`, `HUB_LINK_FAILED`, `REQUEST_COMPLETED`, `LINKS_EXTENDED`, `LINKS_REVOKED`, `SUGGESTION_ANSWERED`, `LINKS_TO_EXTEND`, `LINKS_TO_REVOKE`, `SUGGESTIONS_FOUND`, `HUB_CHECKED`, `REQUESTS_FOUND`, `HUB_CHECK_FAILED` |
 | `LinkResolve` | `RESOLVE_TOKEN`, `TOKEN_WRITE_FAILED`, `TOKEN_ROW_ABSENT`, `TOKEN_ROW_FOUND`, `TOKEN_SPENT`, `TOKEN_NOT_SPENT`, `TOKEN_ROW_CLAIMED` | `TOKEN_RESOLVED`, `TOKEN_REFUSED`, `TOKEN_REVOKE_FAILED`, `TOKEN_WRITE_FAILED`, `TOKEN_ROW_FOUND`, `TOKEN_ROW_ABSENT`, `TOKEN_SPENT`, `TOKEN_ROW_CLAIMED`, `TOKEN_NOT_SPENT` |
+| `ReviewStaffVersions` | `STAFF_VERSIONS_ASK`, `STAFF_VERSION_ADD`, `STAFF_VERSIONS_READ`, `STAFF_VERSIONS_UNREAD`, `STAFF_VERSION_SWITCH` | `STAFF_VERSIONS`, `STAFF_VERSION_SHOWN`, `STAFF_VERSION_ADDED`, `STAFF_ADD_REQUEST`, `STAFF_VERSIONS_REFUSED`, `STAFF_VERSIONS_READ`, `STAFF_VERSIONS_UNREAD` |
 | `LinkPins` | `LINK_PINS_ASK`, `LINK_PIN_ADD`, `LINK_PIN_WRITTEN`, `LINK_PINS_READ`, `LINK_PINS_UNREAD`, `LINK_PIN_NOT_WRITTEN` | `LINK_PINS`, `LINK_PIN_REFUSED`, `LINK_PINS_READ`, `LINK_PINS_UNREAD`, `LINK_PIN_WRITTEN`, `LINK_PIN_NOT_WRITTEN` |
 | `ReviewLinkGuestInlineTypographyRender1` | none | none |
 | `ReviewLinkGuestInlineTypographyRender2` | none | none |
@@ -1794,6 +1981,7 @@ Entity: `ReviewLink` (persistent)
 |---|---|---|---|
 | `ReviewLinkIssuer` | `baseUrl` | `string` | Address of the app |
 | `ReviewLinkIssuer` | `defaultDays` | `number` | Days a review link works |
+| `ReviewLinkIssuer` | `hubDays` | `number` | Days a hub link works |
 | `ReviewLinkGuest` | `approveConfirmLabel` | `string` | Approval confirm button |
 | `ReviewLinkGuest` | `approveMessage` | `string` | Approval confirmation message |
 | `ReviewLinkGuest` | `approveTitle` | `string` | Approval confirmation title |
@@ -1803,14 +1991,17 @@ Entity: `ReviewLink` (persistent)
 | `ReviewLinkGuest` | `commentsHeading` | `string` | Heading over the holder's comments |
 | `ReviewLinkGuest` | `confirmApprove` | `boolean` | Ask to confirm an approval? |
 | `ReviewLinkGuest` | `duePrefix` | `string` | Word before the due date |
+| `ReviewLinkGuest` | `guestLanguage` | `string` | Language of the guest pages |
 | `ReviewLinkGuest` | `historyOpensIn` | `string` | Where a decision-history row opens |
 | `ReviewLinkGuest` | `hubIntro` | `string` | Intro line of the hub |
 | `ReviewLinkGuest` | `hubTitleSuffix` | `string` | Words after the hub's title |
+| `ReviewLinkGuest` | `reportKind` | `string` | Kind of request that is a report |
 | `ReviewLinkGuest` | `requestChangesLabel` | `string` | Label of the ask-for-changes button |
 | `ReviewLinkGuest` | `requestLimit` | `number` | Requests read |
 | `ReviewLinkGuest` | `reviewLabel` | `string` | Button of a request with no page of its own |
 | `ReviewLinkGuest` | `rowsOpenIn` | `string` | Where a Done or Coming up row opens |
 | `ReviewLinkGuest` | `shortcuts` | `boolean` | Shortcut links under a waiting request |
+| `ReviewLinkGuest` | `suggestEdits` | `boolean` | Can the holder suggest an edit of a post's text? |
 | `ReviewLinkGuest` | `thanksApproved` | `string` | Thank-you heading after an approval |
 | `ReviewLinkGuest` | `thanksChanges` | `string` | Thank-you heading after asking for changes |
 | `ReviewLinkGuest` | `toldApproved` | `string` | Line naming who was told of the approval |
@@ -1826,6 +2017,11 @@ Entity: `ReviewLink` (persistent)
 | `LinkResolve` | `expiresAtField` | `string` | Expiry field |
 | `LinkResolve` | `singleUse` | `boolean` | Single use |
 | `LinkResolve` | `tokenEntity` | `entity` | Token rows |
+| `ReviewStaffVersions` | `noItemText` | `string` |  |
+| `ReviewStaffVersions` | `noVersionText` | `string` |  |
+| `ReviewStaffVersions` | `refusedText` | `string` |  |
+| `ReviewStaffVersions` | `unreadText` | `string` |  |
+| `ReviewStaffVersions` | `versionLimit` | `number` | Versions read |
 | `LinkPins` | `pinLimit` | `number` | Pins read |
 | `LinkPins` | `refusedText` | `string` |  |
 | `LinkPins` | `unreadText` | `string` |  |
@@ -2067,7 +2263,7 @@ Entity: `Supervisor` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `SupervisorRestarts` | `RESTART_ASKED`, `RESTART_COUNT`, `RESTART_RESET` | `RESTART_ALLOWED`, `RESTART_REFUSED`, `RESTART_COUNTED` |
-| `Supervisor` | `START`, `SPAWN_STEP`, `CHILD_SPAWNED`, `CHILD_SPAWN_FAILED`, `CHILD_EXITED`, `CHILD_WAIT_FAILED`, `CHILD_DOWN`, `RESTART`, `CHILD_KILL_FAILED`, `STOP`, `DECIDE`, `JUDGE`, `RESTART_ALLOWED`, `RESTART_REFUSED`, `RESTART_COUNTED`, `KILL_STEP` | `CHILD_SPAWNED`, `CHILD_SPAWN_FAILED`, `CHILD_EXITED`, `CHILD_WAIT_FAILED`, `CHILD_KILL_FAILED`, `CHILD_STARTED`, `SUPERVISOR_READY`, `CHILD_RETIRED`, `CHILD_RESTARTING`, `SUPERVISOR_GAVE_UP`, `SUPERVISOR_STOPPED`, `CHILD_KILL_ERROR`, `SPAWN_STEP`, `KILL_STEP`, `DECIDE`, `RESTART_ASKED`, `RESTART_COUNT`, `RESTART_RESET`, `JUDGE` |
+| `Supervisor` | `START`, `SPAWN_STEP`, `CHILD_SPAWNED`, `CHILD_SPAWN_FAILED`, `CHILD_EXITED`, `CHILD_WAIT_FAILED`, `CHILD_DOWN`, `RESTART`, `ROW_DOWN`, `ROW_RESTARTED`, `ROW_RESTART_FAILED`, `CHILD_KILL_FAILED`, `STOP`, `DECIDE`, `JUDGE`, `RESTART_ALLOWED`, `RESTART_REFUSED`, `RESTART_COUNTED`, `KILL_STEP` | `CHILD_SPAWNED`, `CHILD_SPAWN_FAILED`, `CHILD_EXITED`, `CHILD_WAIT_FAILED`, `CHILD_KILL_FAILED`, `CHILD_STARTED`, `SUPERVISOR_READY`, `CHILD_RETIRED`, `CHILD_RESTARTING`, `SUPERVISOR_GAVE_UP`, `SUPERVISOR_STOPPED`, `CHILD_KILL_ERROR`, `SPAWN_STEP`, `KILL_STEP`, `DECIDE`, `RESTART_ASKED`, `RESTART_COUNT`, `RESTART_RESET`, `JUDGE`, `ROW_RESTARTING` |
 
 **Config knobs**
 
@@ -2077,6 +2273,8 @@ Entity: `Supervisor` (runtime)
 | `SupervisorRestarts` | `periodMs` | `number` | Period (ms) |
 | `Supervisor` | `children` | `[SupervisedChild]` | Children |
 | `Supervisor` | `command` | `string` | Command |
+| `Supervisor` | `monitors` | `[string]` | Monitored rows |
+| `Supervisor` | `stepOwner` | `string` |  |
 | `Supervisor` | `strategy` | `string` | Strategy |
 
 ### `std-throttle`
@@ -2123,6 +2321,7 @@ Entity: `TimeoutRun` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `Timeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `Timeout` | `stepOwner` | `string` |  |
 | `Timeout` | `timeoutMs` | `number` | Deadline (ms) |
 
 <a id="organisms"></a>
@@ -2149,6 +2348,7 @@ Entity: `StatusControlItem` (runtime)
 |---|---|---|---|
 | `StatusLifecycleControl` | `currentStatus` | `string` | Current status |
 | `StatusLifecycleControl` | `recordId` | `string` | Record id |
+| `StatusLifecycleControl` | `transitionLabels` | `[string]` | What do the move buttons say? |
 | `StatusLifecycleControl` | `transitions` | `[TransitionSpec]` | Which status moves are allowed? |
 | `StatusLifecycleControlInlineBadgeRender1` | `amount` | `number` | Amount |
 | `StatusLifecycleControlInlineBadgeRender1` | `ariaBusy` | `boolean` | Aria-busy |

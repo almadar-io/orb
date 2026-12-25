@@ -16,7 +16,7 @@ A trait is a state machine bound to an entity. It lists states; each state lists
 - Each transition stands alone. Two transitions that differ only in their source state are written twice; nothing is shared implicitly.
 - A state with no way out is an error unless the program means it to end there.
 
-The header's bracket holds the dispatch mode, and nothing else. `[client]` runs every step in the browser (only on `shared`, `runtime` or browser-stored entities, with no server effect); `[optimistic]` runs the client first and lets the server confirm; `[server]` states the default. With no mode, every step runs on the server. The mode is written, never inferred. What a trait is checked for follows the page that mounts it.
+The header's bracket holds the dispatch mode, and nothing else. `[client]` runs every step in the browser (only on `shared`, `runtime` or browser-stored entities, with no server effect); `[server]` states the default. With no mode, every step runs on the server. The mode is written, never inferred. What a trait is checked for follows the page that mounts it.
 
 Here is the full approval flow running. Try submitting a claim over 500 EUR and approving it; the guard refuses:
 

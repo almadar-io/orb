@@ -10,7 +10,7 @@
 
 ### `std-app-route`
 
-the HTTP door to apps hosted by the central host (std-program-host ProgramApps). A request std-http-router handed off (its externalPrefixes name prefix) whose method is POST and whose path is <prefix><app>/api/orbitals/<Orbital>/events is an events request for the app <app>: its body is the EventRequest std-http-dispatch accepts ({ event, targetTrait, entityId, payload, clientId, locale, traits, mount, route, delivery, dispatchLog, entityByTrait, framesSince }) and it is emitted as APP_REQUEST { key, app, address, payload, options } with the address <Orbital>.<targetTrait>.<event>, the key the request id as text and the options of a wire dispatch (wire: true), for ProgramApps. APP_ANSWERED under that key answers 200 with the result, the EventResponse wire, as the JSON body; APP_FAILED answers 502 { error, code: APP_FAILED }; a request carrying an authorization header first presents it to the hosted app as APP_REQUEST { key: <requestId>-auth, address: BEARER_PRESENT, payload: { requestId, authorization, clientId }, options: { reply } }, whose answer waits for the app's sign-in outcome for that requestId (program/dispatch reply, up to identityTimeoutMs), and sends the real APP_REQUEST once that is answered or failed; a body that is not JSON answers 400 text/plain; POST <prefix><app>/api/events/ticket?clientId=<c> mints a stream ticket (APP_TICKET_MINT { requestId, clientId } for std-stream-ticket, a bearer presented first as BEARER_PRESENT under <requestId>-mintauth) and answers 200 { ticket } or 503; GET <prefix><app>/api/events?ticket=<t> spends it (APP_STREAM_TAKE { requestId, ticket }; no ticket or a refused one answers 401), asks ProgramApps for the app guest (APP_GUEST { key: <requestId>-guest, app }) and on APP_GUEST_ANSWERED opens the stream (SSE_OPEN, then APP_STREAM_AUTHORIZED { requestId, clientId, guest } for std-live-feed), a failed guest answers 502; POST <prefix><app>/api/hooks/<name> delivers the body and headers to the app's inbound hook <name> (APP_REQUEST whose address is { inbound, body, headers }, no bearer presented, as std-http-dispatch delivers hooks) and answers the handler's status and body, 502 when the app fails; any other path under the prefix answers 404 { error, code: NOT_FOUND }. It names no app: the app is the path's. Every app request is its own keyed row of AppRouteRequest (id app-<requestId>, the AppRoute trait) holding its parsed path and whatever its answer needs, never an entry in a list the door scans: the row hears std-http-router's ROUTE_EXTERNAL, which carries the request, keeps a path under prefix (parsed into the row with its own APP_OPEN, then routed with APP_ROUTE, so the request and its route come from one sender and arrive in order), and REQUEST_ANSWERED, STREAM_CLOSED, TICKET_MINTED and TICKET_REFUSED (a mint) reach the row of their requestId, APP_ANSWERED, APP_FAILED and APP_GUEST_ANSWERED the row of the request their key names (the key is <requestId>, <requestId>-auth, <requestId>-mintauth or <requestId>-guest); the row is dropped as soon as it is answered. A stream request waiting for its ticket to be spent also has a one-field forwarding row of AppRouteTicketWait (id atkt-<ticket>, the AppRouteTicket trait), because TICKET_TAKEN and TICKET_REFUSED name the ticket and not the request.
+the HTTP door to apps hosted by the central host (std-program-host ProgramApps). A request std-http-router handed off (its externalPrefixes name prefix) whose method is POST and whose path is <prefix><app>/api/orbitals/<Orbital>/events is an events request for the app <app>: its body is the EventRequest std-http-dispatch accepts ({ event, targetTrait, entityId, payload, clientId, locale, traits, mount, route, delivery, dispatchLog, entityByTrait, framesSince }) and it is emitted as APP_REQUEST { key, app, address, payload, options } with the address <Orbital>.<targetTrait>.<event>, the key the request id as text and the options of a wire dispatch (wire: true), for ProgramApps. APP_ANSWERED under that key answers 200 with the result, the EventResponse wire, as the JSON body; APP_FAILED answers 502 { error, code: APP_FAILED }; a request carrying an authorization header first presents it to the hosted app as APP_REQUEST { key: <requestId>-auth, address: BEARER_PRESENT, payload: { requestId, authorization, clientId }, options: { reply } }, whose answer waits for the app's sign-in outcome for that requestId (program/dispatch reply, up to identityTimeoutMs), and sends the real APP_REQUEST only once that is answered with IDENTITY_BOUND or IDENTITY_ANONYMOUS; IDENTITY_REFUSED answers 401 { error: Unauthorized, code: UNAUTHORIZED } as std-http-dispatch does, and a failed or unanswered wait answers its failure (the status and code it names, else 502 APP_FAILED) and the request is never sent (G-CROSS-659); a body that is not JSON answers 400 text/plain; POST <prefix><app>/api/events/ticket?clientId=<c> mints a stream ticket (APP_TICKET_MINT { requestId, clientId } for std-stream-ticket, a bearer presented first as BEARER_PRESENT under <requestId>-mintauth, whose refusal answers 401 and whose failed wait answers its failure, minting nothing) and answers 200 { ticket } or 503; GET <prefix><app>/api/events?ticket=<t> spends it (APP_STREAM_TAKE { requestId, ticket }; no ticket or a refused one answers 401), asks ProgramApps for the app guest (APP_GUEST { key: <requestId>-guest, app }) and on APP_GUEST_ANSWERED opens the stream (SSE_OPEN, then APP_STREAM_AUTHORIZED { requestId, clientId, guest } for std-live-feed), a failed guest answers 502; POST <prefix><app>/api/hooks/<name> delivers the body and headers to the app's inbound hook <name> (APP_REQUEST whose address is { inbound, body, headers }, no bearer presented, as std-http-dispatch delivers hooks) and answers the handler's status and body, 502 when the app fails; any other path under the prefix answers 404 { error, code: NOT_FOUND }. It names no app: the app is the path's. Every app request is its own keyed row of AppRouteRequest (id app-<requestId>, the AppRoute trait) holding its parsed path and whatever its answer needs, never an entry in a list the door scans: the row hears std-http-router's ROUTE_EXTERNAL, which carries the request, keeps a path under prefix (parsed into the row with its own APP_OPEN, then routed with APP_ROUTE, so the request and its route come from one sender and arrive in order), and REQUEST_ANSWERED, STREAM_CLOSED, TICKET_MINTED and TICKET_REFUSED (a mint) reach the row of their requestId, APP_ANSWERED, APP_FAILED and APP_GUEST_ANSWERED the row of the request their key names (the key is <requestId>, <requestId>-auth, <requestId>-mintauth or <requestId>-guest); the row is dropped as soon as it is answered. A stream request waiting for its ticket to be spent also has a one-field forwarding row of AppRouteTicketWait (id atkt-<ticket>, the AppRouteTicket trait), because TICKET_TAKEN and TICKET_REFUSED name the ticket and not the request.
 
 ```clojure
 uses AppRoute from "std/behaviors/std-app-route"
@@ -40,7 +40,7 @@ a browser program's own session with an app hosted on a central host (std-app-ro
 uses AppSession from "std/behaviors/std-app-session"
 ```
 
-Entity: `AppSessionVisitor` (persistent)
+Entity: `AppSessionRun` (runtime)
 
 **Traits**
 
@@ -127,14 +127,15 @@ Entity: `CdpConnection` (runtime)
 | `CdpHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CdpHttp` | `pool` | `string` | Connection pool |
 | `CdpHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CdpHttp` | `port` | `number` | Port |
+| `CdpHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CdpHttp` | `recvBytes` | `number` | Read size |
 | `CdpHttp` | `serverName` | `string` | Server name |
 | `CdpHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CdpHttp` | `statusLinePattern` | `string` | Status line |
+| `CdpHttp` | `stepOwner` | `string` |  |
 | `CdpHttp` | `streams` | `[string]` | Streams |
 | `CdpHttp` | `targetPattern` | `string` | Target |
-| `CdpHttp` | `tls` | `boolean` | TLS |
+| `CdpHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CdpHttp` | `tokenPattern` | `string` | Token |
 | `CdpHttp` | `valuePattern` | `string` | Header value |
 | `CdpWs` | `acceptGuid` | `string` | Accept GUID |
@@ -204,14 +205,15 @@ Entity: `CdpProfileRun` (runtime)
 | `ProfileCdpHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `ProfileCdpHttp` | `pool` | `string` | Connection pool |
 | `ProfileCdpHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `ProfileCdpHttp` | `port` | `number` | Port |
+| `ProfileCdpHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `ProfileCdpHttp` | `recvBytes` | `number` | Read size |
 | `ProfileCdpHttp` | `serverName` | `string` | Server name |
 | `ProfileCdpHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `ProfileCdpHttp` | `statusLinePattern` | `string` | Status line |
+| `ProfileCdpHttp` | `stepOwner` | `string` |  |
 | `ProfileCdpHttp` | `streams` | `[string]` | Streams |
 | `ProfileCdpHttp` | `targetPattern` | `string` | Target |
-| `ProfileCdpHttp` | `tls` | `boolean` | TLS |
+| `ProfileCdpHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `ProfileCdpHttp` | `tokenPattern` | `string` | Token |
 | `ProfileCdpHttp` | `valuePattern` | `string` | Header value |
 | `ProfileCdpWs` | `acceptGuid` | `string` | Accept GUID |
@@ -286,14 +288,15 @@ Entity: `CdpScreencastRun` (runtime)
 | `ScreencastCdpHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `ScreencastCdpHttp` | `pool` | `string` | Connection pool |
 | `ScreencastCdpHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `ScreencastCdpHttp` | `port` | `number` | Port |
+| `ScreencastCdpHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `ScreencastCdpHttp` | `recvBytes` | `number` | Read size |
 | `ScreencastCdpHttp` | `serverName` | `string` | Server name |
 | `ScreencastCdpHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `ScreencastCdpHttp` | `statusLinePattern` | `string` | Status line |
+| `ScreencastCdpHttp` | `stepOwner` | `string` |  |
 | `ScreencastCdpHttp` | `streams` | `[string]` | Streams |
 | `ScreencastCdpHttp` | `targetPattern` | `string` | Target |
-| `ScreencastCdpHttp` | `tls` | `boolean` | TLS |
+| `ScreencastCdpHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `ScreencastCdpHttp` | `tokenPattern` | `string` | Token |
 | `ScreencastCdpHttp` | `valuePattern` | `string` | Header value |
 | `ScreencastCdpWs` | `acceptGuid` | `string` | Accept GUID |
@@ -383,14 +386,15 @@ Entity: `HttpFlight` (runtime)
 | `HttpClient` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `HttpClient` | `pool` | `string` | Connection pool |
 | `HttpClient` | `poolUses` | `number` | Calls per pooled socket |
-| `HttpClient` | `port` | `number` | Port |
+| `HttpClient` | `port` | `HttpPortPart` | Port |
 | `HttpClient` | `recvBytes` | `number` | Read size |
 | `HttpClient` | `serverName` | `string` | Server name |
 | `HttpClient` | `signatureHeaders` | `[string]` | Signature headers |
 | `HttpClient` | `statusLinePattern` | `string` | Status line |
+| `HttpClient` | `stepOwner` | `string` |  |
 | `HttpClient` | `streams` | `[string]` | Streams |
 | `HttpClient` | `targetPattern` | `string` | Target |
-| `HttpClient` | `tls` | `boolean` | TLS |
+| `HttpClient` | `tls` | `HttpTlsPart` | TLS |
 | `HttpClient` | `tokenPattern` | `string` | Token |
 | `HttpClient` | `valuePattern` | `string` | Header value |
 
@@ -406,7 +410,7 @@ uses HttpCompress from "std/behaviors/std-http-compress"
 uses HttpDispatch from "std/behaviors/std-http-dispatch"
 ```
 
-Entity: `HttpServerProgram` (runtime)
+Entity: `DispatchRequest` (runtime)
 
 **Traits**
 
@@ -422,6 +426,7 @@ Entity: `HttpServerProgram` (runtime)
 | `ServerDispatch` | `dispatchPrefix` | `string` | Dispatch prefix |
 | `ServerDispatch` | `hooksPrefix` | `string` | Hooks prefix |
 | `ServerDispatch` | `requireSignIn` | `boolean` | Require sign-in |
+| `ServerDispatch` | `topology` | `string` | Topology |
 | `ServerDispatch` | `traceSteps` | `number` | Trace steps |
 
 ### `std-http-fetch`
@@ -482,6 +487,7 @@ Entity: `KeyedCall` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `HttpKeyed` | `stepOwner` | `string` |  |
 | `KeyedHttp` | `alpn` | `[string]` | ALPN |
 | `KeyedHttp` | `bodyMethods` | `[string]` | Body methods |
 | `KeyedHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -505,14 +511,15 @@ Entity: `KeyedCall` (runtime)
 | `KeyedHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `KeyedHttp` | `pool` | `string` | Connection pool |
 | `KeyedHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `KeyedHttp` | `port` | `number` | Port |
+| `KeyedHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `KeyedHttp` | `recvBytes` | `number` | Read size |
 | `KeyedHttp` | `serverName` | `string` | Server name |
 | `KeyedHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `KeyedHttp` | `statusLinePattern` | `string` | Status line |
+| `KeyedHttp` | `stepOwner` | `string` |  |
 | `KeyedHttp` | `streams` | `[string]` | Streams |
 | `KeyedHttp` | `targetPattern` | `string` | Target |
-| `KeyedHttp` | `tls` | `boolean` | TLS |
+| `KeyedHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `KeyedHttp` | `tokenPattern` | `string` | Token |
 | `KeyedHttp` | `valuePattern` | `string` | Header value |
 
@@ -560,7 +567,7 @@ Entity: `HttpRequestFlight` (runtime)
 |---|---|---|
 | `RequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `RequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
-| `HttpRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `HttpRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 
 **Config knobs**
 
@@ -577,9 +584,11 @@ Entity: `HttpRequestFlight` (runtime)
 | `HttpRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `HttpRequest` | `nextMarkers` | `[string]` | Next markers |
 | `HttpRequest` | `paginations` | `[string]` | Paginations |
+| `HttpRequest` | `portEnv` | `string` | Port variable |
 | `HttpRequest` | `queryEncoding` | `string` | Query encoding |
 | `HttpRequest` | `textType` | `string` | Text content type |
 | `HttpRequest` | `timeoutMs` | `number` | Request timeout |
+| `HttpRequest` | `tlsEnv` | `string` | TLS variable |
 
 ### `std-http-router`
 
@@ -665,7 +674,7 @@ Entity: `Http1Server` (runtime)
 
 ### `std-live-feed`
 
-the live event fan-out of an HTTP server program, between std-http-router and std-sse: what orb serve's GET /api/events carries, so a change made in one tab reaches the others. STREAM_AUTHORIZED { requestId, clientId } subscribes the opened stream to the host's live broadcast with a keyed program/live { clientId } (key live-<requestId>, EXEC-QUEUE-13; a non-empty since, the id of the last frame the client applied, goes in as program/live { clientId, since }, so the host resumes after it and what was made while the client had no stream is still sent; when the stream carries a non-empty guest handle the call is program/live { clientId, guest } and follows that guest's live stream, EXEC-CONC-7): each item the connection would receive (a peer's row only when the viewer may read it, never the client's own) arrives as LIVE_ITEM and is written to the stream as SSE_SEND { requestId, id, data } whose id is the frame id the host numbered it with (<boot>-<n>, per client) and whose data is the JSON text of { type: bus, event, payload?, source, timestamp }, the /api/events frame, in arrival order; an item the host marks type dispatch (a dispatch it ran on its own, such as a deferred completion for the tab that deferred it, EXEC-QUEUE-10) is written as { type: dispatch, orbitalName, request, response, timestamp }, which the client folds and never runs again. SSE_CLOSED from std-sse (the client went away or the server closed it) cancels the stream's key with cancel-call, so nothing more is written; a stream it never subscribed is left alone. Each subscribed stream is a keyed row of LiveStream (id live-<requestId>, the same key as its program/live, holding its requestId), reached by a per clause on requestId or on the item key, so one stream's item, failure or close touches only its row, no step reads or rewrites a list of streams, and a closed stream returns its row to its defaults and the kernel drops it. LIVE_FAILED (the host refused the subscription) closes the stream with SSE_CLOSE. Bound to spec/net/live-feed.lolo.
+the live event fan-out of an HTTP server program, between std-http-router and std-sse: what orb serve's GET /api/events carries, so a change made in one tab reaches the others. STREAM_AUTHORIZED { requestId, clientId } subscribes the opened stream to the host's live broadcast with a keyed program/live { clientId } (key live-<requestId>, EXEC-QUEUE-13; a non-empty since, the id of the last frame the client applied, goes in as program/live { clientId, since }, so the host resumes after it and what was made while the client had no stream is still sent; when the stream carries a non-empty guest handle the call is program/live { clientId, guest } and follows that guest's live stream, EXEC-CONC-7): each item the connection would receive (a peer's row only when the viewer may read it, never the client's own) arrives as LIVE_ITEM and is written to the stream as SSE_SEND { requestId, id, data } whose id is the frame id the host numbered it with (<boot>-<n>, per client) and whose data is the item's text, the /api/events frame the kernel writes, in arrival order: { type: bus, event, payload?, source, timestamp }; for an item the host marks type dispatch (a dispatch it ran on its own, such as a deferred completion for the tab that deferred it, EXEC-QUEUE-10) { type: dispatch, orbitalName, request, response, timestamp }, which the client folds and never runs again; for a client that fell behind { type: resync, timestamp }. A list or record the item holds more than once is written once ($def), so an item that carries a program many times is sent at the size it is held. SSE_CLOSED from std-sse (the client went away or the server closed it) cancels the stream's key with cancel-call, so nothing more is written; a stream it never subscribed is left alone. Each subscribed stream is a keyed row of LiveStream (id live-<requestId>, the same key as its program/live, holding its requestId), reached by a per clause on requestId or on the item key, so one stream's item, failure or close touches only its row, no step reads or rewrites a list of streams, and a closed stream returns its row to its defaults and the kernel drops it. LIVE_FAILED (the host refused the subscription) closes the stream with SSE_CLOSE. Bound to spec/net/live-feed.lolo.
 
 ```clojure
 uses LiveFeed from "std/behaviors/std-live-feed"
@@ -734,17 +743,19 @@ Entity: `NpmLookupAsk` (runtime)
 | `LookupHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LookupHttp` | `pool` | `string` | Connection pool |
 | `LookupHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LookupHttp` | `port` | `number` | Port |
+| `LookupHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LookupHttp` | `recvBytes` | `number` | Read size |
 | `LookupHttp` | `serverName` | `string` | Server name |
 | `LookupHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LookupHttp` | `statusLinePattern` | `string` | Status line |
+| `LookupHttp` | `stepOwner` | `string` |  |
 | `LookupHttp` | `streams` | `[string]` | Streams |
 | `LookupHttp` | `targetPattern` | `string` | Target |
-| `LookupHttp` | `tls` | `boolean` | TLS |
+| `LookupHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LookupHttp` | `tokenPattern` | `string` | Token |
 | `LookupHttp` | `valuePattern` | `string` | Header value |
 | `LookupTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `LookupTimeout` | `stepOwner` | `string` |  |
 | `LookupTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `NpmLookup` | `registry` | `url` | Registry origin |
 
@@ -776,6 +787,7 @@ Entity: `NpmRegistryAsk` (runtime)
 | `WaitRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `WaitRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `WaitRetry` | `multiplier` | `number` | Backoff multiplier |
+| `WaitRetry` | `stepOwner` | `string` |  |
 | `PackumentLookup` | `registry` | `url` | Registry origin |
 | `RegHttp` | `alpn` | `[string]` | ALPN |
 | `RegHttp` | `bodyMethods` | `[string]` | Body methods |
@@ -800,17 +812,19 @@ Entity: `NpmRegistryAsk` (runtime)
 | `RegHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `RegHttp` | `pool` | `string` | Connection pool |
 | `RegHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `RegHttp` | `port` | `number` | Port |
+| `RegHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `RegHttp` | `recvBytes` | `number` | Read size |
 | `RegHttp` | `serverName` | `string` | Server name |
 | `RegHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `RegHttp` | `statusLinePattern` | `string` | Status line |
+| `RegHttp` | `stepOwner` | `string` |  |
 | `RegHttp` | `streams` | `[string]` | Streams |
 | `RegHttp` | `targetPattern` | `string` | Target |
-| `RegHttp` | `tls` | `boolean` | TLS |
+| `RegHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `RegHttp` | `tokenPattern` | `string` | Token |
 | `RegHttp` | `valuePattern` | `string` | Header value |
 | `RegTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `RegTimeout` | `stepOwner` | `string` |  |
 | `RegTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `NpmRegistry` | `origin` | `url` |  |
 
@@ -1101,7 +1115,6 @@ Entity: `RateBucket` (runtime)
 | `CountProgressBar` | `ariaPressed` | `string` | Aria-pressed |
 | `CountProgressBar` | `ariaSelected` | `boolean` | Aria-selected |
 | `CountProgressBar` | `className` | `string` | Class Name |
-| `CountProgressBar` | `color` | `string` | Color |
 | `CountProgressBar` | `dir` | `string` | Dir |
 | `CountProgressBar` | `enter` | `string` | Enter |
 | `CountProgressBar` | `enterDelay` | `number` | Enter Delay |
@@ -1143,8 +1156,6 @@ Entity: `RateBucket` (runtime)
 | `RequestButton` | `isLoading` | `boolean` | Is Loading |
 | `RequestButton` | `label` | `string` | Label |
 | `RequestButton` | `lang` | `string` | Lang |
-| `RequestButton` | `leftIcon` | `icon` | Left Icon |
-| `RequestButton` | `rightIcon` | `icon` | Right Icon |
 | `RequestButton` | `role` | `string` | Role |
 | `RequestButton` | `size` | `string` | Size |
 | `RequestButton` | `skeleton` | `string` | Skeleton |
@@ -1175,8 +1186,6 @@ Entity: `RateBucket` (runtime)
 | `ResetButton` | `isLoading` | `boolean` | Is Loading |
 | `ResetButton` | `label` | `string` | Label |
 | `ResetButton` | `lang` | `string` | Lang |
-| `ResetButton` | `leftIcon` | `icon` | Left Icon |
-| `ResetButton` | `rightIcon` | `icon` | Right Icon |
 | `ResetButton` | `role` | `string` | Role |
 | `ResetButton` | `size` | `string` | Size |
 | `ResetButton` | `skeleton` | `string` | Skeleton |
@@ -1207,8 +1216,6 @@ Entity: `RateBucket` (runtime)
 | `ResetPrimaryButton` | `isLoading` | `boolean` | Is Loading |
 | `ResetPrimaryButton` | `label` | `string` | Label |
 | `ResetPrimaryButton` | `lang` | `string` | Lang |
-| `ResetPrimaryButton` | `leftIcon` | `icon` | Left Icon |
-| `ResetPrimaryButton` | `rightIcon` | `icon` | Right Icon |
 | `ResetPrimaryButton` | `role` | `string` | Role |
 | `ResetPrimaryButton` | `size` | `string` | Size |
 | `ResetPrimaryButton` | `skeleton` | `string` | Skeleton |
@@ -1274,7 +1281,7 @@ Entity: `RateBucket` (runtime)
 
 ### `std-rate-limiter-ip`
 
-the per-client fixed-window rate limiter of the HTTP server, mirroring orbital-server RateWindows. Each client address ip on REQUEST { requestId, ip } has its own window {count, windowStart}: the first request opens it, the count rises per request, admitted while count <= limit (exactly limit admissions), then THROTTLED until a request arrives at or after windowStart plus windowSeconds, which opens a new window at that request (lazy roll from the clock at request time, no ticks). ADMITTED { remaining = limit - count floored at 0, resetIn = floor((window ms - elapsed ms) / 1000) } ; THROTTLED carries the same resetIn. A request with no ip, or a disabled limiter, is admitted without counting and with counted false (the Rust layer sends no ratelimit headers then). A client opening a window drops every other client whose window has passed (an expired window and none take the same branch), so the list holds only clients seen within one window. Defaults 300 requests per 900 s. Bound to spec/net/rate-limiter-ip.lolo and spec/net/rate-limit.goldens.json.
+the per-client fixed-window rate limiter of the HTTP server, mirroring orbital-server RateWindows. Each client address ip on REQUEST { requestId, ip } has its own window {count, windowStart, windowEnd}: the first request opens it, the count rises per request, admitted while count <= limit (exactly limit admissions), then THROTTLED until a request arrives at or after windowStart plus windowSeconds, which opens a new window at that request (lazy roll from the clock at request time, so the verdict never waits on the tick). ADMITTED { remaining = limit - count floored at 0, resetIn = floor((window ms - elapsed ms) / 1000) } ; THROTTLED carries the same resetIn. A request with no ip, or a disabled limiter, is admitted without counting and with counted false (the Rust layer sends no ratelimit headers then). Each client address is its own keyed row of RateClient (the composer keys REQUEST per ip, as std-http-server does with ip-<ip>), never an entry in a list every request scans: the row holds its count, windowStart and windowEnd, and a deadline tick at windowEnd (WINDOW_ENDED) writes them back to their defaults so the kernel drops the row; an uncounted request leaves its row at the defaults. The verdict echoes requestId, the asking request's key. Defaults 300 requests per 900 s. Bound to spec/net/rate-limiter-ip.lolo and spec/net/rate-limit.goldens.json.
 
 ```clojure
 uses RateLimiterIp from "std/behaviors/std-rate-limiter-ip"
@@ -1286,7 +1293,7 @@ Entity: `RateClient` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RateKeyRateLimiter` | `REQUEST` | `ADMITTED`, `THROTTLED` |
+| `RateKeyRateLimiter` | `REQUEST`, `WINDOW_ENDED` | `ADMITTED`, `THROTTLED`, `WINDOW_ENDED` |
 
 **Config knobs**
 
@@ -1342,14 +1349,15 @@ Entity: `SidecarAsk` (runtime)
 | `SidecarHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `SidecarHttp` | `pool` | `string` | Connection pool |
 | `SidecarHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `SidecarHttp` | `port` | `number` | Port |
+| `SidecarHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `SidecarHttp` | `recvBytes` | `number` | Read size |
 | `SidecarHttp` | `serverName` | `string` | Server name |
 | `SidecarHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `SidecarHttp` | `statusLinePattern` | `string` | Status line |
+| `SidecarHttp` | `stepOwner` | `string` |  |
 | `SidecarHttp` | `streams` | `[string]` | Streams |
 | `SidecarHttp` | `targetPattern` | `string` | Target |
-| `SidecarHttp` | `tls` | `boolean` | TLS |
+| `SidecarHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `SidecarHttp` | `tokenPattern` | `string` | Token |
 | `SidecarHttp` | `valuePattern` | `string` | Header value |
 | `SidecarFetch` | `origin` | `url` | Sidecar origin |
@@ -1392,13 +1400,13 @@ uses StaticFiles from "std/behaviors/std-static-files"
 uses StreamTicket from "std/behaviors/std-stream-ticket"
 ```
 
-Entity: `StreamTicket` (persistent)
+Entity: `StreamTicketRun` (runtime)
 
 **Traits**
 
 | Trait | events | emits |
 |---|---|---|
-| `StreamTicketer` | `TICKET_PUMP`, `MINT_TICKET`, `TAKE_TICKET`, `TOKEN_MINTED`, `TOKEN_REFUSED`, `TOKEN_RESOLVED` | `TICKET_MINTED`, `TICKET_TAKEN`, `TICKET_REFUSED`, `TICKET_TOKEN_MINT`, `TICKET_TOKEN_TAKE`, `TICKET_PUMP` |
+| `StreamTicketer` | `MINT_TICKET`, `TAKE_TICKET`, `TOKEN_MINTED`, `TOKEN_REFUSED`, `TOKEN_RESOLVED` | `TICKET_MINTED`, `TICKET_TAKEN`, `TICKET_REFUSED`, `TICKET_TOKEN_MINT`, `TICKET_TOKEN_TAKE` |
 | `TicketMint` | `MINT_TOKEN`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` | `TOKEN_MINTED`, `TOKEN_REFUSED`, `TOKEN_DRAWN`, `TOKEN_DRAW_FAILED`, `TOKEN_SAVED`, `TOKEN_NOT_SAVED` |
 | `TicketTake` | `RESOLVE_TOKEN`, `TOKEN_WRITE_FAILED`, `TOKEN_ROW_ABSENT`, `TOKEN_ROW_FOUND`, `TOKEN_SPENT`, `TOKEN_NOT_SPENT`, `TOKEN_ROW_CLAIMED` | `TOKEN_RESOLVED`, `TOKEN_REFUSED`, `TOKEN_REVOKE_FAILED`, `TOKEN_WRITE_FAILED`, `TOKEN_ROW_FOUND`, `TOKEN_ROW_ABSENT`, `TOKEN_SPENT`, `TOKEN_ROW_CLAIMED`, `TOKEN_NOT_SPENT` |
 
@@ -1406,7 +1414,6 @@ Entity: `StreamTicket` (persistent)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `StreamTicketer` | `maxQueue` | `number` | Queue bound |
 | `StreamTicketer` | `ttlMs` | `number` | Ticket lifetime |
 | `TicketMint` | `expiresAtField` | `string` | Expiry field |
 | `TicketMint` | `tokenEntity` | `entity` | Token rows |
@@ -1493,22 +1500,25 @@ Entity: `WebhookCall` (runtime)
 | `WebhookHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `WebhookHttp` | `pool` | `string` | Connection pool |
 | `WebhookHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `WebhookHttp` | `port` | `number` | Port |
+| `WebhookHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `WebhookHttp` | `recvBytes` | `number` | Read size |
 | `WebhookHttp` | `serverName` | `string` | Server name |
 | `WebhookHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `WebhookHttp` | `statusLinePattern` | `string` | Status line |
+| `WebhookHttp` | `stepOwner` | `string` |  |
 | `WebhookHttp` | `streams` | `[string]` | Streams |
 | `WebhookHttp` | `targetPattern` | `string` | Target |
-| `WebhookHttp` | `tls` | `boolean` | TLS |
+| `WebhookHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `WebhookHttp` | `tokenPattern` | `string` | Token |
 | `WebhookHttp` | `valuePattern` | `string` | Header value |
 | `WebhookTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `WebhookTimeout` | `stepOwner` | `string` |  |
 | `WebhookTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `WebhookRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `WebhookRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `WebhookRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `WebhookRetry` | `multiplier` | `number` | Backoff multiplier |
+| `WebhookRetry` | `stepOwner` | `string` |  |
 | `WebhookClient` | `allowDynamicDestination` | `boolean` | Per-delivery destination (follows the orbital knob) |
 | `WebhookClient` | `destinationHost` | `string` | Declared destination host |
 | `WebhookClient` | `hostPattern` | `string` | Destination host |

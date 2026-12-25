@@ -2,7 +2,7 @@
 
 # Connectors
 
-49 behaviors · std/behaviors
+52 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -23,6 +23,15 @@ Entity: `AccountingExport` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `AccountingExporter` | `ACCOUNTING_EXPORT_INVOICES`, `ACCOUNTING_EXPORT_JOURNAL` | `ACCOUNTING_EXPORT_INVOICES_RESULT`, `ACCOUNTING_EXPORT_JOURNAL_RESULT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `AccountingExporter` | `delimiter` | `string` | CSV delimiter |
+| `AccountingExporter` | `invoiceColumns` | `[AccountingColumn]` | Invoice columns |
+| `AccountingExporter` | `invoicesFilePrefix` | `string` | Invoice file name start |
+| `AccountingExporter` | `sheetName` | `string` | Spreadsheet sheet name |
 
 ### `std-arxiv`
 
@@ -70,7 +79,7 @@ Entity: `AsmInspection` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AsmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `AsmCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `AsmInspector` | `ASM_INSPECT`, `ASM_COMPARE`, `ASM_RAN`, `ASM_RUN_FAILED`, `ASM_PARSE`, `ASM_ROUTE` | `ASM_LISTED`, `ASM_COMPARED`, `ASM_ERROR`, `ASM_RUN`, `ASM_PARSE`, `ASM_ROUTE` |
 
 **Config knobs**
@@ -85,6 +94,7 @@ Entity: `AsmInspection` (runtime)
 | `AsmCli` | `passEnv` | `[string]` | Host variables passed through |
 | `AsmCli` | `priority` | `string` | Scheduling priority |
 | `AsmCli` | `stdio` | `string` | Standard streams |
+| `AsmCli` | `stepOwner` | `string` |  |
 
 ### `std-asset-pack`
 
@@ -176,17 +186,19 @@ Entity: `BankingRequest` (runtime)
 | `BankingHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `BankingHttp` | `pool` | `string` | Connection pool |
 | `BankingHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `BankingHttp` | `port` | `number` | Port |
+| `BankingHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `BankingHttp` | `recvBytes` | `number` | Read size |
 | `BankingHttp` | `serverName` | `string` | Server name |
 | `BankingHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `BankingHttp` | `statusLinePattern` | `string` | Status line |
+| `BankingHttp` | `stepOwner` | `string` |  |
 | `BankingHttp` | `streams` | `[string]` | Streams |
 | `BankingHttp` | `targetPattern` | `string` | Target |
-| `BankingHttp` | `tls` | `boolean` | TLS |
+| `BankingHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `BankingHttp` | `tokenPattern` | `string` | Token |
 | `BankingHttp` | `valuePattern` | `string` | Header value |
 | `BankingTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `BankingTimeout` | `stepOwner` | `string` |  |
 | `BankingTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `BankingClient` | `accessCredential` | `secret` | Access token credential |
 | `BankingClient` | `apiPath` | `string` | GoCardless API path prefix |
@@ -241,17 +253,19 @@ Entity: `BearerApiCall` (runtime)
 | `BearerApiHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `BearerApiHttp` | `pool` | `string` | Connection pool |
 | `BearerApiHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `BearerApiHttp` | `port` | `number` | Port |
+| `BearerApiHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `BearerApiHttp` | `recvBytes` | `number` | Read size |
 | `BearerApiHttp` | `serverName` | `string` | Server name |
 | `BearerApiHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `BearerApiHttp` | `statusLinePattern` | `string` | Status line |
+| `BearerApiHttp` | `stepOwner` | `string` |  |
 | `BearerApiHttp` | `streams` | `[string]` | Streams |
 | `BearerApiHttp` | `targetPattern` | `string` | Target |
-| `BearerApiHttp` | `tls` | `boolean` | TLS |
+| `BearerApiHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `BearerApiHttp` | `tokenPattern` | `string` | Token |
 | `BearerApiHttp` | `valuePattern` | `string` | Header value |
 | `BearerApiTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `BearerApiTimeout` | `stepOwner` | `string` |  |
 | `BearerApiTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `BearerApiClient` | `origin` | `url` | API origin |
 
@@ -289,6 +303,7 @@ Entity: `CalendarSyncRun` (persistent)
 | `CalendarSyncCall` | `subject` | `string` | Delegated user |
 | `CalendarSyncCall` | `tokenCache` | `secret` | Access token credential |
 | `CalendarSyncCall` | `tokenUrl` | `url` | Token endpoint |
+| `CalendarSyncKeyed` | `stepOwner` | `string` |  |
 | `CalendarSyncHttp` | `alpn` | `[string]` | ALPN |
 | `CalendarSyncHttp` | `bodyMethods` | `[string]` | Body methods |
 | `CalendarSyncHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -312,22 +327,25 @@ Entity: `CalendarSyncRun` (persistent)
 | `CalendarSyncHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CalendarSyncHttp` | `pool` | `string` | Connection pool |
 | `CalendarSyncHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CalendarSyncHttp` | `port` | `number` | Port |
+| `CalendarSyncHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CalendarSyncHttp` | `recvBytes` | `number` | Read size |
 | `CalendarSyncHttp` | `serverName` | `string` | Server name |
 | `CalendarSyncHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CalendarSyncHttp` | `statusLinePattern` | `string` | Status line |
+| `CalendarSyncHttp` | `stepOwner` | `string` |  |
 | `CalendarSyncHttp` | `streams` | `[string]` | Streams |
 | `CalendarSyncHttp` | `targetPattern` | `string` | Target |
-| `CalendarSyncHttp` | `tls` | `boolean` | TLS |
+| `CalendarSyncHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CalendarSyncHttp` | `tokenPattern` | `string` | Token |
 | `CalendarSyncHttp` | `valuePattern` | `string` | Header value |
 | `CalendarSyncTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `CalendarSyncTimeout` | `stepOwner` | `string` |  |
 | `CalendarSyncTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `CalendarSyncRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `CalendarSyncRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `CalendarSyncRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `CalendarSyncRetry` | `multiplier` | `number` | Backoff multiplier |
+| `CalendarSyncRetry` | `stepOwner` | `string` |  |
 | `CalendarSync` | `calendarId` | `string` | Calendar id |
 | `CalendarSync` | `descriptionField` | `string` | Description field |
 | `CalendarSync` | `durationField` | `string` | Duration field |
@@ -340,9 +358,48 @@ Entity: `CalendarSyncRun` (persistent)
 | `CalendarSync` | `targetEntity` | `entity` | Entity to push |
 | `CalendarSync` | `titleField` | `string` | Title field |
 
+### `std-camera-capture`
+
+take one photo through the device camera. CAPTURE_PHOTO { facing } asks the host (browser/camera-capture) for a photo from the front (user) or back (environment) camera; the answer arrives flat as PHOTO_CAPTURED { dataUrl, mime, width, height }, PHOTO_FAILED { error, kind: unavailable, denied or failed } or PHOTO_CANCELLED when the person closes the camera without a photo. Client work: the trait holds only its own busy flag.
+
+```clojure
+uses CameraCapture from "std/behaviors/std-camera-capture"
+```
+
+Entity: `CameraCaptureRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `CameraCapture` | `CAPTURE_PHOTO`, `PHOTO_CAPTURED`, `PHOTO_FAILED`, `PHOTO_CANCELLED` | `PHOTO_CAPTURED`, `PHOTO_FAILED`, `PHOTO_CANCELLED` |
+
+### `std-channel`
+
+the generic data mechanism of a conversation container: ChannelPersistor writes a channel row (a channel a viewer creates, then the creator's own membership so the channel is visible to them) and the row of a direct message the opener asks for. The composing program declares the Channel entity with its read, create, update and delete policies and the ChannelMember entity the creator joins; std-conversation owns the messages and the memberships.
+
+```clojure
+uses Channel from "std/behaviors/std-channel"
+```
+
+Entity: `Channel` (persistent)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `ChannelPersistor` | `DO_CREATE`, `ChannelCreateFailed`, `CHANNEL_CREATED`, `CreatorMembershipCreateFailed`, `DM_CHANNEL_REQUESTED`, `DmChannelWriteFailed` | `DM_CHANNEL_READY`, `DM_CHANNEL_FAILED`, `CHANNEL_CREATED`, `CREATOR_MEMBERSHIP_ADDED`, `ChannelCreateFailed`, `CreatorMembershipCreateFailed` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `ChannelPersistor` | `readerRoles` | `[string]` | Which roles can see a new public channel without joining it? |
+| `ChannelPersistor` | `workspaceId` | `string` | Which workspace should new channels belong to? |
+
 ### `std-chrome`
 
-drives one headless Chrome tab through a composed std-daemon (launch) and std-cdp (transport). CHROME_START creates the profile and download directories (anchored knobs), launches Chrome detached with --headless=new, --remote-debugging-port, --user-data-dir and the extraArgs knob (no --no-sandbox by default: the container organism sets it), connects, creates a target (Target.createTarget about:blank), attaches it with a flat session (Target.attachToTarget), enables Page, Runtime and Accessibility on the session, sets Browser.setDownloadBehavior allow into the download directory with events, and answers CHROME_READY { browser, targetId } (the page target's id, so another CDP client such as std-cdp-profile can attach to the same tab on its own connection). Every page request carries a caller key, runs one at a time (a second one answers PAGE_FAILED busy) and answers on that key. The answers leave from ChromeCalls: one row per caller key opens when Chrome takes the request and sends its answer out, so the answer reaches the viewer whose request opened the row (EXEC-DIST-9); a composer listens for answers on ChromeCalls, never on Chrome. NAVIGATE: Page.navigate, then the session's Page.loadEventFired or the navigation timeout, then location and title; an errorText answers navigation-failed. With the waitFor knob networkIdle it first enables Page.setLifecycleEventsEnabled and answers only after the navigated frame's networkIdle lifecycle event (after load), the evaluation of document.fonts.ready and the settleMs wait, all inside the navigation timeout. ELEMENT_SHOT is DOM.getDocument, DOM.querySelector, DOM.scrollIntoViewIfNeeded, the elementSettleMs wait, DOM.getBoxModel, Page.getLayoutMetrics and a clipped Page.captureScreenshot (the margin knob elementMargin clamped inside the content), answering the image with its clip and the element box relative to the clip; no match answers element-missing, no box or size element-hidden. PRELOAD is Page.addScriptToEvaluateOnNewDocument. TEXT, LINKS, FOCUSED and MEASURE are Runtime.evaluate of measuring-only expressions held in knobs; LINKS and CLICK share one element list. CLICK clicks and, after clickSettleMs, reports navigated (location changed or main-frame Page.frameNavigated). KEY sends Input.dispatchKeyEvent keyDown and keyUp from the keys table. VIEWPORT is Emulation.setDeviceMetricsOverride with page zoom for textZoom. SCREENSHOT is Page.captureScreenshot (base64 to bytes); AX_TREE is Accessibility.getFullAXTree. DOWNLOAD clicks as CLICK does and waits for Browser.downloadWillBegin and downloadProgress completed; the path is the filePath of the completed event. PRINT_PDF with html navigates about:blank, sets the document content from Page.getFrameTree and prints with Page.printToPDF; with an absolute path it navigates to file:// plus the path, waits for load and prints; exactly one of html and path. INJECT reads the script file (a path relative to the scriptDir knob; an absolute path or one that climbs out with .. answers PAGE_FAILED bad-script) and evaluates it. CHROME_STOP closes the target, disconnects and stops the browser it started (a browser that was already listening is left running, unless the closeReused knob is on: then Browser.close ends it, so a browser an earlier run of the program left on the port does not stay behind). With the startOnNavigate knob, a PAGE_NAVIGATE or PAGE_PRINT_PDF while stopped starts the browser and is held until it is ready, then runs (a start that fails answers it PAGE_FAILED start-failed); every other page request while stopped still answers not-started, since it reads a page a stopped browser no longer has. With the ChromeIdle idleStopMs knob above 0, the browser stops once it has answered nothing for that long while ready (the composed std-delay under the key idle, re-armed by every answer), and answers CHROME_STOPPED. The composer grants exec for the Chrome binary, net 127.0.0.1 on the port, fs create, read and write on the profile directory, fs create and read on the download directory and fs read on the scriptDir directory, and sets ChromeDaemon commands (default the ORB_CHROME environment variable), readyPort and the CdpHttp and CdpWs port when it changes port.
+drives one headless Chrome tab through a composed std-daemon (launch) and std-cdp (transport). CHROME_START creates the profile and download directories (anchored knobs), launches Chrome detached with --headless=new, --remote-debugging-port, --user-data-dir and the extraArgs knob (no --no-sandbox by default: the container organism sets it), connects, creates a target (Target.createTarget about:blank), attaches it with a flat session (Target.attachToTarget), enables Page, Runtime and Accessibility on the session, sets Browser.setDownloadBehavior allow into the download directory with events, and answers CHROME_READY { browser, targetId } (the page target's id, so another CDP client such as std-cdp-profile can attach to the same tab on its own connection). Every page request carries a caller key, runs one at a time (a second one answers PAGE_FAILED busy) and answers on that key. The answers leave from ChromeCalls: one row per caller key opens when Chrome takes the request and sends its answer out, so the answer reaches the viewer whose request opened the row (EXEC-DIST-9); a composer listens for answers on ChromeCalls, never on Chrome. NAVIGATE: Page.navigate, then the session's Page.loadEventFired or the navigation timeout, then location and title; an errorText answers navigation-failed. With the waitFor knob networkIdle it first enables Page.setLifecycleEventsEnabled and answers only after the navigated frame's networkIdle lifecycle event (after load), the evaluation of document.fonts.ready and the settleMs wait, all inside the navigation timeout. ELEMENT_SHOT is DOM.getDocument, DOM.querySelector, DOM.scrollIntoViewIfNeeded, the elementSettleMs wait, DOM.getBoxModel, Page.getLayoutMetrics and a clipped Page.captureScreenshot (the margin knob elementMargin clamped inside the content), answering the image with its clip and the element box relative to the clip; no match answers element-missing, no box or size element-hidden. PRELOAD is Page.addScriptToEvaluateOnNewDocument, of a file under scriptDir or, with PRELOAD_SOURCE, of source text. TEXT, LINKS, FOCUSED and MEASURE are Runtime.evaluate of measuring-only expressions held in knobs; LINKS and CLICK share one element list. CLICK clicks and, after clickSettleMs, reports navigated (location changed or main-frame Page.frameNavigated). KEY sends Input.dispatchKeyEvent keyDown and keyUp from the keys table. TYPE inserts text into the focused element with Input.insertText (a caller clicks the field first, as a person does). CLEAR_STORAGE clears one origin's cookies and storage. VIEWPORT is Emulation.setDeviceMetricsOverride with page zoom for textZoom. SCREENSHOT is Page.captureScreenshot (base64 to bytes); AX_TREE is Accessibility.getFullAXTree. DOWNLOAD clicks as CLICK does and waits for Browser.downloadWillBegin and downloadProgress completed; the path is the filePath of the completed event. PRINT_PDF with html navigates about:blank, sets the document content from Page.getFrameTree and prints with Page.printToPDF; with an absolute path it navigates to file:// plus the path, waits for load and prints; exactly one of html and path. INJECT reads the script file (a path relative to the scriptDir knob; an absolute path or one that climbs out with .. answers PAGE_FAILED bad-script) and evaluates it. CHROME_STOP closes the target, disconnects and stops the browser it started (a browser that was already listening is left running, unless the closeReused knob is on: then Browser.close ends it, so a browser an earlier run of the program left on the port does not stay behind). With the startOnNavigate knob, a PAGE_NAVIGATE or PAGE_PRINT_PDF while stopped starts the browser and is held until it is ready, then runs (a start that fails answers it PAGE_FAILED start-failed); every other page request while stopped still answers not-started, since it reads a page a stopped browser no longer has. With the ChromeIdle idleStopMs knob above 0, the browser stops once it has answered nothing for that long while ready (the composed std-delay under the key idle, re-armed by every answer), and answers CHROME_STOPPED. The composer grants exec for the Chrome binary, net 127.0.0.1 on the port, fs create, read and write on the profile directory, fs create and read on the download directory and fs read on the scriptDir directory, and sets ChromeDaemon commands (default the ORB_CHROME environment variable), readyPort and the CdpHttp and CdpWs port when it changes port.
 
 ```clojure
 uses Chrome from "std/behaviors/std-chrome"
@@ -361,8 +418,8 @@ Entity: `ChromeTab` (runtime)
 | `CdpDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `ChromeDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `ChromeIdle` | `CHROME_ANSWERED` | `CHROME_IDLE_ARM` |
-| `Chrome` | `CHROME_START`, `CHROME_STOP`, `PAGE_NAVIGATE`, `PAGE_TEXT`, `PAGE_LINKS`, `PAGE_CLICK`, `PAGE_KEY`, `PAGE_FOCUSED`, `PAGE_VIEWPORT`, `PAGE_SCREENSHOT`, `PAGE_AX_TREE`, `PAGE_DOWNLOAD`, `PAGE_PRINT_PDF`, `PAGE_INJECT`, `PAGE_MEASURE`, `PAGE_ELEMENT_SHOT`, `PAGE_PRELOAD`, `CHROME_DIR_MADE`, `CHROME_PATH_RESOLVED`, `CHROME_FILE_WROTE`, `CHROME_UNLOCKED`, `CHROME_DAEMON_READY`, `CHROME_CONNECTED`, `CHROME_REPLY`, `CHROME_ERROR`, `CHROME_START_FAILED`, `CHROME_DAEMON_FAILED`, `CHROME_CDP_FAILED`, `CHROME_HOST_FAILED`, `CHROME_TIMER_DUE`, `CHROME_DISCONNECTED`, `CHROME_FAIL`, `CHROME_EVENT`, `CHROME_DL_PROGRESS`, `CHROME_FILE_READ`, `CHROME_DAEMON_STOPPED` | `PAGE_CALL_OPENED`, `CHROME_READY`, `CHROME_FAILED`, `PAGE_LOADED`, `PAGE_TEXT_READ`, `PAGE_LINKS_READ`, `PAGE_CLICKED`, `PAGE_KEY_SENT`, `PAGE_FOCUS_READ`, `PAGE_VIEWPORT_SET`, `PAGE_SCREENSHOT_TAKEN`, `PAGE_AX_TREE_READ`, `PAGE_DOWNLOADED`, `PAGE_PDF_PRINTED`, `PAGE_ELEMENT_SHOT_TAKEN`, `PAGE_PRELOADED`, `PAGE_INJECTED`, `PAGE_MEASURED`, `PAGE_FAILED`, `CHROME_STOPPED`, `CHROME_START`, `CHROME_STOP`, `PAGE_NAVIGATE`, `PAGE_PRINT_PDF`, `CHROME_START_FAILED`, `CHROME_FAIL`, `CHROME_DL_PROGRESS`, `CHROME_DIR_MADE`, `CHROME_PATH_RESOLVED`, `CHROME_FILE_WROTE`, `CHROME_UNLOCKED`, `CHROME_FILE_READ`, `CHROME_HOST_FAILED`, `CHROME_TIMER_ARM`, `CHROME_TIMER_CANCEL`, `DAEMON_START`, `DAEMON_STOP`, `CDP_CONNECT`, `CDP_DISCONNECT`, `CDP_COMMAND` |
-| `ChromeCalls` | `CALL_OPENED`, `CALL_LOADED`, `CALL_TEXT_READ`, `CALL_LINKS_READ`, `CALL_CLICKED`, `CALL_KEY_SENT`, `CALL_FOCUS_READ`, `CALL_VIEWPORT_SET`, `CALL_SCREENSHOT_TAKEN`, `CALL_AX_TREE_READ`, `CALL_DOWNLOADED`, `CALL_PDF_PRINTED`, `CALL_ELEMENT_SHOT_TAKEN`, `CALL_PRELOADED`, `CALL_INJECTED`, `CALL_MEASURED`, `CALL_FAILED` | `PAGE_LOADED`, `PAGE_TEXT_READ`, `PAGE_LINKS_READ`, `PAGE_CLICKED`, `PAGE_KEY_SENT`, `PAGE_FOCUS_READ`, `PAGE_VIEWPORT_SET`, `PAGE_SCREENSHOT_TAKEN`, `PAGE_AX_TREE_READ`, `PAGE_DOWNLOADED`, `PAGE_PDF_PRINTED`, `PAGE_ELEMENT_SHOT_TAKEN`, `PAGE_PRELOADED`, `PAGE_INJECTED`, `PAGE_MEASURED`, `PAGE_FAILED` |
+| `Chrome` | `CHROME_START`, `CHROME_STOP`, `PAGE_NAVIGATE`, `PAGE_TEXT`, `PAGE_LINKS`, `PAGE_CLICK`, `PAGE_KEY`, `PAGE_PRELOAD_SOURCE`, `PAGE_TYPE`, `PAGE_CLEAR_STORAGE`, `PAGE_FOCUSED`, `PAGE_VIEWPORT`, `PAGE_SCREENSHOT`, `PAGE_AX_TREE`, `PAGE_DOWNLOAD`, `PAGE_PRINT_PDF`, `PAGE_INJECT`, `PAGE_MEASURE`, `PAGE_ELEMENT_SHOT`, `PAGE_PRELOAD`, `CHROME_DIR_MADE`, `CHROME_PATH_RESOLVED`, `CHROME_FILE_WROTE`, `CHROME_UNLOCKED`, `CHROME_DAEMON_READY`, `CHROME_CONNECTED`, `CHROME_REPLY`, `CHROME_ERROR`, `CHROME_START_FAILED`, `CHROME_DAEMON_FAILED`, `CHROME_CDP_FAILED`, `CHROME_HOST_FAILED`, `CHROME_TIMER_DUE`, `CHROME_DISCONNECTED`, `CHROME_FAIL`, `CHROME_EVENT`, `CHROME_DL_PROGRESS`, `CHROME_FILE_READ`, `CHROME_DAEMON_STOPPED` | `PAGE_CALL_OPENED`, `CHROME_READY`, `CHROME_FAILED`, `PAGE_LOADED`, `PAGE_TEXT_READ`, `PAGE_LINKS_READ`, `PAGE_CLICKED`, `PAGE_KEY_SENT`, `PAGE_TYPED`, `PAGE_STORAGE_CLEARED`, `PAGE_FOCUS_READ`, `PAGE_VIEWPORT_SET`, `PAGE_SCREENSHOT_TAKEN`, `PAGE_AX_TREE_READ`, `PAGE_DOWNLOADED`, `PAGE_PDF_PRINTED`, `PAGE_ELEMENT_SHOT_TAKEN`, `PAGE_PRELOADED`, `PAGE_INJECTED`, `PAGE_MEASURED`, `PAGE_FAILED`, `CHROME_STOPPED`, `CHROME_START`, `CHROME_STOP`, `PAGE_NAVIGATE`, `PAGE_PRINT_PDF`, `CHROME_START_FAILED`, `CHROME_FAIL`, `CHROME_DL_PROGRESS`, `CHROME_DIR_MADE`, `CHROME_PATH_RESOLVED`, `CHROME_FILE_WROTE`, `CHROME_UNLOCKED`, `CHROME_FILE_READ`, `CHROME_HOST_FAILED`, `CHROME_TIMER_ARM`, `CHROME_TIMER_CANCEL`, `DAEMON_START`, `DAEMON_STOP`, `CDP_CONNECT`, `CDP_DISCONNECT`, `CDP_COMMAND` |
+| `ChromeCalls` | `CALL_OPENED`, `CALL_LOADED`, `CALL_TEXT_READ`, `CALL_LINKS_READ`, `CALL_CLICKED`, `CALL_KEY_SENT`, `CALL_TYPED`, `CALL_STORAGE_CLEARED`, `CALL_FOCUS_READ`, `CALL_VIEWPORT_SET`, `CALL_SCREENSHOT_TAKEN`, `CALL_AX_TREE_READ`, `CALL_DOWNLOADED`, `CALL_PDF_PRINTED`, `CALL_ELEMENT_SHOT_TAKEN`, `CALL_PRELOADED`, `CALL_INJECTED`, `CALL_MEASURED`, `CALL_FAILED` | `PAGE_LOADED`, `PAGE_TEXT_READ`, `PAGE_LINKS_READ`, `PAGE_CLICKED`, `PAGE_KEY_SENT`, `PAGE_TYPED`, `PAGE_STORAGE_CLEARED`, `PAGE_FOCUS_READ`, `PAGE_VIEWPORT_SET`, `PAGE_SCREENSHOT_TAKEN`, `PAGE_AX_TREE_READ`, `PAGE_DOWNLOADED`, `PAGE_PDF_PRINTED`, `PAGE_ELEMENT_SHOT_TAKEN`, `PAGE_PRELOADED`, `PAGE_INJECTED`, `PAGE_MEASURED`, `PAGE_FAILED` |
 
 **Config knobs**
 
@@ -400,14 +457,15 @@ Entity: `ChromeTab` (runtime)
 | `CdpHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CdpHttp` | `pool` | `string` | Connection pool |
 | `CdpHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CdpHttp` | `port` | `number` | Port |
+| `CdpHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CdpHttp` | `recvBytes` | `number` | Read size |
 | `CdpHttp` | `serverName` | `string` | Server name |
 | `CdpHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CdpHttp` | `statusLinePattern` | `string` | Status line |
+| `CdpHttp` | `stepOwner` | `string` |  |
 | `CdpHttp` | `streams` | `[string]` | Streams |
 | `CdpHttp` | `targetPattern` | `string` | Target |
-| `CdpHttp` | `tls` | `boolean` | TLS |
+| `CdpHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CdpHttp` | `tokenPattern` | `string` | Token |
 | `CdpHttp` | `valuePattern` | `string` | Header value |
 | `CdpWs` | `acceptGuid` | `string` | Accept GUID |
@@ -452,19 +510,37 @@ Entity: `ChromeTab` (runtime)
 | `Chrome` | `preferences` | `string` | Chrome preferences |
 | `Chrome` | `preferencesDir` | `ChromePath` | Preferences directory |
 | `Chrome` | `preferencesFile` | `ChromePath` | Preferences file |
+| `Chrome` | `pressScript` | `string` | Press function |
 | `Chrome` | `profileDir` | `ChromePath` | Profile directory |
 | `Chrome` | `profileLockFile` | `ChromePath` | Profile lock file |
 | `Chrome` | `scriptDir` | `string` | Script directory |
 | `Chrome` | `settleMs` | `number` | Settle wait (ms) |
 | `Chrome` | `startOnNavigate` | `boolean` | Start on navigate |
 | `Chrome` | `textScript` | `string` | Text expression |
+| `Chrome` | `transparentBackground` | `boolean` | Transparent background |
 | `Chrome` | `waitFor` | `string` | Navigation settle mode |
 | `Chrome` | `windowHeight` | `number` | Window height |
 | `Chrome` | `windowWidth` | `number` | Window width |
 
+### `std-code-scan`
+
+read one QR code or barcode through the device camera. SCAN_CODE { facing, formats } asks the host (browser/scan-code) to scan with the front (user) or back (environment) camera for the listed formats; the answer arrives flat as CODE_SCANNED { text, format }, SCAN_FAILED { error, kind: unavailable, denied or failed } or SCAN_CANCELLED when the person closes the camera without a code. A host with no detector answers SCAN_FAILED unavailable. Client work: the trait holds only its own busy flag.
+
+```clojure
+uses CodeScan from "std/behaviors/std-code-scan"
+```
+
+Entity: `CodeScanRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `CodeScan` | `SCAN_CODE`, `CODE_SCANNED`, `SCAN_FAILED`, `SCAN_CANCELLED` | `CODE_SCANNED`, `SCAN_FAILED`, `SCAN_CANCELLED` |
+
 ### `std-conversation`
 
-the generic data mechanism of a chat conversation: the persisted message row and the coordinator that writes it. MessagePersistor owns every write to a conversation's messages: DO_CREATE persists a message stamped with the viewer's id and name and announces MESSAGE_SAVED, then MEMBERS_MENTIONED when the message mentions people; DO_DELETE removes a message (MESSAGE_DELETED); DO_PIN persists the pinned flag (MESSAGE_PINNED); DO_REACT persists the reaction set and its display roll-up and announces MESSAGE_REACTED with the reactor's emoji. Each persist failure surfaces as an error notification and its own failure event. The atom renders nothing and never reads: a consumer rebinds MessagePersistor onto its own message entity (the field names here are the contract) and listens its composer, viewer and reactor events into the DO_* inputs. With `stampTime` on, a created message also carries the dispatch's time in `timestamp`, so a conversation can be ordered and timed by it. ReadMarker owns the read state: MARK_READ { channel, channelName?, isDirect? } upserts the signed-in viewer's own ConversationMember row (id `<channel>:<viewer>`) with `lastReadAt` now and `unreadCount` 0 (and, when given, the conversation's name and kind, so a first read creates a complete membership) and announces READ_MARKED, which reaches every open window as a persist; a message is unread for a member when it is newer than their `lastReadAt` and someone else sent it, and read by everyone once every other member's `lastReadAt` has passed it, so unread counts and read receipts are derived from one fact and no write fans out per message. An anonymous viewer marks nothing. DirectMessageOpener: OPEN_DM { id, name } opens the direct message with a person, a conversation whose id is derived from its two people (dm-<lower id>-<higher id>, the same from either side), by upserting both memberships (each named for the other person, isDirect) and announcing DM_OPENED { channel, name, peer } once both are written. MemberAdder: ADD_MEMBER { channel, channelName, id, name } upserts that person's membership (MEMBER_ADDED). MemberRemover: REMOVE_MEMBER { id, channel, member } deletes that membership row (MEMBER_REMOVED), for removing a person or leaving. TokenMessagePersistor posts for a person with no account who holds a token: POST_BY_TOKEN { token, content, channel, threadRootId, once } asks the composed std-opaque-token resolver for the token's holder (TOKEN_POST_RESOLVE out, TOKEN_POST_HOLDER or TOKEN_POST_NO_HOLDER back), and writes the message with that holder's id and name as its sender and announces TOKEN_POST_SAVED, so a caller can never name the sender; with once the row's id is the thread and the holder, so a holder posts at most one message under a thread (a vote), and a second is refused as repeat (TOKEN_POST_REFUSED). ReactionToggle: REACT { id, emoji, reactions } toggles the viewer's emoji in the message's current "emoji:userId" entries (taking it back when already there) and emits REACT_REQUESTED { id, emoji, reactions, reactionSummary } for DO_REACT, the summary rolling each emoji up with its count. ThreadRollup: REPLY_SAVED { threadRootId } (wire MESSAGE_SAVED) recounts the thread's replies and writes replyCount and repliers (each name once) on its first message (THREAD_UPDATED); a channel message recounts nothing.
+the generic data mechanism of a chat conversation: the persisted message row and the coordinator that writes it. MessagePersistor owns every write to a conversation's messages: DO_CREATE persists a signed-in viewer's message stamped with their id and name and announces MESSAGE_SAVED, then MEMBERS_MENTIONED when the message mentions people, and answers a signed-out viewer's send with MESSAGE_SAVE_FAILED (code denied) without writing; DO_DELETE removes a message (MESSAGE_DELETED); DO_PIN persists the pinned flag (MESSAGE_PINNED); DO_REACT persists the reaction set and its display roll-up and announces MESSAGE_REACTED with the reactor's emoji. Each persist failure surfaces as an error notification and its own failure event. The atom renders nothing and never reads: a consumer rebinds MessagePersistor onto its own message entity (the field names here are the contract) and listens its composer, viewer and reactor events into the DO_* inputs. With `stampTime` on, a created message also carries the dispatch's time in `timestamp`, so a conversation can be ordered and timed by it. ReadMarker owns the read state: MARK_READ { channel, channelName?, isDirect? } upserts the signed-in viewer's own ConversationMember row (id `<channel>:<viewer>`) with `lastReadAt` now and `unreadCount` 0 (and, when given, the conversation's name and kind, so a first read creates a complete membership) and announces READ_MARKED, which reaches every open window as a persist; a message is unread for a member when it is newer than their `lastReadAt` and someone else sent it, and read by everyone once every other member's `lastReadAt` has passed it, so unread counts and read receipts are derived from one fact and no write fans out per message. An anonymous viewer marks nothing. DirectMessageOpener: OPEN_DM { id, name } opens the direct message with a person, a conversation whose id is derived from its two people (dm-<lower id>-<higher id>, the same from either side), by upserting both memberships (each named for the other person, isDirect) and announcing DM_OPENED { channel, name, peer } once both are written. MemberAdder: ADD_MEMBER { channel, channelName, id, name } upserts that person's membership (MEMBER_ADDED); with isDirect true it writes nothing and announces DIRECT_MEMBER_ADD_REQUESTED { channel, channelName, id, name, isPrivate } for the conversation's owner to create the group of the participants instead. MemberRemover: REMOVE_MEMBER { id, channel, member } deletes that membership row (MEMBER_REMOVED), for removing a person or leaving. TokenMessagePersistor posts for a person with no account who holds a token: POST_BY_TOKEN { token, content, channel, threadRootId, once } asks the composed std-opaque-token resolver for the token's holder (TOKEN_POST_RESOLVE out, TOKEN_POST_HOLDER or TOKEN_POST_NO_HOLDER back), and writes the message with that holder's id and name as its sender and announces TOKEN_POST_SAVED, so a caller can never name the sender; with once the row's id is the thread and the holder, so a holder posts at most one message under a thread (a vote), and a second is refused as repeat (TOKEN_POST_REFUSED). ReactionToggle: REACT { id, emoji, reactions } toggles the viewer's emoji in the message's current "emoji:userId" entries (taking it back when already there) and emits REACT_REQUESTED { id, emoji, reactions, reactionSummary } for DO_REACT, the summary rolling each emoji up with its count. ThreadRollup: REPLY_SAVED { threadRootId } (wire MESSAGE_SAVED) recounts the thread's replies and writes replyCount and repliers (each name once) on its first message (THREAD_UPDATED); a channel message recounts nothing.
 
 ```clojure
 uses Conversation from "std/behaviors/std-conversation"
@@ -478,9 +554,9 @@ Entity: `ConversationMessage` (persistent)
 |---|---|---|
 | `MessagePersistor` | `DO_CREATE`, `DO_DELETE`, `DO_PIN`, `DO_REACT`, `ChatMessageReacted`, `MESSAGE_SAVED`, `ChatMessageSaveFailed`, `ChatMessageDeleteFailed`, `ChatMessagePinFailed`, `ChatMessageReactFailed` | `MESSAGE_SAVE_FAILED`, `MESSAGE_SAVED`, `MEMBERS_MENTIONED`, `MESSAGE_DELETED`, `MESSAGE_PINNED`, `MESSAGE_REACTED`, `ChatMessageReacted`, `ChatMessageReactFailed`, `ChatMessageSaveFailed`, `ChatMessageDeleteFailed`, `ChatMessagePinFailed` |
 | `MessageOutbox` | `OUTBOX_SEND`, `OUTBOX_STAGE`, `OUTBOX_STAGE_ALL`, `OUTBOX_UPLOAD_FAILED`, `OUTBOX_UPLOAD_NEXT`, `OUTBOX_NEXT`, `MESSAGE_SAVED`, `MESSAGE_SAVE_FAILED`, `OUTBOX_RETRY`, `OUTBOX_SETTLE` | `OUTBOX_WRITE`, `OUTBOX_CHANGED`, `OUTBOX_UPLOAD`, `OUTBOX_UPLOAD_NEXT`, `OUTBOX_NEXT` |
-| `ReadMarker` | `MARK_READ`, `READ_MARK_MISSED`, `READ_MARK_FAILED` | `READ_MARKED`, `READ_MARK_FAILED`, `READ_MARK_MISSED` |
+| `ReadMarker` | `MARK_READ`, `READ_MARK_MISSED`, `READ_MEMBER_FOUND`, `READ_MARK_FAILED` | `READ_MARKED`, `READ_MARK_FAILED`, `READ_MARK_MISSED`, `READ_MEMBER_FOUND` |
 | `DirectMessageOpener` | `OPEN_DM`, `DM_CHANNEL_READY`, `DM_CHANNEL_FAILED`, `DM_SELF_JOINED`, `DM_PEER_JOINED`, `DM_OPEN_FAILED` | `DM_OPENED`, `DM_SELF_JOINED`, `DM_PEER_JOINED`, `DM_OPEN_FAILED`, `DM_CHANNEL_REQUESTED` |
-| `MemberAdder` | `ADD_MEMBER`, `MEMBER_ADDED`, `MEMBER_ADD_FAILED` | `MEMBER_ADDED`, `MEMBER_ADD_FAILED` |
+| `MemberAdder` | `ADD_MEMBER`, `MEMBER_ADDED`, `MEMBER_ADD_FAILED` | `MEMBER_ADDED`, `DIRECT_MEMBER_ADD_REQUESTED`, `MEMBER_ADD_FAILED` |
 | `MemberRemover` | `REMOVE_MEMBER`, `MEMBER_REMOVE_FAILED` | `MEMBER_REMOVED`, `MEMBER_REMOVE_FAILED` |
 | `ThreadRollup` | `REPLY_SAVED`, `ThreadRepliesLoaded`, `THREAD_ROLLUP_FAILED` | `THREAD_UPDATED`, `ThreadRepliesLoaded`, `THREAD_ROLLUP_ERROR`, `THREAD_ROLLUP_FAILED` |
 | `ReactionToggle` | `REACT` | `REACT_REQUESTED` |
@@ -515,7 +591,7 @@ Entity: `EmailDelivery` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `EmailSender` | `EMAIL_SEND`, `EMAIL_SENDGRID_REPLIED`, `EMAIL_SENDGRID_FAILED`, `EMAIL_RESEND_REPLIED`, `EMAIL_RESEND_FAILED` | `EMAIL_SENT`, `EMAIL_SEND_FAILED`, `EMAIL_HTTP_SEND` |
+| `EmailSender` | `EMAIL_SEND`, `EMAIL_SENDGRID_REPLIED`, `EMAIL_SENDGRID_FAILED`, `EMAIL_RESEND_REPLIED`, `EMAIL_RESEND_FAILED` | `EMAIL_SENT`, `EMAIL_SEND_FAILED`, `EMAIL_SENDGRID_HTTP_SEND`, `EMAIL_RESEND_HTTP_SEND` |
 | `EmailSendgridHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `EmailSendgridHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `EmailResendHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
@@ -552,14 +628,15 @@ Entity: `EmailDelivery` (runtime)
 | `EmailSendgridHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `EmailSendgridHttp` | `pool` | `string` | Connection pool |
 | `EmailSendgridHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `EmailSendgridHttp` | `port` | `number` | Port |
+| `EmailSendgridHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `EmailSendgridHttp` | `recvBytes` | `number` | Read size |
 | `EmailSendgridHttp` | `serverName` | `string` | Server name |
 | `EmailSendgridHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `EmailSendgridHttp` | `statusLinePattern` | `string` | Status line |
+| `EmailSendgridHttp` | `stepOwner` | `string` |  |
 | `EmailSendgridHttp` | `streams` | `[string]` | Streams |
 | `EmailSendgridHttp` | `targetPattern` | `string` | Target |
-| `EmailSendgridHttp` | `tls` | `boolean` | TLS |
+| `EmailSendgridHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `EmailSendgridHttp` | `tokenPattern` | `string` | Token |
 | `EmailSendgridHttp` | `valuePattern` | `string` | Header value |
 | `EmailResendHttp` | `alpn` | `[string]` | ALPN |
@@ -585,17 +662,19 @@ Entity: `EmailDelivery` (runtime)
 | `EmailResendHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `EmailResendHttp` | `pool` | `string` | Connection pool |
 | `EmailResendHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `EmailResendHttp` | `port` | `number` | Port |
+| `EmailResendHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `EmailResendHttp` | `recvBytes` | `number` | Read size |
 | `EmailResendHttp` | `serverName` | `string` | Server name |
 | `EmailResendHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `EmailResendHttp` | `statusLinePattern` | `string` | Status line |
+| `EmailResendHttp` | `stepOwner` | `string` |  |
 | `EmailResendHttp` | `streams` | `[string]` | Streams |
 | `EmailResendHttp` | `targetPattern` | `string` | Target |
-| `EmailResendHttp` | `tls` | `boolean` | TLS |
+| `EmailResendHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `EmailResendHttp` | `tokenPattern` | `string` | Token |
 | `EmailResendHttp` | `valuePattern` | `string` | Header value |
 | `EmailTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `EmailTimeout` | `stepOwner` | `string` |  |
 | `EmailTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 
 ### `std-esign`
@@ -644,17 +723,19 @@ Entity: `EsignEnvelope` (runtime)
 | `EsignHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `EsignHttp` | `pool` | `string` | Connection pool |
 | `EsignHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `EsignHttp` | `port` | `number` | Port |
+| `EsignHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `EsignHttp` | `recvBytes` | `number` | Read size |
 | `EsignHttp` | `serverName` | `string` | Server name |
 | `EsignHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `EsignHttp` | `statusLinePattern` | `string` | Status line |
+| `EsignHttp` | `stepOwner` | `string` |  |
 | `EsignHttp` | `streams` | `[string]` | Streams |
 | `EsignHttp` | `targetPattern` | `string` | Target |
-| `EsignHttp` | `tls` | `boolean` | TLS |
+| `EsignHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `EsignHttp` | `tokenPattern` | `string` | Token |
 | `EsignHttp` | `valuePattern` | `string` | Header value |
 | `EsignTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `EsignTimeout` | `stepOwner` | `string` |  |
 | `EsignTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `EsignClient` | `basePath` | `string` | Account path |
 | `EsignClient` | `origin` | `url` | DocuSign API origin |
@@ -705,17 +786,19 @@ Entity: `GithubCall` (runtime)
 | `GithubHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `GithubHttp` | `pool` | `string` | Connection pool |
 | `GithubHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `GithubHttp` | `port` | `number` | Port |
+| `GithubHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `GithubHttp` | `recvBytes` | `number` | Read size |
 | `GithubHttp` | `serverName` | `string` | Server name |
 | `GithubHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `GithubHttp` | `statusLinePattern` | `string` | Status line |
+| `GithubHttp` | `stepOwner` | `string` |  |
 | `GithubHttp` | `streams` | `[string]` | Streams |
 | `GithubHttp` | `targetPattern` | `string` | Target |
-| `GithubHttp` | `tls` | `boolean` | TLS |
+| `GithubHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `GithubHttp` | `tokenPattern` | `string` | Token |
 | `GithubHttp` | `valuePattern` | `string` | Header value |
 | `GithubTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `GithubTimeout` | `stepOwner` | `string` |  |
 | `GithubTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `GithubClient` | `apiVersion` | `string` | API version |
 | `GithubClient` | `owner` | `string` | Default repository owner |
@@ -772,17 +855,19 @@ Entity: `GithubBillingBoard` (runtime)
 | `BillingHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `BillingHttp` | `pool` | `string` | Connection pool |
 | `BillingHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `BillingHttp` | `port` | `number` | Port |
+| `BillingHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `BillingHttp` | `recvBytes` | `number` | Read size |
 | `BillingHttp` | `serverName` | `string` | Server name |
 | `BillingHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `BillingHttp` | `statusLinePattern` | `string` | Status line |
+| `BillingHttp` | `stepOwner` | `string` |  |
 | `BillingHttp` | `streams` | `[string]` | Streams |
 | `BillingHttp` | `targetPattern` | `string` | Target |
-| `BillingHttp` | `tls` | `boolean` | TLS |
+| `BillingHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `BillingHttp` | `tokenPattern` | `string` | Token |
 | `BillingHttp` | `valuePattern` | `string` | Header value |
 | `BillingTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `BillingTimeout` | `stepOwner` | `string` |  |
 | `BillingTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `GithubBilling` | `accountOpenEvent` | `event` | On account click |
 | `GithubBilling` | `accounts` | `[GhBillingAccountRef]` | Accounts |
@@ -817,6 +902,7 @@ Entity: `GmailRequest` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `GmailKeyed` | `stepOwner` | `string` |  |
 | `GmailHttp` | `alpn` | `[string]` | ALPN |
 | `GmailHttp` | `bodyMethods` | `[string]` | Body methods |
 | `GmailHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -840,20 +926,22 @@ Entity: `GmailRequest` (runtime)
 | `GmailHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `GmailHttp` | `pool` | `string` | Connection pool |
 | `GmailHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `GmailHttp` | `port` | `number` | Port |
+| `GmailHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `GmailHttp` | `recvBytes` | `number` | Read size |
 | `GmailHttp` | `serverName` | `string` | Server name |
 | `GmailHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `GmailHttp` | `statusLinePattern` | `string` | Status line |
+| `GmailHttp` | `stepOwner` | `string` |  |
 | `GmailHttp` | `streams` | `[string]` | Streams |
 | `GmailHttp` | `targetPattern` | `string` | Target |
-| `GmailHttp` | `tls` | `boolean` | TLS |
+| `GmailHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `GmailHttp` | `tokenPattern` | `string` | Token |
 | `GmailHttp` | `valuePattern` | `string` | Header value |
 | `GmailRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `GmailRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `GmailRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `GmailRetry` | `multiplier` | `number` | Backoff multiplier |
+| `GmailRetry` | `stepOwner` | `string` |  |
 | `GmailCall` | `clientId` | `secret` | OAuth client id credential |
 | `GmailCall` | `clientSecret` | `secret` | OAuth client secret credential |
 | `GmailCall` | `refreshToken` | `secret` | User refresh-token credential |
@@ -887,6 +975,7 @@ Entity: `CalendarRequest` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `CalendarKeyed` | `stepOwner` | `string` |  |
 | `CalendarHttp` | `alpn` | `[string]` | ALPN |
 | `CalendarHttp` | `bodyMethods` | `[string]` | Body methods |
 | `CalendarHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -910,22 +999,25 @@ Entity: `CalendarRequest` (runtime)
 | `CalendarHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CalendarHttp` | `pool` | `string` | Connection pool |
 | `CalendarHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CalendarHttp` | `port` | `number` | Port |
+| `CalendarHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CalendarHttp` | `recvBytes` | `number` | Read size |
 | `CalendarHttp` | `serverName` | `string` | Server name |
 | `CalendarHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CalendarHttp` | `statusLinePattern` | `string` | Status line |
+| `CalendarHttp` | `stepOwner` | `string` |  |
 | `CalendarHttp` | `streams` | `[string]` | Streams |
 | `CalendarHttp` | `targetPattern` | `string` | Target |
-| `CalendarHttp` | `tls` | `boolean` | TLS |
+| `CalendarHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CalendarHttp` | `tokenPattern` | `string` | Token |
 | `CalendarHttp` | `valuePattern` | `string` | Header value |
 | `CalendarTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `CalendarTimeout` | `stepOwner` | `string` |  |
 | `CalendarTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `CalendarRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `CalendarRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `CalendarRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `CalendarRetry` | `multiplier` | `number` | Backoff multiplier |
+| `CalendarRetry` | `stepOwner` | `string` |  |
 | `CalendarClient` | `calendarId` | `string` | Default calendar id |
 | `CalendarCall` | `caller` | `string` | Whose Google credential |
 | `CalendarCall` | `scope` | `string` | OAuth scope |
@@ -958,6 +1050,7 @@ Entity: `MeetRequest` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `MeetKeyed` | `stepOwner` | `string` |  |
 | `MeetHttp` | `alpn` | `[string]` | ALPN |
 | `MeetHttp` | `bodyMethods` | `[string]` | Body methods |
 | `MeetHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -981,20 +1074,22 @@ Entity: `MeetRequest` (runtime)
 | `MeetHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `MeetHttp` | `pool` | `string` | Connection pool |
 | `MeetHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `MeetHttp` | `port` | `number` | Port |
+| `MeetHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `MeetHttp` | `recvBytes` | `number` | Read size |
 | `MeetHttp` | `serverName` | `string` | Server name |
 | `MeetHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `MeetHttp` | `statusLinePattern` | `string` | Status line |
+| `MeetHttp` | `stepOwner` | `string` |  |
 | `MeetHttp` | `streams` | `[string]` | Streams |
 | `MeetHttp` | `targetPattern` | `string` | Target |
-| `MeetHttp` | `tls` | `boolean` | TLS |
+| `MeetHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `MeetHttp` | `tokenPattern` | `string` | Token |
 | `MeetHttp` | `valuePattern` | `string` | Header value |
 | `MeetRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `MeetRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `MeetRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `MeetRetry` | `multiplier` | `number` | Backoff multiplier |
+| `MeetRetry` | `stepOwner` | `string` |  |
 | `MeetCall` | `clientId` | `secret` | OAuth client id credential |
 | `MeetCall` | `clientSecret` | `secret` | OAuth client secret credential |
 | `MeetCall` | `refreshToken` | `secret` | User refresh-token credential |
@@ -1085,14 +1180,15 @@ Entity: `ImageCall` (runtime)
 | `ImageOrHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `ImageOrHttp` | `pool` | `string` | Connection pool |
 | `ImageOrHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `ImageOrHttp` | `port` | `number` | Port |
+| `ImageOrHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `ImageOrHttp` | `recvBytes` | `number` | Read size |
 | `ImageOrHttp` | `serverName` | `string` | Server name |
 | `ImageOrHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `ImageOrHttp` | `statusLinePattern` | `string` | Status line |
+| `ImageOrHttp` | `stepOwner` | `string` |  |
 | `ImageOrHttp` | `streams` | `[string]` | Streams |
 | `ImageOrHttp` | `targetPattern` | `string` | Target |
-| `ImageOrHttp` | `tls` | `boolean` | TLS |
+| `ImageOrHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `ImageOrHttp` | `tokenPattern` | `string` | Token |
 | `ImageOrHttp` | `valuePattern` | `string` | Header value |
 | `ImageOaHttp` | `alpn` | `[string]` | ALPN |
@@ -1118,14 +1214,15 @@ Entity: `ImageCall` (runtime)
 | `ImageOaHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `ImageOaHttp` | `pool` | `string` | Connection pool |
 | `ImageOaHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `ImageOaHttp` | `port` | `number` | Port |
+| `ImageOaHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `ImageOaHttp` | `recvBytes` | `number` | Read size |
 | `ImageOaHttp` | `serverName` | `string` | Server name |
 | `ImageOaHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `ImageOaHttp` | `statusLinePattern` | `string` | Status line |
+| `ImageOaHttp` | `stepOwner` | `string` |  |
 | `ImageOaHttp` | `streams` | `[string]` | Streams |
 | `ImageOaHttp` | `targetPattern` | `string` | Target |
-| `ImageOaHttp` | `tls` | `boolean` | TLS |
+| `ImageOaHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `ImageOaHttp` | `tokenPattern` | `string` | Token |
 | `ImageOaHttp` | `valuePattern` | `string` | Header value |
 | `ImageLocalHttp` | `alpn` | `[string]` | ALPN |
@@ -1151,17 +1248,19 @@ Entity: `ImageCall` (runtime)
 | `ImageLocalHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `ImageLocalHttp` | `pool` | `string` | Connection pool |
 | `ImageLocalHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `ImageLocalHttp` | `port` | `number` | Port |
+| `ImageLocalHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `ImageLocalHttp` | `recvBytes` | `number` | Read size |
 | `ImageLocalHttp` | `serverName` | `string` | Server name |
 | `ImageLocalHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `ImageLocalHttp` | `statusLinePattern` | `string` | Status line |
+| `ImageLocalHttp` | `stepOwner` | `string` |  |
 | `ImageLocalHttp` | `streams` | `[string]` | Streams |
 | `ImageLocalHttp` | `targetPattern` | `string` | Target |
-| `ImageLocalHttp` | `tls` | `boolean` | TLS |
+| `ImageLocalHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `ImageLocalHttp` | `tokenPattern` | `string` | Token |
 | `ImageLocalHttp` | `valuePattern` | `string` | Header value |
 | `ImageTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `ImageTimeout` | `stepOwner` | `string` |  |
 | `ImageTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `ImageDelay` | `delayMs` | `number` | Delay (ms) |
 | `ImageClient` | `basePath` | `string` | Image base path |
@@ -1191,6 +1290,7 @@ Entity: `LinkedinRequest` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `LinkedinKeyed` | `stepOwner` | `string` |  |
 | `LinkedinHttp` | `alpn` | `[string]` | ALPN |
 | `LinkedinHttp` | `bodyMethods` | `[string]` | Body methods |
 | `LinkedinHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -1214,14 +1314,15 @@ Entity: `LinkedinRequest` (runtime)
 | `LinkedinHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LinkedinHttp` | `pool` | `string` | Connection pool |
 | `LinkedinHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LinkedinHttp` | `port` | `number` | Port |
+| `LinkedinHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LinkedinHttp` | `recvBytes` | `number` | Read size |
 | `LinkedinHttp` | `serverName` | `string` | Server name |
 | `LinkedinHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LinkedinHttp` | `statusLinePattern` | `string` | Status line |
+| `LinkedinHttp` | `stepOwner` | `string` |  |
 | `LinkedinHttp` | `streams` | `[string]` | Streams |
 | `LinkedinHttp` | `targetPattern` | `string` | Target |
-| `LinkedinHttp` | `tls` | `boolean` | TLS |
+| `LinkedinHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LinkedinHttp` | `tokenPattern` | `string` | Token |
 | `LinkedinHttp` | `valuePattern` | `string` | Header value |
 | `LinkedinPublisher` | `version` | `string` | LinkedIn API version |
@@ -1233,7 +1334,7 @@ Entity: `LinkedinRequest` (runtime)
 
 ### `std-llm`
 
-text generation, classification, summarization, embeddings and Jev decisions over OpenAI-compatible and Anthropic chat endpoints. The provider, its origin, base path and default model are config knobs, never inferred; credentials are secret knobs naming the host env var. A request that cannot be answered ends in LLM_FAILED; a call-tools reply cut off at the output cap ends in LLM_FAILED with code output-cut, and a call-tools request that timed out with code timeout. extract returns the reply's JSON text for the caller to read under its own shape; point asks a pointing model (vision_config point) and answers its marked points as labelled 0-1000 coordinates; call-tools runs the model's tool loop and hands each batch of tool calls to the caller, which runs them and answers. A call that carries a key can be cancelled by LLM_CANCEL while it waits for its provider: its request is aborted on the wire (LLM_CHAT_WIRE_CANCEL, LLM_EMBED_WIRE_CANCEL), it ends in LLM_CANCELLED, and the aborted request answers nothing (std-http-request and std-http-client drop a late reply). Each request carries the wire's deadline (the composed std-http-request timeoutMs). With firstByteTimeoutMs above 0 a request that has shown no first byte in that time is aborted on the wire and sent once more (LLM_FIRST_BYTE_START, LLM_FIRST_BYTE_ELAPSED and LLM_FIRST_BYTE_STOP answer to a keyed std-delay), and a second miss ends in LLM_FAILED with code first-byte-timeout. On the openrouter provider the provider routing (providerSort, providerOrder, providerQuantizations), reasoning, toolTemperature, parallelToolCalls and cacheControl knobs shape the request body; every default keeps the body as it was. With cache on, an extract, classify, classify-many or generate request at temperature 0, and every embed request, is answered from the LlmCacheRow store when it holds a reply younger than cacheTtlMs, and a fresh reply is written to it.
+text generation, classification, summarization, embeddings and Jev decisions over OpenAI-compatible and Anthropic chat endpoints. The provider, its origin, base path and default model are config knobs, never inferred; credentials are secret knobs naming the host env var. A request that cannot be answered ends in LLM_FAILED; a call-tools reply cut off at the output cap ends in LLM_FAILED with code output-cut, and a call-tools request that timed out with code timeout. extract returns the reply's JSON text for the caller to read under its own shape; point asks a pointing model (vision_config point) and answers its marked points as labelled 0-1000 coordinates; call-tools runs the model's tool loop and hands each batch of tool calls to the caller, which runs them and answers. A call that carries a key can be cancelled by LLM_CANCEL while it waits for its provider: its request is aborted on the wire (LLM_CHAT_WIRE_CANCEL, LLM_EMBED_WIRE_CANCEL), it ends in LLM_CANCELLED, and the aborted request answers nothing (std-http-request and std-http-client drop a late reply). Each request carries the wire's deadline (the composed std-http-request timeoutMs). With firstByteTimeoutMs above 0 a request that has shown no first byte in that time is aborted on the wire and sent once more (LLM_FIRST_BYTE_START, LLM_FIRST_BYTE_ELAPSED and LLM_FIRST_BYTE_STOP answer to a keyed std-delay), and a second miss ends in LLM_FAILED with code first-byte-timeout. On the openrouter provider the provider routing (providerSort, providerOrder, providerQuantizations), reasoning, toolTemperature, parallelToolCalls and cacheControl knobs shape the request body; every default keeps the body as it was. With cache on, an extract, classify, classify-many or generate request at temperature 0, and every embed request, is answered from the LlmCacheRow store when it holds a reply younger than cacheTtlMs, and a fresh reply is written to it. With fromEnv the provider, base paths and models are read from LLM_PROVIDER, LLM_BASE_PATH, LLM_MODEL, EMBED_PROVIDER, EMBED_BASE_PATH and EMBED_MODEL once at INIT.
 
 ```clojure
 uses Llm from "std/behaviors/std-llm"
@@ -1245,7 +1346,7 @@ Entity: `LlmCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `LlmClient` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `LlmClient` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
 
 **Config knobs**
 
@@ -1260,12 +1361,13 @@ Entity: `LlmCall` (runtime)
 | `LlmClient` | `embedBasePath` | `string` | Embeddings base path |
 | `LlmClient` | `embedBatchMax` | `number` | Texts per embedding request |
 | `LlmClient` | `embedModel` | `string` | Embedding model |
-| `LlmClient` | `embedProvider` | `string` | Embedding provider |
+| `LlmClient` | `embedProvider` | `LlmEmbedProvider` | Embedding provider |
 | `LlmClient` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `LlmClient` | `firstToolChoice` | `string` | First tool call |
+| `LlmClient` | `fromEnv` | `boolean` | Settings from the environment |
 | `LlmClient` | `model` | `string` | Default chat model |
 | `LlmClient` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `LlmClient` | `provider` | `string` | Chat provider |
+| `LlmClient` | `provider` | `LlmProvider` | Chat provider |
 | `LlmClient` | `providerOrder` | `[string]` | Provider order |
 | `LlmClient` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `LlmClient` | `providerSort` | `string` | Provider sort |
@@ -1421,17 +1523,19 @@ Entity: `MetaAdsLookup` (runtime)
 | `MetaAdsHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `MetaAdsHttp` | `pool` | `string` | Connection pool |
 | `MetaAdsHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `MetaAdsHttp` | `port` | `number` | Port |
+| `MetaAdsHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `MetaAdsHttp` | `recvBytes` | `number` | Read size |
 | `MetaAdsHttp` | `serverName` | `string` | Server name |
 | `MetaAdsHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `MetaAdsHttp` | `statusLinePattern` | `string` | Status line |
+| `MetaAdsHttp` | `stepOwner` | `string` |  |
 | `MetaAdsHttp` | `streams` | `[string]` | Streams |
 | `MetaAdsHttp` | `targetPattern` | `string` | Target |
-| `MetaAdsHttp` | `tls` | `boolean` | TLS |
+| `MetaAdsHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `MetaAdsHttp` | `tokenPattern` | `string` | Token |
 | `MetaAdsHttp` | `valuePattern` | `string` | Header value |
 | `MetaAdsTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `MetaAdsTimeout` | `stepOwner` | `string` |  |
 | `MetaAdsTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `MetaAdsClient` | `apiVersion` | `string` | Graph API version |
 | `MetaAdsClient` | `defaultAccountId` | `string` | Default ad account id |
@@ -1460,6 +1564,7 @@ Entity: `GraphRequest` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `GraphKeyed` | `stepOwner` | `string` |  |
 | `GraphHttp` | `alpn` | `[string]` | ALPN |
 | `GraphHttp` | `bodyMethods` | `[string]` | Body methods |
 | `GraphHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -1483,20 +1588,22 @@ Entity: `GraphRequest` (runtime)
 | `GraphHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `GraphHttp` | `pool` | `string` | Connection pool |
 | `GraphHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `GraphHttp` | `port` | `number` | Port |
+| `GraphHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `GraphHttp` | `recvBytes` | `number` | Read size |
 | `GraphHttp` | `serverName` | `string` | Server name |
 | `GraphHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `GraphHttp` | `statusLinePattern` | `string` | Status line |
+| `GraphHttp` | `stepOwner` | `string` |  |
 | `GraphHttp` | `streams` | `[string]` | Streams |
 | `GraphHttp` | `targetPattern` | `string` | Target |
-| `GraphHttp` | `tls` | `boolean` | TLS |
+| `GraphHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `GraphHttp` | `tokenPattern` | `string` | Token |
 | `GraphHttp` | `valuePattern` | `string` | Header value |
 | `GraphRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `GraphRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `GraphRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `GraphRetry` | `multiplier` | `number` | Backoff multiplier |
+| `GraphRetry` | `stepOwner` | `string` |  |
 | `GraphCall` | `clientId` | `secret` | App registration client id credential |
 | `GraphCall` | `clientSecret` | `secret` | App registration client secret credential |
 | `GraphCall` | `refreshToken` | `secret` | User refresh-token credential |
@@ -1551,11 +1658,12 @@ Entity: `NotificationPreference` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `PushSubscriber` | `SUBSCRIBE_PUSH`, `PUSH_SUBSCRIBED`, `PUSH_SAVED`, `PUSH_SUBSCRIBE_FAILED`, `PUSH_SAVE_FAILED` | `PUSH_SUBSCRIBED`, `PUSH_SUBSCRIBE_FAILED`, `PUSH_SAVED`, `PUSH_SAVE_FAILED` |
+| `PushSubscribeAsk` | `SUBSCRIBE_PUSH` | `PUSH_SUBSCRIBED`, `PUSH_SUBSCRIBE_FAILED` |
+| `PushSubscriber` | `PUSH_SUBSCRIBED`, `PUSH_SAVED`, `PUSH_SUBSCRIBE_FAILED`, `PUSH_SAVE_FAILED` | `PUSH_SAVED`, `PUSH_SAVE_FAILED` |
 | `PreferenceEditorButtonSubscribe` | none | `OPEN_SUBSCRIBE` |
 | `PreferenceEditorButtonDigest` | none | `OPEN_DIGEST` |
 | `PreferenceEditor` | `OPEN_SUBSCRIBE`, `OPEN_DIGEST`, `SAVE_PREFERENCE`, `UPDATE_PREFERENCE`, `DELETE_PREFERENCE`, `PREFERENCE_SAVED`, `PREFERENCE_DELETED`, `PREFERENCE_SAVE_FAILED` | `PREFERENCE_SAVED`, `PREFERENCE_DELETED`, `PREFERENCE_SAVE_FAILED` |
-| `DigestMailer` | `EMAIL_SEND`, `EMAIL_SENDGRID_REPLIED`, `EMAIL_SENDGRID_FAILED`, `EMAIL_RESEND_REPLIED`, `EMAIL_RESEND_FAILED` | `EMAIL_SENT`, `EMAIL_SEND_FAILED`, `EMAIL_HTTP_SEND` |
+| `DigestMailer` | `EMAIL_SEND`, `EMAIL_SENDGRID_REPLIED`, `EMAIL_SENDGRID_FAILED`, `EMAIL_RESEND_REPLIED`, `EMAIL_RESEND_FAILED` | `EMAIL_SENT`, `EMAIL_SEND_FAILED`, `EMAIL_SENDGRID_HTTP_SEND`, `EMAIL_RESEND_HTTP_SEND` |
 | `DigestMailerSendgridHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `DigestMailerResendHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `DigestMailerTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
@@ -1590,8 +1698,6 @@ Entity: `NotificationPreference` (persistent)
 | `PreferenceEditorButtonSubscribe` | `isLoading` | `boolean` | Is Loading |
 | `PreferenceEditorButtonSubscribe` | `label` | `string` | Label |
 | `PreferenceEditorButtonSubscribe` | `lang` | `string` | Lang |
-| `PreferenceEditorButtonSubscribe` | `leftIcon` | `icon` | Left Icon |
-| `PreferenceEditorButtonSubscribe` | `rightIcon` | `icon` | Right Icon |
 | `PreferenceEditorButtonSubscribe` | `role` | `string` | Role |
 | `PreferenceEditorButtonSubscribe` | `size` | `string` | Size |
 | `PreferenceEditorButtonSubscribe` | `skeleton` | `string` | Skeleton |
@@ -1622,8 +1728,6 @@ Entity: `NotificationPreference` (persistent)
 | `PreferenceEditorButtonDigest` | `isLoading` | `boolean` | Is Loading |
 | `PreferenceEditorButtonDigest` | `label` | `string` | Label |
 | `PreferenceEditorButtonDigest` | `lang` | `string` | Lang |
-| `PreferenceEditorButtonDigest` | `leftIcon` | `icon` | Left Icon |
-| `PreferenceEditorButtonDigest` | `rightIcon` | `icon` | Right Icon |
 | `PreferenceEditorButtonDigest` | `role` | `string` | Role |
 | `PreferenceEditorButtonDigest` | `size` | `string` | Size |
 | `PreferenceEditorButtonDigest` | `skeleton` | `string` | Skeleton |
@@ -1655,14 +1759,15 @@ Entity: `NotificationPreference` (persistent)
 | `DigestMailerSendgridHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `DigestMailerSendgridHttp` | `pool` | `string` | Connection pool |
 | `DigestMailerSendgridHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `DigestMailerSendgridHttp` | `port` | `number` | Port |
+| `DigestMailerSendgridHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `DigestMailerSendgridHttp` | `recvBytes` | `number` | Read size |
 | `DigestMailerSendgridHttp` | `serverName` | `string` | Server name |
 | `DigestMailerSendgridHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `DigestMailerSendgridHttp` | `statusLinePattern` | `string` | Status line |
+| `DigestMailerSendgridHttp` | `stepOwner` | `string` |  |
 | `DigestMailerSendgridHttp` | `streams` | `[string]` | Streams |
 | `DigestMailerSendgridHttp` | `targetPattern` | `string` | Target |
-| `DigestMailerSendgridHttp` | `tls` | `boolean` | TLS |
+| `DigestMailerSendgridHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `DigestMailerSendgridHttp` | `tokenPattern` | `string` | Token |
 | `DigestMailerSendgridHttp` | `valuePattern` | `string` | Header value |
 | `DigestMailerResendHttp` | `alpn` | `[string]` | ALPN |
@@ -1688,17 +1793,19 @@ Entity: `NotificationPreference` (persistent)
 | `DigestMailerResendHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `DigestMailerResendHttp` | `pool` | `string` | Connection pool |
 | `DigestMailerResendHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `DigestMailerResendHttp` | `port` | `number` | Port |
+| `DigestMailerResendHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `DigestMailerResendHttp` | `recvBytes` | `number` | Read size |
 | `DigestMailerResendHttp` | `serverName` | `string` | Server name |
 | `DigestMailerResendHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `DigestMailerResendHttp` | `statusLinePattern` | `string` | Status line |
+| `DigestMailerResendHttp` | `stepOwner` | `string` |  |
 | `DigestMailerResendHttp` | `streams` | `[string]` | Streams |
 | `DigestMailerResendHttp` | `targetPattern` | `string` | Target |
-| `DigestMailerResendHttp` | `tls` | `boolean` | TLS |
+| `DigestMailerResendHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `DigestMailerResendHttp` | `tokenPattern` | `string` | Token |
 | `DigestMailerResendHttp` | `valuePattern` | `string` | Header value |
 | `DigestMailerTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `DigestMailerTimeout` | `stepOwner` | `string` |  |
 | `DigestMailerTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `DigestDrain` | `batchSize` | `number` | Rows read per drain pass |
 | `DigestDrain` | `digestEnabled` | `boolean` | Deliver digests |
@@ -1723,7 +1830,7 @@ Entity: `NotificationRecord` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `NotifyEmailApi` | `EMAIL_SEND`, `EMAIL_SENDGRID_REPLIED`, `EMAIL_SENDGRID_FAILED`, `EMAIL_RESEND_REPLIED`, `EMAIL_RESEND_FAILED` | `EMAIL_SENT`, `EMAIL_SEND_FAILED`, `EMAIL_HTTP_SEND` |
+| `NotifyEmailApi` | `EMAIL_SEND`, `EMAIL_SENDGRID_REPLIED`, `EMAIL_SENDGRID_FAILED`, `EMAIL_RESEND_REPLIED`, `EMAIL_RESEND_FAILED` | `EMAIL_SENT`, `EMAIL_SEND_FAILED`, `EMAIL_SENDGRID_HTTP_SEND`, `EMAIL_RESEND_HTTP_SEND` |
 | `NotifyEmailApiSendgridHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `NotifyEmailApiResendHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `NotifyEmailApiTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
@@ -1743,15 +1850,16 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyWebhookApiHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `NotifyWebhookApiTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
 | `NotifyWebhookRetry` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ATTEMPT`, `RETRY_SCHEDULED`, `COMPLETED`, `GAVE_UP`, `TIMER_DUE` |
-| `NotifyOnEventListener` | `EventOccurred`, `NOTIFY_AUDIENCE_LOADED`, `NOTIFY_NEXT`, `NOTIFY_RECORDED`, `NOTIFY_SKIPPED`, `NOTIFY_HANDED_OFF`, `NOTIFY_SEND_FAILED`, `NOTIFY_PREFS_LOADED`, `NOTIFY_CAP_LOADED`, `NOTIFY_SMS_SENT`, `NOTIFY_SMS_FAILED`, `NOTIFY_WEBHOOK_SENT`, `NOTIFY_WEBHOOK_FAILED`, `NOTIFY_LOOKUP_FAILED`, `NOTIFY_WRITE_FAILED` | `NotificationDispatched`, `NOTIFY_PREFS_LOADED`, `NOTIFY_CAP_LOADED`, `NOTIFY_AUDIENCE_LOADED`, `NOTIFY_NEXT`, `NOTIFY_RECORDED`, `NOTIFY_SKIPPED`, `CHANNEL_DELIVER`, `TWILIO_SEND_SMS`, `WEBHOOK_SEND`, `NOTIFY_LOOKUP_FAILED`, `NOTIFY_WRITE_FAILED` |
+| `NotifyOnEventListener` | `EventOccurred`, `NOTIFY_AUDIENCE_LOADED`, `NOTIFY_NEXT`, `NOTIFY_RECORDED`, `NOTIFY_SKIPPED`, `NOTIFY_HANDED_OFF`, `NOTIFY_SEND_FAILED`, `NOTIFY_PREFS_LOADED`, `NOTIFY_CAP_LOADED`, `NOTIFY_SMS_SENT`, `NOTIFY_SMS_FAILED`, `NOTIFY_WEBHOOK_SENT`, `NOTIFY_WEBHOOK_FAILED`, `NOTIFY_LOOKUP_FAILED`, `NOTIFY_WRITE_FAILED` | `NOTIFY_TOAST`, `NotificationDispatched`, `NOTIFY_PREFS_LOADED`, `NOTIFY_CAP_LOADED`, `NOTIFY_AUDIENCE_LOADED`, `NOTIFY_NEXT`, `NOTIFY_RECORDED`, `NOTIFY_SKIPPED`, `CHANNEL_DELIVER`, `TWILIO_SEND_SMS`, `WEBHOOK_SEND`, `NOTIFY_LOOKUP_FAILED`, `NOTIFY_WRITE_FAILED` |
 | `ChannelSender` | `CHANNEL_DELIVER`, `SEND_NEXT`, `SEND_PERSON_LOADED`, `SEND_ADDRESS_READY`, `SEND_PUSH_SUBS`, `SEND_PUSH_NEXT`, `SEND_EMAIL_SENT`, `SEND_PUSH_SENT`, `SEND_EMAIL_FAILED`, `SEND_PUSH_FAILED`, `SEND_LOOKUP_FAILED`, `SEND_RECORDED`, `SEND_WRITE_FAILED` | `CHANNEL_SETTLED`, `CHANNEL_SEND_FAILED`, `EMAIL_SEND`, `PUSH_SEND`, `FCM_SEND`, `SEND_NEXT`, `SEND_ADDRESS_READY`, `SEND_PUSH_NEXT`, `SEND_PERSON_LOADED`, `SEND_PUSH_SUBS`, `SEND_RECORDED`, `SEND_LOOKUP_FAILED`, `SEND_WRITE_FAILED` |
 | `InboxDelivery` | `INBOX_DELIVER`, `INBOX_DELIVER_MANY` | `INBOX_DELIVERED`, `INBOX_BATCH_DELIVERED`, `INBOX_DELIVERY_FAILED` |
-| `InboxListModel` | `SET_SCOPE`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `REFETCH_QUERY`, `BrowseItemRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `BROWSE_RESHOW` | `BROWSE_ASK`, `BROWSE_ROWS`, `BrowseItemRelatedLoaded`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `BROWSE_SCENE` |
-| `InboxList` | `BROWSE_SCENE`, `VIEW`, `CLOSE`, `REFETCH_QUERY`, `REFETCH_FILTER`, `REFETCH_PAGE` | `VIEW`, `EDIT`, `TOGGLE`, `DELETE`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED`, `BROWSE_RESHOW_PRESSED` |
-| `InboxActions` | `MARK_READ`, `OPEN_NOTIFICATION`, `OPEN_SUBJECT`, `INBOX_WRITE_FAILED` | `SUBJECT_OPENED`, `NOTIFICATION_READ`, `INBOX_WRITE_FAILED` |
+| `InboxListModel` | `BrowseItemLoadedFetched`, `RowsIncluded`, `SET_SCOPE`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `REFETCH_QUERY`, `BrowseItemRelatedLoaded`, `REFETCH_FILTER`, `APPLY_FILTERS`, `REFETCH_PAGE`, `BrowseFiltersReapplied`, `BROWSE_RESHOW` | `BrowseFiltersReapplied`, `IncludeRows`, `BrowseItemLoadedFetched`, `BROWSE_ASK`, `BROWSE_ROWS`, `BrowseItemRelatedLoaded`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `BROWSE_SCENE` |
+| `InboxList` | `BROWSE_SCENE`, `VIEW`, `CLOSE`, `REFETCH_QUERY`, `REFETCH_FILTER`, `REFETCH_PAGE` | `BrowseMasterRows`, `VIEW`, `EDIT`, `TOGGLE`, `DELETE`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED`, `BROWSE_RESHOW_PRESSED` |
+| `InboxActions` | `MARK_READ`, `OPEN_NOTIFICATION`, `OPEN_SUBJECT`, `MARK_ALL_READ`, `InboxUnreadForMarkAll`, `INBOX_ALL_MARKED_READ`, `INBOX_WRITE_FAILED` | `InboxUnreadForMarkAll`, `INBOX_ALL_MARKED_READ`, `SUBJECT_OPENED`, `NOTIFICATION_READ`, `INBOX_WRITE_FAILED` |
+| `NotifyToaster` | `SHOW_TOAST` | none |
 | `MasterListView` | `DataListLoadFailed`, `DataListLoaded` | `VIEW` |
-| `BrowseItemBrowseInlineBrowseKeptView2` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
-| `BrowseItemBrowseInlineBrowseKeptView1` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `BROWSE_KEPT`, `BROWSE_LIVE` | `BROWSE_ASK`, `VIEW` |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `BROWSE_KEPT`, `BROWSE_LIVE` | `BROWSE_ASK`, `VIEW` |
 
 **Config knobs**
 
@@ -1783,14 +1891,15 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyEmailApiSendgridHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifyEmailApiSendgridHttp` | `pool` | `string` | Connection pool |
 | `NotifyEmailApiSendgridHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifyEmailApiSendgridHttp` | `port` | `number` | Port |
+| `NotifyEmailApiSendgridHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifyEmailApiSendgridHttp` | `recvBytes` | `number` | Read size |
 | `NotifyEmailApiSendgridHttp` | `serverName` | `string` | Server name |
 | `NotifyEmailApiSendgridHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifyEmailApiSendgridHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifyEmailApiSendgridHttp` | `stepOwner` | `string` |  |
 | `NotifyEmailApiSendgridHttp` | `streams` | `[string]` | Streams |
 | `NotifyEmailApiSendgridHttp` | `targetPattern` | `string` | Target |
-| `NotifyEmailApiSendgridHttp` | `tls` | `boolean` | TLS |
+| `NotifyEmailApiSendgridHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifyEmailApiSendgridHttp` | `tokenPattern` | `string` | Token |
 | `NotifyEmailApiSendgridHttp` | `valuePattern` | `string` | Header value |
 | `NotifyEmailApiResendHttp` | `alpn` | `[string]` | ALPN |
@@ -1816,17 +1925,19 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyEmailApiResendHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifyEmailApiResendHttp` | `pool` | `string` | Connection pool |
 | `NotifyEmailApiResendHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifyEmailApiResendHttp` | `port` | `number` | Port |
+| `NotifyEmailApiResendHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifyEmailApiResendHttp` | `recvBytes` | `number` | Read size |
 | `NotifyEmailApiResendHttp` | `serverName` | `string` | Server name |
 | `NotifyEmailApiResendHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifyEmailApiResendHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifyEmailApiResendHttp` | `stepOwner` | `string` |  |
 | `NotifyEmailApiResendHttp` | `streams` | `[string]` | Streams |
 | `NotifyEmailApiResendHttp` | `targetPattern` | `string` | Target |
-| `NotifyEmailApiResendHttp` | `tls` | `boolean` | TLS |
+| `NotifyEmailApiResendHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifyEmailApiResendHttp` | `tokenPattern` | `string` | Token |
 | `NotifyEmailApiResendHttp` | `valuePattern` | `string` | Header value |
 | `NotifyEmailApiTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `NotifyEmailApiTimeout` | `stepOwner` | `string` |  |
 | `NotifyEmailApiTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `NotifySmsApi` | `accountSid` | `string` | Account SID |
 | `NotifySmsApi` | `phoneNumber` | `string` | Sender phone number |
@@ -1853,17 +1964,19 @@ Entity: `NotificationRecord` (persistent)
 | `NotifySmsApiHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifySmsApiHttp` | `pool` | `string` | Connection pool |
 | `NotifySmsApiHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifySmsApiHttp` | `port` | `number` | Port |
+| `NotifySmsApiHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifySmsApiHttp` | `recvBytes` | `number` | Read size |
 | `NotifySmsApiHttp` | `serverName` | `string` | Server name |
 | `NotifySmsApiHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifySmsApiHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifySmsApiHttp` | `stepOwner` | `string` |  |
 | `NotifySmsApiHttp` | `streams` | `[string]` | Streams |
 | `NotifySmsApiHttp` | `targetPattern` | `string` | Target |
-| `NotifySmsApiHttp` | `tls` | `boolean` | TLS |
+| `NotifySmsApiHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifySmsApiHttp` | `tokenPattern` | `string` | Token |
 | `NotifySmsApiHttp` | `valuePattern` | `string` | Header value |
 | `NotifySmsApiTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `NotifySmsApiTimeout` | `stepOwner` | `string` |  |
 | `NotifySmsApiTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `NotifyPushApi` | `epoch` | `instant` | Epoch |
 | `NotifyPushApi` | `privateKeyCredential` | `secret` | VAPID private key credential |
@@ -1895,14 +2008,15 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyPushFcmHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifyPushFcmHttp` | `pool` | `string` | Connection pool |
 | `NotifyPushFcmHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifyPushFcmHttp` | `port` | `number` | Port |
+| `NotifyPushFcmHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifyPushFcmHttp` | `recvBytes` | `number` | Read size |
 | `NotifyPushFcmHttp` | `serverName` | `string` | Server name |
 | `NotifyPushFcmHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifyPushFcmHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifyPushFcmHttp` | `stepOwner` | `string` |  |
 | `NotifyPushFcmHttp` | `streams` | `[string]` | Streams |
 | `NotifyPushFcmHttp` | `targetPattern` | `string` | Target |
-| `NotifyPushFcmHttp` | `tls` | `boolean` | TLS |
+| `NotifyPushFcmHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifyPushFcmHttp` | `tokenPattern` | `string` | Token |
 | `NotifyPushFcmHttp` | `valuePattern` | `string` | Header value |
 | `NotifyPushAndroidHttp` | `alpn` | `[string]` | ALPN |
@@ -1928,14 +2042,15 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyPushAndroidHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifyPushAndroidHttp` | `pool` | `string` | Connection pool |
 | `NotifyPushAndroidHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifyPushAndroidHttp` | `port` | `number` | Port |
+| `NotifyPushAndroidHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifyPushAndroidHttp` | `recvBytes` | `number` | Read size |
 | `NotifyPushAndroidHttp` | `serverName` | `string` | Server name |
 | `NotifyPushAndroidHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifyPushAndroidHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifyPushAndroidHttp` | `stepOwner` | `string` |  |
 | `NotifyPushAndroidHttp` | `streams` | `[string]` | Streams |
 | `NotifyPushAndroidHttp` | `targetPattern` | `string` | Target |
-| `NotifyPushAndroidHttp` | `tls` | `boolean` | TLS |
+| `NotifyPushAndroidHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifyPushAndroidHttp` | `tokenPattern` | `string` | Token |
 | `NotifyPushAndroidHttp` | `valuePattern` | `string` | Header value |
 | `NotifyPushMozillaHttp` | `alpn` | `[string]` | ALPN |
@@ -1961,14 +2076,15 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyPushMozillaHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifyPushMozillaHttp` | `pool` | `string` | Connection pool |
 | `NotifyPushMozillaHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifyPushMozillaHttp` | `port` | `number` | Port |
+| `NotifyPushMozillaHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifyPushMozillaHttp` | `recvBytes` | `number` | Read size |
 | `NotifyPushMozillaHttp` | `serverName` | `string` | Server name |
 | `NotifyPushMozillaHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifyPushMozillaHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifyPushMozillaHttp` | `stepOwner` | `string` |  |
 | `NotifyPushMozillaHttp` | `streams` | `[string]` | Streams |
 | `NotifyPushMozillaHttp` | `targetPattern` | `string` | Target |
-| `NotifyPushMozillaHttp` | `tls` | `boolean` | TLS |
+| `NotifyPushMozillaHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifyPushMozillaHttp` | `tokenPattern` | `string` | Token |
 | `NotifyPushMozillaHttp` | `valuePattern` | `string` | Header value |
 | `NotifyPushAppleHttp` | `alpn` | `[string]` | ALPN |
@@ -1994,14 +2110,15 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyPushAppleHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifyPushAppleHttp` | `pool` | `string` | Connection pool |
 | `NotifyPushAppleHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifyPushAppleHttp` | `port` | `number` | Port |
+| `NotifyPushAppleHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifyPushAppleHttp` | `recvBytes` | `number` | Read size |
 | `NotifyPushAppleHttp` | `serverName` | `string` | Server name |
 | `NotifyPushAppleHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifyPushAppleHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifyPushAppleHttp` | `stepOwner` | `string` |  |
 | `NotifyPushAppleHttp` | `streams` | `[string]` | Streams |
 | `NotifyPushAppleHttp` | `targetPattern` | `string` | Target |
-| `NotifyPushAppleHttp` | `tls` | `boolean` | TLS |
+| `NotifyPushAppleHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifyPushAppleHttp` | `tokenPattern` | `string` | Token |
 | `NotifyPushAppleHttp` | `valuePattern` | `string` | Header value |
 | `NotifyPushWnsHttp` | `alpn` | `[string]` | ALPN |
@@ -2027,14 +2144,15 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyPushWnsHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifyPushWnsHttp` | `pool` | `string` | Connection pool |
 | `NotifyPushWnsHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifyPushWnsHttp` | `port` | `number` | Port |
+| `NotifyPushWnsHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifyPushWnsHttp` | `recvBytes` | `number` | Read size |
 | `NotifyPushWnsHttp` | `serverName` | `string` | Server name |
 | `NotifyPushWnsHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifyPushWnsHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifyPushWnsHttp` | `stepOwner` | `string` |  |
 | `NotifyPushWnsHttp` | `streams` | `[string]` | Streams |
 | `NotifyPushWnsHttp` | `targetPattern` | `string` | Target |
-| `NotifyPushWnsHttp` | `tls` | `boolean` | TLS |
+| `NotifyPushWnsHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifyPushWnsHttp` | `tokenPattern` | `string` | Token |
 | `NotifyPushWnsHttp` | `valuePattern` | `string` | Header value |
 | `NotifyFcmApi` | `accessTokenCredential` | `secret` | Access token credential |
@@ -2065,14 +2183,15 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyFcmHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifyFcmHttp` | `pool` | `string` | Connection pool |
 | `NotifyFcmHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifyFcmHttp` | `port` | `number` | Port |
+| `NotifyFcmHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifyFcmHttp` | `recvBytes` | `number` | Read size |
 | `NotifyFcmHttp` | `serverName` | `string` | Server name |
 | `NotifyFcmHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifyFcmHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifyFcmHttp` | `stepOwner` | `string` |  |
 | `NotifyFcmHttp` | `streams` | `[string]` | Streams |
 | `NotifyFcmHttp` | `targetPattern` | `string` | Target |
-| `NotifyFcmHttp` | `tls` | `boolean` | TLS |
+| `NotifyFcmHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifyFcmHttp` | `tokenPattern` | `string` | Token |
 | `NotifyFcmHttp` | `valuePattern` | `string` | Header value |
 | `NotifyWebhookApi` | `allowDynamicDestination` | `boolean` | Per-delivery destination (follows the orbital knob) |
@@ -2105,22 +2224,25 @@ Entity: `NotificationRecord` (persistent)
 | `NotifyWebhookApiHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `NotifyWebhookApiHttp` | `pool` | `string` | Connection pool |
 | `NotifyWebhookApiHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `NotifyWebhookApiHttp` | `port` | `number` | Port |
+| `NotifyWebhookApiHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `NotifyWebhookApiHttp` | `recvBytes` | `number` | Read size |
 | `NotifyWebhookApiHttp` | `serverName` | `string` | Server name |
 | `NotifyWebhookApiHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `NotifyWebhookApiHttp` | `statusLinePattern` | `string` | Status line |
+| `NotifyWebhookApiHttp` | `stepOwner` | `string` |  |
 | `NotifyWebhookApiHttp` | `streams` | `[string]` | Streams |
 | `NotifyWebhookApiHttp` | `targetPattern` | `string` | Target |
-| `NotifyWebhookApiHttp` | `tls` | `boolean` | TLS |
+| `NotifyWebhookApiHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `NotifyWebhookApiHttp` | `tokenPattern` | `string` | Token |
 | `NotifyWebhookApiHttp` | `valuePattern` | `string` | Header value |
 | `NotifyWebhookApiTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `NotifyWebhookApiTimeout` | `stepOwner` | `string` |  |
 | `NotifyWebhookApiTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `NotifyWebhookRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `NotifyWebhookRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `NotifyWebhookRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `NotifyWebhookRetry` | `multiplier` | `number` | Backoff multiplier |
+| `NotifyWebhookRetry` | `stepOwner` | `string` |  |
 | `NotifyOnEventListener` | `audience` | `string` | Audience |
 | `NotifyOnEventListener` | `coalesce` | `string` | Collapse repeat notifications from one action? |
 | `NotifyOnEventListener` | `coalesceKey` | `field` | Which field makes two events distinct? |
@@ -2162,11 +2284,11 @@ Entity: `NotificationRecord` (persistent)
 | `InboxListModel` | `excludeMatchField` | `field` | Which field leaves rows out when it holds a given value? |
 | `InboxListModel` | `excludeMatchValue` | `string` | What value leaves a row out? |
 | `InboxListModel` | `excludeOwnField` | `field` | Leave out records the signed-in user raised? |
-| `InboxListModel` | `include` | `[string]` | Which relation fields to hydrate? |
 | `InboxListModel` | `initialFilterField` | `field` | Which field does the first load filter on? |
 | `InboxListModel` | `initialFilterValue` | `string` | What value does the first load filter for? |
 | `InboxListModel` | `keptCopy` | `boolean` | Keep a copy in the browser? |
 | `InboxListModel` | `keptKey` | `string` | Kept copy key |
+| `InboxListModel` | `keptView` | `string` | Where is the kept copy drawn? |
 | `InboxListModel` | `matchField` | `field` | Which field must every row match? |
 | `InboxListModel` | `matchValue` | `string` | What value must the match field equal? |
 | `InboxListModel` | `maxRows` | `number` | Most rows per load |
@@ -2175,6 +2297,7 @@ Entity: `NotificationRecord` (persistent)
 | `InboxListModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
 | `InboxListModel` | `relatedEntity` | `entity` | Related entity |
 | `InboxListModel` | `relatedSearchField` | `field` | Related search field |
+| `InboxListModel` | `relationsIncluded` | `boolean` | Do the loaded rows pass through relation includes? |
 | `InboxListModel` | `scopeField` | `field` | Only show records owned by the signed-in user? |
 | `InboxListModel` | `searchField` | `field` | Which column does the search box match against? |
 | `InboxListModel` | `searchRelation` | `field` | Search through relation |
@@ -2214,6 +2337,7 @@ Entity: `NotificationRecord` (persistent)
 | `InboxList` | `rowLook` | `string` | How do the rows look? (list look) |
 | `InboxList` | `searchInFilterBar` | `boolean` | Put the search box in the filter bar? |
 | `InboxList` | `searchPlaceholder` | `string` | Search box placeholder text |
+| `InboxList` | `selectEvent` | `event` | Event fired when the ticked rows change |
 | `InboxList` | `selectable` | `boolean` | Show row selection checkboxes? |
 | `InboxList` | `singlePagePager` | `string` | Show the pager when there is only one page? |
 | `InboxList` | `sortBy` | `string` | Sort rows by (list look) |
@@ -2222,6 +2346,7 @@ Entity: `NotificationRecord` (persistent)
 | `InboxList` | `triageBodyContent` | `render-ui` | Triage look body |
 | `InboxList` | `viewerRole` | `string` | Viewer's role |
 | `InboxList` | `whenEmpty` | `string` | How does an empty list look? (list look) |
+| `InboxActions` | `maxMarkAll` | `number` | Most rows marked read at once |
 | `InboxActions` | `subjectClick` | `boolean` | Row click opens the subject |
 | `InboxActions` | `subjectClickEvent` | `event` | Event a subject click emits |
 | `MasterListView` | `accepts` | `string` | Accepts |
@@ -2253,8 +2378,7 @@ Entity: `NotificationRecord` (persistent)
 | `MasterListView` | `error` | `ui-data-list::DataListError` | Error |
 | `MasterListView` | `fields` | `[ui-data-list::DataListFieldsItem]` | Fields |
 | `MasterListView` | `gap` | `string` | Gap |
-| `MasterListView` | `groupBy` | `string` | Group By |
-| `MasterListView` | `groupFormat` | `string` | Group Format |
+| `MasterListView` | `groups` | `[ui-data-list::DataListGroupsItem]` | Groups |
 | `MasterListView` | `hasMore` | `boolean` | Has More |
 | `MasterListView` | `infiniteScroll` | `boolean` | Infinite Scroll |
 | `MasterListView` | `isLoading` | `boolean` | Is Loading |
@@ -2286,6 +2410,7 @@ Entity: `NotificationRecord` (persistent)
 | `MasterListView` | `tabIndex` | `number` | Tab Index |
 | `MasterListView` | `variant` | `string` | Variant |
 | `MasterListView` | `viewerRole` | `string` | Viewer's role |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `askOnMount` | `boolean` | Ask for the copy on open? |
 | `BrowseItemBrowseInlineBrowseKeptView2` | `browseLook` | `string` | Look |
 | `BrowseItemBrowseInlineBrowseKeptView2` | `cols` | `number` | Grid columns |
 | `BrowseItemBrowseInlineBrowseKeptView2` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
@@ -2304,6 +2429,7 @@ Entity: `NotificationRecord` (persistent)
 | `BrowseItemBrowseInlineBrowseKeptView2` | `mobileCard` | `std-browse-kept::MobileCardSpec` | Phone card layout |
 | `BrowseItemBrowseInlineBrowseKeptView2` | `surface` | `string` | Surface |
 | `BrowseItemBrowseInlineBrowseKeptView2` | `viewerRole` | `string` | Viewer role |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `askOnMount` | `boolean` | Ask for the copy on open? |
 | `BrowseItemBrowseInlineBrowseKeptView1` | `browseLook` | `string` | Look |
 | `BrowseItemBrowseInlineBrowseKeptView1` | `cols` | `number` | Grid columns |
 | `BrowseItemBrowseInlineBrowseKeptView1` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
@@ -2373,14 +2499,15 @@ Entity: `ConnectView` (runtime)
 | `ConnectDiscoveryHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `ConnectDiscoveryHttp` | `pool` | `string` | Connection pool |
 | `ConnectDiscoveryHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `ConnectDiscoveryHttp` | `port` | `number` | Port |
+| `ConnectDiscoveryHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `ConnectDiscoveryHttp` | `recvBytes` | `number` | Read size |
 | `ConnectDiscoveryHttp` | `serverName` | `string` | Server name |
 | `ConnectDiscoveryHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `ConnectDiscoveryHttp` | `statusLinePattern` | `string` | Status line |
+| `ConnectDiscoveryHttp` | `stepOwner` | `string` |  |
 | `ConnectDiscoveryHttp` | `streams` | `[string]` | Streams |
 | `ConnectDiscoveryHttp` | `targetPattern` | `string` | Target |
-| `ConnectDiscoveryHttp` | `tls` | `boolean` | TLS |
+| `ConnectDiscoveryHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `ConnectDiscoveryHttp` | `tokenPattern` | `string` | Token |
 | `ConnectDiscoveryHttp` | `valuePattern` | `string` | Header value |
 | `ConnectUserHttp` | `alpn` | `[string]` | ALPN |
@@ -2406,17 +2533,19 @@ Entity: `ConnectView` (runtime)
 | `ConnectUserHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `ConnectUserHttp` | `pool` | `string` | Connection pool |
 | `ConnectUserHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `ConnectUserHttp` | `port` | `number` | Port |
+| `ConnectUserHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `ConnectUserHttp` | `recvBytes` | `number` | Read size |
 | `ConnectUserHttp` | `serverName` | `string` | Server name |
 | `ConnectUserHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `ConnectUserHttp` | `statusLinePattern` | `string` | Status line |
+| `ConnectUserHttp` | `stepOwner` | `string` |  |
 | `ConnectUserHttp` | `streams` | `[string]` | Streams |
 | `ConnectUserHttp` | `targetPattern` | `string` | Target |
-| `ConnectUserHttp` | `tls` | `boolean` | TLS |
+| `ConnectUserHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `ConnectUserHttp` | `tokenPattern` | `string` | Token |
 | `ConnectUserHttp` | `valuePattern` | `string` | Header value |
 | `ConnectTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `ConnectTimeout` | `stepOwner` | `string` |  |
 | `ConnectTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `ConnectOAuth` | `authClientId` | `string` | OAuth client id |
 | `ConnectOAuth` | `clientAuth` | `string` | Client authentication |
@@ -2430,6 +2559,7 @@ Entity: `ConnectView` (runtime)
 | `ConnectOAuth` | `revocationOrigin` | `string` | Revocation origin |
 | `ConnectOAuth` | `userinfoOrigin` | `string` | Userinfo origin |
 | `ConnectCard` | `blurb` | `string` | Connect description |
+| `ConnectCard` | `crumbs` | `[Crumb]` | Breadcrumbs |
 | `ConnectCard` | `heading` | `string` | Provider name |
 | `ConnectCard` | `icon` | `string` | Provider icon |
 | `ConnectCard` | `manageLink` | `string` | Manage address |
@@ -2521,7 +2651,7 @@ photographs pages in a headless browser and keeps each picture as a row of the c
 uses PagePictures from "std/behaviors/std-page-pictures"
 ```
 
-Entity: `PagePictureRecord` (persistent)
+Entity: `PagePicturesRun` (runtime)
 
 **Traits**
 
@@ -2687,14 +2817,15 @@ Entity: `PushDelivery` (runtime)
 | `PushFcmHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PushFcmHttp` | `pool` | `string` | Connection pool |
 | `PushFcmHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `PushFcmHttp` | `port` | `number` | Port |
+| `PushFcmHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PushFcmHttp` | `recvBytes` | `number` | Read size |
 | `PushFcmHttp` | `serverName` | `string` | Server name |
 | `PushFcmHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `PushFcmHttp` | `statusLinePattern` | `string` | Status line |
+| `PushFcmHttp` | `stepOwner` | `string` |  |
 | `PushFcmHttp` | `streams` | `[string]` | Streams |
 | `PushFcmHttp` | `targetPattern` | `string` | Target |
-| `PushFcmHttp` | `tls` | `boolean` | TLS |
+| `PushFcmHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PushFcmHttp` | `tokenPattern` | `string` | Token |
 | `PushFcmHttp` | `valuePattern` | `string` | Header value |
 | `PushAndroidHttp` | `alpn` | `[string]` | ALPN |
@@ -2720,14 +2851,15 @@ Entity: `PushDelivery` (runtime)
 | `PushAndroidHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PushAndroidHttp` | `pool` | `string` | Connection pool |
 | `PushAndroidHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `PushAndroidHttp` | `port` | `number` | Port |
+| `PushAndroidHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PushAndroidHttp` | `recvBytes` | `number` | Read size |
 | `PushAndroidHttp` | `serverName` | `string` | Server name |
 | `PushAndroidHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `PushAndroidHttp` | `statusLinePattern` | `string` | Status line |
+| `PushAndroidHttp` | `stepOwner` | `string` |  |
 | `PushAndroidHttp` | `streams` | `[string]` | Streams |
 | `PushAndroidHttp` | `targetPattern` | `string` | Target |
-| `PushAndroidHttp` | `tls` | `boolean` | TLS |
+| `PushAndroidHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PushAndroidHttp` | `tokenPattern` | `string` | Token |
 | `PushAndroidHttp` | `valuePattern` | `string` | Header value |
 | `PushMozillaHttp` | `alpn` | `[string]` | ALPN |
@@ -2753,14 +2885,15 @@ Entity: `PushDelivery` (runtime)
 | `PushMozillaHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PushMozillaHttp` | `pool` | `string` | Connection pool |
 | `PushMozillaHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `PushMozillaHttp` | `port` | `number` | Port |
+| `PushMozillaHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PushMozillaHttp` | `recvBytes` | `number` | Read size |
 | `PushMozillaHttp` | `serverName` | `string` | Server name |
 | `PushMozillaHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `PushMozillaHttp` | `statusLinePattern` | `string` | Status line |
+| `PushMozillaHttp` | `stepOwner` | `string` |  |
 | `PushMozillaHttp` | `streams` | `[string]` | Streams |
 | `PushMozillaHttp` | `targetPattern` | `string` | Target |
-| `PushMozillaHttp` | `tls` | `boolean` | TLS |
+| `PushMozillaHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PushMozillaHttp` | `tokenPattern` | `string` | Token |
 | `PushMozillaHttp` | `valuePattern` | `string` | Header value |
 | `PushAppleHttp` | `alpn` | `[string]` | ALPN |
@@ -2786,14 +2919,15 @@ Entity: `PushDelivery` (runtime)
 | `PushAppleHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PushAppleHttp` | `pool` | `string` | Connection pool |
 | `PushAppleHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `PushAppleHttp` | `port` | `number` | Port |
+| `PushAppleHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PushAppleHttp` | `recvBytes` | `number` | Read size |
 | `PushAppleHttp` | `serverName` | `string` | Server name |
 | `PushAppleHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `PushAppleHttp` | `statusLinePattern` | `string` | Status line |
+| `PushAppleHttp` | `stepOwner` | `string` |  |
 | `PushAppleHttp` | `streams` | `[string]` | Streams |
 | `PushAppleHttp` | `targetPattern` | `string` | Target |
-| `PushAppleHttp` | `tls` | `boolean` | TLS |
+| `PushAppleHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PushAppleHttp` | `tokenPattern` | `string` | Token |
 | `PushAppleHttp` | `valuePattern` | `string` | Header value |
 | `PushWnsHttp` | `alpn` | `[string]` | ALPN |
@@ -2819,14 +2953,15 @@ Entity: `PushDelivery` (runtime)
 | `PushWnsHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PushWnsHttp` | `pool` | `string` | Connection pool |
 | `PushWnsHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `PushWnsHttp` | `port` | `number` | Port |
+| `PushWnsHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PushWnsHttp` | `recvBytes` | `number` | Read size |
 | `PushWnsHttp` | `serverName` | `string` | Server name |
 | `PushWnsHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `PushWnsHttp` | `statusLinePattern` | `string` | Status line |
+| `PushWnsHttp` | `stepOwner` | `string` |  |
 | `PushWnsHttp` | `streams` | `[string]` | Streams |
 | `PushWnsHttp` | `targetPattern` | `string` | Target |
-| `PushWnsHttp` | `tls` | `boolean` | TLS |
+| `PushWnsHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PushWnsHttp` | `tokenPattern` | `string` | Token |
 | `PushWnsHttp` | `valuePattern` | `string` | Header value |
 | `PushClient` | `epoch` | `instant` | Epoch |
@@ -2859,14 +2994,15 @@ Entity: `PushDelivery` (runtime)
 | `FcmHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `FcmHttp` | `pool` | `string` | Connection pool |
 | `FcmHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `FcmHttp` | `port` | `number` | Port |
+| `FcmHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `FcmHttp` | `recvBytes` | `number` | Read size |
 | `FcmHttp` | `serverName` | `string` | Server name |
 | `FcmHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `FcmHttp` | `statusLinePattern` | `string` | Status line |
+| `FcmHttp` | `stepOwner` | `string` |  |
 | `FcmHttp` | `streams` | `[string]` | Streams |
 | `FcmHttp` | `targetPattern` | `string` | Target |
-| `FcmHttp` | `tls` | `boolean` | TLS |
+| `FcmHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `FcmHttp` | `tokenPattern` | `string` | Token |
 | `FcmHttp` | `valuePattern` | `string` | Header value |
 | `FcmClient` | `accessTokenCredential` | `secret` | Access token credential |
@@ -2992,17 +3128,19 @@ Entity: `StripeCall` (runtime)
 | `StripeHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `StripeHttp` | `pool` | `string` | Connection pool |
 | `StripeHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `StripeHttp` | `port` | `number` | Port |
+| `StripeHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `StripeHttp` | `recvBytes` | `number` | Read size |
 | `StripeHttp` | `serverName` | `string` | Server name |
 | `StripeHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `StripeHttp` | `statusLinePattern` | `string` | Status line |
+| `StripeHttp` | `stepOwner` | `string` |  |
 | `StripeHttp` | `streams` | `[string]` | Streams |
 | `StripeHttp` | `targetPattern` | `string` | Target |
-| `StripeHttp` | `tls` | `boolean` | TLS |
+| `StripeHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `StripeHttp` | `tokenPattern` | `string` | Token |
 | `StripeHttp` | `valuePattern` | `string` | Header value |
 | `StripeTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `StripeTimeout` | `stepOwner` | `string` |  |
 | `StripeTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 
 ### `std-tab-capture`
@@ -3081,14 +3219,15 @@ Entity: `Transcription` (runtime)
 | `TranscribeOpenaiHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `TranscribeOpenaiHttp` | `pool` | `string` | Connection pool |
 | `TranscribeOpenaiHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `TranscribeOpenaiHttp` | `port` | `number` | Port |
+| `TranscribeOpenaiHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `TranscribeOpenaiHttp` | `recvBytes` | `number` | Read size |
 | `TranscribeOpenaiHttp` | `serverName` | `string` | Server name |
 | `TranscribeOpenaiHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `TranscribeOpenaiHttp` | `statusLinePattern` | `string` | Status line |
+| `TranscribeOpenaiHttp` | `stepOwner` | `string` |  |
 | `TranscribeOpenaiHttp` | `streams` | `[string]` | Streams |
 | `TranscribeOpenaiHttp` | `targetPattern` | `string` | Target |
-| `TranscribeOpenaiHttp` | `tls` | `boolean` | TLS |
+| `TranscribeOpenaiHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `TranscribeOpenaiHttp` | `tokenPattern` | `string` | Token |
 | `TranscribeOpenaiHttp` | `valuePattern` | `string` | Header value |
 | `TranscribeGroqHttp` | `alpn` | `[string]` | ALPN |
@@ -3114,17 +3253,19 @@ Entity: `Transcription` (runtime)
 | `TranscribeGroqHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `TranscribeGroqHttp` | `pool` | `string` | Connection pool |
 | `TranscribeGroqHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `TranscribeGroqHttp` | `port` | `number` | Port |
+| `TranscribeGroqHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `TranscribeGroqHttp` | `recvBytes` | `number` | Read size |
 | `TranscribeGroqHttp` | `serverName` | `string` | Server name |
 | `TranscribeGroqHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `TranscribeGroqHttp` | `statusLinePattern` | `string` | Status line |
+| `TranscribeGroqHttp` | `stepOwner` | `string` |  |
 | `TranscribeGroqHttp` | `streams` | `[string]` | Streams |
 | `TranscribeGroqHttp` | `targetPattern` | `string` | Target |
-| `TranscribeGroqHttp` | `tls` | `boolean` | TLS |
+| `TranscribeGroqHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `TranscribeGroqHttp` | `tokenPattern` | `string` | Token |
 | `TranscribeGroqHttp` | `valuePattern` | `string` | Header value |
 | `TranscribeTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `TranscribeTimeout` | `stepOwner` | `string` |  |
 | `TranscribeTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 
 ### `std-twilio`
@@ -3173,17 +3314,19 @@ Entity: `TwilioMessageRequest` (runtime)
 | `TwilioHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `TwilioHttp` | `pool` | `string` | Connection pool |
 | `TwilioHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `TwilioHttp` | `port` | `number` | Port |
+| `TwilioHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `TwilioHttp` | `recvBytes` | `number` | Read size |
 | `TwilioHttp` | `serverName` | `string` | Server name |
 | `TwilioHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `TwilioHttp` | `statusLinePattern` | `string` | Status line |
+| `TwilioHttp` | `stepOwner` | `string` |  |
 | `TwilioHttp` | `streams` | `[string]` | Streams |
 | `TwilioHttp` | `targetPattern` | `string` | Target |
-| `TwilioHttp` | `tls` | `boolean` | TLS |
+| `TwilioHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `TwilioHttp` | `tokenPattern` | `string` | Token |
 | `TwilioHttp` | `valuePattern` | `string` | Header value |
 | `TwilioTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `TwilioTimeout` | `stepOwner` | `string` |  |
 | `TwilioTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `TwilioClient` | `accountSid` | `string` | Account SID |
 | `TwilioClient` | `phoneNumber` | `string` | Sender phone number |
@@ -3280,17 +3423,19 @@ Entity: `YoutubeLookup` (runtime)
 | `YoutubeHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `YoutubeHttp` | `pool` | `string` | Connection pool |
 | `YoutubeHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `YoutubeHttp` | `port` | `number` | Port |
+| `YoutubeHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `YoutubeHttp` | `recvBytes` | `number` | Read size |
 | `YoutubeHttp` | `serverName` | `string` | Server name |
 | `YoutubeHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `YoutubeHttp` | `statusLinePattern` | `string` | Status line |
+| `YoutubeHttp` | `stepOwner` | `string` |  |
 | `YoutubeHttp` | `streams` | `[string]` | Streams |
 | `YoutubeHttp` | `targetPattern` | `string` | Target |
-| `YoutubeHttp` | `tls` | `boolean` | TLS |
+| `YoutubeHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `YoutubeHttp` | `tokenPattern` | `string` | Token |
 | `YoutubeHttp` | `valuePattern` | `string` | Header value |
 | `YoutubeTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `YoutubeTimeout` | `stepOwner` | `string` |  |
 | `YoutubeTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 
 ### `std-zoom`
@@ -3317,6 +3462,7 @@ Entity: `ZoomRequest` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `ZoomApiKeyed` | `stepOwner` | `string` |  |
 | `ZoomApiHttp` | `alpn` | `[string]` | ALPN |
 | `ZoomApiHttp` | `bodyMethods` | `[string]` | Body methods |
 | `ZoomApiHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -3340,20 +3486,22 @@ Entity: `ZoomRequest` (runtime)
 | `ZoomApiHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `ZoomApiHttp` | `pool` | `string` | Connection pool |
 | `ZoomApiHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `ZoomApiHttp` | `port` | `number` | Port |
+| `ZoomApiHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `ZoomApiHttp` | `recvBytes` | `number` | Read size |
 | `ZoomApiHttp` | `serverName` | `string` | Server name |
 | `ZoomApiHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `ZoomApiHttp` | `statusLinePattern` | `string` | Status line |
+| `ZoomApiHttp` | `stepOwner` | `string` |  |
 | `ZoomApiHttp` | `streams` | `[string]` | Streams |
 | `ZoomApiHttp` | `targetPattern` | `string` | Target |
-| `ZoomApiHttp` | `tls` | `boolean` | TLS |
+| `ZoomApiHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `ZoomApiHttp` | `tokenPattern` | `string` | Token |
 | `ZoomApiHttp` | `valuePattern` | `string` | Header value |
 | `ZoomRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `ZoomRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `ZoomRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `ZoomRetry` | `multiplier` | `number` | Backoff multiplier |
+| `ZoomRetry` | `stepOwner` | `string` |  |
 | `ZoomClient` | `accountId` | `string` | Zoom account id |
 | `ZoomCall` | `accessToken` | `secret` | Zoom access token credential |
 | `ZoomCall` | `clientId` | `secret` | Zoom client id credential |

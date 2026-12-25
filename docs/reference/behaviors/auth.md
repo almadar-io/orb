@@ -10,7 +10,7 @@
 
 ### `std-api-key-verifier`
 
-decides whether a presented bearer is a live API key. VERIFY_KEY { requestId, token } (answers echo requestId; concurrent bearers queue FIFO) refuses a bearer without the key prefix (not-a-key), hashes the rest with scrypt (N 16384, r 8, p 1, 32 bytes, hex) over the salt credential exactly as std-api-keys minted it, and looks the row up by that hash: no row is unknown, a revoked row revoked, a row with an expiresAt that is not after now expired. A salt that is missing or not non-empty hex refuses salt. A live key answers API_KEY_VERIFIED { owner, claims }: the row's owner acts, and claims is the row's remaining fields (everything but id, owner, revoked, expiresAt) as name/value pairs. A row that names no owner refuses lookup. The key itself is never stored or emitted. The app binds its own key entity through composition (linkedEntity); there is no ALMADAR_API_KEY_ENTITY env.
+decides whether a presented bearer is a live API key. VERIFY_KEY { requestId, token } (answers echo requestId) refuses a bearer without the key prefix (not-a-key), hashes the rest with scrypt (N 16384, r 8, p 1, 32 bytes, hex) over the salt credential exactly as std-api-keys minted it, and looks the row up by that hash: no row is unknown, a revoked row revoked, a row with an expiresAt that is not after now expired. A salt that is missing or not non-empty hex refuses salt. A live key answers API_KEY_VERIFIED { owner, claims }: the row's owner acts, and claims is the row's remaining fields (everything but id, owner, revoked, expiresAt) as name/value pairs. A row that names no owner refuses lookup. The key itself is never stored or emitted. Each presented key is its own row: a composer keys VERIFY_KEY per its request (std-http-server and std-package-registry: key-<requestId>), the row holds that request's hash and requestId while its lookup is in flight, answers it once with its own requestId, and writes its fields back to their defaults so it ends (EXEC-STEP-1b) on every answer; a bearer that is not a key is refused at once and leaves nothing behind. A second VERIFY_KEY under a key in flight is refused busy, never queued. The app binds its own key entity through composition (linkedEntity); there is no ALMADAR_API_KEY_ENTITY env.
 
 ```clojure
 uses ApiKeyVerifier from "std/behaviors/std-api-key-verifier"
@@ -44,7 +44,7 @@ Entity: `AuditEntry` (persistent)
 
 ### `std-bearer-verify`
 
-turns a raw Authorization header (the exact-case Bearer prefix, as Rust) into a sealed Verified through the native jws/verify operator. BEARER_VERIFY { requestId?, authorization? }: no header answers BEARER_ANONYMOUS; a header that is not Bearer <three-segment token> refuses malformed. Keys are fetched from the jwksPath knob with one GET asked of a composed std-http-client trait (BV_GET out; its HTTP_REPLIED routes to JWKS_RAW and its HTTP_FAILED to JWKS_UNREACHABLE; the host, port and TLS name are that trait's knobs), as a JWK Set or as x509 certificates (each read through std-x509 and converted to a base64url JWK), kept until now plus the response max-age, and refetched on expiry or when the token kid is absent from the cache. jws/verify checks the signature (the kid picks the key), exp, nbf, iss, aud and sub against the issuer, audience and clockSkewSeconds knobs; a failure refuses with its kind (malformed, algorithm, key, signature, claim, expired, not-yet-valid, issuer, audience). The atom then applies the claim policy over Verified.claims (knobs requireAuthTime, allowedTenants): issued-in-future, auth-time, tenant. Success is BEARER_VERIFIED { requestId, verified } carrying the sealed Verified; the role is never read from a claim. A bearer starting with the keyPrefix knob goes only to std-api-key-verifier (VERIFY_KEY, answers API_KEY_VERIFIED/API_KEY_REFUSED, correlated by requestId) when ALMADAR_API_KEY_SALT is set (read at boot), else is refused keys-disabled; it never falls back to the JWT path, and a non-key bearer never reaches the key path. A verified key is BEARER_KEY_VERIFIED with the owner and the key claims (an API key makes no Verified). An unsigned (alg none) token is always refused. Declare the JWKS host as a net grant on the program that composes the HTTP client.
+turns a raw Authorization header (the exact-case Bearer prefix, as Rust) into a sealed Verified through the native jws/verify operator. Two traits. BearerVerifier is one row per request: a composer keys BEARER_VERIFY { requestId?, authorization?, attempt? } per its request (std-http-server: bv-<requestId>), and the row alone holds that request's token and requestId, judges it and answers it once. BearerKeys is the program's one key owner: it reads the settings, keeps the key cache, fetches and converts the keys, and answers each row under the key the row asked with; it never sees a token and never answers a verdict. No header answers BEARER_ANONYMOUS and a header that is not Bearer <three-segment token> whose first two segments are base64url JSON refuses malformed, both at once with nothing kept. Any other bearer asks the owner (BEARER_KEYS_ASK { key, kid, apiKey }), which answers BEARER_KEYS_GIVEN { key, outcome, keysEnabled, issuer, audience, keys } routed per key back to that row only: settings for an API key row, keys when the fresh cache holds the token kid, fetched once a key fetch lands, unavailable when it fails, busy when the owner's list is full. Keys are fetched from the jwksPath knob with one GET asked of a composed std-http-client trait (BV_GET out; its HTTP_REPLIED routes to the owner's JWKS_RAW and its HTTP_FAILED to JWKS_UNREACHABLE; the host, port and TLS name are that trait's knobs), as a JWK Set or as x509 certificates (each read through std-x509 and converted to a base64url JWK), kept until now plus the response max-age, and refetched on expiry or when a token kid is absent from the cache; rows that need a fetch while one is in flight wait on it, rows whose kid is cached are answered at once. Asks that arrive before the settings are read are held, never answered from defaults. The owner holds at most maxQueue asks while it reads the settings and at most maxQueue rows waiting on one fetch; one more is answered busy and its request refused busy. jws/verify checks the signature (the kid picks the key), exp, nbf, iss, aud and sub against the issuer and audience the owner read and the clockSkewSeconds knob; a failure refuses with its kind (malformed, algorithm, key, signature, claim, expired, not-yet-valid, issuer, audience); a fetched key set without the token kid refuses unknown-key, an empty or failed one keys-unavailable. The row then applies the claim policy over Verified.claims (knobs requireAuthTime, allowedTenants): issued-in-future, auth-time, tenant. Success is BEARER_VERIFIED { requestId, verified } carrying the sealed Verified; the role is never read from a claim. A bearer starting with the keyPrefix knob goes only to std-api-key-verifier (VERIFY_KEY, answers API_KEY_VERIFIED/API_KEY_REFUSED, which a composer routes back per the same request key) when ALMADAR_API_KEY_SALT is set (read at boot), else is refused keys-disabled; it never falls back to the JWT path, and a non-key bearer never reaches the key path. A verified key is BEARER_KEY_VERIFIED with the owner and the key claims (an API key makes no Verified). Every verdict carries the requestId of the row that holds the token, and every path (verified, refused by jws/verify or the policy, malformed, anonymous, keys disabled, key fetch failed, unknown key, busy, an API key answered) writes the row back to its defaults so it ends (EXEC-STEP-1b); a row that did not ask ignores an answer. A second BEARER_VERIFY under a key in flight is refused busy, never queued. Declare the JWKS host as a net grant on the program that composes the HTTP client.
 
 ```clojure
 uses BearerVerify from "std/behaviors/std-bearer-verify"
@@ -56,27 +56,28 @@ Entity: `BearerCheck` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `BearerVerifier` | `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_PUMP`, `BEARER_NEXT`, `TOKEN_VERIFIED`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED`, `BEARER_CHECK` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `VERIFY_KEY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `BEARER_NEXT`, `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `BEARER_PUMP`, `BV_GET`, `JWKS_REPLIED` |
+| `BearerVerifier` | `BEARER_VERIFY`, `BEARER_KEYS_GIVEN`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_CHECK`, `BEARER_FAILED`, `TOKEN_VERIFIED` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `BEARER_FAILED`, `VERIFY_KEY`, `BEARER_KEYS_ASK` |
+| `BearerKeys` | `SETTINGS_READ`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `SETTINGS_CHECK`, `BEARER_KEYS_ASK`, `HELD_DRAIN`, `KEYS_ANSWER`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED` | `BEARER_KEYS_GIVEN`, `BEARER_KEYS_ASK`, `HELD_DRAIN`, `KEYS_ANSWER`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `SETTINGS_READ`, `SETTINGS_CHECK`, `BV_GET`, `JWKS_REPLIED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `BearerVerifier` | `allowedTenants` | `[string]` | Allowed tenants |
-| `BearerVerifier` | `audience` | `string` | Audience |
-| `BearerVerifier` | `audiences` | `[string]` | Further audiences |
 | `BearerVerifier` | `clockSkewSeconds` | `number` | Clock skew (s) |
 | `BearerVerifier` | `epoch` | `instant` |  |
-| `BearerVerifier` | `issuer` | `string` | Issuer |
-| `BearerVerifier` | `issuerFromEnv` | `boolean` | Issuer from environment |
-| `BearerVerifier` | `jwksMethod` | `string` | JWKS method |
-| `BearerVerifier` | `jwksPath` | `string` | JWKS path |
 | `BearerVerifier` | `keyPrefix` | `string` | API key prefix |
-| `BearerVerifier` | `keysFormat` | `string` | Key document format |
-| `BearerVerifier` | `keysMaxAgeSeconds` | `number` | Key cache time |
-| `BearerVerifier` | `maxQueue` | `number` | Queue bound |
 | `BearerVerifier` | `refuseFutureIssue` | `boolean` | Refuse a future iat |
 | `BearerVerifier` | `requireAuthTime` | `boolean` | Require auth_time |
+| `BearerKeys` | `audience` | `string` | Audience |
+| `BearerKeys` | `audiences` | `[string]` | Further audiences |
+| `BearerKeys` | `issuer` | `string` | Issuer |
+| `BearerKeys` | `issuerFromEnv` | `boolean` | Issuer from environment |
+| `BearerKeys` | `jwksMethod` | `string` | JWKS method |
+| `BearerKeys` | `jwksPath` | `string` | JWKS path |
+| `BearerKeys` | `keysFormat` | `string` | Key document format |
+| `BearerKeys` | `keysMaxAgeSeconds` | `number` | Key cache time |
+| `BearerKeys` | `maxQueue` | `number` | Waiting bound |
 
 ### `std-credential-admin`
 
@@ -96,7 +97,7 @@ Entity: `CredentialAdminRun` (runtime)
 
 ### `std-data-erasure`
 
-GDPR Art. 17 right-to-be-forgotten queue. Tracks ErasureRequest rows through pending → grace → executed lifecycle with Cancel during grace. v1.0 ships the request lifecycle UI + knob set; auto-emit of ExecuteErasure after grace lands in v1.1 (loop-with-emit gap — docs/Almadar_Std_Factories.md). Target app/ atoms then own the actual delete or piiFields scrub via an ExecuteErasure listener.
+GDPR Art. 17 right-to-be-forgotten queue. Tracks ErasureRequest rows through pending → grace → executed lifecycle (executed is its own flag the scan sets; status stays the viewer's) with Cancel during grace. v1.0 ships the request lifecycle UI + knob set; auto-emit of ExecuteErasure after grace lands in v1.1 (loop-with-emit gap — docs/Almadar_Std_Factories.md). Target app/ atoms then own the actual delete or piiFields scrub via an ExecuteErasure listener.
 
 ```clojure
 uses DataErasure from "std/behaviors/std-data-erasure"
@@ -274,8 +275,6 @@ Entity: `ErasureRequest` (persistent)
 | `CloseButton` | `isLoading` | `boolean` | Is Loading |
 | `CloseButton` | `label` | `string` | Label |
 | `CloseButton` | `lang` | `string` | Lang |
-| `CloseButton` | `leftIcon` | `icon` | Left Icon |
-| `CloseButton` | `rightIcon` | `icon` | Right Icon |
 | `CloseButton` | `role` | `string` | Role |
 | `CloseButton` | `size` | `string` | Size |
 | `CloseButton` | `skeleton` | `string` | Skeleton |
@@ -358,7 +357,8 @@ Entity: `DevPersonaRow` (persistent)
 | `PersonaBinding` | `PERSONA_BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `INVITE_LEFT_BEHIND`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
 | `PersonaHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `PersonaHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
-| `PersonaBearer` | `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_PUMP`, `BEARER_NEXT`, `TOKEN_VERIFIED`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED`, `BEARER_CHECK` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `VERIFY_KEY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `BEARER_NEXT`, `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `BEARER_PUMP`, `BV_GET`, `JWKS_REPLIED` |
+| `PersonaBearer` | `BEARER_VERIFY`, `BEARER_KEYS_GIVEN`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_CHECK`, `BEARER_FAILED`, `TOKEN_VERIFIED` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `BEARER_FAILED`, `VERIFY_KEY`, `BEARER_KEYS_ASK` |
+| `PersonaBearerKeys` | `SETTINGS_READ`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `SETTINGS_CHECK`, `BEARER_KEYS_ASK`, `HELD_DRAIN`, `KEYS_ANSWER`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED` | `BEARER_KEYS_GIVEN`, `BEARER_KEYS_ASK`, `HELD_DRAIN`, `KEYS_ANSWER`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `SETTINGS_READ`, `SETTINGS_CHECK`, `BV_GET`, `JWKS_REPLIED` |
 | `PersonaKeys` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `PersonaKeysFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `PersonaPicker` | `LIST_ANSWERED`, `LIST_READ`, `LIST_REFUSED`, `PERSONA_PICKED`, `SIGN_IN_ANSWERED`, `SIGNED_IN`, `SIGN_IN_REFUSED`, `SWITCH_PERSONA`, `RETRY` | `PERSONAS_REQUESTED`, `PERSONA_SIGN_IN_REQUESTED`, `LIST_READ`, `TOKEN_SIGN_IN_REQUESTED`, `LIST_REFUSED` |
@@ -378,6 +378,7 @@ Entity: `DevPersonaRow` (persistent)
 | `PersonaBinding` | `createRole` | `string` | Role of a first identity row |
 | `PersonaBinding` | `createRoles` | `[std-identity-binding::CreateRoleRule]` | Roles of a first identity row by email domain |
 | `PersonaBinding` | `identityEntity` | `entity` | Identity entity |
+| `PersonaBinding` | `publicDomainWaiver` | `string` | Public-domain admin waiver |
 | `PersonaHttp` | `alpn` | `[string]` | ALPN |
 | `PersonaHttp` | `bodyMethods` | `[string]` | Body methods |
 | `PersonaHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -401,31 +402,32 @@ Entity: `DevPersonaRow` (persistent)
 | `PersonaHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PersonaHttp` | `pool` | `string` | Connection pool |
 | `PersonaHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `PersonaHttp` | `port` | `number` | Port |
+| `PersonaHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PersonaHttp` | `recvBytes` | `number` | Read size |
 | `PersonaHttp` | `serverName` | `string` | Server name |
 | `PersonaHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `PersonaHttp` | `statusLinePattern` | `string` | Status line |
+| `PersonaHttp` | `stepOwner` | `string` |  |
 | `PersonaHttp` | `streams` | `[string]` | Streams |
 | `PersonaHttp` | `targetPattern` | `string` | Target |
-| `PersonaHttp` | `tls` | `boolean` | TLS |
+| `PersonaHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PersonaHttp` | `tokenPattern` | `string` | Token |
 | `PersonaHttp` | `valuePattern` | `string` | Header value |
 | `PersonaBearer` | `allowedTenants` | `[string]` | Allowed tenants |
-| `PersonaBearer` | `audience` | `string` | Audience |
-| `PersonaBearer` | `audiences` | `[string]` | Further audiences |
 | `PersonaBearer` | `clockSkewSeconds` | `number` | Clock skew (s) |
 | `PersonaBearer` | `epoch` | `instant` |  |
-| `PersonaBearer` | `issuer` | `string` | Issuer |
-| `PersonaBearer` | `issuerFromEnv` | `boolean` | Issuer from environment |
-| `PersonaBearer` | `jwksMethod` | `string` | JWKS method |
-| `PersonaBearer` | `jwksPath` | `string` | JWKS path |
 | `PersonaBearer` | `keyPrefix` | `string` | API key prefix |
-| `PersonaBearer` | `keysFormat` | `string` | Key document format |
-| `PersonaBearer` | `keysMaxAgeSeconds` | `number` | Key cache time |
-| `PersonaBearer` | `maxQueue` | `number` | Queue bound |
 | `PersonaBearer` | `refuseFutureIssue` | `boolean` | Refuse a future iat |
 | `PersonaBearer` | `requireAuthTime` | `boolean` | Require auth_time |
+| `PersonaBearerKeys` | `audience` | `string` | Audience |
+| `PersonaBearerKeys` | `audiences` | `[string]` | Further audiences |
+| `PersonaBearerKeys` | `issuer` | `string` | Issuer |
+| `PersonaBearerKeys` | `issuerFromEnv` | `boolean` | Issuer from environment |
+| `PersonaBearerKeys` | `jwksMethod` | `string` | JWKS method |
+| `PersonaBearerKeys` | `jwksPath` | `string` | JWKS path |
+| `PersonaBearerKeys` | `keysFormat` | `string` | Key document format |
+| `PersonaBearerKeys` | `keysMaxAgeSeconds` | `number` | Key cache time |
+| `PersonaBearerKeys` | `maxQueue` | `number` | Waiting bound |
 | `PersonaKeys` | `alpn` | `[string]` | ALPN |
 | `PersonaKeys` | `bodyMethods` | `[string]` | Body methods |
 | `PersonaKeys` | `chunkSizePattern` | `string` | Chunk size |
@@ -449,14 +451,15 @@ Entity: `DevPersonaRow` (persistent)
 | `PersonaKeys` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PersonaKeys` | `pool` | `string` | Connection pool |
 | `PersonaKeys` | `poolUses` | `number` | Calls per pooled socket |
-| `PersonaKeys` | `port` | `number` | Port |
+| `PersonaKeys` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PersonaKeys` | `recvBytes` | `number` | Read size |
 | `PersonaKeys` | `serverName` | `string` | Server name |
 | `PersonaKeys` | `signatureHeaders` | `[string]` | Signature headers |
 | `PersonaKeys` | `statusLinePattern` | `string` | Status line |
+| `PersonaKeys` | `stepOwner` | `string` |  |
 | `PersonaKeys` | `streams` | `[string]` | Streams |
 | `PersonaKeys` | `targetPattern` | `string` | Target |
-| `PersonaKeys` | `tls` | `boolean` | TLS |
+| `PersonaKeys` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PersonaKeys` | `tokenPattern` | `string` | Token |
 | `PersonaKeys` | `valuePattern` | `string` | Header value |
 | `PersonaPicker` | `emptyContent` | `render-ui` | Empty body |
@@ -495,8 +498,9 @@ Entity: `DevPersona` (persistent)
 | `PersonaHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `PersonaKeysFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `PersonaKeys` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `PersonaBearer` | `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_PUMP`, `BEARER_NEXT`, `TOKEN_VERIFIED`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED`, `BEARER_CHECK` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `VERIFY_KEY`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `BEARER_NEXT`, `SETTINGS_READ`, `SETTINGS_CHECK`, `HELD_DRAIN`, `HELD_NEXT`, `BEARER_VERIFY`, `BEARER_PUMP`, `BV_GET`, `JWKS_REPLIED` |
-| `PersonaBinding` | `PERSONA_BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `INVITE_LEFT_BEHIND`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
+| `PersonaBearer` | `BEARER_VERIFY`, `BEARER_KEYS_GIVEN`, `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `BEARER_CHECK`, `BEARER_FAILED`, `TOKEN_VERIFIED` | `BEARER_VERIFIED`, `BEARER_KEY_VERIFIED`, `BEARER_ANONYMOUS`, `BEARER_REFUSED`, `BEARER_CHECK`, `TOKEN_VERIFIED`, `BEARER_FAILED`, `VERIFY_KEY`, `BEARER_KEYS_ASK` |
+| `PersonaBearerKeys` | `SETTINGS_READ`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `SETTINGS_CHECK`, `BEARER_KEYS_ASK`, `HELD_DRAIN`, `KEYS_ANSWER`, `JWKS_RAW`, `JWKS_REPLIED`, `JWKS_UNREACHABLE`, `X509_PARSED`, `X509_REFUSED` | `BEARER_KEYS_GIVEN`, `BEARER_KEYS_ASK`, `HELD_DRAIN`, `KEYS_ANSWER`, `X509_PARSE`, `PROVIDER_READ`, `PROJECT_READ`, `OIDC_ISSUER_READ`, `OIDC_AUDIENCE_READ`, `ISSUER_UNREAD`, `KEY_SALT_READ`, `KEY_SALT_UNREAD`, `SETTINGS_READ`, `SETTINGS_CHECK`, `BV_GET`, `JWKS_REPLIED` |
+| `PersonaBinding` | `BINDER_BOUND`, `BINDER_REFUSED`, `BINDER_ANONYMOUS`, `BINDER_VERIFY_ASKED` | `IDENTITY_BOUND`, `IDENTITY_REFUSED`, `IDENTITY_ANONYMOUS`, `BEARER_VERIFY` |
 | `DevPersonas` | `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_RESOLVED`, `AUTO_ROWS_FAILED`, `PERSONA_ACT_AS`, `ACT_HOST`, `ACT_HOST_FAILED`, `TOKEN_SIGN_IN_REQUESTED`, `PERSONA_VERIFY`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `BEARER_OK`, `BEARER_NO`, `PERSONA_BOUND`, `PERSONA_UNBOUND`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `PERSONAS_REQUESTED`, `PERSONAS_CALLED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `PERSONA_SIGN_IN_REQUESTED`, `SIGN_IN_CALLED`, `SIGN_IN_HOST`, `SIGN_IN_ROW`, `SIGN_IN_ROW_MISSED`, `SIGN_IN_FAILED`, `PERSONA_REPLIED`, `ISSUER_REPLIED`, `ISSUER_UNREACHED` | `PERSONAS_CALLED`, `SIGN_IN_CALLED`, `PERSONAS_ANSWERED`, `PERSONA_SIGN_IN_ANSWERED`, `PERSONAS_HOST`, `PERSONAS_ROWS`, `PERSONAS_FAILED`, `SIGN_IN_HOST`, `DP_POST`, `SIGN_IN_ROW`, `SIGN_IN_ROW_MISSED`, `ISSUER_REPLIED`, `AUTO_HOST`, `AUTO_FAILED`, `AUTO_ROWS`, `AUTO_ROWS_FAILED`, `AUTO_RESOLVED`, `ACT_HOST`, `ACT_HOST_FAILED`, `PERSONA_BEARER`, `PERSONA_VERIFY_ASK`, `PERSONA_VERIFIED`, `PERSONA_REFUSED`, `VERIFY_HOST`, `VERIFY_HOST_FAILED`, `PERSONA_SIGNED_IN`, `PERSONA_SIGN_IN_REFUSED`, `SIGN_IN_FAILED` |
 
 **Config knobs**
@@ -526,14 +530,15 @@ Entity: `DevPersona` (persistent)
 | `PersonaHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PersonaHttp` | `pool` | `string` | Connection pool |
 | `PersonaHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `PersonaHttp` | `port` | `number` | Port |
+| `PersonaHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PersonaHttp` | `recvBytes` | `number` | Read size |
 | `PersonaHttp` | `serverName` | `string` | Server name |
 | `PersonaHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `PersonaHttp` | `statusLinePattern` | `string` | Status line |
+| `PersonaHttp` | `stepOwner` | `string` |  |
 | `PersonaHttp` | `streams` | `[string]` | Streams |
 | `PersonaHttp` | `targetPattern` | `string` | Target |
-| `PersonaHttp` | `tls` | `boolean` | TLS |
+| `PersonaHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PersonaHttp` | `tokenPattern` | `string` | Token |
 | `PersonaHttp` | `valuePattern` | `string` | Header value |
 | `PersonaKeys` | `alpn` | `[string]` | ALPN |
@@ -559,36 +564,32 @@ Entity: `DevPersona` (persistent)
 | `PersonaKeys` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PersonaKeys` | `pool` | `string` | Connection pool |
 | `PersonaKeys` | `poolUses` | `number` | Calls per pooled socket |
-| `PersonaKeys` | `port` | `number` | Port |
+| `PersonaKeys` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PersonaKeys` | `recvBytes` | `number` | Read size |
 | `PersonaKeys` | `serverName` | `string` | Server name |
 | `PersonaKeys` | `signatureHeaders` | `[string]` | Signature headers |
 | `PersonaKeys` | `statusLinePattern` | `string` | Status line |
+| `PersonaKeys` | `stepOwner` | `string` |  |
 | `PersonaKeys` | `streams` | `[string]` | Streams |
 | `PersonaKeys` | `targetPattern` | `string` | Target |
-| `PersonaKeys` | `tls` | `boolean` | TLS |
+| `PersonaKeys` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PersonaKeys` | `tokenPattern` | `string` | Token |
 | `PersonaKeys` | `valuePattern` | `string` | Header value |
 | `PersonaBearer` | `allowedTenants` | `[string]` | Allowed tenants |
-| `PersonaBearer` | `audience` | `string` | Audience |
-| `PersonaBearer` | `audiences` | `[string]` | Further audiences |
 | `PersonaBearer` | `clockSkewSeconds` | `number` | Clock skew (s) |
 | `PersonaBearer` | `epoch` | `instant` |  |
-| `PersonaBearer` | `issuer` | `string` | Issuer |
-| `PersonaBearer` | `issuerFromEnv` | `boolean` | Issuer from environment |
-| `PersonaBearer` | `jwksMethod` | `string` | JWKS method |
-| `PersonaBearer` | `jwksPath` | `string` | JWKS path |
 | `PersonaBearer` | `keyPrefix` | `string` | API key prefix |
-| `PersonaBearer` | `keysFormat` | `string` | Key document format |
-| `PersonaBearer` | `keysMaxAgeSeconds` | `number` | Key cache time |
-| `PersonaBearer` | `maxQueue` | `number` | Queue bound |
 | `PersonaBearer` | `refuseFutureIssue` | `boolean` | Refuse a future iat |
 | `PersonaBearer` | `requireAuthTime` | `boolean` | Require auth_time |
-| `PersonaBinding` | `claimInvites` | `boolean` | Sign in by invitation |
-| `PersonaBinding` | `createIdentity` | `boolean` | Create the first identity row |
-| `PersonaBinding` | `createRole` | `string` | Role of a first identity row |
-| `PersonaBinding` | `createRoles` | `[std-identity-binding::CreateRoleRule]` | Roles of a first identity row by email domain |
-| `PersonaBinding` | `identityEntity` | `entity` | Identity entity |
+| `PersonaBearerKeys` | `audience` | `string` | Audience |
+| `PersonaBearerKeys` | `audiences` | `[string]` | Further audiences |
+| `PersonaBearerKeys` | `issuer` | `string` | Issuer |
+| `PersonaBearerKeys` | `issuerFromEnv` | `boolean` | Issuer from environment |
+| `PersonaBearerKeys` | `jwksMethod` | `string` | JWKS method |
+| `PersonaBearerKeys` | `jwksPath` | `string` | JWKS path |
+| `PersonaBearerKeys` | `keysFormat` | `string` | Key document format |
+| `PersonaBearerKeys` | `keysMaxAgeSeconds` | `number` | Key cache time |
+| `PersonaBearerKeys` | `maxQueue` | `number` | Waiting bound |
 | `DevPersonas` | `autoSignIn` | `string` | Auto sign-in persona |
 | `DevPersonas` | `issuer` | `string` | Development issuer |
 | `DevPersonas` | `issuerApp` | `string` | Issuer app |
@@ -608,7 +609,7 @@ uses Identity from "std/behaviors/std-identity"
 uses IdentityBinding from "std/behaviors/std-identity-binding"
 ```
 
-Entity: `IdentityRow` (persistent)
+Entity: `IdentityAsk` (runtime)
 
 **Traits**
 
@@ -625,6 +626,7 @@ Entity: `IdentityRow` (persistent)
 | `IdentityBinder` | `createRole` | `string` | Role of a first identity row |
 | `IdentityBinder` | `createRoles` | `[CreateRoleRule]` | Roles of a first identity row by email domain |
 | `IdentityBinder` | `identityEntity` | `entity` | Identity entity |
+| `IdentityBinder` | `publicDomainWaiver` | `string` | Public-domain admin waiver |
 
 ### `std-oauth`
 
@@ -646,7 +648,7 @@ uses PermissionMatrix from "std/behaviors/std-permission-matrix"
 uses RowAccessControl from "std/behaviors/std-row-access-control"
 ```
 
-Entity: `RowAccessRow` (runtime)
+Entity: `RowAccessGateView` (runtime)
 
 **Traits**
 

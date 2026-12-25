@@ -2,7 +2,7 @@
 
 # Rasm
 
-156 behaviors · std/behaviors
+326 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -73,6 +73,374 @@ Entity: `RasmAccordionRun` (runtime)
 | `RasmAccordion` | `variants` | `Map<string,AccShape>` | Variants |
 | `RasmAccordion` | `z` | `number` | Z |
 
+### `std-rasm-accordion-list`
+
+a collapsible list on the Rasm canvas for the accordion pattern: one header row per item (label, optional meta) with its body text under it while the item is open; a release over a row opens it (and closes the others unless `multiple`), or closes it again when it is the one open. It emits the toggle event with { id, selected } where selected is the open ids. Looks accordion-list/frame/idle, accordion-list/row/idle and accordion-list/row/selected. It is separate from std-rasm-accordion, the image gallery.
+
+```clojure
+uses RasmAccordionList from "std/behaviors/std-rasm-accordion-list"
+```
+
+Entity: `RasmAccordionListRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAccordionList` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `ACCORDION_LIST_PAINT` | `ACCORDION_LIST_PAINT`, `RASM_PAINT`, `ACCORDION_TOGGLE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAccordionList` | `bodyHeight` | `number` | Body height |
+| `RasmAccordionList` | `deselectable` | `boolean` | Deselectable |
+| `RasmAccordionList` | `expandable` | `boolean` | Expandable |
+| `RasmAccordionList` | `headerHeight` | `number` | Header height |
+| `RasmAccordionList` | `id` | `string` | Id |
+| `RasmAccordionList` | `indent` | `number` | Indent |
+| `RasmAccordionList` | `items` | `[RasmRowItem]` | Items |
+| `RasmAccordionList` | `multiple` | `boolean` | Multiple |
+| `RasmAccordionList` | `orientation` | `string` | Orientation |
+| `RasmAccordionList` | `padding` | `number` | Padding |
+| `RasmAccordionList` | `rowHeight` | `number` | Row height |
+| `RasmAccordionList` | `rowRole` | `string` | Row role |
+| `RasmAccordionList` | `select` | `event` | Select event |
+| `RasmAccordionList` | `selected` | `[string]` | Selected |
+| `RasmAccordionList` | `sticky` | `boolean` | Sticky |
+| `RasmAccordionList` | `title` | `MessageKey` | Title |
+| `RasmAccordionList` | `z` | `number` | Z |
+
+### `std-rasm-action-palette`
+
+a grid of action tiles painted on the orbital canvas for a sequencing game: one tile per action (icon path and label), a tile whose id is in `usedActionIds` disabled unless `allowDuplicates`. Releasing a tile emits itemEvent with its id (dragging a tile out is std-rasm-drag over the tile id `<id>:item:<action id>`). Covers the action-palette pattern (actions, usedActionIds, allowDuplicates, label as the `title`); categoryColors are not realised (gap: one look per category needs `lookByTone`).
+
+```clojure
+uses RasmActionPalette from "std/behaviors/std-rasm-action-palette"
+```
+
+Entity: `RasmActionPaletteRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmActionPalette` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `ACTION_PALETTE_PAINT` | `ACTION_PALETTE_PAINT`, `RASM_PAINT`, `RASM_ACTION_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmActionPalette` | `actions` | `[RasmNavItem]` | Actions |
+| `RasmActionPalette` | `active` | `string` | Active |
+| `RasmActionPalette` | `activeLook` | `string` | Active look |
+| `RasmActionPalette` | `allowDuplicates` | `boolean` | Allow duplicates |
+| `RasmActionPalette` | `bodyLook` | `string` | Body look |
+| `RasmActionPalette` | `caption` | `MessageKey` | Caption |
+| `RasmActionPalette` | `columns` | `number` | Columns |
+| `RasmActionPalette` | `headerHeight` | `number` | Header height |
+| `RasmActionPalette` | `iconSize` | `number` | Icon size |
+| `RasmActionPalette` | `id` | `string` | Id |
+| `RasmActionPalette` | `indicator` | `string` | Indicator |
+| `RasmActionPalette` | `itemEvent` | `event` | Item event |
+| `RasmActionPalette` | `itemHeight` | `number` | Item height |
+| `RasmActionPalette` | `itemLook` | `string` | Item look |
+| `RasmActionPalette` | `itemRole` | `string` | Item role |
+| `RasmActionPalette` | `itemWidth` | `number` | Item width |
+| `RasmActionPalette` | `justify` | `string` | Justify |
+| `RasmActionPalette` | `label` | `MessageKey` | Label |
+| `RasmActionPalette` | `labelAlign` | `string` | Label align |
+| `RasmActionPalette` | `order` | `number` | Order |
+| `RasmActionPalette` | `orientation` | `string` | Orientation |
+| `RasmActionPalette` | `pad` | `number` | Pad |
+| `RasmActionPalette` | `surface` | `boolean` | Surface |
+| `RasmActionPalette` | `surfaceLook` | `string` | Surface look |
+| `RasmActionPalette` | `titleLook` | `string` | Title look |
+| `RasmActionPalette` | `usedActionIds` | `[string]` | Used action ids |
+| `RasmActionPalette` | `z` | `number` | Z |
+
+### `std-rasm-activation-block`
+
+a learning prompt block on the Rasm canvas: the question as a catalog key, the learner's saved response as data text under it, and a save region along the foot whose release emits the save event. The response text field of the React component is not painted: compose a std-rasm-textfield in the rect and wire its text to the save event.
+
+```clojure
+uses RasmActivationBlock from "std/behaviors/std-rasm-activation-block"
+```
+
+Entity: `RasmActivationBlockRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmActivationBlock` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `ACTIVATION_BLOCK_PAINT` | `ACTIVATION_BLOCK_PAINT`, `RASM_PAINT`, `ACTIVATION_BLOCK_ACTION`, `ACTIVATION_SAVE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmActivationBlock` | `action` | `event` | Action |
+| `RasmActivationBlock` | `actionable` | `boolean` | Actionable |
+| `RasmActivationBlock` | `id` | `string` | Id |
+| `RasmActivationBlock` | `lineHeight` | `number` | Line height |
+| `RasmActivationBlock` | `padding` | `number` | Padding |
+| `RasmActivationBlock` | `question` | `MessageKey` | Question |
+| `RasmActivationBlock` | `saveEvent` | `event` | saveEvent |
+| `RasmActivationBlock` | `savedResponse` | `string` | Saved response |
+| `RasmActivationBlock` | `variant` | `string` | Variant |
+| `RasmActivationBlock` | `z` | `number` | Z |
+
+### `std-rasm-activity-rail`
+
+a rail of activity entries on the Rasm canvas: one row per item with its label, the active one painted in the selected look; a release over a row makes it active and emits the change event with { id, selected }. The footer slot and the icons of the React component are not painted. Looks activity-rail/frame/idle, activity-rail/row/idle and activity-rail/row/selected.
+
+```clojure
+uses RasmActivityRail from "std/behaviors/std-rasm-activity-rail"
+```
+
+Entity: `RasmActivityRailRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmActivityRail` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `ACTIVITY_RAIL_PAINT` | `ACTIVITY_RAIL_PAINT`, `RASM_PAINT`, `ACTIVITY_RAIL_CHANGE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmActivityRail` | `bodyHeight` | `number` | Body height |
+| `RasmActivityRail` | `deselectable` | `boolean` | Deselectable |
+| `RasmActivityRail` | `expandable` | `boolean` | Expandable |
+| `RasmActivityRail` | `headerHeight` | `number` | Header height |
+| `RasmActivityRail` | `id` | `string` | Id |
+| `RasmActivityRail` | `indent` | `number` | Indent |
+| `RasmActivityRail` | `items` | `[RasmRowItem]` | Items |
+| `RasmActivityRail` | `multiple` | `boolean` | Multiple |
+| `RasmActivityRail` | `orientation` | `string` | Orientation |
+| `RasmActivityRail` | `padding` | `number` | Padding |
+| `RasmActivityRail` | `rowHeight` | `number` | Row height |
+| `RasmActivityRail` | `rowRole` | `string` | Row role |
+| `RasmActivityRail` | `select` | `event` | Select event |
+| `RasmActivityRail` | `selected` | `[string]` | Selected |
+| `RasmActivityRail` | `sticky` | `boolean` | Sticky |
+| `RasmActivityRail` | `title` | `MessageKey` | Title |
+| `RasmActivityRail` | `z` | `number` | Z |
+
+### `std-rasm-agent-activity-feed`
+
+the steps of an agent turn on the Rasm canvas: one row per activity (data text, tool name as its meta) down a frame, with an optional header; a release over a row emits the jump event with { id, selected }. The empty state, the working indicator and follow-latest scrolling of the React component are not covered: place it in a std-rasm-scroll.
+
+```clojure
+uses RasmAgentActivityFeed from "std/behaviors/std-rasm-agent-activity-feed"
+```
+
+Entity: `RasmAgentActivityFeedRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAgentActivityFeed` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `AGENT_ACTIVITY_FEED_PAINT` | `AGENT_ACTIVITY_FEED_PAINT`, `RASM_PAINT`, `AGENT_FEED_JUMP` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAgentActivityFeed` | `bodyHeight` | `number` | Body height |
+| `RasmAgentActivityFeed` | `deselectable` | `boolean` | Deselectable |
+| `RasmAgentActivityFeed` | `expandable` | `boolean` | Expandable |
+| `RasmAgentActivityFeed` | `headerHeight` | `number` | Header height |
+| `RasmAgentActivityFeed` | `id` | `string` | Id |
+| `RasmAgentActivityFeed` | `indent` | `number` | Indent |
+| `RasmAgentActivityFeed` | `items` | `[RasmRowItem]` | Items |
+| `RasmAgentActivityFeed` | `multiple` | `boolean` | Multiple |
+| `RasmAgentActivityFeed` | `orientation` | `string` | Orientation |
+| `RasmAgentActivityFeed` | `padding` | `number` | Padding |
+| `RasmAgentActivityFeed` | `rowHeight` | `number` | Row height |
+| `RasmAgentActivityFeed` | `rowRole` | `string` | Row role |
+| `RasmAgentActivityFeed` | `select` | `event` | Select event |
+| `RasmAgentActivityFeed` | `selected` | `[string]` | Selected |
+| `RasmAgentActivityFeed` | `sticky` | `boolean` | Sticky |
+| `RasmAgentActivityFeed` | `title` | `MessageKey` | Title |
+| `RasmAgentActivityFeed` | `z` | `number` | Z |
+
+### `std-rasm-agent-activity-row`
+
+one agent step on the Rasm canvas: a plate in the look agent-activity-row/<variant>/idle with the tool name, the step label and the detail as data text; a release over it emits the jump event. The fact chips and the expandable detail of the React component are not painted.
+
+```clojure
+uses RasmAgentActivityRow from "std/behaviors/std-rasm-agent-activity-row"
+```
+
+Entity: `RasmAgentActivityRowRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAgentActivityRow` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `AGENT_ACTIVITY_ROW_PAINT` | `AGENT_ACTIVITY_ROW_PAINT`, `RASM_PAINT`, `AGENT_ACTIVITY_JUMP` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAgentActivityRow` | `action` | `event` | Action |
+| `RasmAgentActivityRow` | `actionable` | `boolean` | Actionable |
+| `RasmAgentActivityRow` | `detail` | `string` | Detail |
+| `RasmAgentActivityRow` | `id` | `string` | Id |
+| `RasmAgentActivityRow` | `label` | `string` | Label |
+| `RasmAgentActivityRow` | `lineHeight` | `number` | Line height |
+| `RasmAgentActivityRow` | `padding` | `number` | Padding |
+| `RasmAgentActivityRow` | `tool` | `string` | Tool |
+| `RasmAgentActivityRow` | `variant` | `string` | Variant |
+| `RasmAgentActivityRow` | `z` | `number` | Z |
+
+### `std-rasm-agent-chat-feed`
+
+a chat region's view of an agent turn on the Rasm canvas: the selected activities as rows (data text, tool name as its meta); a release over a row emits the jump event with { id, selected }. The raw-LLM switch and its remembered preference of the React component are not covered.
+
+```clojure
+uses RasmAgentChatFeed from "std/behaviors/std-rasm-agent-chat-feed"
+```
+
+Entity: `RasmAgentChatFeedRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAgentChatFeed` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `AGENT_CHAT_FEED_PAINT` | `AGENT_CHAT_FEED_PAINT`, `RASM_PAINT`, `AGENT_CHAT_JUMP` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAgentChatFeed` | `bodyHeight` | `number` | Body height |
+| `RasmAgentChatFeed` | `deselectable` | `boolean` | Deselectable |
+| `RasmAgentChatFeed` | `expandable` | `boolean` | Expandable |
+| `RasmAgentChatFeed` | `headerHeight` | `number` | Header height |
+| `RasmAgentChatFeed` | `id` | `string` | Id |
+| `RasmAgentChatFeed` | `indent` | `number` | Indent |
+| `RasmAgentChatFeed` | `items` | `[RasmRowItem]` | Items |
+| `RasmAgentChatFeed` | `multiple` | `boolean` | Multiple |
+| `RasmAgentChatFeed` | `orientation` | `string` | Orientation |
+| `RasmAgentChatFeed` | `padding` | `number` | Padding |
+| `RasmAgentChatFeed` | `rowHeight` | `number` | Row height |
+| `RasmAgentChatFeed` | `rowRole` | `string` | Row role |
+| `RasmAgentChatFeed` | `select` | `event` | Select event |
+| `RasmAgentChatFeed` | `selected` | `[string]` | Selected |
+| `RasmAgentChatFeed` | `sticky` | `boolean` | Sticky |
+| `RasmAgentChatFeed` | `title` | `MessageKey` | Title |
+| `RasmAgentChatFeed` | `z` | `number` | Z |
+
+### `std-rasm-alert`
+
+an alert box on the Rasm canvas: a plate in the look alert/<variant>/idle (info, success, warning, error) with a title line and a message line down it, and an optional close mark at the reading end. Releasing the close mark hides the plate and emits the dismiss event; with `actionable` on, a release over the plate emits the action event. The React component's icon, free-form children and action slot are not painted.
+
+```clojure
+uses RasmAlert from "std/behaviors/std-rasm-alert"
+```
+
+Entity: `RasmAlertRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAlert` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `ALERT_PAINT` | `ALERT_PAINT`, `RASM_PAINT`, `ALERT_ACTION`, `ALERT_DISMISS` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAlert` | `action` | `event` | Action |
+| `RasmAlert` | `actionable` | `boolean` | Actionable |
+| `RasmAlert` | `dismissEvent` | `event` | Dismiss event |
+| `RasmAlert` | `dismissLabel` | `MessageKey` | Dismiss label |
+| `RasmAlert` | `dismissible` | `boolean` | Dismissible |
+| `RasmAlert` | `id` | `string` | Id |
+| `RasmAlert` | `lineHeight` | `number` | Line height |
+| `RasmAlert` | `message` | `MessageKey` | Message |
+| `RasmAlert` | `padding` | `number` | Padding |
+| `RasmAlert` | `title` | `MessageKey` | Title |
+| `RasmAlert` | `variant` | `string` | Variant |
+| `RasmAlert` | `z` | `number` | Z |
+
+### `std-rasm-algo-graph-canvas`
+
+an algorithm graph painted on the orbital canvas: the nodes as circles with labels at their given positions, the edges as lines, with a tone per node (visited, frontier ...) picking its look through `toneLooks`, and extra drawables over it. Covers the algo-graph-canvas pattern (nodes, edges, shapes, interactive); layout (tree, circular), root and the series/keyMap hooks are not realised (positions come from the owner).
+
+```clojure
+uses RasmAlgoGraphCanvas from "std/behaviors/std-rasm-algo-graph-canvas"
+```
+
+Entity: `RasmAlgoGraphCanvasRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAlgoGraphCanvas` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `ALGO_GRAPH_CANVAS_PAINT` | `ALGO_GRAPH_CANVAS_PAINT`, `RASM_PAINT`, `RASM_SCENE_NODE_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAlgoGraphCanvas` | `edgeLook` | `string` | Edge look |
+| `RasmAlgoGraphCanvas` | `edges` | `[SceneEdge]` | Edges |
+| `RasmAlgoGraphCanvas` | `id` | `string` | Id |
+| `RasmAlgoGraphCanvas` | `interactive` | `boolean` | Interactive |
+| `RasmAlgoGraphCanvas` | `labelLook` | `string` | Label look |
+| `RasmAlgoGraphCanvas` | `nodeClickEvent` | `event` | Node click event |
+| `RasmAlgoGraphCanvas` | `nodeLook` | `string` | Node look |
+| `RasmAlgoGraphCanvas` | `nodeRadius` | `number` | Node radius |
+| `RasmAlgoGraphCanvas` | `nodes` | `[SceneNode]` | Nodes |
+| `RasmAlgoGraphCanvas` | `order` | `number` | Order |
+| `RasmAlgoGraphCanvas` | `pad` | `number` | Pad |
+| `RasmAlgoGraphCanvas` | `shapes` | `[node]` | Shapes |
+| `RasmAlgoGraphCanvas` | `surfaceLook` | `string` | Surface look |
+| `RasmAlgoGraphCanvas` | `title` | `MessageKey` | Title |
+| `RasmAlgoGraphCanvas` | `titleHeight` | `number` | Title height |
+| `RasmAlgoGraphCanvas` | `titleLook` | `string` | Title look |
+| `RasmAlgoGraphCanvas` | `toneLooks` | `Map<string,string>` | Tone looks |
+| `RasmAlgoGraphCanvas` | `z` | `number` | Z |
+
+### `std-rasm-algorithm-canvas`
+
+an algorithm visualisation painted on the orbital canvas: bars as columns scaled to the largest value, each with its label under it and a tone picking its look through `toneLooks`, a title, and extra drawables over it. Covers the algorithm-canvas pattern for bars (bars, shapes, title); cells, pointers, ranges, slots, frames, buckets, auxBars and the row and column labels are not realised (gap).
+
+```clojure
+uses RasmAlgorithmCanvas from "std/behaviors/std-rasm-algorithm-canvas"
+```
+
+Entity: `RasmAlgorithmCanvasRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAlgorithmCanvas` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `ALGORITHM_CANVAS_PAINT` | `ALGORITHM_CANVAS_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAlgorithmCanvas` | `barGap` | `number` | Bar gap |
+| `RasmAlgorithmCanvas` | `bars` | `[SceneBar]` | Bars |
+| `RasmAlgorithmCanvas` | `id` | `string` | Id |
+| `RasmAlgorithmCanvas` | `labelLook` | `string` | Label look |
+| `RasmAlgorithmCanvas` | `nodeLook` | `string` | Node look |
+| `RasmAlgorithmCanvas` | `pad` | `number` | Pad |
+| `RasmAlgorithmCanvas` | `shapes` | `[node]` | Shapes |
+| `RasmAlgorithmCanvas` | `surfaceLook` | `string` | Surface look |
+| `RasmAlgorithmCanvas` | `title` | `MessageKey` | Title |
+| `RasmAlgorithmCanvas` | `titleHeight` | `number` | Title height |
+| `RasmAlgorithmCanvas` | `titleLook` | `string` | Title look |
+| `RasmAlgorithmCanvas` | `toneLooks` | `Map<string,string>` | Tone looks |
+| `RasmAlgorithmCanvas` | `z` | `number` | Z |
+
 ### `std-rasm-anchor`
 
 pure placement for popups in the Rasm kit. It keeps the rect of every control that RASM_PLACE announced and the surface size from RASM_RESIZE; RASM_ANCHOR { id, anchor, side, width, height } places the popup id on the named side of the anchor's rect (below, above, start or end), flipped to the opposite side when it would leave the surface and the opposite side fits, and clamped inside the surface, then emits RASM_PLACE for that id.
@@ -96,6 +464,96 @@ Entity: `RasmAnchorItem` (runtime)
 | `RasmAnchor` | `gap` | `number` | Gap |
 | `RasmAnchor` | `height` | `number` | Height |
 | `RasmAnchor` | `width` | `number` | Width |
+
+### `std-rasm-animated-counter`
+
+a stat figure on the Rasm canvas: the formatted value as data text in the look animated-counter/default/idle with a catalog label under it. The count-up, the prefix, the suffix and the number formatting of the React component are not covered: the call site passes the text already formatted and may drive std-rasm-tween for the count.
+
+```clojure
+uses RasmAnimatedCounter from "std/behaviors/std-rasm-animated-counter"
+```
+
+Entity: `RasmAnimatedCounterRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAnimatedCounter` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `ANIMATED_COUNTER_PAINT` | `ANIMATED_COUNTER_PAINT`, `RASM_PAINT`, `ANIMATED_COUNTER_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAnimatedCounter` | `action` | `event` | Action |
+| `RasmAnimatedCounter` | `actionable` | `boolean` | Actionable |
+| `RasmAnimatedCounter` | `id` | `string` | Id |
+| `RasmAnimatedCounter` | `label` | `MessageKey` | Label |
+| `RasmAnimatedCounter` | `lineHeight` | `number` | Line height |
+| `RasmAnimatedCounter` | `padding` | `number` | Padding |
+| `RasmAnimatedCounter` | `value` | `string` | Value |
+| `RasmAnimatedCounter` | `variant` | `string` | Variant |
+| `RasmAnimatedCounter` | `z` | `number` | Z |
+
+### `std-rasm-animated-graphic`
+
+an SVG picture that animates in on the Rasm canvas: the `src` URL painted contained in the placed rect, fading in over `durationMs` (draw, fill, morph) or breathing in opacity on a loop (pulse), still when animate is off, with an optional alt key. Inline svgContent, stroke-dash drawing and path morphing are not primitives of the canvas, so those parts of the React component are not covered.
+
+```clojure
+uses RasmAnimatedGraphic from "std/behaviors/std-rasm-animated-graphic"
+```
+
+Entity: `RasmAnimatedGraphicRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAnimatedGraphic` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `ANIMATED_GRAPHIC_PAINT` | `ANIMATED_GRAPHIC_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAnimatedGraphic` | `alt` | `MessageKey` | Alt text |
+| `RasmAnimatedGraphic` | `animate` | `boolean` | Animate |
+| `RasmAnimatedGraphic` | `animation` | `string` | Animation |
+| `RasmAnimatedGraphic` | `durationMs` | `number` | Duration |
+| `RasmAnimatedGraphic` | `id` | `string` | Id |
+| `RasmAnimatedGraphic` | `src` | `string` | Source |
+| `RasmAnimatedGraphic` | `z` | `number` | Z |
+
+### `std-rasm-annotated-media`
+
+a picture that reviewers comment on in place, on the Rasm canvas: the `src` picture contained in the placed rect with a numbered round pin at each declared fraction position; a release over the picture emits the place event with { x, y } as fractions of the rect (to ask for a new comment there), and a release over a pin (when selectable) makes it active and emits the pin select event. Video timestamps, live content, the draft slot and children are not covered. Looks annotated-media/media/idle, annotated-media/pin/idle and annotated-media/pin/active.
+
+```clojure
+uses RasmAnnotatedMedia from "std/behaviors/std-rasm-annotated-media"
+```
+
+Entity: `RasmAnnotatedMediaRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAnnotatedMedia` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `ANNOTATED_MEDIA_PAINT` | `ANNOTATED_MEDIA_PAINT`, `RASM_PAINT`, `ANNOTATED_MEDIA_PLACE`, `ANNOTATED_MEDIA_PIN` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAnnotatedMedia` | `activePinId` | `string` | Active pin |
+| `RasmAnnotatedMedia` | `id` | `string` | Id |
+| `RasmAnnotatedMedia` | `pinSelectEvent` | `event` | Pin select event |
+| `RasmAnnotatedMedia` | `pinSize` | `number` | Pin size |
+| `RasmAnnotatedMedia` | `pins` | `[RasmPin]` | Pins |
+| `RasmAnnotatedMedia` | `placeEvent` | `event` | Place event |
+| `RasmAnnotatedMedia` | `placing` | `boolean` | Placing |
+| `RasmAnnotatedMedia` | `selectable` | `boolean` | Selectable |
+| `RasmAnnotatedMedia` | `src` | `string` | Source |
+| `RasmAnnotatedMedia` | `title` | `MessageKey` | Title |
+| `RasmAnnotatedMedia` | `z` | `number` | Z |
 
 ### `std-rasm-aperture`
 
@@ -177,6 +635,225 @@ Entity: `RasmArchimateRun` (runtime)
 | `RasmArchimate` | `views` | `[ArchiView]` | Views |
 | `RasmArchimate` | `z` | `number` | Z |
 
+### `std-rasm-atlas-image`
+
+one region of a sprite sheet on the Rasm canvas: the `atlas` sheet is painted scaled so the `region` sub-rect fits (contain), fills (cover) or stretches to (fill) the placed rect, clipped to the visible part. The sheet and region are given in config; there is no atlas manifest lookup.
+
+```clojure
+uses RasmAtlasImage from "std/behaviors/std-rasm-atlas-image"
+```
+
+Entity: `RasmAtlasImageRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAtlasImage` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `ATLAS_IMAGE_PAINT` | `ATLAS_IMAGE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAtlasImage` | `alt` | `MessageKey` | Alt text |
+| `RasmAtlasImage` | `atlas` | `string` | Atlas |
+| `RasmAtlasImage` | `fit` | `string` | Fit |
+| `RasmAtlasImage` | `id` | `string` | Id |
+| `RasmAtlasImage` | `region` | `RasmAtlasRegion` | Region |
+| `RasmAtlasImage` | `sheetHeight` | `number` | Sheet height |
+| `RasmAtlasImage` | `sheetWidth` | `number` | Sheet width |
+| `RasmAtlasImage` | `z` | `number` | Z |
+
+### `std-rasm-atlas-panel`
+
+a nine-slice frame cut from a sprite sheet on the Rasm canvas: the `region` of the `atlas` sheet is split by `borderSlice` into four corners, four edges and a centre, painted into the placed rect with corners at `borderWidth` px and the edges and centre stretched, each piece a clipped sprite. It paints no children and no text; the repeat mode of the React component is not covered.
+
+```clojure
+uses RasmAtlasPanel from "std/behaviors/std-rasm-atlas-panel"
+```
+
+Entity: `RasmAtlasPanelRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAtlasPanel` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `ATLAS_PANEL_PAINT` | `ATLAS_PANEL_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAtlasPanel` | `atlas` | `string` | Atlas |
+| `RasmAtlasPanel` | `borderSlice` | `number` | Border slice |
+| `RasmAtlasPanel` | `borderWidth` | `number` | Border width |
+| `RasmAtlasPanel` | `id` | `string` | Id |
+| `RasmAtlasPanel` | `region` | `RasmAtlasRegion` | Region |
+| `RasmAtlasPanel` | `sheetHeight` | `number` | Sheet height |
+| `RasmAtlasPanel` | `sheetWidth` | `number` | Sheet width |
+| `RasmAtlasPanel` | `z` | `number` | Z |
+
+### `std-rasm-auth-layout`
+
+a sign-in page template painted on the orbital canvas: a branding panel with the app name at the reading start (showBranding) and a centred form card beside it. It places two slot ids with RASM_PLACE: the branding content over the panel, and the form inside the card. Covers the auth-layout pattern (appName, showBranding, logo and brandingContent as the brand slot id, children as the form slot id); backgroundImage is a std-rasm-image placed behind by the owner.
+
+```clojure
+uses RasmAuthLayout from "std/behaviors/std-rasm-auth-layout"
+```
+
+Entity: `RasmAuthLayoutRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAuthLayout` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `AUTH_LAYOUT_PAINT` | `AUTH_LAYOUT_PAINT`, `RASM_PAINT`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAuthLayout` | `appName` | `MessageKey` | App name |
+| `RasmAuthLayout` | `brandLook` | `string` | Brand look |
+| `RasmAuthLayout` | `brandSlot` | `string` | Brand slot |
+| `RasmAuthLayout` | `cardHeight` | `number` | Card height |
+| `RasmAuthLayout` | `cardLook` | `string` | Card look |
+| `RasmAuthLayout` | `cardWidth` | `number` | Card width |
+| `RasmAuthLayout` | `formSlot` | `string` | Form slot |
+| `RasmAuthLayout` | `id` | `string` | Id |
+| `RasmAuthLayout` | `pad` | `number` | Pad |
+| `RasmAuthLayout` | `showBranding` | `boolean` | Show branding |
+| `RasmAuthLayout` | `surfaceLook` | `string` | Surface look |
+| `RasmAuthLayout` | `titleLook` | `string` | Title look |
+| `RasmAuthLayout` | `z` | `number` | Z |
+
+### `std-rasm-avatar`
+
+a user avatar on the Rasm canvas: a plate in the look avatar/default/idle with the initials as plain text, a picture painted over it when `src` is set and an optional status dot (avatar/status-<status>/idle). A release over the avatar emits the action event when `actionable` is on. The size follows the placed rect; the badge count and the icon fallback of the React component are not painted.
+
+```clojure
+uses RasmAvatar from "std/behaviors/std-rasm-avatar"
+```
+
+Entity: `RasmAvatarRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAvatar` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `AVATAR_PAINT` | `AVATAR_PAINT`, `RASM_PAINT`, `AVATAR_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAvatar` | `action` | `event` | Action |
+| `RasmAvatar` | `actionable` | `boolean` | Actionable |
+| `RasmAvatar` | `id` | `string` | Id |
+| `RasmAvatar` | `initials` | `string` | Initials |
+| `RasmAvatar` | `lineHeight` | `number` | Line height |
+| `RasmAvatar` | `padding` | `number` | Padding |
+| `RasmAvatar` | `src` | `string` | Source |
+| `RasmAvatar` | `status` | `string` | Status |
+| `RasmAvatar` | `statusSize` | `number` | Status size |
+| `RasmAvatar` | `variant` | `string` | Variant |
+| `RasmAvatar` | `z` | `number` | Z |
+
+### `std-rasm-avl-glyph`
+
+a kind marker for the AVL language on the Rasm canvas: a plate in the look avl-glyph/<kind>/idle (application, orbital, entity, trait, page, state, transition, event, guard, effect, field, fieldType, binding, bindingRef, persistence, operator, sexpr, literal) with the label as data text. The kind-specific drawn glyphs, effect and field type icons of the React component are not painted: the look carries the colour and shape.
+
+```clojure
+uses RasmAvlGlyph from "std/behaviors/std-rasm-avl-glyph"
+```
+
+Entity: `RasmAvlGlyphRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAvlGlyph` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `AVL_GLYPH_PAINT` | `AVL_GLYPH_PAINT`, `RASM_PAINT`, `AVL_GLYPH_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAvlGlyph` | `action` | `event` | Action |
+| `RasmAvlGlyph` | `actionable` | `boolean` | Actionable |
+| `RasmAvlGlyph` | `id` | `string` | Id |
+| `RasmAvlGlyph` | `label` | `string` | Label |
+| `RasmAvlGlyph` | `lineHeight` | `number` | Line height |
+| `RasmAvlGlyph` | `padding` | `number` | Padding |
+| `RasmAvlGlyph` | `variant` | `string` | Variant |
+| `RasmAvlGlyph` | `z` | `number` | Z |
+
+### `std-rasm-avl-transition-explainer`
+
+a transition read-out on the Rasm canvas: a plate in the look avl-transition-explainer/default/idle with the orbital and trait names, the event, the source and target states, the guard and the effects as data lines. The call site supplies the lines; the component does not walk a transition object.
+
+```clojure
+uses RasmAvlTransitionExplainer from "std/behaviors/std-rasm-avl-transition-explainer"
+```
+
+Entity: `RasmAvlTransitionExplainerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmAvlTransitionExplainer` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `AVL_TRANSITION_EXPLAINER_PAINT` | `AVL_TRANSITION_EXPLAINER_PAINT`, `RASM_PAINT`, `AVL_TRANSITION_EXPLAINER_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmAvlTransitionExplainer` | `action` | `event` | Action |
+| `RasmAvlTransitionExplainer` | `actionable` | `boolean` | Actionable |
+| `RasmAvlTransitionExplainer` | `effects` | `string` | Effects |
+| `RasmAvlTransitionExplainer` | `event` | `string` | Event |
+| `RasmAvlTransitionExplainer` | `fromState` | `string` | From |
+| `RasmAvlTransitionExplainer` | `guard` | `string` | Guard |
+| `RasmAvlTransitionExplainer` | `id` | `string` | Id |
+| `RasmAvlTransitionExplainer` | `lineHeight` | `number` | Line height |
+| `RasmAvlTransitionExplainer` | `padding` | `number` | Padding |
+| `RasmAvlTransitionExplainer` | `subject` | `string` | Subject |
+| `RasmAvlTransitionExplainer` | `toState` | `string` | To |
+| `RasmAvlTransitionExplainer` | `variant` | `string` | Variant |
+| `RasmAvlTransitionExplainer` | `z` | `number` | Z |
+
+### `std-rasm-badge`
+
+a small label chip on the Rasm canvas: a plate in the look badge/<variant>/idle with one label line and an optional remove mark at the reading end whose release hides the chip and emits the remove event. The numeric amount and the leading icon of the React component are not painted: the call site passes the text as a catalog key.
+
+```clojure
+uses RasmBadge from "std/behaviors/std-rasm-badge"
+```
+
+Entity: `RasmBadgeRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmBadge` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `BADGE_PAINT` | `BADGE_PAINT`, `RASM_PAINT`, `BADGE_ACTION`, `BADGE_DISMISS` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmBadge` | `action` | `event` | Action |
+| `RasmBadge` | `actionable` | `boolean` | Actionable |
+| `RasmBadge` | `dismissEvent` | `event` | Dismiss event |
+| `RasmBadge` | `dismissLabel` | `MessageKey` | Dismiss label |
+| `RasmBadge` | `dismissible` | `boolean` | Dismissible |
+| `RasmBadge` | `id` | `string` | Id |
+| `RasmBadge` | `label` | `MessageKey` | Label |
+| `RasmBadge` | `lineHeight` | `number` | Line height |
+| `RasmBadge` | `padding` | `number` | Padding |
+| `RasmBadge` | `variant` | `string` | Variant |
+| `RasmBadge` | `z` | `number` | Z |
+
 ### `std-rasm-balloon`
 
 a speech, thought or shout balloon as a Rasm layout and ornament node (comic panels, kawaii, chat). It paints no text and no image: it paints its outline from the theme's looks and places one named slot that the composing program fills with text, image, grid or pressable atoms. The placed rect is the whole footprint: on a side with a tail the body is `tailSize` px smaller and the tail fills that strip (a shout has no tail strip and fills its rect). Looks: `balloon/body/idle` paints body and tail as ONE path (paint id `<id>`; kind speech is a rounded rectangle with a triangular tail; kind thought is a scalloped outline with two small circles as the tail, `<id>:tail:0` and `<id>:tail:1`; kind shout is a jagged burst without a tail and uses `balloon/shout/idle` when the theme announces it, else the body look). A look the theme does not announce paints nothing. Slot: `<id>:body` (or `bodySlot`) is inset from the outline by the look's strokeWidth plus 8 px plus a share of the corner radius or scallop (a shout takes the middle 56 percent of its rect). rtl mirrors left and right tails. A non-zero placed rotation turns the chrome about the rect centre and the slot with it. RASM_ENTER plays the entry choreography on the chrome.
@@ -239,6 +916,75 @@ Entity: `RasmBarsRun` (runtime)
 | `RasmBars` | `valueH` | `number` | Value room |
 | `RasmBars` | `z` | `number` | Z |
 
+### `std-rasm-biology-canvas`
+
+a biology diagram painted on the orbital canvas: nodes (organelles, species) as circles with labels, edges (pathways) as lines, and extra drawables over it. Covers the biology-canvas pattern for the node and edge scenes; the compartments, bands, stages, helix and 3D modes are not realised (gap).
+
+```clojure
+uses RasmBiologyCanvas from "std/behaviors/std-rasm-biology-canvas"
+```
+
+Entity: `RasmBiologyCanvasRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmBiologyCanvas` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `BIOLOGY_CANVAS_PAINT` | `BIOLOGY_CANVAS_PAINT`, `RASM_PAINT`, `RASM_SCENE_NODE_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmBiologyCanvas` | `edgeLook` | `string` | Edge look |
+| `RasmBiologyCanvas` | `edges` | `[SceneEdge]` | Edges |
+| `RasmBiologyCanvas` | `id` | `string` | Id |
+| `RasmBiologyCanvas` | `interactive` | `boolean` | Interactive |
+| `RasmBiologyCanvas` | `labelLook` | `string` | Label look |
+| `RasmBiologyCanvas` | `nodeClickEvent` | `event` | Node click event |
+| `RasmBiologyCanvas` | `nodeLook` | `string` | Node look |
+| `RasmBiologyCanvas` | `nodeRadius` | `number` | Node radius |
+| `RasmBiologyCanvas` | `nodes` | `[SceneNode]` | Nodes |
+| `RasmBiologyCanvas` | `order` | `number` | Order |
+| `RasmBiologyCanvas` | `pad` | `number` | Pad |
+| `RasmBiologyCanvas` | `shapes` | `[node]` | Shapes |
+| `RasmBiologyCanvas` | `surfaceLook` | `string` | Surface look |
+| `RasmBiologyCanvas` | `title` | `MessageKey` | Title |
+| `RasmBiologyCanvas` | `titleHeight` | `number` | Title height |
+| `RasmBiologyCanvas` | `titleLook` | `string` | Title look |
+| `RasmBiologyCanvas` | `toneLooks` | `Map<string,string>` | Tone looks |
+| `RasmBiologyCanvas` | `z` | `number` | Z |
+
+### `std-rasm-bloom-quiz-block`
+
+a recall question on the Rasm canvas: the question as a catalog key on a plate in the look bloom-quiz-block/<level>/<idle|answered>; a release over the plate reveals the answer line under it and emits the answer event. The level (remember to create) chooses the look.
+
+```clojure
+uses RasmBloomQuizBlock from "std/behaviors/std-rasm-bloom-quiz-block"
+```
+
+Entity: `RasmBloomQuizBlockRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmBloomQuizBlock` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `BLOOM_QUIZ_BLOCK_PAINT` | `BLOOM_QUIZ_BLOCK_PAINT`, `RASM_PAINT`, `ANSWER_BLOOM` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmBloomQuizBlock` | `action` | `event` | Action |
+| `RasmBloomQuizBlock` | `actionable` | `boolean` | Actionable |
+| `RasmBloomQuizBlock` | `answer` | `MessageKey` | Answer |
+| `RasmBloomQuizBlock` | `id` | `string` | Id |
+| `RasmBloomQuizBlock` | `lineHeight` | `number` | Line height |
+| `RasmBloomQuizBlock` | `padding` | `number` | Padding |
+| `RasmBloomQuizBlock` | `question` | `MessageKey` | Question |
+| `RasmBloomQuizBlock` | `variant` | `string` | Variant |
+| `RasmBloomQuizBlock` | `z` | `number` | Z |
+
 ### `std-rasm-board`
 
 a small game board on the Rasm canvas: it paints the actors a game hands it and lets one fixed control play on it. The board is `width` by `height` board units mapped onto its placed rect, y measured up from the floor, so a physics atom's units (std-platformer-body, std-patrol-hazard, std-pickup) draw as they are. RASM_BOARD { id, actors } paints each actor, centred at (x, y) with size w by h, as a rect or a pill in the `board/<tone>/idle` look with its literal label centred on it; a press released anywhere on the board emits the `pressed` event { id }. RASM_BOARD_CARRY { id, x, y, w, h } places the control `child` (an id the page keeps fixed, such as a mascot) over that spot of the board in view coordinates, from the board's page origin and the page scroll, and keeps it there as the page scrolls; RASM_BOARD_RELEASE { id } stops carrying and places the child back at the last rect its own placer gave it (a RASM_PLACE for the child heard from another trait), so a spring on the child's paint plays the leap both ways. Child placements leave as BOARD_CHILD_PLACED, shaped as RASM_PLACE, so the board never hears its own placement as the home rect. It paints nothing until placed and given actors.
@@ -276,6 +1022,103 @@ Entity: `RasmBoardRun` (runtime)
 | `RasmBoard` | `states` | `[string]` | States |
 | `RasmBoard` | `width` | `number` | Width |
 | `RasmBoard` | `z` | `number` | Z |
+
+### `std-rasm-box`
+
+a plain box on the Rasm canvas: one plate painted in the announced look named by the `look` knob (for example a band, a panel or a framed area), over the whole placed rect, with no text. Compose other atoms in the placed rect; an empty `look` or a look the theme does not announce paints no fill. With `actionable` on a release over the box emits the action event.
+
+```clojure
+uses RasmBox from "std/behaviors/std-rasm-box"
+```
+
+Entity: `RasmBoxRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmBox` | `RASM_THEME`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `BOX_PAINT` | `BOX_PAINT`, `RASM_PAINT`, `BOX_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmBox` | `action` | `event` | Action |
+| `RasmBox` | `actionable` | `boolean` | Actionable |
+| `RasmBox` | `id` | `string` | Id |
+| `RasmBox` | `look` | `string` | Look |
+| `RasmBox` | `z` | `number` | Z |
+
+### `std-rasm-branching-logic-builder`
+
+the rules of a branching form on the Rasm canvas: an optional header and one line per rule (the condition as text, the target as meta). A line released over emits the configured event with { id }.
+
+```clojure
+uses RasmBranchingLogicBuilder from "std/behaviors/std-rasm-branching-logic-builder"
+```
+
+Entity: `RasmBranchingLogicBuilderRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmBranchingLogicBuilder` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `BRANCHING_LOGIC_BUILDER_PAINT` | `BRANCHING_LOGIC_BUILDER_PAINT`, `RASM_PAINT`, `RASM_RULE_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmBranchingLogicBuilder` | `action` | `event` | action |
+| `RasmBranchingLogicBuilder` | `headerH` | `number` | headerH |
+| `RasmBranchingLogicBuilder` | `id` | `string` | Id |
+| `RasmBranchingLogicBuilder` | `look` | `string` | Look |
+| `RasmBranchingLogicBuilder` | `order` | `number` | Order |
+| `RasmBranchingLogicBuilder` | `pad` | `number` | pad |
+| `RasmBranchingLogicBuilder` | `rowH` | `number` | rowH |
+| `RasmBranchingLogicBuilder` | `rows` | `[RasmListRow]` | rows |
+| `RasmBranchingLogicBuilder` | `selectedLook` | `string` | selectedLook |
+| `RasmBranchingLogicBuilder` | `title` | `MessageKey` | title |
+| `RasmBranchingLogicBuilder` | `z` | `number` | Z |
+
+### `std-rasm-breadcrumb`
+
+a breadcrumb trail painted on the orbital canvas: the items from the reading start, each cell a link (its address is navigated to on release) with a chevron between them, the last one marked as the current page. Covers the breadcrumb pattern; `fromNavStack`, `maxItems` truncation and the separator icon name are not realised (the separator is a painted chevron).
+
+```clojure
+uses RasmBreadcrumb from "std/behaviors/std-rasm-breadcrumb"
+```
+
+Entity: `RasmBreadcrumbRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmBreadcrumb` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `BREADCRUMB_PAINT` | `BREADCRUMB_PAINT`, `RASM_PAINT`, `RASM_BREADCRUMB_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmBreadcrumb` | `activeLook` | `string` | Active look |
+| `RasmBreadcrumb` | `columns` | `number` | Columns |
+| `RasmBreadcrumb` | `id` | `string` | Id |
+| `RasmBreadcrumb` | `indicator` | `string` | Indicator |
+| `RasmBreadcrumb` | `itemEvent` | `event` | Item event |
+| `RasmBreadcrumb` | `itemHeight` | `number` | Item height |
+| `RasmBreadcrumb` | `itemLook` | `string` | Item look |
+| `RasmBreadcrumb` | `itemRole` | `string` | Item role |
+| `RasmBreadcrumb` | `itemWidth` | `number` | Item width |
+| `RasmBreadcrumb` | `items` | `[RasmNavItem]` | Items |
+| `RasmBreadcrumb` | `justify` | `string` | Justify |
+| `RasmBreadcrumb` | `labelAlign` | `string` | Label align |
+| `RasmBreadcrumb` | `order` | `number` | Order |
+| `RasmBreadcrumb` | `orientation` | `string` | Orientation |
+| `RasmBreadcrumb` | `pad` | `number` | Pad |
+| `RasmBreadcrumb` | `surface` | `boolean` | Surface |
+| `RasmBreadcrumb` | `surfaceLook` | `string` | Surface look |
+| `RasmBreadcrumb` | `z` | `number` | Z |
 
 ### `std-rasm-calendar`
 
@@ -323,6 +1166,43 @@ Entity: `RasmCalendarRun` (runtime)
 | `RasmCalendar` | `weekdayKeys` | `[MessageKey]` | Weekday labels |
 | `RasmCalendar` | `z` | `number` | Z |
 
+### `std-rasm-calendar-grid`
+
+a week grid on the Rasm canvas: a header band with one day label per column, a gutter of slot labels, a hit cell for every day and slot, and the events as blocks spanning their slots in the look `<look>/<kind>`. A release over a cell emits the slot event with { day, slot }, over a day label the day event with { day }, over an event the event event with { id }. A press and release that travels `swipeMinPx` px or more emits the swipe left or right event instead. Ids must not contain a colon.
+
+```clojure
+uses RasmCalendarGrid from "std/behaviors/std-rasm-calendar-grid"
+```
+
+Entity: `RasmCalendarGridRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmCalendarGrid` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `CALENDAR_GRID_PAINT` | `CALENDAR_GRID_PAINT`, `RASM_PAINT`, `RASM_CAL_SLOT`, `RASM_CAL_DAY`, `RASM_CAL_EVENT`, `RASM_CAL_SWIPE_LEFT`, `RASM_CAL_SWIPE_RIGHT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmCalendarGrid` | `cellH` | `number` | cellH |
+| `RasmCalendarGrid` | `dayEvent` | `event` | dayEvent |
+| `RasmCalendarGrid` | `days` | `[MessageKey]` | days |
+| `RasmCalendarGrid` | `eventEvent` | `event` | eventEvent |
+| `RasmCalendarGrid` | `events` | `[RasmCalEvent]` | events |
+| `RasmCalendarGrid` | `gutterW` | `number` | gutterW |
+| `RasmCalendarGrid` | `headerH` | `number` | headerH |
+| `RasmCalendarGrid` | `id` | `string` | Id |
+| `RasmCalendarGrid` | `look` | `string` | Look |
+| `RasmCalendarGrid` | `order` | `number` | Order |
+| `RasmCalendarGrid` | `slotEvent` | `event` | slotEvent |
+| `RasmCalendarGrid` | `slots` | `[string]` | slots |
+| `RasmCalendarGrid` | `swipeLeftEvent` | `event` | swipeLeftEvent |
+| `RasmCalendarGrid` | `swipeMinPx` | `number` | swipeMinPx |
+| `RasmCalendarGrid` | `swipeRightEvent` | `event` | swipeRightEvent |
+| `RasmCalendarGrid` | `z` | `number` | Z |
+
 ### `std-rasm-camera`
 
 a fly-to camera over one drawing, driven by the page scroll. It shows a window of another std-rasm-mirror's render target (`of`, the map, a floor plan, any drawing painted once) as a sprite in its placed rect, and moves that window through the declared stops as the page scrolls past its `anchor` section: progress 0 is when the anchor's top reaches the `enter` fraction of the view and 1 is when its bottom reaches the `exit` fraction. Each stop is a centre in source units and a zoom (1 shows the whole drawing); between two stops the window pans and zooms with a smooth ease, and for the `hold` share of each segment it rests on a stop so the reader can read it. The window keeps the sprite's aspect and stays inside the drawing. Under reduced motion (RASM_MOTION { reduced: true }) the window cuts from stop to stop at the middle of each segment instead of flying. It emits CAMERA_STOP { id, index } when the nearest stop changes, so a program can light the place the camera is on.
@@ -355,6 +1235,37 @@ Entity: `RasmCameraRun` (runtime)
 | `RasmCamera` | `stops` | `[RasmCameraStop]` | Stops |
 | `RasmCamera` | `z` | `number` | Z |
 
+### `std-rasm-card`
+
+one card on the Rasm canvas: a plate in the look card/<variant>/idle (default, bordered, elevated, interactive) with a title, a subtitle and a body line down it. With `actionable` on a release over the card emits the action event. Children, the loading overlay and the padding presets of the React component are not painted: compose other atoms in the placed rect.
+
+```clojure
+uses RasmCard from "std/behaviors/std-rasm-card"
+```
+
+Entity: `RasmCardRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmCard` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `CARD_PAINT` | `CARD_PAINT`, `RASM_PAINT`, `CARD_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmCard` | `action` | `event` | Action |
+| `RasmCard` | `actionable` | `boolean` | Actionable |
+| `RasmCard` | `body` | `MessageKey` | Body |
+| `RasmCard` | `id` | `string` | Id |
+| `RasmCard` | `lineHeight` | `number` | Line height |
+| `RasmCard` | `padding` | `number` | Padding |
+| `RasmCard` | `subtitle` | `MessageKey` | Subtitle |
+| `RasmCard` | `title` | `MessageKey` | Title |
+| `RasmCard` | `variant` | `string` | Variant |
+| `RasmCard` | `z` | `number` | Z |
+
 ### `std-rasm-cards`
 
 a grid of cards on the Rasm canvas, painted from the records RASM_CARDS hands it: each card a title (kept to `titleLines` lines, its font size shrinking to `titleMinSize` before it would run into the body), an optional body and an optional badge (literal text, or `badgeKey`, a message key the surface paints in the visitor's language), in the card/surface/<state> (falling back to stack/card/idle), text/card/idle, text/body/idle and text/eyebrow/idle looks. With `interactive` each card is a focusable, activatable control (idle, hovered, focused and pressed surfaces, role and name for assistive technology, an `action` event carrying its index, a 24px minimum hit region); otherwise it is a named group. Optional parts: `media` (an image field, cover-cropped at the card top), `header` (the badge in a band), `divider` (a rule between title and body) and `meta` (a bottom line). It holds no rows of its own: a program reads its data and sends the records. With `turn` on each card is a pointer region: entering it turns the card over (its face fades up and away and its `back` text rises in under its title) and leaving turns it back. With variantBy breakpoint and `variants` the column count, gap and card height change per breakpoint. With `scatter` card i is tilted and shifted by scatter[i mod n]; a card shifted down makes its row that much taller, so the next row never runs into it. With `groupBy` set the cards are laid out in one column per value in `groups`, in that order, each column holding only its group's records in arrival order; a record whose value is not in `groups` is not shown. Under rtl each row starts at the right edge and the text aligns right. Once placed it fits as many rows of `cols` cards as its rect holds. On a std-rasm-surface with pageScroll on the cards arrive the first time the grid's top crosses the `viewAt` line of the view: each rises and fades in, `staggerMs` after the one before; until then they wait unseen. A record may carry `titleKey` and `bodyKey` in place of its text, painted in the visitor's language in the same boxes, an `icon` painted above the title when `iconSize` is set, and a `tone` that takes its badge from text/eyebrow-<tone>/idle and its icon from icon/<tone>/idle when the page declares them; `records` declares a static set shown from INIT.
@@ -369,7 +1280,7 @@ Entity: `RasmCardsRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmCards` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_BREAKPOINT`, `RASM_RESIZE`, `RASM_DIRECTION`, `RASM_PAGE_SCROLLED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_CARDS`, `RASM_CARDS_LOADING`, `RASM_MEASURED`, `CARDS_PAINT` | `CARDS_PAINT`, `RASM_ACTION`, `RASM_PAINT`, `RASM_EXTENT` |
+| `RasmCards` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_BREAKPOINT`, `RASM_RESIZE`, `RASM_DIRECTION`, `RASM_PAGE_SCROLLED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_CARDS`, `RASM_CARDS_LOADING`, `RASM_MEASURED`, `CARDS_PAINT` | `RASM_FOCUS_GROUP`, `CARDS_PAINT`, `RASM_ACTION`, `RASM_PAINT`, `RASM_EXTENT` |
 
 **Config knobs**
 
@@ -382,6 +1293,7 @@ Entity: `RasmCardsRun` (runtime)
 | `RasmCards` | `cols` | `number` | Columns |
 | `RasmCards` | `divider` | `boolean` | Divider |
 | `RasmCards` | `dividerGap` | `number` | Divider gap |
+| `RasmCards` | `focusAnchor` | `string` | Focus anchor |
 | `RasmCards` | `gap` | `number` | Gap |
 | `RasmCards` | `groupBy` | `string` | Group by |
 | `RasmCards` | `groups` | `[string]` | Groups |
@@ -415,6 +1327,110 @@ Entity: `RasmCardsRun` (runtime)
 | `RasmCards` | `viewAt` | `number` | View line |
 | `RasmCards` | `wheel` | `boolean` | Take the wheel |
 | `RasmCards` | `z` | `number` | Z |
+
+### `std-rasm-change-list`
+
+the plain-language changes in one version on the Rasm canvas: an optional header and one line per change, each line in the look `<look>/<kind>` (added, modified, removed) with its text and the optional meta at the reading end. A line released over emits the configured inspect event with { id }.
+
+```clojure
+uses RasmChangeList from "std/behaviors/std-rasm-change-list"
+```
+
+Entity: `RasmChangeListRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmChangeList` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `CHANGE_LIST_PAINT` | `CHANGE_LIST_PAINT`, `RASM_PAINT`, `RASM_CHANGE_INSPECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmChangeList` | `action` | `event` | action |
+| `RasmChangeList` | `headerH` | `number` | headerH |
+| `RasmChangeList` | `id` | `string` | Id |
+| `RasmChangeList` | `look` | `string` | Look |
+| `RasmChangeList` | `order` | `number` | Order |
+| `RasmChangeList` | `pad` | `number` | pad |
+| `RasmChangeList` | `rowH` | `number` | rowH |
+| `RasmChangeList` | `rows` | `[RasmListRow]` | rows |
+| `RasmChangeList` | `selectedLook` | `string` | selectedLook |
+| `RasmChangeList` | `title` | `MessageKey` | title |
+| `RasmChangeList` | `z` | `number` | Z |
+
+### `std-rasm-chart`
+
+a chart painted on the orbital canvas: bar (grouped or stacked), line, area, pie or donut over `series` of values per category, with a title, subtitle, baseline, category labels, an optional legend and bar values. Releasing a bar emits drillEvent with { series, index }. Covers the chart pattern (chartType, title, subtitle, series, categories as the data, showLegend, showValues, stack, drillEvent, emptyTitle as the empty state); `data` and `scatterData` row shapes, `timeAxis` and `period`, `look`, `actions`, the empty-state icon and action are not realised (gap: the owner maps rows to series and categories).
+
+```clojure
+uses RasmChart from "std/behaviors/std-rasm-chart"
+```
+
+Entity: `RasmChartRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmChart` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `CHART_PAINT` | `CHART_PAINT`, `RASM_PAINT`, `RASM_CHART_DRILL` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmChart` | `axisLook` | `string` | Axis look |
+| `RasmChart` | `categories` | `[MessageKey]` | Categories |
+| `RasmChart` | `chartType` | `string` | Chart type |
+| `RasmChart` | `donutThickness` | `number` | Donut thickness |
+| `RasmChart` | `drillEvent` | `event` | Drill event |
+| `RasmChart` | `emptyTitle` | `MessageKey` | Empty title |
+| `RasmChart` | `id` | `string` | Id |
+| `RasmChart` | `labelLook` | `string` | Label look |
+| `RasmChart` | `legendHeight` | `number` | Legend height |
+| `RasmChart` | `order` | `number` | Order |
+| `RasmChart` | `pad` | `number` | Pad |
+| `RasmChart` | `series` | `[ChartSeries]` | Series |
+| `RasmChart` | `seriesLooks` | `[string]` | Series looks |
+| `RasmChart` | `showLegend` | `boolean` | Show legend |
+| `RasmChart` | `showValues` | `boolean` | Show values |
+| `RasmChart` | `stack` | `string` | Stack |
+| `RasmChart` | `subtitle` | `MessageKey` | Subtitle |
+| `RasmChart` | `surfaceLook` | `string` | Surface look |
+| `RasmChart` | `title` | `MessageKey` | Title |
+| `RasmChart` | `titleHeight` | `number` | Title height |
+| `RasmChart` | `titleLook` | `string` | Title look |
+| `RasmChart` | `z` | `number` | Z |
+
+### `std-rasm-chart-legend`
+
+a legend on the Rasm canvas: one entry per series, a swatch painted in the look `<look>/<kind>` and the series name, flowing along one row or down one column. A line has no header and no hit region.
+
+```clojure
+uses RasmChartLegend from "std/behaviors/std-rasm-chart-legend"
+```
+
+Entity: `RasmChartLegendRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmChartLegend` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `CHART_LEGEND_PAINT` | `CHART_LEGEND_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmChartLegend` | `colW` | `number` | colW |
+| `RasmChartLegend` | `direction` | `string` | direction |
+| `RasmChartLegend` | `id` | `string` | Id |
+| `RasmChartLegend` | `look` | `string` | Look |
+| `RasmChartLegend` | `pad` | `number` | pad |
+| `RasmChartLegend` | `rowH` | `number` | rowH |
+| `RasmChartLegend` | `rows` | `[RasmListRow]` | rows |
+| `RasmChartLegend` | `z` | `number` | Z |
 
 ### `std-rasm-chat`
 
@@ -471,6 +1487,45 @@ Entity: `RasmChatRun` (runtime)
 | `RasmChat` | `voiceW` | `number` | Voice note width |
 | `RasmChat` | `z` | `number` | Z |
 
+### `std-rasm-chemistry-canvas`
+
+a molecule diagram painted on the orbital canvas: atoms as circles with labels at their positions, bonds as lines, and extra drawables over it. Covers the chemistry-canvas pattern for atoms and bonds (title, shapes, interactive); bond order styles, arrows, containers, the equation and the 3D lattice are not realised (gap).
+
+```clojure
+uses RasmChemistryCanvas from "std/behaviors/std-rasm-chemistry-canvas"
+```
+
+Entity: `RasmChemistryCanvasRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmChemistryCanvas` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `CHEMISTRY_CANVAS_PAINT` | `CHEMISTRY_CANVAS_PAINT`, `RASM_PAINT`, `RASM_SCENE_NODE_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmChemistryCanvas` | `atoms` | `[SceneNode]` | Atoms |
+| `RasmChemistryCanvas` | `bonds` | `[SceneEdge]` | Bonds |
+| `RasmChemistryCanvas` | `edgeLook` | `string` | Edge look |
+| `RasmChemistryCanvas` | `id` | `string` | Id |
+| `RasmChemistryCanvas` | `interactive` | `boolean` | Interactive |
+| `RasmChemistryCanvas` | `labelLook` | `string` | Label look |
+| `RasmChemistryCanvas` | `nodeClickEvent` | `event` | Node click event |
+| `RasmChemistryCanvas` | `nodeLook` | `string` | Node look |
+| `RasmChemistryCanvas` | `nodeRadius` | `number` | Node radius |
+| `RasmChemistryCanvas` | `order` | `number` | Order |
+| `RasmChemistryCanvas` | `pad` | `number` | Pad |
+| `RasmChemistryCanvas` | `shapes` | `[node]` | Shapes |
+| `RasmChemistryCanvas` | `surfaceLook` | `string` | Surface look |
+| `RasmChemistryCanvas` | `title` | `MessageKey` | Title |
+| `RasmChemistryCanvas` | `titleHeight` | `number` | Title height |
+| `RasmChemistryCanvas` | `titleLook` | `string` | Title look |
+| `RasmChemistryCanvas` | `toneLooks` | `Map<string,string>` | Tone looks |
+| `RasmChemistryCanvas` | `z` | `number` | Z |
+
 ### `std-rasm-choice`
 
 a Rasm single-choice list painted on the orbital canvas: a combobox that is closed (idle, hovered, focused) or open. A press, RASM_ACTIVATE for its id or Enter opens a popup of the configured options, placed below the control through std-rasm-anchor (RASM_ANCHOR in, RASM_PLACE back) and painted above the other controls; arrows, Home and End move the active option, a printable key jumps to the next option starting with that letter, Enter, Space or a press on an option selects it and closes, Escape or a press elsewhere closes. A closed focused control steps its selection with RASM_STEP. Selecting a different option emits the configured changed event with { value }; RASM_CHOICE_SET for its id selects the option with that value from the program's data without emitting. RASM_CHOICE_OPTIONS, or options on RASM_CHOICE_SET, replace the configured options with rows the program supplies ({ value, label } with the label as plain text), so a relation field can offer its target rows. Nodes carry combobox and option semantics. Looks are keyed choice/default/<idle|hovered|focused|open|label>, choice/popup/idle and choice/option/<idle|active>.
@@ -500,6 +1555,119 @@ Entity: `RasmChoiceItem` (runtime)
 | `RasmChoice` | `showLabel` | `boolean` | Show the label |
 | `RasmChoice` | `value` | `string` | Value |
 | `RasmChoice` | `z` | `number` | Z |
+
+### `std-rasm-code-runner-panel`
+
+a code block with a runner on the Rasm canvas: a bar with the language and, when `runnable`, a Run button (and a Reset button when `showReset`), then one line per code line with its number as meta in the look `<look>/code`, then the output lines in `<look>/output` or `<look>/error` when `failed`. A release over Run emits the run event with { runId, language }, over Reset the reset event with { runId }; while `running` the Run button paints in the running look and takes no release.
+
+```clojure
+uses RasmCodeRunnerPanel from "std/behaviors/std-rasm-code-runner-panel"
+```
+
+Entity: `RasmCodeRunnerPanelRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmCodeRunnerPanel` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `CODE_RUNNER_PANEL_PAINT` | `CODE_RUNNER_PANEL_PAINT`, `RASM_PAINT`, `RASM_CODE_RUN`, `RASM_CODE_RESET` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmCodeRunnerPanel` | `code` | `string` | code |
+| `RasmCodeRunnerPanel` | `failed` | `boolean` | failed |
+| `RasmCodeRunnerPanel` | `id` | `string` | Id |
+| `RasmCodeRunnerPanel` | `language` | `string` | language |
+| `RasmCodeRunnerPanel` | `look` | `string` | Look |
+| `RasmCodeRunnerPanel` | `order` | `number` | Order |
+| `RasmCodeRunnerPanel` | `output` | `[string]` | output |
+| `RasmCodeRunnerPanel` | `pad` | `number` | pad |
+| `RasmCodeRunnerPanel` | `resetEvent` | `event` | resetEvent |
+| `RasmCodeRunnerPanel` | `resetLabel` | `MessageKey` | resetLabel |
+| `RasmCodeRunnerPanel` | `rowH` | `number` | rowH |
+| `RasmCodeRunnerPanel` | `runEvent` | `event` | runEvent |
+| `RasmCodeRunnerPanel` | `runId` | `string` | runId |
+| `RasmCodeRunnerPanel` | `runLabel` | `MessageKey` | runLabel |
+| `RasmCodeRunnerPanel` | `runnable` | `boolean` | runnable |
+| `RasmCodeRunnerPanel` | `running` | `boolean` | running |
+| `RasmCodeRunnerPanel` | `showReset` | `boolean` | showReset |
+| `RasmCodeRunnerPanel` | `z` | `number` | Z |
+
+### `std-rasm-command-palette`
+
+a command list on the Rasm canvas: an optional header (the prompt), one row per command, shown while open; a release over a row emits the select event with { id, selected } and keeps no selection. Typing a query to filter the commands and the empty message of the React component are not covered: the call site hands over the commands that match.
+
+```clojure
+uses RasmCommandPalette from "std/behaviors/std-rasm-command-palette"
+```
+
+Entity: `RasmCommandPaletteRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmCommandPalette` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `COMMAND_PALETTE_OPEN`, `COMMAND_PALETTE_PAINT` | `COMMAND_PALETTE_PAINT`, `RASM_PAINT`, `COMMAND_PALETTE_SELECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmCommandPalette` | `bodyHeight` | `number` | Body height |
+| `RasmCommandPalette` | `deselectable` | `boolean` | Deselectable |
+| `RasmCommandPalette` | `expandable` | `boolean` | Expandable |
+| `RasmCommandPalette` | `headerHeight` | `number` | Header height |
+| `RasmCommandPalette` | `id` | `string` | Id |
+| `RasmCommandPalette` | `indent` | `number` | Indent |
+| `RasmCommandPalette` | `items` | `[RasmRowItem]` | Items |
+| `RasmCommandPalette` | `multiple` | `boolean` | Multiple |
+| `RasmCommandPalette` | `open` | `boolean` | Open |
+| `RasmCommandPalette` | `orientation` | `string` | Orientation |
+| `RasmCommandPalette` | `padding` | `number` | Padding |
+| `RasmCommandPalette` | `rowHeight` | `number` | Row height |
+| `RasmCommandPalette` | `rowRole` | `string` | Row role |
+| `RasmCommandPalette` | `select` | `event` | Select event |
+| `RasmCommandPalette` | `selected` | `[string]` | Selected |
+| `RasmCommandPalette` | `sticky` | `boolean` | Sticky |
+| `RasmCommandPalette` | `title` | `MessageKey` | Title |
+| `RasmCommandPalette` | `z` | `number` | Z |
+
+### `std-rasm-commit-row`
+
+one history entry on the Rasm canvas: a plate in the look commit-row/<kind>/<idle|selected|current> with the message, then the short id, the author with the time and the change counts as data text. A release over the row emits the select event; a restore region along the foot emits the restore event. The kind (user, agent, restore, undo, redo, snapshot, merge) chooses the look.
+
+```clojure
+uses RasmCommitRow from "std/behaviors/std-rasm-commit-row"
+```
+
+Entity: `RasmCommitRowRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmCommitRow` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `COMMIT_ROW_PAINT` | `COMMIT_ROW_PAINT`, `RASM_PAINT`, `COMMIT_SELECT`, `COMMIT_RESTORE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmCommitRow` | `action` | `event` | Action |
+| `RasmCommitRow` | `actionable` | `boolean` | Actionable |
+| `RasmCommitRow` | `byline` | `string` | Byline |
+| `RasmCommitRow` | `changes` | `string` | Changes |
+| `RasmCommitRow` | `current` | `boolean` | Current |
+| `RasmCommitRow` | `id` | `string` | Id |
+| `RasmCommitRow` | `lineHeight` | `number` | Line height |
+| `RasmCommitRow` | `message` | `string` | Message |
+| `RasmCommitRow` | `padding` | `number` | Padding |
+| `RasmCommitRow` | `restoreEvent` | `event` | restoreEvent |
+| `RasmCommitRow` | `selected` | `boolean` | Selected |
+| `RasmCommitRow` | `sha` | `string` | Short id |
+| `RasmCommitRow` | `variant` | `string` | Variant |
+| `RasmCommitRow` | `z` | `number` | Z |
 
 ### `std-rasm-compare`
 
@@ -538,6 +1706,104 @@ Entity: `RasmCompareRun` (runtime)
 | `RasmCompare` | `tagWidth` | `number` | Tag width |
 | `RasmCompare` | `z` | `number` | Z |
 
+### `std-rasm-connection-block`
+
+a connection note on the Rasm canvas: a plate in the look connection-block/default/idle with the block text as data. The parsing of the content string into linked terms done by the React component is not covered.
+
+```clojure
+uses RasmConnectionBlock from "std/behaviors/std-rasm-connection-block"
+```
+
+Entity: `RasmConnectionBlockRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmConnectionBlock` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `CONNECTION_BLOCK_PAINT` | `CONNECTION_BLOCK_PAINT`, `RASM_PAINT`, `CONNECTION_BLOCK_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmConnectionBlock` | `action` | `event` | Action |
+| `RasmConnectionBlock` | `actionable` | `boolean` | Actionable |
+| `RasmConnectionBlock` | `content` | `string` | Content |
+| `RasmConnectionBlock` | `id` | `string` | Id |
+| `RasmConnectionBlock` | `lineHeight` | `number` | Line height |
+| `RasmConnectionBlock` | `padding` | `number` | Padding |
+| `RasmConnectionBlock` | `variant` | `string` | Variant |
+| `RasmConnectionBlock` | `z` | `number` | Z |
+
+### `std-rasm-content-renderer`
+
+rich content as a sequence of typed lines on the Rasm canvas: one line per segment in the look `<look>/<kind>` (heading, paragraph, code, quote), inset by depth. Each line is one unwrapped line of text.
+
+```clojure
+uses RasmContentRenderer from "std/behaviors/std-rasm-content-renderer"
+```
+
+Entity: `RasmContentRendererRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmContentRenderer` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `CONTENT_RENDERER_PAINT` | `CONTENT_RENDERER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmContentRenderer` | `id` | `string` | Id |
+| `RasmContentRenderer` | `indent` | `number` | indent |
+| `RasmContentRenderer` | `look` | `string` | Look |
+| `RasmContentRenderer` | `pad` | `number` | pad |
+| `RasmContentRenderer` | `rowH` | `number` | rowH |
+| `RasmContentRenderer` | `rows` | `[RasmListRow]` | rows |
+| `RasmContentRenderer` | `z` | `number` | Z |
+
+### `std-rasm-control-grid`
+
+an on-screen control pad painted on the orbital canvas: the `buttons` in a grid of `columns`, each a cell with an icon path or label. Releasing one emits actionEvent with its id. Covers the control-grid pattern for button-driven pads; the d-pad arrangement from `kind`, diagonals, the separate press and release events and the held look are not realised (gap).
+
+```clojure
+uses RasmControlGrid from "std/behaviors/std-rasm-control-grid"
+```
+
+Entity: `RasmControlGridRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmControlGrid` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `CONTROL_GRID_PAINT` | `CONTROL_GRID_PAINT`, `RASM_PAINT`, `RASM_CONTROL_PRESSED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmControlGrid` | `active` | `string` | Active |
+| `RasmControlGrid` | `activeLook` | `string` | Active look |
+| `RasmControlGrid` | `buttons` | `[RasmNavItem]` | Buttons |
+| `RasmControlGrid` | `columns` | `number` | Columns |
+| `RasmControlGrid` | `iconSize` | `number` | Icon size |
+| `RasmControlGrid` | `id` | `string` | Id |
+| `RasmControlGrid` | `indicator` | `string` | Indicator |
+| `RasmControlGrid` | `itemEvent` | `event` | Item event |
+| `RasmControlGrid` | `itemHeight` | `number` | Item height |
+| `RasmControlGrid` | `itemLook` | `string` | Item look |
+| `RasmControlGrid` | `itemRole` | `string` | Item role |
+| `RasmControlGrid` | `itemWidth` | `number` | Item width |
+| `RasmControlGrid` | `justify` | `string` | Justify |
+| `RasmControlGrid` | `labelAlign` | `string` | Label align |
+| `RasmControlGrid` | `order` | `number` | Order |
+| `RasmControlGrid` | `orientation` | `string` | Orientation |
+| `RasmControlGrid` | `pad` | `number` | Pad |
+| `RasmControlGrid` | `surface` | `boolean` | Surface |
+| `RasmControlGrid` | `surfaceLook` | `string` | Surface look |
+| `RasmControlGrid` | `z` | `number` | Z |
+
 ### `std-rasm-countdown`
 
 the time left until an instant, ticking on the Rasm canvas. RASM_COUNTDOWN { id, at } (epoch ms) starts it: once a second it paints days, hours, minutes and seconds as four cells across its placed rect, each a two-digit value in text/title/idle over its unit in text/eyebrow/idle (the units are message keys the surface paints in the visitor's language); a value that changed since the last second rolls in from above while the others stand still. When the instant passes it rests at zero and emits COUNTDOWN_REACHED { id }. Under rtl the cells run from the right.
@@ -566,6 +1832,182 @@ Entity: `RasmCountdownRun` (runtime)
 | `RasmCountdown` | `secondsLabel` | `MessageKey` | Seconds |
 | `RasmCountdown` | `unitTop` | `number` | Unit offset |
 | `RasmCountdown` | `z` | `number` | Z |
+
+### `std-rasm-counter-template`
+
+a counter page template painted on the orbital canvas: a title at the top, a count area in the middle and a controls row under it. It places two slot ids with RASM_PLACE: the count (a std-rasm-stat-badge or std-rasm-text) and the controls (the increment, decrement and reset std-rasm-pressable atoms). Covers the counter-template pattern (title, size as `countHeight`, showReset is the owner's choice of controls); the entity and the three events are the pressables' own.
+
+```clojure
+uses RasmCounterTemplate from "std/behaviors/std-rasm-counter-template"
+```
+
+Entity: `RasmCounterTemplateRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmCounterTemplate` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `COUNTER_TEMPLATE_PAINT` | `COUNTER_TEMPLATE_PAINT`, `RASM_PAINT`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmCounterTemplate` | `controlsHeight` | `number` | Controls height |
+| `RasmCounterTemplate` | `controlsSlot` | `string` | Controls slot |
+| `RasmCounterTemplate` | `countHeight` | `number` | Count height |
+| `RasmCounterTemplate` | `countSlot` | `string` | Count slot |
+| `RasmCounterTemplate` | `id` | `string` | Id |
+| `RasmCounterTemplate` | `pad` | `number` | Pad |
+| `RasmCounterTemplate` | `surfaceLook` | `string` | Surface look |
+| `RasmCounterTemplate` | `title` | `MessageKey` | Title |
+| `RasmCounterTemplate` | `titleHeight` | `number` | Title height |
+| `RasmCounterTemplate` | `titleLook` | `string` | Title look |
+| `RasmCounterTemplate` | `z` | `number` | Z |
+
+### `std-rasm-dashboard-layout`
+
+an application shell painted on the orbital canvas: a header band with the app name, a navigation area at the reading start (layoutMode sidebar) or under the header (top), and the content area. It paints the bands and places slot ids with RASM_PLACE: header actions at the header end, the navigation (a std-rasm-sidebar or std-rasm-navigation), the content. Covers the dashboard-layout pattern (appName, layoutMode, fullBleed, children, headerActions, sidebarContent as slot ids); the user menu, notifications popover, search box, theme toggle and sign-out are other atoms placed in the header slot (gap: not built in).
+
+```clojure
+uses RasmDashboardLayout from "std/behaviors/std-rasm-dashboard-layout"
+```
+
+Entity: `RasmDashboardLayoutRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDashboardLayout` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DASHBOARD_LAYOUT_PAINT` | `DASHBOARD_LAYOUT_PAINT`, `RASM_PAINT`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDashboardLayout` | `actionsSlot` | `string` | Actions slot |
+| `RasmDashboardLayout` | `actionsWidth` | `number` | Actions width |
+| `RasmDashboardLayout` | `appName` | `MessageKey` | App name |
+| `RasmDashboardLayout` | `bandLook` | `string` | Band look |
+| `RasmDashboardLayout` | `contentSlot` | `string` | Content slot |
+| `RasmDashboardLayout` | `fullBleed` | `boolean` | Full bleed |
+| `RasmDashboardLayout` | `headerHeight` | `number` | Header height |
+| `RasmDashboardLayout` | `id` | `string` | Id |
+| `RasmDashboardLayout` | `layoutMode` | `string` | Layout mode |
+| `RasmDashboardLayout` | `navHeight` | `number` | Nav height |
+| `RasmDashboardLayout` | `navSlot` | `string` | Nav slot |
+| `RasmDashboardLayout` | `navWidth` | `number` | Nav width |
+| `RasmDashboardLayout` | `pad` | `number` | Pad |
+| `RasmDashboardLayout` | `surfaceLook` | `string` | Surface look |
+| `RasmDashboardLayout` | `titleLook` | `string` | Title look |
+| `RasmDashboardLayout` | `z` | `number` | Z |
+
+### `std-rasm-date-range-picker`
+
+the preset ranges of a date range picker on the Rasm canvas: a header and one row per preset (this week, last 30 days); a release over a row emits the pick event with { id, selected }, which the call site maps to a range. The two-month calendar and the from and to inputs of the React component are not covered; day cells are std-rasm-day-cell.
+
+```clojure
+uses RasmDateRangePicker from "std/behaviors/std-rasm-date-range-picker"
+```
+
+Entity: `RasmDateRangePickerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDateRangePicker` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `DATE_RANGE_PICKER_PAINT` | `DATE_RANGE_PICKER_PAINT`, `RASM_PAINT`, `DATE_RANGE_PICK` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDateRangePicker` | `bodyHeight` | `number` | Body height |
+| `RasmDateRangePicker` | `deselectable` | `boolean` | Deselectable |
+| `RasmDateRangePicker` | `expandable` | `boolean` | Expandable |
+| `RasmDateRangePicker` | `headerHeight` | `number` | Header height |
+| `RasmDateRangePicker` | `id` | `string` | Id |
+| `RasmDateRangePicker` | `indent` | `number` | Indent |
+| `RasmDateRangePicker` | `items` | `[RasmRowItem]` | Items |
+| `RasmDateRangePicker` | `multiple` | `boolean` | Multiple |
+| `RasmDateRangePicker` | `orientation` | `string` | Orientation |
+| `RasmDateRangePicker` | `padding` | `number` | Padding |
+| `RasmDateRangePicker` | `rowHeight` | `number` | Row height |
+| `RasmDateRangePicker` | `rowRole` | `string` | Row role |
+| `RasmDateRangePicker` | `select` | `event` | Select event |
+| `RasmDateRangePicker` | `selected` | `[string]` | Selected |
+| `RasmDateRangePicker` | `sticky` | `boolean` | Sticky |
+| `RasmDateRangePicker` | `title` | `MessageKey` | Title |
+| `RasmDateRangePicker` | `z` | `number` | Z |
+
+### `std-rasm-date-range-selector`
+
+a row of range choices (day, week, month ...) painted on the orbital canvas as a segmented control: one cell per option, the selected one in the active look. Releasing one selects it and emits itemEvent with its id. Covers the date-range-selector pattern (options as `items`, selected as `active`).
+
+```clojure
+uses RasmDateRangeSelector from "std/behaviors/std-rasm-date-range-selector"
+```
+
+Entity: `RasmDateRangeSelectorRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDateRangeSelector` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `DATE_RANGE_SELECTOR_PAINT` | `DATE_RANGE_SELECTOR_PAINT`, `RASM_PAINT`, `RASM_RANGE_SELECTED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDateRangeSelector` | `active` | `string` | Active |
+| `RasmDateRangeSelector` | `activeLook` | `string` | Active look |
+| `RasmDateRangeSelector` | `columns` | `number` | Columns |
+| `RasmDateRangeSelector` | `id` | `string` | Id |
+| `RasmDateRangeSelector` | `indicator` | `string` | Indicator |
+| `RasmDateRangeSelector` | `itemEvent` | `event` | Item event |
+| `RasmDateRangeSelector` | `itemHeight` | `number` | Item height |
+| `RasmDateRangeSelector` | `itemLook` | `string` | Item look |
+| `RasmDateRangeSelector` | `itemRole` | `string` | Item role |
+| `RasmDateRangeSelector` | `itemWidth` | `number` | Item width |
+| `RasmDateRangeSelector` | `justify` | `string` | Justify |
+| `RasmDateRangeSelector` | `labelAlign` | `string` | Label align |
+| `RasmDateRangeSelector` | `options` | `[RasmNavItem]` | Options |
+| `RasmDateRangeSelector` | `order` | `number` | Order |
+| `RasmDateRangeSelector` | `orientation` | `string` | Orientation |
+| `RasmDateRangeSelector` | `pad` | `number` | Pad |
+| `RasmDateRangeSelector` | `surface` | `boolean` | Surface |
+| `RasmDateRangeSelector` | `surfaceLook` | `string` | Surface look |
+| `RasmDateRangeSelector` | `z` | `number` | Z |
+
+### `std-rasm-day-cell`
+
+one day of a month grid on the Rasm canvas: a plate in the look day-cell/<default|today>/idle with the day label as data text; a release over it emits the action event. The calendar around it is the call site's grid (std-rasm-grid).
+
+```clojure
+uses RasmDayCell from "std/behaviors/std-rasm-day-cell"
+```
+
+Entity: `RasmDayCellRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDayCell` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `DAY_CELL_PAINT` | `DAY_CELL_PAINT`, `RASM_PAINT`, `DAY_CELL_SELECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDayCell` | `action` | `event` | Action |
+| `RasmDayCell` | `actionable` | `boolean` | Actionable |
+| `RasmDayCell` | `day` | `string` | Day |
+| `RasmDayCell` | `id` | `string` | Id |
+| `RasmDayCell` | `lineHeight` | `number` | Line height |
+| `RasmDayCell` | `padding` | `number` | Padding |
+| `RasmDayCell` | `variant` | `string` | Variant |
+| `RasmDayCell` | `z` | `number` | Z |
 
 ### `std-rasm-deck`
 
@@ -664,6 +2106,38 @@ Entity: `RasmDepthRun` (runtime)
 | `RasmDepth` | `z` | `number` | Z |
 | `RasmDepth` | `zones` | `number` | Zones |
 
+### `std-rasm-detail-panel`
+
+a detail panel on the Rasm canvas: a header and one line per field, the field name as text, its value at the reading end. A line released over emits the configured event with { id }.
+
+```clojure
+uses RasmDetailPanel from "std/behaviors/std-rasm-detail-panel"
+```
+
+Entity: `RasmDetailPanelRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDetailPanel` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `DETAIL_PANEL_PAINT` | `DETAIL_PANEL_PAINT`, `RASM_PAINT`, `RASM_DETAIL_FIELD_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDetailPanel` | `action` | `event` | action |
+| `RasmDetailPanel` | `headerH` | `number` | headerH |
+| `RasmDetailPanel` | `id` | `string` | Id |
+| `RasmDetailPanel` | `look` | `string` | Look |
+| `RasmDetailPanel` | `order` | `number` | Order |
+| `RasmDetailPanel` | `pad` | `number` | pad |
+| `RasmDetailPanel` | `rowH` | `number` | rowH |
+| `RasmDetailPanel` | `rows` | `[RasmListRow]` | rows |
+| `RasmDetailPanel` | `selectedLook` | `string` | selectedLook |
+| `RasmDetailPanel` | `title` | `MessageKey` | title |
+| `RasmDetailPanel` | `z` | `number` | Z |
+
 ### `std-rasm-diagram`
 
 a diagram of boxes and labelled arrows on the Rasm surface, for explaining how something works: a pipeline, a queue, a call and its answer. The composer declares the boxes (`nodes`: a catalog-keyed label, an optional note under it, an optional kind that picks its look) and the arrows (`edges`: source, target, an optional catalog-keyed label). It translates and measures every label on the canvas (RASM_MEASURED), asks a sibling std-graph-layout for the layout (LAYOUT_REQUEST, answered by LAYOUT_READY; the call site picks the layout's direction and routing), then scales the layout to fit its placed rect, centred. `steps` is the order the diagram is read in: a list of steps, each the ids of boxes and arrows that light together; when a RASM_ENTER names one of `playOn` (or the diagram's own id when `playOn` is empty) the steps light one after another `stepMs` apart, a token runs along each arrow as it lights, and everything stays lit. Before that nothing is lit; under reduced motion everything a step names is lit at once with no motion. With rtl the layout mirrors. Looks are diagram/node/<kind>, diagram/node/idle, diagram/node/lit, diagram/note/idle, diagram/edge/idle, diagram/edge/lit, diagram/label/idle, diagram/pill/idle and diagram/token/idle; each role a system leaves out reads the std-rasm-machine look of the same role (machine/state/idle, machine/state/active, machine/event/idle, machine/wire/idle, machine/wire/lit, machine/event/idle, machine/pill/idle, machine/token/idle), so every system that styles machines draws diagrams. It paints no state machine and takes no input.
@@ -703,6 +2177,194 @@ Entity: `RasmDiagramRun` (runtime)
 | `RasmDiagram` | `z` | `number` | Z |
 | `RasmDiagram` | `zoomStep` | `number` | Zoom step |
 
+### `std-rasm-divider`
+
+a separator line on the Rasm canvas: horizontal across the placed rect or vertical down it, solid, dashed or dotted, in the stroke of its look. A horizontal one with a label breaks in the middle, leaving `labelRoom` px each side of the centre for the label text.
+
+```clojure
+uses RasmDivider from "std/behaviors/std-rasm-divider"
+```
+
+Entity: `RasmDividerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDivider` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DIVIDER_PAINT` | `DIVIDER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDivider` | `id` | `string` | Id |
+| `RasmDivider` | `label` | `MessageKey` | label |
+| `RasmDivider` | `labelRoom` | `number` | labelRoom |
+| `RasmDivider` | `look` | `string` | Look |
+| `RasmDivider` | `orientation` | `string` | orientation |
+| `RasmDivider` | `variant` | `string` | variant |
+| `RasmDivider` | `z` | `number` | Z |
+
+### `std-rasm-doc-breadcrumb`
+
+a documentation breadcrumb trail painted on the orbital canvas: the items from the reading start with a chevron between them, the last marked as the current page; releasing one navigates to its address. Covers the doc-breadcrumb pattern.
+
+```clojure
+uses RasmDocBreadcrumb from "std/behaviors/std-rasm-doc-breadcrumb"
+```
+
+Entity: `RasmDocBreadcrumbRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDocBreadcrumb` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `DOC_BREADCRUMB_PAINT` | `DOC_BREADCRUMB_PAINT`, `RASM_PAINT`, `RASM_DOC_CRUMB_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDocBreadcrumb` | `activeLook` | `string` | Active look |
+| `RasmDocBreadcrumb` | `columns` | `number` | Columns |
+| `RasmDocBreadcrumb` | `id` | `string` | Id |
+| `RasmDocBreadcrumb` | `indicator` | `string` | Indicator |
+| `RasmDocBreadcrumb` | `itemEvent` | `event` | Item event |
+| `RasmDocBreadcrumb` | `itemHeight` | `number` | Item height |
+| `RasmDocBreadcrumb` | `itemLook` | `string` | Item look |
+| `RasmDocBreadcrumb` | `itemRole` | `string` | Item role |
+| `RasmDocBreadcrumb` | `itemWidth` | `number` | Item width |
+| `RasmDocBreadcrumb` | `items` | `[RasmNavItem]` | Items |
+| `RasmDocBreadcrumb` | `justify` | `string` | Justify |
+| `RasmDocBreadcrumb` | `labelAlign` | `string` | Label align |
+| `RasmDocBreadcrumb` | `order` | `number` | Order |
+| `RasmDocBreadcrumb` | `orientation` | `string` | Orientation |
+| `RasmDocBreadcrumb` | `pad` | `number` | Pad |
+| `RasmDocBreadcrumb` | `surface` | `boolean` | Surface |
+| `RasmDocBreadcrumb` | `surfaceLook` | `string` | Surface look |
+| `RasmDocBreadcrumb` | `z` | `number` | Z |
+
+### `std-rasm-doc-pagination`
+
+the previous and next page links at the foot of a documentation page, painted on the orbital canvas: the first at the reading start, the second at the end; releasing one navigates to its address and emits itemEvent. Covers the doc-pagination pattern (prev and next as label and address knobs).
+
+```clojure
+uses RasmDocPagination from "std/behaviors/std-rasm-doc-pagination"
+```
+
+Entity: `RasmDocPaginationRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDocPagination` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `DOC_PAGINATION_PAINT` | `DOC_PAGINATION_PAINT`, `RASM_PAINT`, `RASM_DOC_PAGE_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDocPagination` | `active` | `string` | Active |
+| `RasmDocPagination` | `activeLook` | `string` | Active look |
+| `RasmDocPagination` | `columns` | `number` | Columns |
+| `RasmDocPagination` | `id` | `string` | Id |
+| `RasmDocPagination` | `indicator` | `string` | Indicator |
+| `RasmDocPagination` | `itemEvent` | `event` | Item event |
+| `RasmDocPagination` | `itemHeight` | `number` | Item height |
+| `RasmDocPagination` | `itemLook` | `string` | Item look |
+| `RasmDocPagination` | `itemRole` | `string` | Item role |
+| `RasmDocPagination` | `itemWidth` | `number` | Item width |
+| `RasmDocPagination` | `justify` | `string` | Justify |
+| `RasmDocPagination` | `labelAlign` | `string` | Label align |
+| `RasmDocPagination` | `nextHref` | `string` | Next href |
+| `RasmDocPagination` | `nextLabel` | `MessageKey` | Next label |
+| `RasmDocPagination` | `order` | `number` | Order |
+| `RasmDocPagination` | `orientation` | `string` | Orientation |
+| `RasmDocPagination` | `pad` | `number` | Pad |
+| `RasmDocPagination` | `prevHref` | `string` | Prev href |
+| `RasmDocPagination` | `prevLabel` | `MessageKey` | Prev label |
+| `RasmDocPagination` | `surface` | `boolean` | Surface |
+| `RasmDocPagination` | `surfaceLook` | `string` | Surface look |
+| `RasmDocPagination` | `z` | `number` | Z |
+
+### `std-rasm-doc-sidebar`
+
+a documentation sidebar painted on the orbital canvas: one row per page, the page shown in the active look; releasing a row navigates to its address and emits itemEvent. Covers the doc-sidebar pattern (items; nesting by depth is not realised, gap).
+
+```clojure
+uses RasmDocSidebar from "std/behaviors/std-rasm-doc-sidebar"
+```
+
+Entity: `RasmDocSidebarRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDocSidebar` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `DOC_SIDEBAR_PAINT` | `DOC_SIDEBAR_PAINT`, `RASM_PAINT`, `RASM_DOC_SIDEBAR_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDocSidebar` | `activeHref` | `string` | Active href |
+| `RasmDocSidebar` | `activeLook` | `string` | Active look |
+| `RasmDocSidebar` | `columns` | `number` | Columns |
+| `RasmDocSidebar` | `id` | `string` | Id |
+| `RasmDocSidebar` | `indicator` | `string` | Indicator |
+| `RasmDocSidebar` | `itemEvent` | `event` | Item event |
+| `RasmDocSidebar` | `itemHeight` | `number` | Item height |
+| `RasmDocSidebar` | `itemLook` | `string` | Item look |
+| `RasmDocSidebar` | `itemRole` | `string` | Item role |
+| `RasmDocSidebar` | `itemWidth` | `number` | Item width |
+| `RasmDocSidebar` | `items` | `[RasmNavItem]` | Items |
+| `RasmDocSidebar` | `justify` | `string` | Justify |
+| `RasmDocSidebar` | `labelAlign` | `string` | Label align |
+| `RasmDocSidebar` | `order` | `number` | Order |
+| `RasmDocSidebar` | `orientation` | `string` | Orientation |
+| `RasmDocSidebar` | `pad` | `number` | Pad |
+| `RasmDocSidebar` | `surface` | `boolean` | Surface |
+| `RasmDocSidebar` | `surfaceLook` | `string` | Surface look |
+| `RasmDocSidebar` | `z` | `number` | Z |
+
+### `std-rasm-doc-toc`
+
+a table of contents on the Rasm canvas: one row per heading indented by its depth, the active heading in the selected look; a release over a row emits the select event with { id, selected }. Following the scroll position is std-rasm-spy's job. Looks doc-toc/frame/idle, doc-toc/row/idle and doc-toc/row/selected.
+
+```clojure
+uses RasmDocToc from "std/behaviors/std-rasm-doc-toc"
+```
+
+Entity: `RasmDocTocRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDocToc` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `DOC_TOC_PAINT` | `DOC_TOC_PAINT`, `RASM_PAINT`, `DOC_TOC_SELECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDocToc` | `bodyHeight` | `number` | Body height |
+| `RasmDocToc` | `deselectable` | `boolean` | Deselectable |
+| `RasmDocToc` | `expandable` | `boolean` | Expandable |
+| `RasmDocToc` | `headerHeight` | `number` | Header height |
+| `RasmDocToc` | `id` | `string` | Id |
+| `RasmDocToc` | `indent` | `number` | Indent |
+| `RasmDocToc` | `items` | `[RasmRowItem]` | Items |
+| `RasmDocToc` | `multiple` | `boolean` | Multiple |
+| `RasmDocToc` | `orientation` | `string` | Orientation |
+| `RasmDocToc` | `padding` | `number` | Padding |
+| `RasmDocToc` | `rowHeight` | `number` | Row height |
+| `RasmDocToc` | `rowRole` | `string` | Row role |
+| `RasmDocToc` | `select` | `event` | Select event |
+| `RasmDocToc` | `selected` | `[string]` | Selected |
+| `RasmDocToc` | `sticky` | `boolean` | Sticky |
+| `RasmDocToc` | `title` | `MessageKey` | Title |
+| `RasmDocToc` | `z` | `number` | Z |
+
 ### `std-rasm-dock`
 
 docks one placed child to an edge of the viewport. On RASM_RESIZE it takes the canvas size and emits RASM_PLACE for `child`: along the top or bottom edge (`edge`), stretched across the width, or `width` px wide at the start, centre or end (start and end follow the reading direction), `height` px tall (0 fills the viewport's height, for a backdrop), `margin` px in from the edges. The rect is the one the child has at scroll offset 0, so a child listed as fixed on the surface keeps it while the page scrolls: a floating bar at the top, or a footer waiting at the bottom for the page to lift away. On the breakpoints in `idleOn` it places nothing, so the page's own layout can place the child there.
@@ -730,6 +2392,71 @@ Entity: `RasmDockRun` (runtime)
 | `RasmDock` | `idleOn` | `[string]` | Idle on |
 | `RasmDock` | `margin` | `number` | Margin |
 | `RasmDock` | `width` | `number` | Width |
+
+### `std-rasm-document-details`
+
+a document metadata card on the Rasm canvas: an optional header and one line per field, the field name as text and its value at the reading end. A line released over emits the configured event with { id }.
+
+```clojure
+uses RasmDocumentDetails from "std/behaviors/std-rasm-document-details"
+```
+
+Entity: `RasmDocumentDetailsRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDocumentDetails` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `DOCUMENT_DETAILS_PAINT` | `DOCUMENT_DETAILS_PAINT`, `RASM_PAINT`, `RASM_DOC_FIELD_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDocumentDetails` | `action` | `event` | action |
+| `RasmDocumentDetails` | `headerH` | `number` | headerH |
+| `RasmDocumentDetails` | `id` | `string` | Id |
+| `RasmDocumentDetails` | `look` | `string` | Look |
+| `RasmDocumentDetails` | `order` | `number` | Order |
+| `RasmDocumentDetails` | `pad` | `number` | pad |
+| `RasmDocumentDetails` | `rowH` | `number` | rowH |
+| `RasmDocumentDetails` | `rows` | `[RasmListRow]` | rows |
+| `RasmDocumentDetails` | `selectedLook` | `string` | selectedLook |
+| `RasmDocumentDetails` | `title` | `MessageKey` | title |
+| `RasmDocumentDetails` | `z` | `number` | Z |
+
+### `std-rasm-document-panel`
+
+a document header panel on the Rasm canvas: a plate in the look document-panel/default/idle with the title, the subtitle and the value as data text and an edit region along the foot whose release emits the edit event (done when `editing` is on, a done region emits the done event). The inline editors, the cover image, the icon and the action overflow of the React component are not painted.
+
+```clojure
+uses RasmDocumentPanel from "std/behaviors/std-rasm-document-panel"
+```
+
+Entity: `RasmDocumentPanelRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDocumentPanel` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `DOCUMENT_PANEL_PAINT` | `DOCUMENT_PANEL_PAINT`, `RASM_PAINT`, `DOCUMENT_PANEL_ACTION`, `DOCUMENT_EDIT`, `DOCUMENT_DONE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDocumentPanel` | `action` | `event` | Action |
+| `RasmDocumentPanel` | `actionable` | `boolean` | Actionable |
+| `RasmDocumentPanel` | `doneEvent` | `event` | doneEvent |
+| `RasmDocumentPanel` | `editEvent` | `event` | editEvent |
+| `RasmDocumentPanel` | `id` | `string` | Id |
+| `RasmDocumentPanel` | `lineHeight` | `number` | Line height |
+| `RasmDocumentPanel` | `padding` | `number` | Padding |
+| `RasmDocumentPanel` | `subtitle` | `string` | Subtitle |
+| `RasmDocumentPanel` | `title` | `string` | Title |
+| `RasmDocumentPanel` | `value` | `string` | Value |
+| `RasmDocumentPanel` | `variant` | `string` | Variant |
+| `RasmDocumentPanel` | `z` | `number` | Z |
 
 ### `std-rasm-drag`
 
@@ -761,6 +2488,345 @@ Entity: `RasmDragItem` (runtime)
 | `RasmDrag` | `targets` | `[string]` | Targets |
 | `RasmDrag` | `z` | `number` | Z |
 
+### `std-rasm-draw-emitter`
+
+a particle emitter painted at its placed rect on the orbital canvas: it emits the `template` drawables at `rate` per second and `burst` at once, each living `lifetime` ms, with `speed`, `spread` and `gravity`. Covers the draw-emitter pattern (template, rate, burst, lifetime, spread, speed, gravity, seed, startMs); `over` and the interaction fields are not realised.
+
+```clojure
+uses RasmDrawEmitter from "std/behaviors/std-rasm-draw-emitter"
+```
+
+Entity: `RasmDrawEmitterRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawEmitter` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_EMITTER_PAINT` | `DRAW_EMITTER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawEmitter` | `burst` | `number` | Burst |
+| `RasmDrawEmitter` | `gravity` | `number` | Gravity |
+| `RasmDrawEmitter` | `id` | `string` | Id |
+| `RasmDrawEmitter` | `lifetime` | `number` | Lifetime |
+| `RasmDrawEmitter` | `rate` | `number` | Rate |
+| `RasmDrawEmitter` | `seed` | `number` | Seed |
+| `RasmDrawEmitter` | `speed` | `[number]` | Speed |
+| `RasmDrawEmitter` | `spread` | `[number]` | Spread |
+| `RasmDrawEmitter` | `startMs` | `number` | Start ms |
+| `RasmDrawEmitter` | `template` | `[node]` | Template |
+| `RasmDrawEmitter` | `z` | `number` | Z |
+
+### `std-rasm-draw-fx-layer`
+
+a layer of effect drawables (bursts, trails, narrative cues) painted at its placed rect on the orbital canvas, the `items` positioned from the rect origin. Covers the draw-fx-layer pattern (items); presets, art, sprites, tickMs and textColor are the effect atoms' own (std-fx-particles, std-fx-trail) and are not knobs here (gap).
+
+```clojure
+uses RasmDrawFxLayer from "std/behaviors/std-rasm-draw-fx-layer"
+```
+
+Entity: `RasmDrawFxLayerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawFxLayer` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_FX_LAYER_PAINT` | `DRAW_FX_LAYER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawFxLayer` | `id` | `string` | Id |
+| `RasmDrawFxLayer` | `items` | `[node]` | Items |
+| `RasmDrawFxLayer` | `opacity` | `number` | Opacity |
+| `RasmDrawFxLayer` | `rotate` | `number` | Rotate |
+| `RasmDrawFxLayer` | `scale` | `number` | Scale |
+| `RasmDrawFxLayer` | `z` | `number` | Z |
+
+### `std-rasm-draw-group`
+
+a group of drawables painted at its placed rect on the orbital canvas: the `items` are positioned relative to the rect origin and share one scale, rotation and opacity. Covers the draw-group pattern (items, scale, rotate, opacity); origin, bone binding, clip and animation are not realised (gap).
+
+```clojure
+uses RasmDrawGroup from "std/behaviors/std-rasm-draw-group"
+```
+
+Entity: `RasmDrawGroupRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawGroup` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_GROUP_PAINT` | `DRAW_GROUP_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawGroup` | `id` | `string` | Id |
+| `RasmDrawGroup` | `items` | `[node]` | Items |
+| `RasmDrawGroup` | `opacity` | `number` | Opacity |
+| `RasmDrawGroup` | `rotate` | `number` | Rotate |
+| `RasmDrawGroup` | `scale` | `number` | Scale |
+| `RasmDrawGroup` | `z` | `number` | Z |
+
+### `std-rasm-draw-mesh`
+
+one 3D mesh drawable painted at its placed rect on the orbital canvas: the `mesh` drawable is wrapped in a group at the rect origin with a scale, rotation and opacity. Covers the draw-mesh pattern by carrying the mesh as a drawable; the individual shape, size, segments, vertices, faces, skin, material and outline knobs are the drawable's own fields (gap: not separate knobs).
+
+```clojure
+uses RasmDrawMesh from "std/behaviors/std-rasm-draw-mesh"
+```
+
+Entity: `RasmDrawMeshRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawMesh` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_MESH_PAINT` | `DRAW_MESH_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawMesh` | `id` | `string` | Id |
+| `RasmDrawMesh` | `mesh` | `[node]` | Mesh |
+| `RasmDrawMesh` | `opacity` | `number` | Opacity |
+| `RasmDrawMesh` | `rotate` | `number` | Rotate |
+| `RasmDrawMesh` | `scale` | `number` | Scale |
+| `RasmDrawMesh` | `z` | `number` | Z |
+
+### `std-rasm-draw-shape`
+
+one shape painted at its placed rect on the orbital canvas: a rectangle, ellipse, polygon (sides, starRatio) or SVG path (`d`), filled and stroked from a theme look, with fill and stroke colours overridable. Covers the draw-shape pattern (shape, width, height, d, sides, starRatio, fill, stroke, strokeWidth, opacity, corners from the look); gradients, dashes, blend modes, blur, arcs (startAngle, sweep, thickness), patterns, material and animation are not realised (gap: use the pattern's ui-draw-shape atom for those until they are knobs).
+
+```clojure
+uses RasmDrawShape from "std/behaviors/std-rasm-draw-shape"
+```
+
+Entity: `RasmDrawShapeRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawShape` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_SHAPE_PAINT` | `DRAW_SHAPE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawShape` | `d` | `string` | D |
+| `RasmDrawShape` | `fill` | `string` | Fill |
+| `RasmDrawShape` | `height` | `number` | Height |
+| `RasmDrawShape` | `id` | `string` | Id |
+| `RasmDrawShape` | `look` | `string` | Look |
+| `RasmDrawShape` | `opacity` | `number` | Opacity |
+| `RasmDrawShape` | `rotate` | `number` | Rotate |
+| `RasmDrawShape` | `scale` | `number` | Scale |
+| `RasmDrawShape` | `shape` | `string` | Shape |
+| `RasmDrawShape` | `sides` | `number` | Sides |
+| `RasmDrawShape` | `starRatio` | `number` | Star ratio |
+| `RasmDrawShape` | `stroke` | `string` | Stroke |
+| `RasmDrawShape` | `strokeWidth` | `number` | Stroke width |
+| `RasmDrawShape` | `width` | `number` | Width |
+| `RasmDrawShape` | `z` | `number` | Z |
+
+### `std-rasm-draw-shape-layer`
+
+a layer of shape drawables painted at its placed rect on the orbital canvas, the `items` positioned from the rect origin. Covers the draw-shape-layer pattern (items); the layer-level batching of the shell renderer is not a knob.
+
+```clojure
+uses RasmDrawShapeLayer from "std/behaviors/std-rasm-draw-shape-layer"
+```
+
+Entity: `RasmDrawShapeLayerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawShapeLayer` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_SHAPE_LAYER_PAINT` | `DRAW_SHAPE_LAYER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawShapeLayer` | `id` | `string` | Id |
+| `RasmDrawShapeLayer` | `items` | `[node]` | Items |
+| `RasmDrawShapeLayer` | `opacity` | `number` | Opacity |
+| `RasmDrawShapeLayer` | `rotate` | `number` | Rotate |
+| `RasmDrawShapeLayer` | `scale` | `number` | Scale |
+| `RasmDrawShapeLayer` | `z` | `number` | Z |
+
+### `std-rasm-draw-skinned-mesh`
+
+one skinned mesh drawable painted at its placed rect on the orbital canvas, wrapped in a group at the rect origin. Covers the draw-skinned-mesh pattern by carrying the skinned mesh as a drawable (asset, bones, pose, clip, frame are its own fields: gap, not separate knobs).
+
+```clojure
+uses RasmDrawSkinnedMesh from "std/behaviors/std-rasm-draw-skinned-mesh"
+```
+
+Entity: `RasmDrawSkinnedMeshRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawSkinnedMesh` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_SKINNED_MESH_PAINT` | `DRAW_SKINNED_MESH_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawSkinnedMesh` | `id` | `string` | Id |
+| `RasmDrawSkinnedMesh` | `mesh` | `[node]` | Mesh |
+| `RasmDrawSkinnedMesh` | `opacity` | `number` | Opacity |
+| `RasmDrawSkinnedMesh` | `scale` | `number` | Scale |
+| `RasmDrawSkinnedMesh` | `z` | `number` | Z |
+
+### `std-rasm-draw-sprite`
+
+one picture painted at its placed rect on the orbital canvas, from an asset URL, fitted to the rect. Covers the draw-sprite pattern (asset url as `assetUrl`, width, height, opacity, flipX through a negative scale is not offered); atlas frames, animation clips, texture name, anchor and shadow are not realised (gap: std-rasm-image owns photographs with looks, ui-draw-sprite the sprite sheets).
+
+```clojure
+uses RasmDrawSprite from "std/behaviors/std-rasm-draw-sprite"
+```
+
+Entity: `RasmDrawSpriteRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawSprite` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_SPRITE_PAINT` | `DRAW_SPRITE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawSprite` | `assetUrl` | `string` | Asset url |
+| `RasmDrawSprite` | `height` | `number` | Height |
+| `RasmDrawSprite` | `id` | `string` | Id |
+| `RasmDrawSprite` | `opacity` | `number` | Opacity |
+| `RasmDrawSprite` | `width` | `number` | Width |
+| `RasmDrawSprite` | `z` | `number` | Z |
+
+### `std-rasm-draw-sprite-layer`
+
+a layer of sprite drawables painted at its placed rect on the orbital canvas, the `items` positioned from the rect origin. Covers the draw-sprite-layer pattern (items).
+
+```clojure
+uses RasmDrawSpriteLayer from "std/behaviors/std-rasm-draw-sprite-layer"
+```
+
+Entity: `RasmDrawSpriteLayerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawSpriteLayer` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_SPRITE_LAYER_PAINT` | `DRAW_SPRITE_LAYER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawSpriteLayer` | `id` | `string` | Id |
+| `RasmDrawSpriteLayer` | `items` | `[node]` | Items |
+| `RasmDrawSpriteLayer` | `opacity` | `number` | Opacity |
+| `RasmDrawSpriteLayer` | `rotate` | `number` | Rotate |
+| `RasmDrawSpriteLayer` | `scale` | `number` | Scale |
+| `RasmDrawSpriteLayer` | `z` | `number` | Z |
+
+### `std-rasm-draw-text`
+
+one text painted at its placed rect on the orbital canvas: a message key written in a theme look, aligned and wrapped inside the rect. Covers the draw-text pattern (text as a message key, align, baseline, wrap, maxWidth, opacity through the look); fit-to-box, minSize, maxLines, truncate, lineHeight, caret, selection and preedit are text-input features that std-rasm-textfield owns (gap here).
+
+```clojure
+uses RasmDrawText from "std/behaviors/std-rasm-draw-text"
+```
+
+Entity: `RasmDrawTextRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawText` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_TEXT_PAINT` | `DRAW_TEXT_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawText` | `align` | `string` | Align |
+| `RasmDrawText` | `baseline` | `string` | Baseline |
+| `RasmDrawText` | `id` | `string` | Id |
+| `RasmDrawText` | `look` | `string` | Look |
+| `RasmDrawText` | `maxWidth` | `number` | Max width |
+| `RasmDrawText` | `text` | `MessageKey` | Text |
+| `RasmDrawText` | `wrap` | `boolean` | Wrap |
+| `RasmDrawText` | `z` | `number` | Z |
+
+### `std-rasm-draw-text-layer`
+
+a layer of text drawables painted at its placed rect on the orbital canvas, the `items` positioned from the rect origin. Covers the draw-text-layer pattern (items).
+
+```clojure
+uses RasmDrawTextLayer from "std/behaviors/std-rasm-draw-text-layer"
+```
+
+Entity: `RasmDrawTextLayerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmDrawTextLayer` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `DRAW_TEXT_LAYER_PAINT` | `DRAW_TEXT_LAYER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmDrawTextLayer` | `id` | `string` | Id |
+| `RasmDrawTextLayer` | `items` | `[node]` | Items |
+| `RasmDrawTextLayer` | `opacity` | `number` | Opacity |
+| `RasmDrawTextLayer` | `rotate` | `number` | Rotate |
+| `RasmDrawTextLayer` | `scale` | `number` | Scale |
+| `RasmDrawTextLayer` | `z` | `number` | Z |
+
+### `std-rasm-edge-decoration`
+
+a repeated motif down the side edges of a placed rect on the Rasm canvas: arches, a waving vine or a diamond lattice, one repeat per `width` px of height, on the left edge, the right edge or both, clipped to the edge strip. The stroke comes from the look edge-decoration/<variant>/idle. It paints no text and takes no pointer.
+
+```clojure
+uses RasmEdgeDecoration from "std/behaviors/std-rasm-edge-decoration"
+```
+
+Entity: `RasmEdgeDecorationRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmEdgeDecoration` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `EDGE_DECORATION_PAINT` | `EDGE_DECORATION_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmEdgeDecoration` | `id` | `string` | Id |
+| `RasmEdgeDecoration` | `side` | `string` | Side |
+| `RasmEdgeDecoration` | `strokeWidth` | `number` | Stroke width |
+| `RasmEdgeDecoration` | `variant` | `string` | Variant |
+| `RasmEdgeDecoration` | `width` | `number` | Width |
+| `RasmEdgeDecoration` | `z` | `number` | Z |
+
 ### `std-rasm-emoji-picker`
 
 a grid of emoji on the Rasm canvas, painted inside the rect RASM_PLACE gives it (usually a std-rasm-overlay's content). The emoji are the declared `emojis`, laid out in rows of square cells of `cell` px from the reading start, as many rows as the rect holds. Each cell is a focusable button named by its emoji for assistive technology; a press released on a cell, or RASM_ACTIVATE for it from the keyboard, emits the configured pick event { id, emoji, target }. RASM_EMOJI_TARGET { id, target } for its id sets what the next pick is for (a message id, or empty for the composer), so one picker serves several callers. Looks are emoji/cell/idle (the cell, transparent when absent) and emoji/glyph/idle (the glyph's colour).
@@ -789,6 +2855,127 @@ Entity: `RasmEmojiPickerRun` (runtime)
 | `RasmEmojiPicker` | `order` | `number` | Focus order |
 | `RasmEmojiPicker` | `pickAction` | `event` | Pick event |
 | `RasmEmojiPicker` | `z` | `number` | Z |
+
+### `std-rasm-empty-state`
+
+an empty state painted on the orbital canvas: an icon, a title, a message and an optional action button, centred on a plate. The action emits `actionEvent`. Covers the empty-state pattern (the description prop is the message; destructive paints the plate with the look named by `variantLooks.error`).
+
+```clojure
+uses RasmEmptyState from "std/behaviors/std-rasm-empty-state"
+```
+
+Entity: `RasmEmptyStateRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmEmptyState` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `EMPTY_STATE_PAINT` | `EMPTY_STATE_PAINT`, `RASM_PAINT`, `RASM_EMPTY_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmEmptyState` | `accentLook` | `string` | Accent look |
+| `RasmEmptyState` | `actionEvent` | `event` | Action event |
+| `RasmEmptyState` | `actionHeight` | `number` | Action height |
+| `RasmEmptyState` | `actionLabel` | `MessageKey` | Action label |
+| `RasmEmptyState` | `actionWidth` | `number` | Action width |
+| `RasmEmptyState` | `align` | `string` | Align |
+| `RasmEmptyState` | `bodyHeight` | `number` | Body height |
+| `RasmEmptyState` | `bodyLook` | `string` | Body look |
+| `RasmEmptyState` | `icon` | `string` | Icon |
+| `RasmEmptyState` | `iconSize` | `number` | Icon size |
+| `RasmEmptyState` | `id` | `string` | Id |
+| `RasmEmptyState` | `message` | `MessageKey` | Message |
+| `RasmEmptyState` | `order` | `number` | Order |
+| `RasmEmptyState` | `pad` | `number` | Pad |
+| `RasmEmptyState` | `surface` | `boolean` | Surface |
+| `RasmEmptyState` | `surfaceLook` | `string` | Surface look |
+| `RasmEmptyState` | `title` | `MessageKey` | Title |
+| `RasmEmptyState` | `titleHeight` | `number` | Title height |
+| `RasmEmptyState` | `titleLook` | `string` | Title look |
+| `RasmEmptyState` | `variant` | `string` | Variant |
+| `RasmEmptyState` | `variantLooks` | `Map<string,string>` | Variant looks |
+| `RasmEmptyState` | `z` | `number` | Z |
+
+### `std-rasm-error-boundary`
+
+a failure boundary painted on the orbital canvas: while it holds, it places the `childSlot` id over its whole rect; once RASM_BOUNDARY_FAILED { id } arrives it stops placing the child and paints the fallback title and message on a plate with a retry button that clears the failure and emits retryEvent. Covers the error-boundary pattern (children as the child slot id, fallback as the title, message and retry button, onError as errorEvent emitted when the failure arrives); a render-time exception cannot be caught by an atom, so the owner sends RASM_BOUNDARY_FAILED from the trait that detects it.
+
+```clojure
+uses RasmErrorBoundary from "std/behaviors/std-rasm-error-boundary"
+```
+
+Entity: `RasmErrorBoundaryRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmErrorBoundary` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_BOUNDARY_FAILED`, `RASM_POINTER`, `ERROR_BOUNDARY_PAINT` | `ERROR_BOUNDARY_PAINT`, `RASM_PAINT`, `RASM_BOUNDARY_ERROR`, `RASM_BOUNDARY_RETRY`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmErrorBoundary` | `accentLook` | `string` | Accent look |
+| `RasmErrorBoundary` | `bodyLook` | `string` | Body look |
+| `RasmErrorBoundary` | `childSlot` | `string` | Child slot |
+| `RasmErrorBoundary` | `errorEvent` | `event` | Error event |
+| `RasmErrorBoundary` | `fallbackMessage` | `MessageKey` | Fallback message |
+| `RasmErrorBoundary` | `fallbackTitle` | `MessageKey` | Fallback title |
+| `RasmErrorBoundary` | `id` | `string` | Id |
+| `RasmErrorBoundary` | `order` | `number` | Order |
+| `RasmErrorBoundary` | `pad` | `number` | Pad |
+| `RasmErrorBoundary` | `retryEvent` | `event` | Retry event |
+| `RasmErrorBoundary` | `retryHeight` | `number` | Retry height |
+| `RasmErrorBoundary` | `retryLabel` | `MessageKey` | Retry label |
+| `RasmErrorBoundary` | `retryWidth` | `number` | Retry width |
+| `RasmErrorBoundary` | `surfaceLook` | `string` | Surface look |
+| `RasmErrorBoundary` | `titleLook` | `string` | Title look |
+| `RasmErrorBoundary` | `z` | `number` | Z |
+
+### `std-rasm-error-state`
+
+an error state painted on the orbital canvas: a title and a message and a retry button that emits `retryEvent`, centred on a plate. Covers the error-state pattern.
+
+```clojure
+uses RasmErrorState from "std/behaviors/std-rasm-error-state"
+```
+
+Entity: `RasmErrorStateRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmErrorState` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `ERROR_STATE_PAINT` | `ERROR_STATE_PAINT`, `RASM_PAINT`, `RASM_RETRY` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmErrorState` | `accentLook` | `string` | Accent look |
+| `RasmErrorState` | `actionEvent` | `event` | Action event |
+| `RasmErrorState` | `actionHeight` | `number` | Action height |
+| `RasmErrorState` | `actionLabel` | `MessageKey` | Action label |
+| `RasmErrorState` | `actionWidth` | `number` | Action width |
+| `RasmErrorState` | `align` | `string` | Align |
+| `RasmErrorState` | `bodyHeight` | `number` | Body height |
+| `RasmErrorState` | `bodyLook` | `string` | Body look |
+| `RasmErrorState` | `id` | `string` | Id |
+| `RasmErrorState` | `message` | `MessageKey` | Message |
+| `RasmErrorState` | `order` | `number` | Order |
+| `RasmErrorState` | `pad` | `number` | Pad |
+| `RasmErrorState` | `surface` | `boolean` | Surface |
+| `RasmErrorState` | `surfaceLook` | `string` | Surface look |
+| `RasmErrorState` | `title` | `MessageKey` | Title |
+| `RasmErrorState` | `titleHeight` | `number` | Title height |
+| `RasmErrorState` | `titleLook` | `string` | Title look |
+| `RasmErrorState` | `variant` | `string` | Variant |
+| `RasmErrorState` | `variantLooks` | `Map<string,string>` | Variant looks |
+| `RasmErrorState` | `z` | `number` | Z |
 
 ### `std-rasm-facets`
 
@@ -879,6 +3066,160 @@ Entity: `RasmFieldsRun` (runtime)
 | `RasmFields` | `padding` | `number` | Padding |
 | `RasmFields` | `rowH` | `number` | Row height |
 | `RasmFields` | `z` | `number` | Z |
+
+### `std-rasm-file-tree`
+
+a file tree on the Rasm canvas: the visible nodes as rows indented by depth, the selected path in the selected look; a release over a row emits the select event with { id, selected }. Folding and unfolding, drag reordering and per-node actions of the React component are not covered: the call site hands over the nodes that are visible and re-hands them when a folder is released.
+
+```clojure
+uses RasmFileTree from "std/behaviors/std-rasm-file-tree"
+```
+
+Entity: `RasmFileTreeRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFileTree` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `FILE_TREE_PAINT` | `FILE_TREE_PAINT`, `RASM_PAINT`, `FILE_TREE_SELECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFileTree` | `bodyHeight` | `number` | Body height |
+| `RasmFileTree` | `deselectable` | `boolean` | Deselectable |
+| `RasmFileTree` | `expandable` | `boolean` | Expandable |
+| `RasmFileTree` | `headerHeight` | `number` | Header height |
+| `RasmFileTree` | `id` | `string` | Id |
+| `RasmFileTree` | `indent` | `number` | Indent |
+| `RasmFileTree` | `items` | `[RasmRowItem]` | Items |
+| `RasmFileTree` | `multiple` | `boolean` | Multiple |
+| `RasmFileTree` | `orientation` | `string` | Orientation |
+| `RasmFileTree` | `padding` | `number` | Padding |
+| `RasmFileTree` | `rowHeight` | `number` | Row height |
+| `RasmFileTree` | `rowRole` | `string` | Row role |
+| `RasmFileTree` | `select` | `event` | Select event |
+| `RasmFileTree` | `selected` | `[string]` | Selected |
+| `RasmFileTree` | `sticky` | `boolean` | Sticky |
+| `RasmFileTree` | `title` | `MessageKey` | Title |
+| `RasmFileTree` | `z` | `number` | Z |
+
+### `std-rasm-filter-group`
+
+a row of filter chips painted on the orbital canvas: each chip toggles in the picked set (the picked ones wear the active look) and emits `event` with { id, picked }; an optional clear cell empties the set and emits `clearEvent`. Covers the filter-group pattern (filters as `items`, event, clearEvent, allLabel as `clearLabel`); the entity-driven filter list, query and the toolbar look are not realised (the owner passes the filters).
+
+```clojure
+uses RasmFilterGroup from "std/behaviors/std-rasm-filter-group"
+```
+
+Entity: `RasmFilterGroupRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFilterGroup` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `FILTER_GROUP_PAINT` | `FILTER_GROUP_PAINT`, `RASM_PAINT`, `RASM_FILTER_CHANGED`, `RASM_FILTER_CLEARED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFilterGroup` | `activeLook` | `string` | Active look |
+| `RasmFilterGroup` | `clearEvent` | `event` | Clear event |
+| `RasmFilterGroup` | `clearLabel` | `MessageKey` | Clear label |
+| `RasmFilterGroup` | `columns` | `number` | Columns |
+| `RasmFilterGroup` | `event` | `event` | Event |
+| `RasmFilterGroup` | `filters` | `[RasmNavItem]` | Filters |
+| `RasmFilterGroup` | `id` | `string` | Id |
+| `RasmFilterGroup` | `indicator` | `string` | Indicator |
+| `RasmFilterGroup` | `itemHeight` | `number` | Item height |
+| `RasmFilterGroup` | `itemLook` | `string` | Item look |
+| `RasmFilterGroup` | `itemRole` | `string` | Item role |
+| `RasmFilterGroup` | `itemWidth` | `number` | Item width |
+| `RasmFilterGroup` | `justify` | `string` | Justify |
+| `RasmFilterGroup` | `labelAlign` | `string` | Label align |
+| `RasmFilterGroup` | `order` | `number` | Order |
+| `RasmFilterGroup` | `orientation` | `string` | Orientation |
+| `RasmFilterGroup` | `pad` | `number` | Pad |
+| `RasmFilterGroup` | `picked` | `[string]` | Picked |
+| `RasmFilterGroup` | `surface` | `boolean` | Surface |
+| `RasmFilterGroup` | `surfaceLook` | `string` | Surface look |
+| `RasmFilterGroup` | `z` | `number` | Z |
+
+### `std-rasm-filter-pill`
+
+a filter chip painted on the orbital canvas: a label with an optional icon path and a remove mark, on a plate that wears the active look while selected. Releasing the plate emits clickEvent, the mark removeEvent; RASM_X_SELECTED sets `selected`. Covers the filter-pill pattern (label, icon, removable, selected, clickEvent, removeEvent); `variant` and `size` are the owner's looks, `clickPayload` is not carried.
+
+```clojure
+uses RasmFilterPill from "std/behaviors/std-rasm-filter-pill"
+```
+
+Entity: `RasmFilterPillRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFilterPill` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_X_SELECTED`, `RASM_POINTER`, `FILTER_PILL_PAINT` | `FILTER_PILL_PAINT`, `RASM_PAINT`, `RASM_PILL_CLICKED`, `RASM_PILL_REMOVED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFilterPill` | `activeLook` | `string` | Active look |
+| `RasmFilterPill` | `align` | `string` | Align |
+| `RasmFilterPill` | `clickEvent` | `event` | Click event |
+| `RasmFilterPill` | `icon` | `string` | Icon |
+| `RasmFilterPill` | `iconSize` | `number` | Icon size |
+| `RasmFilterPill` | `id` | `string` | Id |
+| `RasmFilterPill` | `label` | `MessageKey` | Label |
+| `RasmFilterPill` | `labelLook` | `string` | Label look |
+| `RasmFilterPill` | `order` | `number` | Order |
+| `RasmFilterPill` | `pad` | `number` | Pad |
+| `RasmFilterPill` | `removable` | `boolean` | Removable |
+| `RasmFilterPill` | `removeEvent` | `event` | Remove event |
+| `RasmFilterPill` | `selected` | `boolean` | Selected |
+| `RasmFilterPill` | `surfaceLook` | `string` | Surface look |
+| `RasmFilterPill` | `z` | `number` | Z |
+
+### `std-rasm-floating-toolbar`
+
+a row of tool buttons on the Rasm canvas: one equal cell per item across the rect, each emitting the select event with { id, selected } when released over. The corner placement (top and bottom, left, centre, right) is the call site's: place the rect with std-rasm-dock or std-rasm-pin.
+
+```clojure
+uses RasmFloatingToolbar from "std/behaviors/std-rasm-floating-toolbar"
+```
+
+Entity: `RasmFloatingToolbarRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFloatingToolbar` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `FLOATING_TOOLBAR_PAINT` | `FLOATING_TOOLBAR_PAINT`, `RASM_PAINT`, `FLOATING_TOOLBAR_SELECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFloatingToolbar` | `bodyHeight` | `number` | Body height |
+| `RasmFloatingToolbar` | `deselectable` | `boolean` | Deselectable |
+| `RasmFloatingToolbar` | `expandable` | `boolean` | Expandable |
+| `RasmFloatingToolbar` | `headerHeight` | `number` | Header height |
+| `RasmFloatingToolbar` | `id` | `string` | Id |
+| `RasmFloatingToolbar` | `indent` | `number` | Indent |
+| `RasmFloatingToolbar` | `items` | `[RasmRowItem]` | Items |
+| `RasmFloatingToolbar` | `multiple` | `boolean` | Multiple |
+| `RasmFloatingToolbar` | `orientation` | `string` | Orientation |
+| `RasmFloatingToolbar` | `padding` | `number` | Padding |
+| `RasmFloatingToolbar` | `rowHeight` | `number` | Row height |
+| `RasmFloatingToolbar` | `rowRole` | `string` | Row role |
+| `RasmFloatingToolbar` | `select` | `event` | Select event |
+| `RasmFloatingToolbar` | `selected` | `[string]` | Selected |
+| `RasmFloatingToolbar` | `sticky` | `boolean` | Sticky |
+| `RasmFloatingToolbar` | `title` | `MessageKey` | Title |
+| `RasmFloatingToolbar` | `z` | `number` | Z |
 
 ### `std-rasm-flow`
 
@@ -1015,7 +3356,7 @@ Entity: `RasmFocusItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmFocus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `RasmFocus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 
 **Config knobs**
 
@@ -1054,6 +3395,192 @@ Entity: `RasmFormRun` (runtime)
 | `RasmForm` | `requiredKey` | `MessageKey` | Required message |
 | `RasmForm` | `submitted` | `event` | Submitted |
 
+### `std-rasm-form-actions`
+
+the action buttons of a form on the Rasm canvas: the primary and secondary actions as equal cells across the rect (or down it with orientation vertical), each emitting the select event with { id, selected } when released over. The segmented and toggle variants, the filters and the entity-driven look presets of the React component are not covered.
+
+```clojure
+uses RasmFormActions from "std/behaviors/std-rasm-form-actions"
+```
+
+Entity: `RasmFormActionsRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFormActions` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `FORM_ACTIONS_PAINT` | `FORM_ACTIONS_PAINT`, `RASM_PAINT`, `FORM_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFormActions` | `bodyHeight` | `number` | Body height |
+| `RasmFormActions` | `deselectable` | `boolean` | Deselectable |
+| `RasmFormActions` | `expandable` | `boolean` | Expandable |
+| `RasmFormActions` | `headerHeight` | `number` | Header height |
+| `RasmFormActions` | `id` | `string` | Id |
+| `RasmFormActions` | `indent` | `number` | Indent |
+| `RasmFormActions` | `items` | `[RasmRowItem]` | Items |
+| `RasmFormActions` | `multiple` | `boolean` | Multiple |
+| `RasmFormActions` | `orientation` | `string` | Orientation |
+| `RasmFormActions` | `padding` | `number` | Padding |
+| `RasmFormActions` | `rowHeight` | `number` | Row height |
+| `RasmFormActions` | `rowRole` | `string` | Row role |
+| `RasmFormActions` | `select` | `event` | Select event |
+| `RasmFormActions` | `selected` | `[string]` | Selected |
+| `RasmFormActions` | `sticky` | `boolean` | Sticky |
+| `RasmFormActions` | `title` | `MessageKey` | Title |
+| `RasmFormActions` | `z` | `number` | Z |
+
+### `std-rasm-form-field`
+
+a labelled field wrapper painted on the orbital canvas: the label above, a required mark after it, the field atom placed under the label with RASM_PLACE and a hint line under the field. Covers the form-field pattern (label, required, hint, children as the field slot id).
+
+```clojure
+uses RasmFormField from "std/behaviors/std-rasm-form-field"
+```
+
+Entity: `RasmFormFieldRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFormField` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `FORM_FIELD_PAINT` | `FORM_FIELD_PAINT`, `RASM_PAINT`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFormField` | `fieldSlot` | `string` | Field slot |
+| `RasmFormField` | `hint` | `MessageKey` | Hint |
+| `RasmFormField` | `hintHeight` | `number` | Hint height |
+| `RasmFormField` | `hintLook` | `string` | Hint look |
+| `RasmFormField` | `id` | `string` | Id |
+| `RasmFormField` | `label` | `MessageKey` | Label |
+| `RasmFormField` | `labelHeight` | `number` | Label height |
+| `RasmFormField` | `labelLook` | `string` | Label look |
+| `RasmFormField` | `required` | `boolean` | Required |
+| `RasmFormField` | `z` | `number` | Z |
+
+### `std-rasm-form-layout`
+
+the vertical layout of a form painted on the orbital canvas: the atoms in `children` placed one per row with an optional rule between them. Covers the form-layout pattern (children as ids, dividers); the table-state props of its registry entry (sort, search, page, filters) are not realised.
+
+```clojure
+uses RasmFormLayout from "std/behaviors/std-rasm-form-layout"
+```
+
+Entity: `RasmFormLayoutRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFormLayout` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `FORM_LAYOUT_PAINT` | `FORM_LAYOUT_PAINT`, `RASM_PAINT`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFormLayout` | `children` | `[string]` | Children |
+| `RasmFormLayout` | `dividerLook` | `string` | Divider look |
+| `RasmFormLayout` | `dividers` | `boolean` | Dividers |
+| `RasmFormLayout` | `gap` | `number` | Gap |
+| `RasmFormLayout` | `id` | `string` | Id |
+| `RasmFormLayout` | `pad` | `number` | Pad |
+| `RasmFormLayout` | `rowHeight` | `number` | Row height |
+| `RasmFormLayout` | `surface` | `boolean` | Surface |
+| `RasmFormLayout` | `surfaceLook` | `string` | Surface look |
+| `RasmFormLayout` | `titleLook` | `string` | Title look |
+| `RasmFormLayout` | `z` | `number` | Z |
+
+### `std-rasm-form-section`
+
+a section of a form painted on the orbital canvas: an optional title and the field atoms in `children` placed one per row, with submit and cancel buttons off by default. Covers the form-section pattern with the same limits as std-rasm-form: it lays out field atoms the owner lists and does not generate fields from an entity.
+
+```clojure
+uses RasmFormSection from "std/behaviors/std-rasm-form-section"
+```
+
+Entity: `RasmFormSectionRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFormSection` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `FORM_SECTION_PAINT` | `FORM_SECTION_PAINT`, `RASM_PAINT`, `SAVE`, `CANCEL`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFormSection` | `accentLook` | `string` | Accent look |
+| `RasmFormSection` | `buttonHeight` | `number` | Button height |
+| `RasmFormSection` | `buttonWidth` | `number` | Button width |
+| `RasmFormSection` | `cancelEvent` | `event` | Cancel event |
+| `RasmFormSection` | `cancelLabel` | `MessageKey` | Cancel label |
+| `RasmFormSection` | `children` | `[string]` | Children |
+| `RasmFormSection` | `dividerLook` | `string` | Divider look |
+| `RasmFormSection` | `dividers` | `boolean` | Dividers |
+| `RasmFormSection` | `gap` | `number` | Gap |
+| `RasmFormSection` | `id` | `string` | Id |
+| `RasmFormSection` | `order` | `number` | Order |
+| `RasmFormSection` | `pad` | `number` | Pad |
+| `RasmFormSection` | `rowHeight` | `number` | Row height |
+| `RasmFormSection` | `secondaryLook` | `string` | Secondary look |
+| `RasmFormSection` | `showCancel` | `boolean` | Show cancel |
+| `RasmFormSection` | `showSubmit` | `boolean` | Show submit |
+| `RasmFormSection` | `submitEvent` | `event` | Submit event |
+| `RasmFormSection` | `submitLabel` | `MessageKey` | Submit label |
+| `RasmFormSection` | `surface` | `boolean` | Surface |
+| `RasmFormSection` | `surfaceLook` | `string` | Surface look |
+| `RasmFormSection` | `title` | `MessageKey` | Title |
+| `RasmFormSection` | `titleHeight` | `number` | Title height |
+| `RasmFormSection` | `titleLook` | `string` | Title look |
+| `RasmFormSection` | `z` | `number` | Z |
+
+### `std-rasm-form-section-header`
+
+a collapsible form section heading painted on the orbital canvas: a title and subtitle, a badge at the end of the title row, an optional icon and a chevron that flips `collapsed` and emits `toggleEvent`. Covers the form-section-header pattern; the hasErrors and isComplete states of the React component are not painted (gap).
+
+```clojure
+uses RasmFormSectionHeader from "std/behaviors/std-rasm-form-section-header"
+```
+
+Entity: `RasmFormSectionHeaderRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmFormSectionHeader` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `FORM_SECTION_HEADER_PAINT` | `FORM_SECTION_HEADER_PAINT`, `RASM_PAINT`, `RASM_TOGGLE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmFormSectionHeader` | `align` | `string` | Align |
+| `RasmFormSectionHeader` | `badge` | `MessageKey` | Badge |
+| `RasmFormSectionHeader` | `bodyHeight` | `number` | Body height |
+| `RasmFormSectionHeader` | `bodyLook` | `string` | Body look |
+| `RasmFormSectionHeader` | `collapsed` | `boolean` | Collapsed |
+| `RasmFormSectionHeader` | `collapsible` | `boolean` | Collapsible |
+| `RasmFormSectionHeader` | `icon` | `string` | Icon |
+| `RasmFormSectionHeader` | `iconSize` | `number` | Icon size |
+| `RasmFormSectionHeader` | `id` | `string` | Id |
+| `RasmFormSectionHeader` | `order` | `number` | Order |
+| `RasmFormSectionHeader` | `pad` | `number` | Pad |
+| `RasmFormSectionHeader` | `subtitle` | `MessageKey` | Subtitle |
+| `RasmFormSectionHeader` | `surface` | `boolean` | Surface |
+| `RasmFormSectionHeader` | `surfaceLook` | `string` | Surface look |
+| `RasmFormSectionHeader` | `title` | `MessageKey` | Title |
+| `RasmFormSectionHeader` | `titleHeight` | `number` | Title height |
+| `RasmFormSectionHeader` | `titleLook` | `string` | Title look |
+| `RasmFormSectionHeader` | `toggleEvent` | `event` | Toggle event |
+| `RasmFormSectionHeader` | `z` | `number` | Z |
+
 ### `std-rasm-frames`
 
 an image sequence played over one placed rect, by the page scroll or by the clock. Each declared frame is a picture cropped to the rect and clipped to it. With drive scroll the canvas plays the sequence at the scroll position while the rect crosses the view (progress 0 as its top reaches the `enter` fraction of the view, 1 as its bottom reaches `exit`): frame by frame each one fades in, holds and fades into the next, turning from -swing to swing degrees as it passes, so scrolling back plays it backwards and a pinned rect (a std-rasm-surface `fixed` id) becomes a scrubbed turn-around of one subject. With drive clock the frames play on their own: each shows for `frameMs`, fades into the next over `fadeMs` and drifts sideways across its picture by `drift` of the rect's width, looping forever, as a moving full-bleed hero. A clock sequence stops, showing its first frame as a still, under reduced motion (RASM_MOTION) and while RASM_FRAMES_PAUSED says checked, so a visitor can pause it. With `alt` the sequence is announced once as one image.
@@ -1088,6 +3615,159 @@ Entity: `RasmFramesRun` (runtime)
 | `RasmFrames` | `swing` | `number` | Swing |
 | `RasmFrames` | `z` | `number` | Z |
 
+### `std-rasm-game-hud`
+
+a game heads-up display painted on the orbital canvas: one cell per stat showing its label and its value under it, in a row on a plate. It takes no pointer. Covers the game-hud pattern (stats as `items`: the value is the detail line); position, size and variant are the owner's placement and looks.
+
+```clojure
+uses RasmGameHud from "std/behaviors/std-rasm-game-hud"
+```
+
+Entity: `RasmGameHudRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmGameHud` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_ITEM_ACTIVE`, `GAME_HUD_PAINT` | `GAME_HUD_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmGameHud` | `active` | `string` | Active |
+| `RasmGameHud` | `activeLook` | `string` | Active look |
+| `RasmGameHud` | `columns` | `number` | Columns |
+| `RasmGameHud` | `id` | `string` | Id |
+| `RasmGameHud` | `indicator` | `string` | Indicator |
+| `RasmGameHud` | `itemHeight` | `number` | Item height |
+| `RasmGameHud` | `itemLook` | `string` | Item look |
+| `RasmGameHud` | `itemRole` | `string` | Item role |
+| `RasmGameHud` | `itemWidth` | `number` | Item width |
+| `RasmGameHud` | `justify` | `string` | Justify |
+| `RasmGameHud` | `labelAlign` | `string` | Label align |
+| `RasmGameHud` | `order` | `number` | Order |
+| `RasmGameHud` | `orientation` | `string` | Orientation |
+| `RasmGameHud` | `pad` | `number` | Pad |
+| `RasmGameHud` | `stats` | `[RasmNavItem]` | Stats |
+| `RasmGameHud` | `surface` | `boolean` | Surface |
+| `RasmGameHud` | `surfaceLook` | `string` | Surface look |
+| `RasmGameHud` | `z` | `number` | Z |
+
+### `std-rasm-game-menu`
+
+a game menu painted on the orbital canvas: a title and subtitle above one row per option, centred on a plate. Releasing a row emits itemEvent with its id. Covers the game-menu pattern (title, subtitle, options as `items`); the background image and logo are placed by their own atoms.
+
+```clojure
+uses RasmGameMenu from "std/behaviors/std-rasm-game-menu"
+```
+
+Entity: `RasmGameMenuRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmGameMenu` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `GAME_MENU_PAINT` | `GAME_MENU_PAINT`, `RASM_PAINT`, `RASM_MENU_SELECTED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmGameMenu` | `active` | `string` | Active |
+| `RasmGameMenu` | `activeLook` | `string` | Active look |
+| `RasmGameMenu` | `bodyLook` | `string` | Body look |
+| `RasmGameMenu` | `columns` | `number` | Columns |
+| `RasmGameMenu` | `headerHeight` | `number` | Header height |
+| `RasmGameMenu` | `id` | `string` | Id |
+| `RasmGameMenu` | `indicator` | `string` | Indicator |
+| `RasmGameMenu` | `itemEvent` | `event` | Item event |
+| `RasmGameMenu` | `itemHeight` | `number` | Item height |
+| `RasmGameMenu` | `itemLook` | `string` | Item look |
+| `RasmGameMenu` | `itemRole` | `string` | Item role |
+| `RasmGameMenu` | `itemWidth` | `number` | Item width |
+| `RasmGameMenu` | `justify` | `string` | Justify |
+| `RasmGameMenu` | `labelAlign` | `string` | Label align |
+| `RasmGameMenu` | `options` | `[RasmNavItem]` | Options |
+| `RasmGameMenu` | `order` | `number` | Order |
+| `RasmGameMenu` | `orientation` | `string` | Orientation |
+| `RasmGameMenu` | `pad` | `number` | Pad |
+| `RasmGameMenu` | `subtitle` | `MessageKey` | Subtitle |
+| `RasmGameMenu` | `surface` | `boolean` | Surface |
+| `RasmGameMenu` | `surfaceLook` | `string` | Surface look |
+| `RasmGameMenu` | `title` | `MessageKey` | Title |
+| `RasmGameMenu` | `titleLook` | `string` | Title look |
+| `RasmGameMenu` | `z` | `number` | Z |
+
+### `std-rasm-game-shell`
+
+a game screen frame painted on the orbital canvas: an optional top bar with the app name, a play area, a controls strip at the foot and an overlay over everything. It places four slot ids with RASM_PLACE: the HUD in the top bar, the addons at the top bar end, the controls in the strip and the overlay over the whole rect; the play area is the `contentSlot`. Covers the game-shell pattern (appName, showTopBar, hud, addons, controls, overlay, children); the background and HUD background assets are std-rasm-image atoms the owner places, and the font and data-theme are the surface's.
+
+```clojure
+uses RasmGameShell from "std/behaviors/std-rasm-game-shell"
+```
+
+Entity: `RasmGameShellRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmGameShell` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `GAME_SHELL_PAINT` | `GAME_SHELL_PAINT`, `RASM_PAINT`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmGameShell` | `addonsSlot` | `string` | Addons slot |
+| `RasmGameShell` | `addonsWidth` | `number` | Addons width |
+| `RasmGameShell` | `appName` | `MessageKey` | App name |
+| `RasmGameShell` | `bandLook` | `string` | Band look |
+| `RasmGameShell` | `barHeight` | `number` | Bar height |
+| `RasmGameShell` | `contentSlot` | `string` | Content slot |
+| `RasmGameShell` | `controlsHeight` | `number` | Controls height |
+| `RasmGameShell` | `controlsSlot` | `string` | Controls slot |
+| `RasmGameShell` | `hudSlot` | `string` | Hud slot |
+| `RasmGameShell` | `id` | `string` | Id |
+| `RasmGameShell` | `overlaySlot` | `string` | Overlay slot |
+| `RasmGameShell` | `pad` | `number` | Pad |
+| `RasmGameShell` | `showTopBar` | `boolean` | Show top bar |
+| `RasmGameShell` | `surfaceLook` | `string` | Surface look |
+| `RasmGameShell` | `titleLook` | `string` | Title look |
+| `RasmGameShell` | `z` | `number` | Z |
+
+### `std-rasm-gantt`
+
+a task timeline on the Rasm canvas: one row per task with its plain title at the reading start and a bar over a day axis (start and end as day numbers from `rangeStart`, `dayWidth` px per day), the bar look chosen by the task status (gantt/bar/<status>, gantt/bar/idle when none), straight dependency lines between linked bars and an optional today marker. A release over a bar emits the bar event with { id }. Date strings, grouping, the empty state and scroll are not covered: days are numbers.
+
+```clojure
+uses RasmGantt from "std/behaviors/std-rasm-gantt"
+```
+
+Entity: `RasmGanttRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmGantt` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `GANTT_PAINT` | `GANTT_PAINT`, `RASM_PAINT`, `GANTT_BAR` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmGantt` | `barEvent` | `event` | Bar event |
+| `RasmGantt` | `dayWidth` | `number` | Day width |
+| `RasmGantt` | `headerHeight` | `number` | Header height |
+| `RasmGantt` | `id` | `string` | Id |
+| `RasmGantt` | `labelWidth` | `number` | Label width |
+| `RasmGantt` | `links` | `[RasmGanttLink]` | Links |
+| `RasmGantt` | `rangeStart` | `number` | Range start |
+| `RasmGantt` | `rowHeight` | `number` | Row height |
+| `RasmGantt` | `tasks` | `[RasmGanttTask]` | Tasks |
+| `RasmGantt` | `today` | `number` | Today |
+| `RasmGantt` | `z` | `number` | Z |
+
 ### `std-rasm-gate`
 
 an intro gate over the first screen. Until it opens, it paints an opaque curtain in the `look`'s fill over the `anchor` rect (and blocks the pointer there) and shows the `contents` ids (a counter, a skip control) above it. RASM_GATE_LIFT, which a count's done event or a skip control's action can be named to, or Escape, lifts the curtain: it slides up off the anchor over `liftMs`, the contents are hidden at once, and the gate is gone. Nothing is shown until the surface has reported the viewer's motion preference: under reduced motion the gate never paints and the contents stay hidden, so the page opens straight onto its first screen.
@@ -1114,6 +3794,70 @@ Entity: `RasmGateRun` (runtime)
 | `RasmGate` | `liftMs` | `number` | Lift duration |
 | `RasmGate` | `look` | `string` | Curtain look |
 | `RasmGate` | `z` | `number` | Z |
+
+### `std-rasm-generic-app-template`
+
+a page template painted on the orbital canvas: a header band with a title and subtitle, a content area and an optional footer band. It paints the bands and places three slot ids inside its own rect with RASM_PLACE: the header actions at the header end, the content between, the footer. The composer fills the slots with other atoms. Covers the generic-app-template pattern (title, subtitle, headerActions, children, footer as slot ids); the entity prop is the owner's.
+
+```clojure
+uses RasmGenericAppTemplate from "std/behaviors/std-rasm-generic-app-template"
+```
+
+Entity: `RasmGenericAppTemplateRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmGenericAppTemplate` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `GENERIC_APP_TEMPLATE_PAINT` | `GENERIC_APP_TEMPLATE_PAINT`, `RASM_PAINT`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmGenericAppTemplate` | `actionsSlot` | `string` | Actions slot |
+| `RasmGenericAppTemplate` | `actionsWidth` | `number` | Actions width |
+| `RasmGenericAppTemplate` | `bandLook` | `string` | Band look |
+| `RasmGenericAppTemplate` | `bodyLook` | `string` | Body look |
+| `RasmGenericAppTemplate` | `contentSlot` | `string` | Content slot |
+| `RasmGenericAppTemplate` | `footerHeight` | `number` | Footer height |
+| `RasmGenericAppTemplate` | `footerSlot` | `string` | Footer slot |
+| `RasmGenericAppTemplate` | `headerHeight` | `number` | Header height |
+| `RasmGenericAppTemplate` | `id` | `string` | Id |
+| `RasmGenericAppTemplate` | `pad` | `number` | Pad |
+| `RasmGenericAppTemplate` | `subtitle` | `MessageKey` | Subtitle |
+| `RasmGenericAppTemplate` | `surfaceLook` | `string` | Surface look |
+| `RasmGenericAppTemplate` | `title` | `MessageKey` | Title |
+| `RasmGenericAppTemplate` | `titleLook` | `string` | Title look |
+| `RasmGenericAppTemplate` | `z` | `number` | Z |
+
+### `std-rasm-geometric-pattern`
+
+a tiled ornament on the Rasm canvas: one motif (an 6-, 8-, 10- or 12-point star, the khatam star, a double or filled rosette, seigaiha waves, a Greek key) repeated in square tiles of `cell` px over the whole placed rect or over edge bands (left, right, both, or all four edges), each region clipped to its box. The motif colours come from the look geometric-pattern/<variant>/idle. It paints no text and takes no pointer.
+
+```clojure
+uses RasmGeometricPattern from "std/behaviors/std-rasm-geometric-pattern"
+```
+
+Entity: `RasmGeometricPatternRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmGeometricPattern` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `GEOMETRIC_PATTERN_PAINT` | `GEOMETRIC_PATTERN_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmGeometricPattern` | `band` | `number` | Band |
+| `RasmGeometricPattern` | `cell` | `number` | Cell |
+| `RasmGeometricPattern` | `id` | `string` | Id |
+| `RasmGeometricPattern` | `mode` | `string` | Mode |
+| `RasmGeometricPattern` | `strokeWidth` | `number` | Stroke width |
+| `RasmGeometricPattern` | `variant` | `string` | Variant |
+| `RasmGeometricPattern` | `z` | `number` | Z |
 
 ### `std-rasm-gesture`
 
@@ -1146,6 +3890,70 @@ Entity: `RasmGestureItem` (runtime)
 | `RasmGesture` | `wheelMin` | `number` | Wheel threshold |
 | `RasmGesture` | `wheelRestMs` | `number` | Wheel rest |
 | `RasmGesture` | `z` | `number` | Z |
+
+### `std-rasm-gradient-divider`
+
+a hairline rule across the placed rect on the Rasm canvas with a diamond ornament at its centre. The rule takes the fill of the look gradient-divider/line/idle and the diamond its stroke colour; the rule is a plain fill, not a fade to transparent at the ends. It paints no text and takes no pointer.
+
+```clojure
+uses RasmGradientDivider from "std/behaviors/std-rasm-gradient-divider"
+```
+
+Entity: `RasmGradientDividerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmGradientDivider` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `GRADIENT_DIVIDER_PAINT` | `GRADIENT_DIVIDER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmGradientDivider` | `id` | `string` | Id |
+| `RasmGradientDivider` | `ornament` | `number` | Ornament |
+| `RasmGradientDivider` | `thickness` | `number` | Thickness |
+| `RasmGradientDivider` | `z` | `number` | Z |
+
+### `std-rasm-graph-canvas`
+
+a node and edge graph painted on the orbital canvas: nodes as circles with labels at their given positions, edges as lines between them by id, a title, and extra drawables over it. With `interactive` a node released over itself emits nodeClickEvent with its id. Covers the graph-canvas pattern for manual layouts (nodes, edges, title, nodeClickEvent, interactive); the force layout (repulsion, linkDistance, nodeSpacing), dragging, proposedEdges, similarity, badges, selectedNodeActions and the zoom are not realised (gap: the positions come from the owner, e.g. std-graph-layout).
+
+```clojure
+uses RasmGraphCanvas from "std/behaviors/std-rasm-graph-canvas"
+```
+
+Entity: `RasmGraphCanvasRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmGraphCanvas` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `GRAPH_CANVAS_PAINT` | `GRAPH_CANVAS_PAINT`, `RASM_PAINT`, `RASM_SCENE_NODE_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmGraphCanvas` | `edgeLook` | `string` | Edge look |
+| `RasmGraphCanvas` | `edges` | `[SceneEdge]` | Edges |
+| `RasmGraphCanvas` | `id` | `string` | Id |
+| `RasmGraphCanvas` | `interactive` | `boolean` | Interactive |
+| `RasmGraphCanvas` | `labelLook` | `string` | Label look |
+| `RasmGraphCanvas` | `nodeClickEvent` | `event` | Node click event |
+| `RasmGraphCanvas` | `nodeLook` | `string` | Node look |
+| `RasmGraphCanvas` | `nodeRadius` | `number` | Node radius |
+| `RasmGraphCanvas` | `nodes` | `[SceneNode]` | Nodes |
+| `RasmGraphCanvas` | `order` | `number` | Order |
+| `RasmGraphCanvas` | `pad` | `number` | Pad |
+| `RasmGraphCanvas` | `shapes` | `[node]` | Shapes |
+| `RasmGraphCanvas` | `surfaceLook` | `string` | Surface look |
+| `RasmGraphCanvas` | `title` | `MessageKey` | Title |
+| `RasmGraphCanvas` | `titleHeight` | `number` | Title height |
+| `RasmGraphCanvas` | `titleLook` | `string` | Title look |
+| `RasmGraphCanvas` | `toneLooks` | `Map<string,string>` | Tone looks |
+| `RasmGraphCanvas` | `z` | `number` | Z |
 
 ### `std-rasm-grid`
 
@@ -1187,6 +3995,82 @@ Entity: `RasmGridRun` (runtime)
 | `RasmGrid` | `variantBy` | `string` | Variant by |
 | `RasmGrid` | `variants` | `Map<string,RasmGridShape>` | Variants |
 | `RasmGrid` | `z` | `number` | Z |
+
+### `std-rasm-header`
+
+an application top bar painted on the orbital canvas: a menu toggle at the reading start, the brand name, and slot ids placed with RASM_PLACE for the logo, the navigation, the search and the actions (a std-rasm-navigation, std-rasm-textfield and std-rasm-pressable atoms). The toggle flips the open state and emits onMenuToggle; releasing the brand emits onLogoClick and navigates to brandHref. Covers the header pattern (brandName, showMenuToggle, isMenuOpen, brandHref, onLogoClick, onMenuToggle, logo, navigationItems, search and actions as slot ids); the avatar and user menu are an owner atom in the actions slot, and `variant`, `look` and `sticky` are the owner's placement.
+
+```clojure
+uses RasmHeader from "std/behaviors/std-rasm-header"
+```
+
+Entity: `RasmHeaderRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmHeader` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `HEADER_PAINT` | `HEADER_PAINT`, `RASM_PAINT`, `RASM_MENU_TOGGLE`, `RASM_LOGO_CLICK`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmHeader` | `actionsSlot` | `string` | Actions slot |
+| `RasmHeader` | `actionsWidth` | `number` | Actions width |
+| `RasmHeader` | `bandLook` | `string` | Band look |
+| `RasmHeader` | `brandHref` | `string` | Brand href |
+| `RasmHeader` | `brandName` | `MessageKey` | Brand name |
+| `RasmHeader` | `brandWidth` | `number` | Brand width |
+| `RasmHeader` | `id` | `string` | Id |
+| `RasmHeader` | `isMenuOpen` | `boolean` | Is menu open |
+| `RasmHeader` | `logoClickEvent` | `event` | Logo click event |
+| `RasmHeader` | `logoSize` | `number` | Logo size |
+| `RasmHeader` | `logoSlot` | `string` | Logo slot |
+| `RasmHeader` | `menuToggleEvent` | `event` | Menu toggle event |
+| `RasmHeader` | `navSlot` | `string` | Nav slot |
+| `RasmHeader` | `order` | `number` | Order |
+| `RasmHeader` | `pad` | `number` | Pad |
+| `RasmHeader` | `searchSlot` | `string` | Search slot |
+| `RasmHeader` | `searchWidth` | `number` | Search width |
+| `RasmHeader` | `showMenuToggle` | `boolean` | Show menu toggle |
+| `RasmHeader` | `titleLook` | `string` | Title look |
+| `RasmHeader` | `z` | `number` | Z |
+
+### `std-rasm-health-bar`
+
+a game health display painted on the orbital canvas: one heart per point (full for the current ones), a fill bar, or the number alone, with the value text and an optional level. RASM_METER_SET { id, value } changes the current value. Covers the health-bar pattern (current, max, format, level, showLabel); labelSuffix is not painted; frameAsset and fillAsset images and `animated` are not realised.
+
+```clojure
+uses RasmHealthBar from "std/behaviors/std-rasm-health-bar"
+```
+
+Entity: `RasmHealthBarRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmHealthBar` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_METER_SET`, `HEALTH_BAR_PAINT` | `HEALTH_BAR_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmHealthBar` | `current` | `number` | Current |
+| `RasmHealthBar` | `fillLook` | `string` | Fill look |
+| `RasmHealthBar` | `format` | `string` | Format |
+| `RasmHealthBar` | `heart` | `string` | Heart |
+| `RasmHealthBar` | `id` | `string` | Id |
+| `RasmHealthBar` | `labelLook` | `string` | Label look |
+| `RasmHealthBar` | `level` | `number` | Level |
+| `RasmHealthBar` | `max` | `number` | Max |
+| `RasmHealthBar` | `pad` | `number` | Pad |
+| `RasmHealthBar` | `pipGap` | `number` | Pip gap |
+| `RasmHealthBar` | `pipSize` | `number` | Pip size |
+| `RasmHealthBar` | `showLabel` | `boolean` | Show label |
+| `RasmHealthBar` | `trackLook` | `string` | Track look |
+| `RasmHealthBar` | `z` | `number` | Z |
 
 ### `std-rasm-hscroll`
 
@@ -1317,6 +4201,271 @@ Entity: `RasmImageCycleRun` (runtime)
 | `RasmImageCycle` | `seconds` | `number` | Seconds per shot |
 | `RasmImageCycle` | `tablet` | `[string]` | Tablet pictures |
 
+### `std-rasm-import-preview-tree`
+
+the units an import would create, on the Rasm canvas: rows indented by depth with a label and a meta line, and the skipped ones as further rows the call site marks with its own ids. A release over a row emits the select event with { id, selected }. The confirm and cancel buttons of the React component are not part of it: place two std-rasm-pressable controls beside it.
+
+```clojure
+uses RasmImportPreviewTree from "std/behaviors/std-rasm-import-preview-tree"
+```
+
+Entity: `RasmImportPreviewTreeRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmImportPreviewTree` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `IMPORT_PREVIEW_TREE_PAINT` | `IMPORT_PREVIEW_TREE_PAINT`, `RASM_PAINT`, `IMPORT_PREVIEW_SELECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmImportPreviewTree` | `bodyHeight` | `number` | Body height |
+| `RasmImportPreviewTree` | `deselectable` | `boolean` | Deselectable |
+| `RasmImportPreviewTree` | `expandable` | `boolean` | Expandable |
+| `RasmImportPreviewTree` | `headerHeight` | `number` | Header height |
+| `RasmImportPreviewTree` | `id` | `string` | Id |
+| `RasmImportPreviewTree` | `indent` | `number` | Indent |
+| `RasmImportPreviewTree` | `items` | `[RasmRowItem]` | Items |
+| `RasmImportPreviewTree` | `multiple` | `boolean` | Multiple |
+| `RasmImportPreviewTree` | `orientation` | `string` | Orientation |
+| `RasmImportPreviewTree` | `padding` | `number` | Padding |
+| `RasmImportPreviewTree` | `rowHeight` | `number` | Row height |
+| `RasmImportPreviewTree` | `rowRole` | `string` | Row role |
+| `RasmImportPreviewTree` | `select` | `event` | Select event |
+| `RasmImportPreviewTree` | `selected` | `[string]` | Selected |
+| `RasmImportPreviewTree` | `sticky` | `boolean` | Sticky |
+| `RasmImportPreviewTree` | `title` | `MessageKey` | Title |
+| `RasmImportPreviewTree` | `z` | `number` | Z |
+
+### `std-rasm-import-source-picker`
+
+a list of import sources on the Rasm canvas: a title, one row per source with a label and a meta line; a release over a row emits the select event with { id, selected }. The file chooser of the React component is a host ask the call site makes.
+
+```clojure
+uses RasmImportSourcePicker from "std/behaviors/std-rasm-import-source-picker"
+```
+
+Entity: `RasmImportSourcePickerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmImportSourcePicker` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `IMPORT_SOURCE_PICKER_PAINT` | `IMPORT_SOURCE_PICKER_PAINT`, `RASM_PAINT`, `IMPORT_SOURCE_SELECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmImportSourcePicker` | `bodyHeight` | `number` | Body height |
+| `RasmImportSourcePicker` | `deselectable` | `boolean` | Deselectable |
+| `RasmImportSourcePicker` | `expandable` | `boolean` | Expandable |
+| `RasmImportSourcePicker` | `headerHeight` | `number` | Header height |
+| `RasmImportSourcePicker` | `id` | `string` | Id |
+| `RasmImportSourcePicker` | `indent` | `number` | Indent |
+| `RasmImportSourcePicker` | `items` | `[RasmRowItem]` | Items |
+| `RasmImportSourcePicker` | `multiple` | `boolean` | Multiple |
+| `RasmImportSourcePicker` | `orientation` | `string` | Orientation |
+| `RasmImportSourcePicker` | `padding` | `number` | Padding |
+| `RasmImportSourcePicker` | `rowHeight` | `number` | Row height |
+| `RasmImportSourcePicker` | `rowRole` | `string` | Row role |
+| `RasmImportSourcePicker` | `select` | `event` | Select event |
+| `RasmImportSourcePicker` | `selected` | `[string]` | Selected |
+| `RasmImportSourcePicker` | `sticky` | `boolean` | Sticky |
+| `RasmImportSourcePicker` | `title` | `MessageKey` | Title |
+| `RasmImportSourcePicker` | `z` | `number` | Z |
+
+### `std-rasm-infinite-scroll-sentinel`
+
+asks for the next page when a std-rasm-scroll nears its end. It paints nothing: it follows the RASM_SCROLLED reports of the scroller named by `scroller` and emits the load-more event once when the distance to the end (max minus offset) falls to `threshold` px or less while `hasMore` is on and no load is running; INFINITE_SCROLL_SENTINEL_STATE { id, hasMore, loading } from the data source clears the load and updates hasMore. The pointer-based IntersectionObserver of the React component is replaced by the scroll reports, so it needs a std-rasm-scroll.
+
+```clojure
+uses RasmInfiniteScrollSentinel from "std/behaviors/std-rasm-infinite-scroll-sentinel"
+```
+
+Entity: `RasmInfiniteScrollSentinelRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmInfiniteScrollSentinel` | `RASM_SCROLLED`, `INFINITE_SCROLL_SENTINEL_STATE` | `INFINITE_SCROLL_LOAD_MORE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmInfiniteScrollSentinel` | `hasMore` | `boolean` | Has more |
+| `RasmInfiniteScrollSentinel` | `id` | `string` | Id |
+| `RasmInfiniteScrollSentinel` | `loadMore` | `event` | Load more event |
+| `RasmInfiniteScrollSentinel` | `scroller` | `string` | Scroller |
+| `RasmInfiniteScrollSentinel` | `threshold` | `number` | Threshold |
+
+### `std-rasm-law-reference-tooltip`
+
+a legal reference tooltip on the Rasm canvas: a plate in the look law-reference-tooltip/default/idle with the law title and body as catalog keys and the citation as data text, shown only while the pointer is over the control whose id is `target` (shown on enter, hidden on leave). Its position is the rect RASM_PLACE gives it; the side preset of the React component is the call site's placement (std-rasm-anchor).
+
+```clojure
+uses RasmLawReferenceTooltip from "std/behaviors/std-rasm-law-reference-tooltip"
+```
+
+Entity: `RasmLawReferenceTooltipRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmLawReferenceTooltip` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `LAW_REFERENCE_TOOLTIP_PAINT` | `LAW_REFERENCE_TOOLTIP_PAINT`, `RASM_PAINT`, `LAW_REFERENCE_TOOLTIP_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmLawReferenceTooltip` | `action` | `event` | Action |
+| `RasmLawReferenceTooltip` | `actionable` | `boolean` | Actionable |
+| `RasmLawReferenceTooltip` | `body` | `MessageKey` | Body |
+| `RasmLawReferenceTooltip` | `citation` | `string` | Citation |
+| `RasmLawReferenceTooltip` | `id` | `string` | Id |
+| `RasmLawReferenceTooltip` | `lineHeight` | `number` | Line height |
+| `RasmLawReferenceTooltip` | `padding` | `number` | Padding |
+| `RasmLawReferenceTooltip` | `target` | `string` | Target |
+| `RasmLawReferenceTooltip` | `title` | `MessageKey` | Title |
+| `RasmLawReferenceTooltip` | `variant` | `string` | Variant |
+| `RasmLawReferenceTooltip` | `z` | `number` | Z |
+
+### `std-rasm-layers-panel`
+
+a layer list on the Rasm canvas: an optional header and one line per layer inset by depth, the chosen one in `selectedLook`. A line released over becomes chosen and emits the configured event with { id }.
+
+```clojure
+uses RasmLayersPanel from "std/behaviors/std-rasm-layers-panel"
+```
+
+Entity: `RasmLayersPanelRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmLayersPanel` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `LAYERS_PANEL_PAINT` | `LAYERS_PANEL_PAINT`, `RASM_PAINT`, `RASM_LAYER_SELECTED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmLayersPanel` | `action` | `event` | action |
+| `RasmLayersPanel` | `headerH` | `number` | headerH |
+| `RasmLayersPanel` | `id` | `string` | Id |
+| `RasmLayersPanel` | `indent` | `number` | indent |
+| `RasmLayersPanel` | `look` | `string` | Look |
+| `RasmLayersPanel` | `order` | `number` | Order |
+| `RasmLayersPanel` | `pad` | `number` | pad |
+| `RasmLayersPanel` | `rowH` | `number` | rowH |
+| `RasmLayersPanel` | `rows` | `[RasmListRow]` | rows |
+| `RasmLayersPanel` | `selectedLook` | `string` | selectedLook |
+| `RasmLayersPanel` | `title` | `MessageKey` | title |
+| `RasmLayersPanel` | `z` | `number` | Z |
+
+### `std-rasm-learning-canvas`
+
+a plain learning scene painted on the orbital canvas: a plate with a title and the drawables of `shapes` positioned from the scene origin. Covers the learning-canvas pattern (title, shapes); particles, projector, readouts, traces and the key maps are not realised (gap).
+
+```clojure
+uses RasmLearningCanvas from "std/behaviors/std-rasm-learning-canvas"
+```
+
+Entity: `RasmLearningCanvasRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmLearningCanvas` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `LEARNING_CANVAS_PAINT` | `LEARNING_CANVAS_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmLearningCanvas` | `id` | `string` | Id |
+| `RasmLearningCanvas` | `labelLook` | `string` | Label look |
+| `RasmLearningCanvas` | `pad` | `number` | Pad |
+| `RasmLearningCanvas` | `shapes` | `[node]` | Shapes |
+| `RasmLearningCanvas` | `surfaceLook` | `string` | Surface look |
+| `RasmLearningCanvas` | `title` | `MessageKey` | Title |
+| `RasmLearningCanvas` | `titleHeight` | `number` | Title height |
+| `RasmLearningCanvas` | `titleLook` | `string` | Title look |
+| `RasmLearningCanvas` | `z` | `number` | Z |
+
+### `std-rasm-likert-scale`
+
+a rating scale on the Rasm canvas: the question as the header and one equal cell per option across the rect, the chosen one in the selected look; a release over a cell emits the change event with { id, selected }. Looks likert-scale/frame/idle, likert-scale/row/idle and likert-scale/row/selected; the radios and buttons variants are two look sets, not two layouts.
+
+```clojure
+uses RasmLikertScale from "std/behaviors/std-rasm-likert-scale"
+```
+
+Entity: `RasmLikertScaleRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmLikertScale` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `LIKERT_SCALE_PAINT` | `LIKERT_SCALE_PAINT`, `RASM_PAINT`, `LIKERT_CHANGE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmLikertScale` | `bodyHeight` | `number` | Body height |
+| `RasmLikertScale` | `deselectable` | `boolean` | Deselectable |
+| `RasmLikertScale` | `expandable` | `boolean` | Expandable |
+| `RasmLikertScale` | `headerHeight` | `number` | Header height |
+| `RasmLikertScale` | `id` | `string` | Id |
+| `RasmLikertScale` | `indent` | `number` | Indent |
+| `RasmLikertScale` | `items` | `[RasmRowItem]` | Items |
+| `RasmLikertScale` | `multiple` | `boolean` | Multiple |
+| `RasmLikertScale` | `orientation` | `string` | Orientation |
+| `RasmLikertScale` | `padding` | `number` | Padding |
+| `RasmLikertScale` | `rowHeight` | `number` | Row height |
+| `RasmLikertScale` | `rowRole` | `string` | Row role |
+| `RasmLikertScale` | `select` | `event` | Select event |
+| `RasmLikertScale` | `selected` | `[string]` | Selected |
+| `RasmLikertScale` | `sticky` | `boolean` | Sticky |
+| `RasmLikertScale` | `title` | `MessageKey` | Title |
+| `RasmLikertScale` | `z` | `number` | Z |
+
+### `std-rasm-line-chart`
+
+a line chart on the Rasm canvas: optional horizontal grid lines, an optional area under the line in `areaLook`, the line in the stroke of the look, an optional value text over each point, and the label under each point. The vertical range is the lowest to the highest data value.
+
+```clojure
+uses RasmLineChart from "std/behaviors/std-rasm-line-chart"
+```
+
+Entity: `RasmLineChartRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmLineChart` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `LINE_CHART_PAINT` | `LINE_CHART_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmLineChart` | `areaLook` | `string` | areaLook |
+| `RasmLineChart` | `data` | `[RasmChartPoint]` | data |
+| `RasmLineChart` | `id` | `string` | Id |
+| `RasmLineChart` | `look` | `string` | Look |
+| `RasmLineChart` | `pad` | `number` | pad |
+| `RasmLineChart` | `showArea` | `boolean` | showArea |
+| `RasmLineChart` | `showGrid` | `boolean` | showGrid |
+| `RasmLineChart` | `showValues` | `boolean` | showValues |
+| `RasmLineChart` | `z` | `number` | Z |
+
 ### `std-rasm-link`
 
 a labelled arrow from one placed rect to another, painted in the origin the first was placed in, for showing that one thing talks to another (one machine emits, the other listens). It keeps the rects RASM_PLACE gives its `source` and `target` ids and draws an orthogonal wire between them: from the side of `source` that faces `target` to the facing side of `target`, across when they stand side by side, down or up when one stands over the other, with an arrowhead at `target` and its `label` beside the middle of the wire. LINK_FIRE says something just travelled it: a token runs from `source` to `target` and the wire lights for the run. Looks are the machine wire looks (machine/wire/idle, machine/wire/lit, machine/token/idle, machine/event/idle), so a link beside a std-rasm-machine reads as one of its wires. Reduced motion lights the wire without the token.
@@ -1437,6 +4586,36 @@ Entity: `RasmLoaderRun` (runtime)
 | `RasmLoader` | `quotes` | `[MessageKey]` |  |
 | `RasmLoader` | `title` | `string` |  |
 
+### `std-rasm-loading-state`
+
+a loading state on the Rasm canvas: a ground over the placed rect that blocks the pointer (the fill of the look `groundLook` names, surface/ground/idle by default), a ring turning once per `periodMs` on the canvas clock above the centre, and the `message` key as a status line under it, both in the colour and font of the look `textLook` names (text/body/idle by default). A look the theme does not announce paints nothing for its part.
+
+```clojure
+uses RasmLoadingState from "std/behaviors/std-rasm-loading-state"
+```
+
+Entity: `RasmLoadingStateRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmLoadingState` | `RASM_THEME`, `RASM_PLACE`, `LOADING_STATE_PAINT` | `LOADING_STATE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmLoadingState` | `groundLook` | `string` | Ground look |
+| `RasmLoadingState` | `id` | `string` | Id |
+| `RasmLoadingState` | `message` | `MessageKey` | Message |
+| `RasmLoadingState` | `messageGap` | `number` | Message gap |
+| `RasmLoadingState` | `periodMs` | `number` | Period |
+| `RasmLoadingState` | `ringSize` | `number` | Ring size |
+| `RasmLoadingState` | `ringWidth` | `number` | Ring width |
+| `RasmLoadingState` | `textLook` | `string` | Text look |
+| `RasmLoadingState` | `z` | `number` | Z |
+
 ### `std-rasm-machine`
 
 paints a described trait's state machine on the Rasm surface the way a reader follows it: states in ranks from the initial one, one wire per pair of states carrying a label of that pair's events, each with a guard mark when one of its arms is guarded and one glyph per effect in order. It describes its subject (behavior/describe) and leaves out the transitions of the events its `omit` knob names, measures the state and event names on the canvas (RASM_MEASURED), asks a sibling std-graph-layout for the layout (LAYOUT_REQUEST, answered by LAYOUT_READY; the call site composes the layout with routing direct), then scales the layout to its placed rect and reports its height (RASM_EXTENT). MACHINE_AT { state, event } says the subject moved: the current state takes the now badge, visited states keep their order number, and the move plays five beats along the wire it took (a token leaves the source, crosses the guard, the wire draws behind it, the effect glyphs strike in order, the target blooms). MACHINE_REFUSED { event } says a guarded event was refused at the current state: the token stops at the guard, which shakes, and nothing moves. An event of a wire leaving the current state is a button that emits MACHINE_PICK { event, from, to }, except INIT, which only the kernel sends. Looks are keyed machine/<part>/<state>; an effect glyph is the operator's own glyph from the std operator table (behavior/describe answers it as machine.glyphs), colored by the look machine/effect/other, whose decor is the mark of an operator with no glyph. With rtl the layout mirrors. Reduced motion keeps the final frame with an opacity crossfade only.
@@ -1486,6 +4665,39 @@ Entity: `RasmMachineRun` (runtime)
 | `RasmMachine` | `subject` | `trait` | Subject |
 | `RasmMachine` | `tokenRadius` | `number` | Token size |
 | `RasmMachine` | `z` | `number` | Z |
+
+### `std-rasm-map-view`
+
+a slippy map on the Rasm canvas: 256 px raster tiles from the `tileUrl` template laid out in Web Mercator around the centre latitude and longitude at a whole `zoom`, clipped to the placed rect, with round markers and straight-segment routes projected over them and an optional attribution key. A release over a marker emits the marker event with { id }; a release over the tiles emits the map event with { lat, lng }. Panning, zoom gestures, fitting bounds, the clicked pin, popups and fractional zoom are not covered. Looks map-view/tiles/idle, map-view/marker/idle and map-view/route/idle.
+
+```clojure
+uses RasmMapView from "std/behaviors/std-rasm-map-view"
+```
+
+Entity: `RasmMapViewRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmMapView` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `MAP_VIEW_PAINT` | `MAP_VIEW_PAINT`, `RASM_PAINT`, `MAP_VIEW_MARKER`, `MAP_VIEW_CLICK` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmMapView` | `attribution` | `MessageKey` | Attribution |
+| `RasmMapView` | `centerLat` | `number` | Center latitude |
+| `RasmMapView` | `centerLng` | `number` | Center longitude |
+| `RasmMapView` | `id` | `string` | Id |
+| `RasmMapView` | `mapEvent` | `event` | Map event |
+| `RasmMapView` | `markerEvent` | `event` | Marker event |
+| `RasmMapView` | `markerSize` | `number` | Marker size |
+| `RasmMapView` | `markers` | `[RasmMapMarker]` | Markers |
+| `RasmMapView` | `routes` | `[RasmMapRoute]` | Routes |
+| `RasmMapView` | `tileUrl` | `string` | Tile URL |
+| `RasmMapView` | `z` | `number` | Z |
+| `RasmMapView` | `zoom` | `number` | Zoom |
 
 ### `std-rasm-markdown`
 
@@ -1622,6 +4834,155 @@ Entity: `RasmMaterialRun` (runtime)
 | `RasmMaterial` | `wheel` | `boolean` | Wheel |
 | `RasmMaterial` | `z` | `number` | Z |
 
+### `std-rasm-math-canvas`
+
+a coordinate plane painted on the orbital canvas: a plate with a title, an optional grid and axes over the range xMin..xMax, yMin..yMax, points in plot units, and extra drawables over it. Covers the math-canvas pattern for grid, axes, points and shapes; curves, vectors, regions, bars, guides, angles, hops, tick labels and the aspect mode are not realised (gap: a function curve needs a sampled `points` list from the owner).
+
+```clojure
+uses RasmMathCanvas from "std/behaviors/std-rasm-math-canvas"
+```
+
+Entity: `RasmMathCanvasRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmMathCanvas` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `MATH_CANVAS_PAINT` | `MATH_CANVAS_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmMathCanvas` | `axisLook` | `string` | Axis look |
+| `RasmMathCanvas` | `gridLook` | `string` | Grid look |
+| `RasmMathCanvas` | `gridStep` | `number` | Grid step |
+| `RasmMathCanvas` | `id` | `string` | Id |
+| `RasmMathCanvas` | `labelLook` | `string` | Label look |
+| `RasmMathCanvas` | `pad` | `number` | Pad |
+| `RasmMathCanvas` | `pointRadius` | `number` | Point radius |
+| `RasmMathCanvas` | `points` | `[ScenePoint]` | Points |
+| `RasmMathCanvas` | `shapes` | `[node]` | Shapes |
+| `RasmMathCanvas` | `showAxes` | `boolean` | Show axes |
+| `RasmMathCanvas` | `showGrid` | `boolean` | Show grid |
+| `RasmMathCanvas` | `surfaceLook` | `string` | Surface look |
+| `RasmMathCanvas` | `title` | `MessageKey` | Title |
+| `RasmMathCanvas` | `titleHeight` | `number` | Title height |
+| `RasmMathCanvas` | `titleLook` | `string` | Title look |
+| `RasmMathCanvas` | `xMax` | `number` | X max |
+| `RasmMathCanvas` | `xMin` | `number` | X min |
+| `RasmMathCanvas` | `yMax` | `number` | Y max |
+| `RasmMathCanvas` | `yMin` | `number` | Y min |
+| `RasmMathCanvas` | `z` | `number` | Z |
+
+### `std-rasm-matrix-question`
+
+a grid of single-choice questions on the Rasm canvas: statements down the reading start, answers across the top, and a round cell for each pair that fills when chosen; releasing a cell picks that answer for the row (one per row) and emits the changed event with { row, column }. Statements and answers are catalog keys or plain data text. Looks matrix-question/cell/idle, matrix-question/cell/chosen and matrix-question/header/idle.
+
+```clojure
+uses RasmMatrixQuestion from "std/behaviors/std-rasm-matrix-question"
+```
+
+Entity: `RasmMatrixQuestionRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmMatrixQuestion` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `MATRIX_QUESTION_PAINT` | `MATRIX_QUESTION_PAINT`, `RASM_PAINT`, `MATRIX_QUESTION_CHANGED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmMatrixQuestion` | `changed` | `event` | Changed event |
+| `RasmMatrixQuestion` | `columns` | `[RasmMatrixAxis]` | Columns |
+| `RasmMatrixQuestion` | `disabled` | `boolean` | Disabled |
+| `RasmMatrixQuestion` | `headerHeight` | `number` | Header height |
+| `RasmMatrixQuestion` | `id` | `string` | Id |
+| `RasmMatrixQuestion` | `rowHeight` | `number` | Row height |
+| `RasmMatrixQuestion` | `rowLabelWidth` | `number` | Row label width |
+| `RasmMatrixQuestion` | `rows` | `[RasmMatrixAxis]` | Rows |
+| `RasmMatrixQuestion` | `title` | `MessageKey` | Title |
+| `RasmMatrixQuestion` | `values` | `Map<string,string>` | Values |
+| `RasmMatrixQuestion` | `z` | `number` | Z |
+
+### `std-rasm-menu`
+
+an action menu on the Rasm canvas: a frame with an optional header and one row per item with its label and optional meta; a release over a row emits the select event with { id, selected } and keeps no selection. RASM_OVERLAY_OPEN style opening is the MENU_OPEN event for its id. The trigger and the placement of the React component are the call site's pressable and std-rasm-anchor. Looks menu/frame/idle, menu/row/idle.
+
+```clojure
+uses RasmMenu from "std/behaviors/std-rasm-menu"
+```
+
+Entity: `RasmMenuRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmMenu` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `MENU_OPEN`, `MENU_PAINT` | `MENU_PAINT`, `RASM_PAINT`, `MENU_SELECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmMenu` | `bodyHeight` | `number` | Body height |
+| `RasmMenu` | `deselectable` | `boolean` | Deselectable |
+| `RasmMenu` | `expandable` | `boolean` | Expandable |
+| `RasmMenu` | `headerHeight` | `number` | Header height |
+| `RasmMenu` | `id` | `string` | Id |
+| `RasmMenu` | `indent` | `number` | Indent |
+| `RasmMenu` | `items` | `[RasmRowItem]` | Items |
+| `RasmMenu` | `multiple` | `boolean` | Multiple |
+| `RasmMenu` | `open` | `boolean` | Open |
+| `RasmMenu` | `orientation` | `string` | Orientation |
+| `RasmMenu` | `padding` | `number` | Padding |
+| `RasmMenu` | `rowHeight` | `number` | Row height |
+| `RasmMenu` | `rowRole` | `string` | Row role |
+| `RasmMenu` | `select` | `event` | Select event |
+| `RasmMenu` | `selected` | `[string]` | Selected |
+| `RasmMenu` | `sticky` | `boolean` | Sticky |
+| `RasmMenu` | `title` | `MessageKey` | Title |
+| `RasmMenu` | `z` | `number` | Z |
+
+### `std-rasm-meter`
+
+a value meter painted on the orbital canvas: a label and the value with its unit above a track whose fill is the value between min and max, either continuous or as segments; a threshold list changes the fill look from a value up. RASM_METER_SET { id, value } changes the value. Covers the meter pattern (value, min, max, label, unit, variant linear and segmented, thresholds, segments, showValue); the radial variant, `size` and `actions` are not realised.
+
+```clojure
+uses RasmMeter from "std/behaviors/std-rasm-meter"
+```
+
+Entity: `RasmMeterRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmMeter` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_METER_SET`, `METER_PAINT` | `METER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmMeter` | `barHeight` | `number` | Bar height |
+| `RasmMeter` | `fillLook` | `string` | Fill look |
+| `RasmMeter` | `id` | `string` | Id |
+| `RasmMeter` | `label` | `MessageKey` | Label |
+| `RasmMeter` | `labelLook` | `string` | Label look |
+| `RasmMeter` | `max` | `number` | Max |
+| `RasmMeter` | `min` | `number` | Min |
+| `RasmMeter` | `pad` | `number` | Pad |
+| `RasmMeter` | `segments` | `number` | Segments |
+| `RasmMeter` | `showValue` | `boolean` | Show value |
+| `RasmMeter` | `thresholds` | `[RasmMeterStop]` | Thresholds |
+| `RasmMeter` | `trackLook` | `string` | Track look |
+| `RasmMeter` | `unit` | `string` | Unit |
+| `RasmMeter` | `value` | `number` | Value |
+| `RasmMeter` | `variant` | `string` | Variant |
+| `RasmMeter` | `z` | `number` | Z |
+
 ### `std-rasm-mirror`
 
 paints a configured subtree once into an offscreen render target and shows that target as a sprite in its placed rect, optionally flipped left to right and faded, over a card body in the mirror/<intent>/idle look. The source drawables are local to a sourceWidth by sourceHeight box; the sprite scales that box to the rect inside the inset. The target repaints when the source changes, so a thumbnail or a reflection costs one paint of the subtree however often the frame draws.
@@ -1654,6 +5015,38 @@ Entity: `RasmMirrorView` (runtime)
 | `RasmMirror` | `view` | `RasmRect` | View |
 | `RasmMirror` | `z` | `number` | Z |
 
+### `std-rasm-module-card`
+
+a compact summary card for one module on the Rasm canvas: a header and one line per fact (text, value at the reading end). A line released over emits the configured event with { id }.
+
+```clojure
+uses RasmModuleCard from "std/behaviors/std-rasm-module-card"
+```
+
+Entity: `RasmModuleCardRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmModuleCard` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `MODULE_CARD_PAINT` | `MODULE_CARD_PAINT`, `RASM_PAINT`, `RASM_MODULE_FACT_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmModuleCard` | `action` | `event` | action |
+| `RasmModuleCard` | `headerH` | `number` | headerH |
+| `RasmModuleCard` | `id` | `string` | Id |
+| `RasmModuleCard` | `look` | `string` | Look |
+| `RasmModuleCard` | `order` | `number` | Order |
+| `RasmModuleCard` | `pad` | `number` | pad |
+| `RasmModuleCard` | `rowH` | `number` | rowH |
+| `RasmModuleCard` | `rows` | `[RasmListRow]` | rows |
+| `RasmModuleCard` | `selectedLook` | `string` | selectedLook |
+| `RasmModuleCard` | `title` | `MessageKey` | title |
+| `RasmModuleCard` | `z` | `number` | Z |
+
 ### `std-rasm-morph`
 
 one outline that changes shape as the page scrolls, on a std-rasm-surface with pageScroll on. It paints a path in its placed rect whose outline passes through each stop's `d` as that stop's anchor reaches the `focus` line of the view (a stop reached before the page can scroll is reached at the top), blending between neighbours and running backwards when the page scrolls back. Every `d` is drawn in a `box`-unit square, scaled to `span` of the rect's width but never above `maxView` of the view height, and has the same number of subpaths; the canvas resamples and blends them every frame, so nothing is re-laid-out or repainted while the page moves. Its paint is listed in the surface's `fixed` paints to stay in view while the sections pass. The look is morph/<intent>/idle (fill, stroke, strokeWidth, material). A `dash` paints the stroke dashed in box units; a std-rasm-scrub moving its dashOffset from the outline length to 0 draws the outline in as the page scrolls.
@@ -1685,6 +5078,233 @@ Entity: `RasmMorphRun` (runtime)
 | `RasmMorph` | `stops` | `[RasmMorphStop]` | Stops |
 | `RasmMorph` | `top` | `number` | Top |
 | `RasmMorph` | `z` | `number` | Z |
+
+### `std-rasm-navigation`
+
+a row or column of links painted on the orbital canvas: one cell per item, the active one in the active look; releasing a cell navigates to its address and emits itemEvent with its id. Covers the navigation pattern (items, orientation).
+
+```clojure
+uses RasmNavigation from "std/behaviors/std-rasm-navigation"
+```
+
+Entity: `RasmNavigationRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmNavigation` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `NAVIGATION_PAINT` | `NAVIGATION_PAINT`, `RASM_PAINT`, `RASM_NAV_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmNavigation` | `active` | `string` | Active |
+| `RasmNavigation` | `activeLook` | `string` | Active look |
+| `RasmNavigation` | `columns` | `number` | Columns |
+| `RasmNavigation` | `iconSize` | `number` | Icon size |
+| `RasmNavigation` | `id` | `string` | Id |
+| `RasmNavigation` | `indicator` | `string` | Indicator |
+| `RasmNavigation` | `itemEvent` | `event` | Item event |
+| `RasmNavigation` | `itemHeight` | `number` | Item height |
+| `RasmNavigation` | `itemLook` | `string` | Item look |
+| `RasmNavigation` | `itemRole` | `string` | Item role |
+| `RasmNavigation` | `itemWidth` | `number` | Item width |
+| `RasmNavigation` | `items` | `[RasmNavItem]` | Items |
+| `RasmNavigation` | `justify` | `string` | Justify |
+| `RasmNavigation` | `labelAlign` | `string` | Label align |
+| `RasmNavigation` | `order` | `number` | Order |
+| `RasmNavigation` | `orientation` | `string` | Orientation |
+| `RasmNavigation` | `pad` | `number` | Pad |
+| `RasmNavigation` | `surface` | `boolean` | Surface |
+| `RasmNavigation` | `surfaceLook` | `string` | Surface look |
+| `RasmNavigation` | `z` | `number` | Z |
+
+### `std-rasm-notification`
+
+a notification painted on the orbital canvas: a variant plate, a title, a message, an optional action button and a close mark. The close mark hides it and emits `dismissEvent`. Covers the notification pattern; the auto-dismiss `duration` is not run here (gap: no timer in this atom), the owner sends nothing and hides it from its own dismissEvent handler.
+
+```clojure
+uses RasmNotification from "std/behaviors/std-rasm-notification"
+```
+
+Entity: `RasmNotificationRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmNotification` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `NOTIFICATION_PAINT` | `NOTIFICATION_PAINT`, `RASM_PAINT`, `RASM_NOTIFICATION_ACTION`, `RASM_DISMISS` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmNotification` | `accentLook` | `string` | Accent look |
+| `RasmNotification` | `actionEvent` | `event` | Action event |
+| `RasmNotification` | `actionHeight` | `number` | Action height |
+| `RasmNotification` | `actionLabel` | `MessageKey` | Action label |
+| `RasmNotification` | `actionWidth` | `number` | Action width |
+| `RasmNotification` | `align` | `string` | Align |
+| `RasmNotification` | `badge` | `MessageKey` | Badge |
+| `RasmNotification` | `bodyHeight` | `number` | Body height |
+| `RasmNotification` | `bodyLook` | `string` | Body look |
+| `RasmNotification` | `dismissEvent` | `event` | Dismiss event |
+| `RasmNotification` | `dismissible` | `boolean` | Dismissible |
+| `RasmNotification` | `id` | `string` | Id |
+| `RasmNotification` | `message` | `MessageKey` | Message |
+| `RasmNotification` | `order` | `number` | Order |
+| `RasmNotification` | `pad` | `number` | Pad |
+| `RasmNotification` | `surface` | `boolean` | Surface |
+| `RasmNotification` | `surfaceLook` | `string` | Surface look |
+| `RasmNotification` | `title` | `MessageKey` | Title |
+| `RasmNotification` | `titleHeight` | `number` | Title height |
+| `RasmNotification` | `titleLook` | `string` | Title look |
+| `RasmNotification` | `variant` | `string` | Variant |
+| `RasmNotification` | `variantLooks` | `Map<string,string>` | Variant looks |
+| `RasmNotification` | `z` | `number` | Z |
+
+### `std-rasm-number-stepper`
+
+a number with a minus and a plus button on the Rasm canvas: the value as data text between two buttons (the minus at the reading start), optionally bounded by min and max, with an optional label key above. A release over a button changes the value by `step` and emits the changed event with { value }; NUMBER_STEPPER_SET for its id sets it from outside. Looks number-stepper/button/<idle|disabled> and number-stepper/value/idle.
+
+```clojure
+uses RasmNumberStepper from "std/behaviors/std-rasm-number-stepper"
+```
+
+Entity: `RasmNumberStepperRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmNumberStepper` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `NUMBER_STEPPER_SET`, `NUMBER_STEPPER_PAINT` | `NUMBER_STEPPER_PAINT`, `RASM_PAINT`, `NUMBER_STEPPER_CHANGED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmNumberStepper` | `bounded` | `boolean` | Bounded |
+| `RasmNumberStepper` | `buttonSize` | `number` | Button size |
+| `RasmNumberStepper` | `changed` | `event` | Changed event |
+| `RasmNumberStepper` | `disabled` | `boolean` | Disabled |
+| `RasmNumberStepper` | `id` | `string` | Id |
+| `RasmNumberStepper` | `label` | `MessageKey` | Label |
+| `RasmNumberStepper` | `max` | `number` | Max |
+| `RasmNumberStepper` | `min` | `number` | Min |
+| `RasmNumberStepper` | `step` | `number` | Step |
+| `RasmNumberStepper` | `value` | `number` | Value |
+| `RasmNumberStepper` | `z` | `number` | Z |
+
+### `std-rasm-option-constraint-group`
+
+a group of options on the Rasm canvas: a title row, one row per option (label, optional meta as its description), single selection or, with `multiple`, a set; a release toggles a row and emits the change event with { id, selected }. The min and max counts of the React component's constraint object are not enforced.
+
+```clojure
+uses RasmOptionConstraintGroup from "std/behaviors/std-rasm-option-constraint-group"
+```
+
+Entity: `RasmOptionConstraintGroupRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmOptionConstraintGroup` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `OPTION_CONSTRAINT_GROUP_PAINT` | `OPTION_CONSTRAINT_GROUP_PAINT`, `RASM_PAINT`, `OPTION_GROUP_CHANGE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmOptionConstraintGroup` | `bodyHeight` | `number` | Body height |
+| `RasmOptionConstraintGroup` | `deselectable` | `boolean` | Deselectable |
+| `RasmOptionConstraintGroup` | `expandable` | `boolean` | Expandable |
+| `RasmOptionConstraintGroup` | `headerHeight` | `number` | Header height |
+| `RasmOptionConstraintGroup` | `id` | `string` | Id |
+| `RasmOptionConstraintGroup` | `indent` | `number` | Indent |
+| `RasmOptionConstraintGroup` | `items` | `[RasmRowItem]` | Items |
+| `RasmOptionConstraintGroup` | `multiple` | `boolean` | Multiple |
+| `RasmOptionConstraintGroup` | `orientation` | `string` | Orientation |
+| `RasmOptionConstraintGroup` | `padding` | `number` | Padding |
+| `RasmOptionConstraintGroup` | `rowHeight` | `number` | Row height |
+| `RasmOptionConstraintGroup` | `rowRole` | `string` | Row role |
+| `RasmOptionConstraintGroup` | `select` | `event` | Select event |
+| `RasmOptionConstraintGroup` | `selected` | `[string]` | Selected |
+| `RasmOptionConstraintGroup` | `sticky` | `boolean` | Sticky |
+| `RasmOptionConstraintGroup` | `title` | `MessageKey` | Title |
+| `RasmOptionConstraintGroup` | `z` | `number` | Z |
+
+### `std-rasm-orb-inspector`
+
+an inspector panel with a tab strip and a close mark painted on the orbital canvas: each tab shows rows (key, value, depth) the owner supplies, a tab release emits tabChangeEvent, the close mark emits closeEvent. Covers the orb-inspector pattern as a rendering (defaultTab, onTabChange as tabChangeEvent, onClose as closeEvent); the schema editing (editable, onSchemaChange), the theme manifest, the selected pattern and the element-access callback are not realised (gap: editing needs textfield atoms placed per row).
+
+```clojure
+uses RasmOrbInspector from "std/behaviors/std-rasm-orb-inspector"
+```
+
+Entity: `RasmOrbInspectorRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmOrbInspector` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_DEBUG_TABS`, `RASM_POINTER`, `ORB_INSPECTOR_PAINT` | `ORB_INSPECTOR_PAINT`, `RASM_PAINT`, `RASM_DEBUG_TAB_CHANGED`, `RASM_DEBUG_CLOSED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmOrbInspector` | `activeLook` | `string` | Active look |
+| `RasmOrbInspector` | `closeEvent` | `event` | Close event |
+| `RasmOrbInspector` | `collapsed` | `boolean` | Collapsed |
+| `RasmOrbInspector` | `defaultTab` | `string` | Default tab |
+| `RasmOrbInspector` | `headerHeight` | `number` | Header height |
+| `RasmOrbInspector` | `id` | `string` | Id |
+| `RasmOrbInspector` | `indent` | `number` | Indent |
+| `RasmOrbInspector` | `keyLook` | `string` | Key look |
+| `RasmOrbInspector` | `keyWidth` | `number` | Key width |
+| `RasmOrbInspector` | `order` | `number` | Order |
+| `RasmOrbInspector` | `pad` | `number` | Pad |
+| `RasmOrbInspector` | `rowHeight` | `number` | Row height |
+| `RasmOrbInspector` | `surfaceLook` | `string` | Surface look |
+| `RasmOrbInspector` | `tabChangeEvent` | `event` | Tab change event |
+| `RasmOrbInspector` | `tabHeight` | `number` | Tab height |
+| `RasmOrbInspector` | `tabs` | `[DebugTab]` | Tabs |
+| `RasmOrbInspector` | `title` | `MessageKey` | Title |
+| `RasmOrbInspector` | `titleLook` | `string` | Title look |
+| `RasmOrbInspector` | `valueLook` | `string` | Value look |
+| `RasmOrbInspector` | `z` | `number` | Z |
+
+### `std-rasm-orbital-visualization`
+
+an atom picture on the Rasm canvas: a nucleus ellipse and `complexity` elliptical orbits (1 to 6), each with an electron; with `animated` the electrons fade in a repeating beat. Sized sm, md, lg or xl (48, 80, 120, 168 px) at the centre of the rect, with an optional label under it. A release over it emits the configured action.
+
+```clojure
+uses RasmOrbitalVisualization from "std/behaviors/std-rasm-orbital-visualization"
+```
+
+Entity: `RasmOrbitalVisualizationRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmOrbitalVisualization` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `ORBITAL_VISUALIZATION_PAINT` | `ORBITAL_VISUALIZATION_PAINT`, `RASM_PAINT`, `RASM_ORBITAL_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmOrbitalVisualization` | `action` | `event` | action |
+| `RasmOrbitalVisualization` | `animated` | `boolean` | animated |
+| `RasmOrbitalVisualization` | `complexity` | `number` | complexity |
+| `RasmOrbitalVisualization` | `id` | `string` | Id |
+| `RasmOrbitalVisualization` | `label` | `MessageKey` | label |
+| `RasmOrbitalVisualization` | `look` | `string` | Look |
+| `RasmOrbitalVisualization` | `order` | `number` | Order |
+| `RasmOrbitalVisualization` | `showLabel` | `boolean` | showLabel |
+| `RasmOrbitalVisualization` | `size` | `string` | size |
+| `RasmOrbitalVisualization` | `z` | `number` | Z |
 
 ### `std-rasm-overlay`
 
@@ -1729,6 +5349,47 @@ Entity: `RasmOverlayRun` (runtime)
 | `RasmOverlay` | `width` | `number` | Width |
 | `RasmOverlay` | `z` | `number` | Z |
 
+### `std-rasm-page-header`
+
+a page heading painted on the orbital canvas: an optional back arrow, a title with an optional icon and a subtitle, and slot ids placed with RASM_PLACE for the breadcrumbs (a row above), the actions (the title row end) and the tabs (a row below). Releasing the back arrow emits backEvent. Covers the page-header pattern (title, icon, subtitle, showBack, backEvent, breadcrumbs, actions and tabs as slot ids); `status` is a std-rasm-stat-badge the owner places, and `activeTab`/`onTabChange` belong to the tabs atom.
+
+```clojure
+uses RasmPageHeader from "std/behaviors/std-rasm-page-header"
+```
+
+Entity: `RasmPageHeaderRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmPageHeader` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `PAGE_HEADER_PAINT` | `PAGE_HEADER_PAINT`, `RASM_PAINT`, `BACK`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmPageHeader` | `actionsSlot` | `string` | Actions slot |
+| `RasmPageHeader` | `actionsWidth` | `number` | Actions width |
+| `RasmPageHeader` | `backEvent` | `event` | Back event |
+| `RasmPageHeader` | `bodyLook` | `string` | Body look |
+| `RasmPageHeader` | `crumbsHeight` | `number` | Crumbs height |
+| `RasmPageHeader` | `crumbsSlot` | `string` | Crumbs slot |
+| `RasmPageHeader` | `icon` | `string` | Icon |
+| `RasmPageHeader` | `id` | `string` | Id |
+| `RasmPageHeader` | `order` | `number` | Order |
+| `RasmPageHeader` | `pad` | `number` | Pad |
+| `RasmPageHeader` | `showBack` | `boolean` | Show back |
+| `RasmPageHeader` | `subtitle` | `MessageKey` | Subtitle |
+| `RasmPageHeader` | `surface` | `boolean` | Surface |
+| `RasmPageHeader` | `surfaceLook` | `string` | Surface look |
+| `RasmPageHeader` | `tabsHeight` | `number` | Tabs height |
+| `RasmPageHeader` | `tabsSlot` | `string` | Tabs slot |
+| `RasmPageHeader` | `title` | `MessageKey` | Title |
+| `RasmPageHeader` | `titleHeight` | `number` | Title height |
+| `RasmPageHeader` | `titleLook` | `string` | Title look |
+| `RasmPageHeader` | `z` | `number` | Z |
+
 ### `std-rasm-pager`
 
 a page-number pager painted on the Rasm canvas by one trait: a Previous button, a window of numbered page buttons and a Next button, laid out from the reading start (mirrored under rtl) inside the pager's placed rect. RASM_PAGER_SET for its id hands it the current page and the page count from the program's data (the config `page` and `pages` show before any); the window holds at most `window` numbers and keeps the current page centred where it can. Each button is a focusable control: a release over it or keyboard activation emits `change` with { id, page } carrying the page it leads to, and only a page inside 1..pages that is not the current one is ever emitted, so Previous on the first page, Next on the last and the current number are inert (Previous and Next paint disabled, the current number paints selected and is checked for assistive technology). The pager never moves its own page: the program answers `change` by fetching and sends RASM_PAGER_SET back. Looks are the theme's button looks: pressable/<intent>/<idle|hovered|pressed|focused|disabled> for Previous, Next and the other numbers, and pressable/<intent>/selected-<state> for the current number (pressable/<currentIntent>/<state> when the theme declares no selected look).
@@ -1763,6 +5424,49 @@ Entity: `RasmPagerRun` (runtime)
 | `RasmPager` | `prevLabel` | `MessageKey` | Previous label |
 | `RasmPager` | `window` | `number` | Window |
 | `RasmPager` | `z` | `number` | Z |
+
+### `std-rasm-pagination`
+
+page buttons painted on the orbital canvas: a previous and a next cell and the page numbers around the current page (a window of `maxVisiblePages`), the current one in the active look; previous and next are disabled at the ends. Releasing one moves to that page and emits pageChangeEvent with { page }. Covers the pagination pattern (currentPage, totalPages, maxVisiblePages, pageChangeEvent); the page-size picker, jump-to-page box and total text are not realised (gap: compose std-rasm-choice and std-rasm-textfield).
+
+```clojure
+uses RasmPagination from "std/behaviors/std-rasm-pagination"
+```
+
+Entity: `RasmPaginationRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmPagination` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `PAGINATION_PAINT` | `PAGINATION_PAINT`, `RASM_PAINT`, `RASM_PAGE_CHANGED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmPagination` | `activeLook` | `string` | Active look |
+| `RasmPagination` | `columns` | `number` | Columns |
+| `RasmPagination` | `currentPage` | `number` | Current page |
+| `RasmPagination` | `id` | `string` | Id |
+| `RasmPagination` | `indicator` | `string` | Indicator |
+| `RasmPagination` | `itemHeight` | `number` | Item height |
+| `RasmPagination` | `itemLook` | `string` | Item look |
+| `RasmPagination` | `itemRole` | `string` | Item role |
+| `RasmPagination` | `itemWidth` | `number` | Item width |
+| `RasmPagination` | `justify` | `string` | Justify |
+| `RasmPagination` | `labelAlign` | `string` | Label align |
+| `RasmPagination` | `maxVisiblePages` | `number` | Max visible pages |
+| `RasmPagination` | `nextLabel` | `MessageKey` | Next label |
+| `RasmPagination` | `order` | `number` | Order |
+| `RasmPagination` | `orientation` | `string` | Orientation |
+| `RasmPagination` | `pad` | `number` | Pad |
+| `RasmPagination` | `pageChangeEvent` | `event` | Page change event |
+| `RasmPagination` | `prevLabel` | `MessageKey` | Prev label |
+| `RasmPagination` | `surface` | `boolean` | Surface |
+| `RasmPagination` | `surfaceLook` | `string` | Surface look |
+| `RasmPagination` | `totalPages` | `number` | Total pages |
+| `RasmPagination` | `z` | `number` | Z |
 
 ### `std-rasm-particles`
 
@@ -1827,6 +5531,70 @@ Entity: `RasmPassagesRun` (runtime)
 | `RasmPassages` | `menuLinks` | `[string]` | Menu links |
 | `RasmPassages` | `menuRowH` | `number` | Row height |
 | `RasmPassages` | `menuRows` | `number` | Rows shown |
+
+### `std-rasm-pattern-tile`
+
+a repeating decorative motif painted over its placed rect on the orbital canvas: eight-pointed stars, dots or squares in a grid of `size` px, stroked in the look's stroke colour. Covers the pattern-tile pattern (variant star8, size, color, strokeWidth); the pattern-tile variants beyond star8, dots and grid are not realised (gap).
+
+```clojure
+uses RasmPatternTile from "std/behaviors/std-rasm-pattern-tile"
+```
+
+Entity: `RasmPatternTileRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmPatternTile` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `PATTERN_TILE_PAINT` | `PATTERN_TILE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmPatternTile` | `color` | `string` | Color |
+| `RasmPatternTile` | `id` | `string` | Id |
+| `RasmPatternTile` | `look` | `string` | Look |
+| `RasmPatternTile` | `size` | `number` | Size |
+| `RasmPatternTile` | `strokeWidth` | `number` | Stroke width |
+| `RasmPatternTile` | `variant` | `string` | Variant |
+| `RasmPatternTile` | `z` | `number` | Z |
+
+### `std-rasm-physics-canvas`
+
+a physics scene painted on the orbital canvas: bodies as circles at their positions with labels, a title, and extra drawables over it. Covers the physics-canvas pattern for bodies (title, shapes, interactive); constraints, velocity and force vectors, trails, fields, meters and the 3D scene are not realised (gap).
+
+```clojure
+uses RasmPhysicsCanvas from "std/behaviors/std-rasm-physics-canvas"
+```
+
+Entity: `RasmPhysicsCanvasRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmPhysicsCanvas` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `PHYSICS_CANVAS_PAINT` | `PHYSICS_CANVAS_PAINT`, `RASM_PAINT`, `RASM_SCENE_NODE_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmPhysicsCanvas` | `bodies` | `[SceneNode]` | Bodies |
+| `RasmPhysicsCanvas` | `id` | `string` | Id |
+| `RasmPhysicsCanvas` | `interactive` | `boolean` | Interactive |
+| `RasmPhysicsCanvas` | `labelLook` | `string` | Label look |
+| `RasmPhysicsCanvas` | `nodeClickEvent` | `event` | Node click event |
+| `RasmPhysicsCanvas` | `nodeLook` | `string` | Node look |
+| `RasmPhysicsCanvas` | `order` | `number` | Order |
+| `RasmPhysicsCanvas` | `pad` | `number` | Pad |
+| `RasmPhysicsCanvas` | `shapes` | `[node]` | Shapes |
+| `RasmPhysicsCanvas` | `surfaceLook` | `string` | Surface look |
+| `RasmPhysicsCanvas` | `title` | `MessageKey` | Title |
+| `RasmPhysicsCanvas` | `titleHeight` | `number` | Title height |
+| `RasmPhysicsCanvas` | `titleLook` | `string` | Title look |
+| `RasmPhysicsCanvas` | `toneLooks` | `Map<string,string>` | Tone looks |
+| `RasmPhysicsCanvas` | `z` | `number` | Z |
 
 ### `std-rasm-pin`
 
@@ -1986,6 +5754,92 @@ Entity: `RasmProgressRun` (runtime)
 | `RasmProgress` | `trackLook` | `string` | Track look |
 | `RasmProgress` | `z` | `number` | Z |
 
+### `std-rasm-progress-bar`
+
+a progress bar on the Rasm canvas painted from a value and a max: linear (a track with a fill that grows from the reading start), circular (a ring with an arc) or stepped (equal segments lit up to the value), with an optional label key above and the rounded percentage as data text. The value comes from config and PROGRESS_BAR_SET for its id. Looks progress-bar/<variant>/track and progress-bar/<variant>/fill (a spring on the fill animates it).
+
+```clojure
+uses RasmProgressBar from "std/behaviors/std-rasm-progress-bar"
+```
+
+Entity: `RasmProgressBarRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmProgressBar` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `PROGRESS_BAR_SET`, `PROGRESS_BAR_PAINT` | `PROGRESS_BAR_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmProgressBar` | `id` | `string` | Id |
+| `RasmProgressBar` | `label` | `MessageKey` | Label |
+| `RasmProgressBar` | `labelGap` | `number` | Label gap |
+| `RasmProgressBar` | `max` | `number` | Max |
+| `RasmProgressBar` | `progressType` | `string` | Type |
+| `RasmProgressBar` | `ringWidth` | `number` | Ring width |
+| `RasmProgressBar` | `showPercentage` | `boolean` | Show percentage |
+| `RasmProgressBar` | `steps` | `number` | Steps |
+| `RasmProgressBar` | `value` | `number` | Value |
+| `RasmProgressBar` | `variant` | `string` | Variant |
+| `RasmProgressBar` | `z` | `number` | Z |
+
+### `std-rasm-progress-dots`
+
+a row of dots marking a position in a sequence (a carousel, an onboarding), centred in the placed rect from the reading start: the dot at the current index paints the active look, the rest the idle look; a release over a dot makes it current and emits the dot event with its index. Looks progress-dots/dot/idle and progress-dots/dot/active.
+
+```clojure
+uses RasmProgressDots from "std/behaviors/std-rasm-progress-dots"
+```
+
+Entity: `RasmProgressDotsRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmProgressDots` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `PROGRESS_DOTS_SET`, `PROGRESS_DOTS_PAINT` | `PROGRESS_DOTS_PAINT`, `RASM_PAINT`, `PROGRESS_DOTS_DOT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmProgressDots` | `count` | `number` | Count |
+| `RasmProgressDots` | `currentIndex` | `number` | Current index |
+| `RasmProgressDots` | `dotEvent` | `event` | Dot event |
+| `RasmProgressDots` | `gap` | `number` | Gap |
+| `RasmProgressDots` | `id` | `string` | Id |
+| `RasmProgressDots` | `look` | `string` | Look set |
+| `RasmProgressDots` | `size` | `number` | Dot size |
+| `RasmProgressDots` | `z` | `number` | Z |
+
+### `std-rasm-pull-to-refresh`
+
+refresh by pulling down. It paints nothing: it follows the RASM_SWIPE reports of the std-rasm-gesture named by `gesture` and the RASM_SCROLLED reports of the std-rasm-scroll named by `scroller`, and emits the refresh event when a downward swipe travelled `threshold` px or more while the scroller was at offset 0. The live pull distance and the spinner of the React component are not covered: pair it with a std-rasm-spinner shown by the data source while it loads.
+
+```clojure
+uses RasmPullToRefresh from "std/behaviors/std-rasm-pull-to-refresh"
+```
+
+Entity: `RasmPullToRefreshRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmPullToRefresh` | `RASM_SCROLLED`, `RASM_SWIPE` | `PULL_TO_REFRESH` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmPullToRefresh` | `gesture` | `string` | Gesture |
+| `RasmPullToRefresh` | `refresh` | `event` | Refresh event |
+| `RasmPullToRefresh` | `scroller` | `string` | Scroller |
+| `RasmPullToRefresh` | `threshold` | `number` | Threshold |
+
 ### `std-rasm-pulse`
 
 live marks that beat at the rate their data gives, on the Rasm canvas. It paints the marks and links RASM_PULSES hands it in its placed rect: each mark a dot at (x, y), fractions of the rect, with its label under it, and, when its periodMs is above zero, a ring that swells out of the dot and fades once every periodMs, forever, on the canvas clock; each link a dashed line between two marks whose dashes flow from the first to the second. A mark's tone picks its look, pulse/<tone>/idle (fill for the dot, stroke for the ring, textColor and font for the label), and links wear pulse/link/idle. It holds no rows: a program reads its data and sends the marks, so a faster beat or a different tone is a data change, never a repaint loop. Under rtl the marks mirror across the rect.
@@ -2015,6 +5869,105 @@ Entity: `RasmPulseRun` (runtime)
 | `RasmPulse` | `reach` | `number` | Reach |
 | `RasmPulse` | `z` | `number` | Z |
 
+### `std-rasm-qr-scanner`
+
+a scan button on the Rasm canvas: a plate in the look qr-scanner/<state> (idle, scanning) with a label, and under it the last code read. Releasing the plate (or activating it from the keyboard) asks std-code-scan for one code from the `facing` camera in the listed `formats`; CODE_SCANNED stores the text, paints it, and emits the configured `onScan` event with { text, format }; SCAN_FAILED paints the failure kind, SCAN_CANCELLED returns to idle. While `paused` the plate ignores releases. The camera view itself is the host's: the web host scans through the system camera and BarcodeDetector.
+
+```clojure
+uses RasmQrScanner from "std/behaviors/std-rasm-qr-scanner"
+```
+
+Entity: `RasmQrScannerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmQrScanner` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `CODE_SCANNED`, `SCAN_FAILED`, `SCAN_CANCELLED`, `QR_PAINT` | `QR_PAINT`, `QR_SCAN_REQUEST`, `RASM_PAINT`, `QR_SCANNED` |
+| `RasmQrScannerScan` | `SCAN_CODE`, `CODE_SCANNED`, `SCAN_FAILED`, `SCAN_CANCELLED` | `CODE_SCANNED`, `SCAN_FAILED`, `SCAN_CANCELLED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmQrScanner` | `facing` | `string` | Facing |
+| `RasmQrScanner` | `formats` | `[string]` | Formats |
+| `RasmQrScanner` | `id` | `string` | Id |
+| `RasmQrScanner` | `label` | `MessageKey` | Label |
+| `RasmQrScanner` | `lineHeight` | `number` | Line height |
+| `RasmQrScanner` | `onScan` | `event` | On scan |
+| `RasmQrScanner` | `padding` | `number` | Padding |
+| `RasmQrScanner` | `paused` | `boolean` | Paused |
+| `RasmQrScanner` | `z` | `number` | Z |
+
+### `std-rasm-quiz-block`
+
+a flip question on the Rasm canvas: the question as a catalog key on a plate in the look quiz-block/default/idle; a release over the plate shows the answer line under it and emits the action event.
+
+```clojure
+uses RasmQuizBlock from "std/behaviors/std-rasm-quiz-block"
+```
+
+Entity: `RasmQuizBlockRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmQuizBlock` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `QUIZ_BLOCK_PAINT` | `QUIZ_BLOCK_PAINT`, `RASM_PAINT`, `QUIZ_BLOCK_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmQuizBlock` | `action` | `event` | Action |
+| `RasmQuizBlock` | `actionable` | `boolean` | Actionable |
+| `RasmQuizBlock` | `answer` | `MessageKey` | Answer |
+| `RasmQuizBlock` | `id` | `string` | Id |
+| `RasmQuizBlock` | `lineHeight` | `number` | Line height |
+| `RasmQuizBlock` | `padding` | `number` | Padding |
+| `RasmQuizBlock` | `question` | `MessageKey` | Question |
+| `RasmQuizBlock` | `variant` | `string` | Variant |
+| `RasmQuizBlock` | `z` | `number` | Z |
+
+### `std-rasm-radio`
+
+a radio group on the Rasm canvas: one row per option down the rect with the chosen one in the selected look; a release over a row chooses it and emits the change event with { id, selected }. The label, helper text and error line of the React component are not painted. Looks radio/frame/idle, radio/row/idle and radio/row/selected.
+
+```clojure
+uses RasmRadio from "std/behaviors/std-rasm-radio"
+```
+
+Entity: `RasmRadioRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmRadio` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `RADIO_PAINT` | `RADIO_PAINT`, `RASM_PAINT`, `RADIO_CHANGE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmRadio` | `bodyHeight` | `number` | Body height |
+| `RasmRadio` | `deselectable` | `boolean` | Deselectable |
+| `RasmRadio` | `expandable` | `boolean` | Expandable |
+| `RasmRadio` | `headerHeight` | `number` | Header height |
+| `RasmRadio` | `id` | `string` | Id |
+| `RasmRadio` | `indent` | `number` | Indent |
+| `RasmRadio` | `items` | `[RasmRowItem]` | Items |
+| `RasmRadio` | `multiple` | `boolean` | Multiple |
+| `RasmRadio` | `orientation` | `string` | Orientation |
+| `RasmRadio` | `padding` | `number` | Padding |
+| `RasmRadio` | `rowHeight` | `number` | Row height |
+| `RasmRadio` | `rowRole` | `string` | Row role |
+| `RasmRadio` | `select` | `event` | Select event |
+| `RasmRadio` | `selected` | `[string]` | Selected |
+| `RasmRadio` | `sticky` | `boolean` | Sticky |
+| `RasmRadio` | `title` | `MessageKey` | Title |
+| `RasmRadio` | `z` | `number` | Z |
+
 ### `std-rasm-rail`
 
 a snapping rail of cards on the Rasm canvas: one row of cards painted from the records RASM_CARDS hands it (a media picture, a badge, a title and a body each), wider than its rect, cut to the view by a clip so the next card peeks in at the edge, and always coming to rest with a card at the start of the rail. A press on the rail and a drag moves the row with the pointer, and on release it snaps to the nearest card, leaning to the next one when the drag passed a fifth of a card in that direction; a press and a release that never moved is a tap on the card under it and emits `action` with its index. RASM_RAIL_NEXT and RASM_RAIL_PREV step one card, keyboard focus on a card (plate id `<id>:card:<index>:plate`) brings it into view and RASM_ACTIVATE on it emits `action`, so a pointer, a touch swipe, buttons and the keyboard all move the same rail. Every snap runs on a sibling std-rasm-tween with the rail's id: the rail sends RASM_TWEEN_START from the offset to the card's offset and takes each RASM_TWEEN_STEP value as its offset, so under reduced motion it lands at once. With `bleed` the clip runs from the left edge of the canvas to the right so the neighbours show in the page gutters; a row of dots under the cards marks where the rail is. With variantBy breakpoint and `variants` the card size and gap change per breakpoint, so a phone shows one card with the next peeking. It reports its height in RASM_EXTENT. Looks are card/surface/<state> (falling back to stack/card/idle), text/card/idle, text/body/idle, text/eyebrow/idle, card/media/idle and pressable/primary/idle (the dot of the current card).
@@ -2029,7 +5982,7 @@ Entity: `RasmRailRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RasmRail` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_PLACE`, `RASM_BREAKPOINT`, `RASM_CARDS`, `RAIL_LAYOUT`, `RAIL_GOTO`, `RASM_TWEEN_STEP`, `RASM_RAIL_NEXT`, `RASM_RAIL_PREV`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RAIL_PAINT` | `RAIL_LAYOUT`, `RAIL_GOTO`, `RAIL_PAINT`, `RASM_TWEEN_START`, `RASM_TWEEN_CANCEL`, `RASM_ACTION`, `RASM_PAINT`, `RASM_EXTENT` |
+| `RasmRail` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_PLACE`, `RASM_BREAKPOINT`, `RASM_CARDS`, `RAIL_LAYOUT`, `RAIL_GOTO`, `RASM_TWEEN_STEP`, `RASM_RAIL_NEXT`, `RASM_RAIL_PREV`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RAIL_PAINT` | `RASM_FOCUS_GROUP`, `RAIL_LAYOUT`, `RAIL_GOTO`, `RAIL_PAINT`, `RASM_TWEEN_START`, `RASM_TWEEN_CANCEL`, `RASM_ACTION`, `RASM_PAINT`, `RASM_EXTENT` |
 
 **Config knobs**
 
@@ -2043,6 +5996,7 @@ Entity: `RasmRailRun` (runtime)
 | `RasmRail` | `cardH` | `number` | Card height |
 | `RasmRail` | `cardW` | `number` | Card width |
 | `RasmRail` | `dotsH` | `number` | Dots row |
+| `RasmRail` | `focusAnchor` | `string` | Focus anchor |
 | `RasmRail` | `gap` | `number` | Gap |
 | `RasmRail` | `id` | `string` | Id |
 | `RasmRail` | `media` | `string` | Media field |
@@ -2088,6 +6042,111 @@ Entity: `RasmRangeItem` (runtime)
 | `RasmRange` | `step` | `number` | Step |
 | `RasmRange` | `value` | `number` | Value |
 | `RasmRange` | `z` | `number` | Z |
+
+### `std-rasm-reflection-block`
+
+a reflection prompt on the Rasm canvas: the prompt as a catalog key, the learner's saved note as data text under it and a save region along the foot whose release emits the save event. The note editor of the React component is not painted: compose a std-rasm-textfield in the rect.
+
+```clojure
+uses RasmReflectionBlock from "std/behaviors/std-rasm-reflection-block"
+```
+
+Entity: `RasmReflectionBlockRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmReflectionBlock` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `REFLECTION_BLOCK_PAINT` | `REFLECTION_BLOCK_PAINT`, `RASM_PAINT`, `REFLECTION_BLOCK_ACTION`, `REFLECTION_SAVE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmReflectionBlock` | `action` | `event` | Action |
+| `RasmReflectionBlock` | `actionable` | `boolean` | Actionable |
+| `RasmReflectionBlock` | `id` | `string` | Id |
+| `RasmReflectionBlock` | `lineHeight` | `number` | Line height |
+| `RasmReflectionBlock` | `padding` | `number` | Padding |
+| `RasmReflectionBlock` | `prompt` | `MessageKey` | Prompt |
+| `RasmReflectionBlock` | `saveEvent` | `event` | saveEvent |
+| `RasmReflectionBlock` | `savedNote` | `string` | Saved note |
+| `RasmReflectionBlock` | `variant` | `string` | Variant |
+| `RasmReflectionBlock` | `z` | `number` | Z |
+
+### `std-rasm-repeatable-form-section`
+
+a form section whose rows can be added and removed, painted on the orbital canvas: a title, the row atoms in `items` placed one per row each with a remove mark, an add button at the foot and an empty message while there are none. Releasing the add button emits onAdd (unless maxItems is reached), a remove mark emits onRemove with the row index (unless minItems is reached). Covers the repeatable-form-section pattern (title, items as ids, minItems, maxItems, addLabel, emptyMessage, onAdd, onRemove); reordering, readOnly, the audit info and the added-in-state tracking are not realised (gap).
+
+```clojure
+uses RasmRepeatableFormSection from "std/behaviors/std-rasm-repeatable-form-section"
+```
+
+Entity: `RasmRepeatableFormSectionRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmRepeatableFormSection` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `REPEATABLE_FORM_SECTION_PAINT` | `REPEATABLE_FORM_SECTION_PAINT`, `RASM_PAINT`, `RASM_ROW_ADD`, `RASM_ROW_REMOVE`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmRepeatableFormSection` | `accentLook` | `string` | Accent look |
+| `RasmRepeatableFormSection` | `addEvent` | `event` | Add event |
+| `RasmRepeatableFormSection` | `addHeight` | `number` | Add height |
+| `RasmRepeatableFormSection` | `addLabel` | `MessageKey` | Add label |
+| `RasmRepeatableFormSection` | `addWidth` | `number` | Add width |
+| `RasmRepeatableFormSection` | `bodyLook` | `string` | Body look |
+| `RasmRepeatableFormSection` | `children` | `[string]` | Children |
+| `RasmRepeatableFormSection` | `emptyMessage` | `MessageKey` | Empty message |
+| `RasmRepeatableFormSection` | `gap` | `number` | Gap |
+| `RasmRepeatableFormSection` | `id` | `string` | Id |
+| `RasmRepeatableFormSection` | `maxItems` | `number` | Max items |
+| `RasmRepeatableFormSection` | `minItems` | `number` | Min items |
+| `RasmRepeatableFormSection` | `order` | `number` | Order |
+| `RasmRepeatableFormSection` | `pad` | `number` | Pad |
+| `RasmRepeatableFormSection` | `removeEvent` | `event` | Remove event |
+| `RasmRepeatableFormSection` | `rowHeight` | `number` | Row height |
+| `RasmRepeatableFormSection` | `surface` | `boolean` | Surface |
+| `RasmRepeatableFormSection` | `surfaceLook` | `string` | Surface look |
+| `RasmRepeatableFormSection` | `title` | `MessageKey` | Title |
+| `RasmRepeatableFormSection` | `titleHeight` | `number` | Title height |
+| `RasmRepeatableFormSection` | `titleLook` | `string` | Title look |
+| `RasmRepeatableFormSection` | `z` | `number` | Z |
+
+### `std-rasm-reply-tree`
+
+a threaded conversation on the Rasm canvas: one line per reply, inset by its depth, the author as meta and the vote count as value. A line released over emits the configured event with { id }.
+
+```clojure
+uses RasmReplyTree from "std/behaviors/std-rasm-reply-tree"
+```
+
+Entity: `RasmReplyTreeRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmReplyTree` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `REPLY_TREE_PAINT` | `REPLY_TREE_PAINT`, `RASM_PAINT`, `RASM_REPLY_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmReplyTree` | `action` | `event` | action |
+| `RasmReplyTree` | `id` | `string` | Id |
+| `RasmReplyTree` | `indent` | `number` | indent |
+| `RasmReplyTree` | `look` | `string` | Look |
+| `RasmReplyTree` | `order` | `number` | Order |
+| `RasmReplyTree` | `pad` | `number` | pad |
+| `RasmReplyTree` | `rowH` | `number` | rowH |
+| `RasmReplyTree` | `rows` | `[RasmListRow]` | rows |
+| `RasmReplyTree` | `selectedLook` | `string` | selectedLook |
+| `RasmReplyTree` | `z` | `number` | Z |
 
 ### `std-rasm-reveal`
 
@@ -2149,6 +6208,46 @@ Entity: `RasmRibbonRun` (runtime)
 | `RasmRibbon` | `spacing` | `number` | Spacing |
 | `RasmRibbon` | `z` | `number` | Z |
 
+### `std-rasm-runtime-debugger`
+
+a collapsible debug panel with a tab strip painted on the orbital canvas: each tab shows rows (key, value, depth) the owner supplies (config `tabs` or RASM_DEBUG_TABS), a tab release emits tabChangeEvent, the title row folds it. Covers the runtime-debugger pattern as a rendering (position and mode are the owner's placement, defaultCollapsed is `collapsed`, defaultTab is `defaultTab`); the live schema, describe callback, behaviour and dependency introspection are not here (gap: the owner feeds rows from std-page-trace and behavior/describe).
+
+```clojure
+uses RasmRuntimeDebugger from "std/behaviors/std-rasm-runtime-debugger"
+```
+
+Entity: `RasmRuntimeDebuggerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmRuntimeDebugger` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_DEBUG_TABS`, `RASM_POINTER`, `RUNTIME_DEBUGGER_PAINT` | `RUNTIME_DEBUGGER_PAINT`, `RASM_PAINT`, `RASM_DEBUG_TAB_CHANGED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmRuntimeDebugger` | `activeLook` | `string` | Active look |
+| `RasmRuntimeDebugger` | `collapsed` | `boolean` | Collapsed |
+| `RasmRuntimeDebugger` | `defaultTab` | `string` | Default tab |
+| `RasmRuntimeDebugger` | `headerHeight` | `number` | Header height |
+| `RasmRuntimeDebugger` | `id` | `string` | Id |
+| `RasmRuntimeDebugger` | `indent` | `number` | Indent |
+| `RasmRuntimeDebugger` | `keyLook` | `string` | Key look |
+| `RasmRuntimeDebugger` | `keyWidth` | `number` | Key width |
+| `RasmRuntimeDebugger` | `order` | `number` | Order |
+| `RasmRuntimeDebugger` | `pad` | `number` | Pad |
+| `RasmRuntimeDebugger` | `rowHeight` | `number` | Row height |
+| `RasmRuntimeDebugger` | `surfaceLook` | `string` | Surface look |
+| `RasmRuntimeDebugger` | `tabChangeEvent` | `event` | Tab change event |
+| `RasmRuntimeDebugger` | `tabHeight` | `number` | Tab height |
+| `RasmRuntimeDebugger` | `tabs` | `[DebugTab]` | Tabs |
+| `RasmRuntimeDebugger` | `title` | `MessageKey` | Title |
+| `RasmRuntimeDebugger` | `titleLook` | `string` | Title look |
+| `RasmRuntimeDebugger` | `valueLook` | `string` | Value look |
+| `RasmRuntimeDebugger` | `z` | `number` | Z |
+
 ### `std-rasm-scene`
 
 a 3D scene drawn on the Rasm canvas with no meshes: an orbiting camera projects declared objects into the placed rect each paint. A sphere is one rect shaded by a lit-sphere material (lit from the scene's point light, or glowing when its glow is above 0), an arrow and every trail are SVG paths through the projected points, a surface is a height grid drawn as filled quads coloured by the band its height falls in, a label is text beside its point, and an optional ground grid shows the x-y plane. Objects paint far to near, so nearer spheres cover farther ones. RASM_SCENE replaces the objects, trails and surfaces for its id; dragging on the rect turns the camera (azimuth and elevation), and a click without a drag emits RASM_SCENE_PICK with the object nearest the pointer. Coordinates are scene units with z up.
@@ -2186,6 +6285,39 @@ Entity: `RasmSceneRun` (runtime)
 | `RasmScene` | `radius` | `number` | Corner radius |
 | `RasmScene` | `sphereWgsl` | `string` | Sphere material |
 | `RasmScene` | `z` | `number` | Z |
+
+### `std-rasm-score-display`
+
+a score painted on the orbital canvas: a plate with the label small at the top and the score large under it, an optional icon path. RASM_STAT_SET { id, value } changes the score. Covers the score-display pattern (value/score, label, icon, displayValue); `locale` number grouping and the asset icon are not realised.
+
+```clojure
+uses RasmScoreDisplay from "std/behaviors/std-rasm-score-display"
+```
+
+Entity: `RasmScoreDisplayRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmScoreDisplay` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_STAT_SET`, `SCORE_DISPLAY_PAINT` | `SCORE_DISPLAY_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmScoreDisplay` | `align` | `string` | Align |
+| `RasmScoreDisplay` | `displayValue` | `MessageKey` | Display value |
+| `RasmScoreDisplay` | `icon` | `string` | Icon |
+| `RasmScoreDisplay` | `iconSize` | `number` | Icon size |
+| `RasmScoreDisplay` | `id` | `string` | Id |
+| `RasmScoreDisplay` | `label` | `MessageKey` | Label |
+| `RasmScoreDisplay` | `labelLook` | `string` | Label look |
+| `RasmScoreDisplay` | `pad` | `number` | Pad |
+| `RasmScoreDisplay` | `surfaceLook` | `string` | Surface look |
+| `RasmScoreDisplay` | `value` | `number` | Value |
+| `RasmScoreDisplay` | `valueLook` | `string` | Value look |
+| `RasmScoreDisplay` | `z` | `number` | Z |
 
 ### `std-rasm-scroll`
 
@@ -2254,6 +6386,142 @@ Entity: `RasmScrubRun` (runtime)
 | `RasmScrub` | `relativeTo` | `string` | Relative to |
 | `RasmScrub` | `scaleAbout` | `string` | Scale about |
 
+### `std-rasm-section`
+
+a section frame on the Rasm canvas: a body in the look `<look>/<variant>` (default, card, bordered, filled) with a title line, a description line, and an optional divider under the header. The content is other atoms placed inside the rect below `headerH`.
+
+```clojure
+uses RasmSection from "std/behaviors/std-rasm-section"
+```
+
+Entity: `RasmSectionRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSection` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SECTION_PAINT` | `SECTION_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSection` | `description` | `MessageKey` | description |
+| `RasmSection` | `divider` | `boolean` | divider |
+| `RasmSection` | `headerH` | `number` | headerH |
+| `RasmSection` | `id` | `string` | Id |
+| `RasmSection` | `look` | `string` | Look |
+| `RasmSection` | `padding` | `number` | padding |
+| `RasmSection` | `title` | `MessageKey` | title |
+| `RasmSection` | `variant` | `string` | variant |
+| `RasmSection` | `z` | `number` | Z |
+
+### `std-rasm-section-header`
+
+a section heading painted on the orbital canvas: a title and an optional subtitle under it, from the reading start or centred, on an optional plate. The heading level 1 to 3 picks the title look from `levelLooks`. Covers the section-header pattern.
+
+```clojure
+uses RasmSectionHeader from "std/behaviors/std-rasm-section-header"
+```
+
+Entity: `RasmSectionHeaderRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSectionHeader` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SECTION_HEADER_PAINT` | `SECTION_HEADER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSectionHeader` | `align` | `string` | Align |
+| `RasmSectionHeader` | `bodyHeight` | `number` | Body height |
+| `RasmSectionHeader` | `bodyLook` | `string` | Body look |
+| `RasmSectionHeader` | `id` | `string` | Id |
+| `RasmSectionHeader` | `level` | `number` | Level |
+| `RasmSectionHeader` | `levelLooks` | `[string]` | Level looks |
+| `RasmSectionHeader` | `pad` | `number` | Pad |
+| `RasmSectionHeader` | `subtitle` | `MessageKey` | Subtitle |
+| `RasmSectionHeader` | `surface` | `boolean` | Surface |
+| `RasmSectionHeader` | `surfaceLook` | `string` | Surface look |
+| `RasmSectionHeader` | `title` | `MessageKey` | Title |
+| `RasmSectionHeader` | `titleHeight` | `number` | Title height |
+| `RasmSectionHeader` | `titleLook` | `string` | Title look |
+| `RasmSectionHeader` | `z` | `number` | Z |
+
+### `std-rasm-segment-renderer`
+
+a learning segment sequence on the Rasm canvas: one line per segment in the look `<look>/<kind>`, inset by depth, and a line released over emits the configured event with { id }.
+
+```clojure
+uses RasmSegmentRenderer from "std/behaviors/std-rasm-segment-renderer"
+```
+
+Entity: `RasmSegmentRendererRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSegmentRenderer` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `SEGMENT_RENDERER_PAINT` | `SEGMENT_RENDERER_PAINT`, `RASM_PAINT`, `RASM_SEGMENT_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSegmentRenderer` | `action` | `event` | action |
+| `RasmSegmentRenderer` | `id` | `string` | Id |
+| `RasmSegmentRenderer` | `indent` | `number` | indent |
+| `RasmSegmentRenderer` | `look` | `string` | Look |
+| `RasmSegmentRenderer` | `order` | `number` | Order |
+| `RasmSegmentRenderer` | `pad` | `number` | pad |
+| `RasmSegmentRenderer` | `rowH` | `number` | rowH |
+| `RasmSegmentRenderer` | `rows` | `[RasmListRow]` | rows |
+| `RasmSegmentRenderer` | `selectedLook` | `string` | selectedLook |
+| `RasmSegmentRenderer` | `z` | `number` | Z |
+
+### `std-rasm-sequence-bar`
+
+the slots of a sequencing game painted on the orbital canvas: one cell per slot showing the action placed in it (or the empty label), the playing step in the active look. Releasing a slot emits slotRemoveEvent with its id (dropping onto a slot is std-rasm-drag with the slot id `<id>:item:<slot id>`). Covers the sequence-bar pattern (slots, currentStep, slotRemoveEvent, slotDropEvent as the owner's drop handler); categoryColors and slotFeedback are not realised.
+
+```clojure
+uses RasmSequenceBar from "std/behaviors/std-rasm-sequence-bar"
+```
+
+Entity: `RasmSequenceBarRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSequenceBar` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `SEQUENCE_BAR_PAINT` | `SEQUENCE_BAR_PAINT`, `RASM_PAINT`, `RASM_SLOT_REMOVED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSequenceBar` | `activeLook` | `string` | Active look |
+| `RasmSequenceBar` | `columns` | `number` | Columns |
+| `RasmSequenceBar` | `currentStep` | `number` | Current step |
+| `RasmSequenceBar` | `id` | `string` | Id |
+| `RasmSequenceBar` | `indicator` | `string` | Indicator |
+| `RasmSequenceBar` | `itemEvent` | `event` | Item event |
+| `RasmSequenceBar` | `itemHeight` | `number` | Item height |
+| `RasmSequenceBar` | `itemLook` | `string` | Item look |
+| `RasmSequenceBar` | `itemRole` | `string` | Item role |
+| `RasmSequenceBar` | `itemWidth` | `number` | Item width |
+| `RasmSequenceBar` | `justify` | `string` | Justify |
+| `RasmSequenceBar` | `labelAlign` | `string` | Label align |
+| `RasmSequenceBar` | `order` | `number` | Order |
+| `RasmSequenceBar` | `orientation` | `string` | Orientation |
+| `RasmSequenceBar` | `pad` | `number` | Pad |
+| `RasmSequenceBar` | `slots` | `[RasmNavItem]` | Slots |
+| `RasmSequenceBar` | `surface` | `boolean` | Surface |
+| `RasmSequenceBar` | `surfaceLook` | `string` | Surface look |
+| `RasmSequenceBar` | `z` | `number` | Z |
+
 ### `std-rasm-settle`
 
 gathers the RASM_EXTENT reports of a page's sections and hands them to the page stack as one RASM_MEASURED on the next frame, so the page lays out once per wave instead of once per section, and that layout runs in its own dispatch rather than inside the one that changed the sections. The first extent of a wave records it and moves to waiting; later extents only record (the latest per section). A 16 ms tick in waiting emits RASM_MEASURED { items } with the latest extent of each section, in the order they first arrived, and returns to ready. Route sections' RASM_EXTENT here (Section.RASM_EXTENT -> Settle.SETTLE_EXTENT) instead of to the page stack to use it; a page that routes them to the page stack is unchanged.
@@ -2269,6 +6537,117 @@ Entity: `RasmSettleRun` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `RasmSettle` | `SETTLE_EXTENT`, `SETTLE_TICK` | `SETTLE_TICK`, `RASM_MEASURED` |
+
+### `std-rasm-sidebar`
+
+a navigation sidebar painted on the orbital canvas: a plate with an optional brand heading, then one row per item (an icon path and a label), the active one in the active look; releasing a row navigates to its address and emits itemEvent with its id. Covers the sidebar pattern (brandName as `title`, items); the collapse button, logo, userSection and footerContent slots are not realised (gap: place a std-rasm-pressable and std-rasm-image over the rect).
+
+```clojure
+uses RasmSidebar from "std/behaviors/std-rasm-sidebar"
+```
+
+Entity: `RasmSidebarRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSidebar` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `SIDEBAR_PAINT` | `SIDEBAR_PAINT`, `RASM_PAINT`, `RASM_SIDEBAR_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSidebar` | `activeHref` | `string` | Active href |
+| `RasmSidebar` | `activeLook` | `string` | Active look |
+| `RasmSidebar` | `bodyLook` | `string` | Body look |
+| `RasmSidebar` | `columns` | `number` | Columns |
+| `RasmSidebar` | `headerHeight` | `number` | Header height |
+| `RasmSidebar` | `iconSize` | `number` | Icon size |
+| `RasmSidebar` | `id` | `string` | Id |
+| `RasmSidebar` | `indicator` | `string` | Indicator |
+| `RasmSidebar` | `itemEvent` | `event` | Item event |
+| `RasmSidebar` | `itemHeight` | `number` | Item height |
+| `RasmSidebar` | `itemLook` | `string` | Item look |
+| `RasmSidebar` | `itemRole` | `string` | Item role |
+| `RasmSidebar` | `itemWidth` | `number` | Item width |
+| `RasmSidebar` | `items` | `[RasmNavItem]` | Items |
+| `RasmSidebar` | `justify` | `string` | Justify |
+| `RasmSidebar` | `labelAlign` | `string` | Label align |
+| `RasmSidebar` | `order` | `number` | Order |
+| `RasmSidebar` | `orientation` | `string` | Orientation |
+| `RasmSidebar` | `pad` | `number` | Pad |
+| `RasmSidebar` | `subtitle` | `MessageKey` | Subtitle |
+| `RasmSidebar` | `surface` | `boolean` | Surface |
+| `RasmSidebar` | `surfaceLook` | `string` | Surface look |
+| `RasmSidebar` | `title` | `MessageKey` | Title |
+| `RasmSidebar` | `titleLook` | `string` | Title look |
+| `RasmSidebar` | `z` | `number` | Z |
+
+### `std-rasm-signature-pad`
+
+a signature pad painted on the orbital canvas: a pad with a baseline rule, a label above, a hint under and a clear button; pressing on the pad starts a stroke, moving over it extends it and releasing ends it, emitting signEvent with the whole signature as SVG path data in canvas px. Clear empties the pad and emits clearEvent. Covers the signature-pad pattern (label, helperText, strokeColor, strokeWidth, readOnly, value as path data, signEvent, clearEvent); the pad height is the placed rect, and a stroke that leaves the pad stops extending until the pointer returns (gap: no pointer capture in this atom).
+
+```clojure
+uses RasmSignaturePad from "std/behaviors/std-rasm-signature-pad"
+```
+
+Entity: `RasmSignaturePadRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSignaturePad` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `SIGNATURE_PAD_PAINT` | `SIGNATURE_PAD_PAINT`, `RASM_PAINT`, `RASM_SIGNED`, `RASM_SIGNATURE_CLEARED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSignaturePad` | `clearEvent` | `event` | Clear event |
+| `RasmSignaturePad` | `clearLabel` | `MessageKey` | Clear label |
+| `RasmSignaturePad` | `helperText` | `MessageKey` | Helper text |
+| `RasmSignaturePad` | `hintHeight` | `number` | Hint height |
+| `RasmSignaturePad` | `id` | `string` | Id |
+| `RasmSignaturePad` | `label` | `MessageKey` | Label |
+| `RasmSignaturePad` | `labelHeight` | `number` | Label height |
+| `RasmSignaturePad` | `labelLook` | `string` | Label look |
+| `RasmSignaturePad` | `order` | `number` | Order |
+| `RasmSignaturePad` | `readOnly` | `boolean` | Read only |
+| `RasmSignaturePad` | `signEvent` | `event` | Sign event |
+| `RasmSignaturePad` | `strokeColor` | `string` | Stroke color |
+| `RasmSignaturePad` | `strokeWidth` | `number` | Stroke width |
+| `RasmSignaturePad` | `surfaceLook` | `string` | Surface look |
+| `RasmSignaturePad` | `value` | `string` | Value |
+| `RasmSignaturePad` | `z` | `number` | Z |
+
+### `std-rasm-skeleton`
+
+a loading placeholder on the Rasm canvas: grey bars in the look skeleton/bar/idle laid out for the chosen variant across the placed rect, pulsing in opacity on the canvas clock. Text, header, detail, form, list and card variants stack `rows` bars (the last shorter); table, grid and stats variants lay `rows` by `columns` cells. It paints no text and takes no pointer.
+
+```clojure
+uses RasmSkeleton from "std/behaviors/std-rasm-skeleton"
+```
+
+Entity: `RasmSkeletonRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSkeleton` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SKELETON_PAINT` | `SKELETON_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSkeleton` | `columns` | `number` | Columns |
+| `RasmSkeleton` | `gap` | `number` | Gap |
+| `RasmSkeleton` | `id` | `string` | Id |
+| `RasmSkeleton` | `rows` | `number` | Rows |
+| `RasmSkeleton` | `shimmerMs` | `number` | Shimmer |
+| `RasmSkeleton` | `variant` | `string` | Variant |
+| `RasmSkeleton` | `z` | `number` | Z |
 
 ### `std-rasm-sketch`
 
@@ -2409,6 +6788,44 @@ Entity: `RasmSlidesRun` (runtime)
 | `RasmSlides` | `wipeMs` | `number` | Wipe duration |
 | `RasmSlides` | `z` | `number` | Z |
 
+### `std-rasm-social-proof`
+
+a strip of trust marks on the Rasm canvas: one equal cell per item across the rect (a logo name or a quote line as label or data text); a release emits the select event with { id, selected }. Pictures for logos and the per-variant layouts of the React component are not covered.
+
+```clojure
+uses RasmSocialProof from "std/behaviors/std-rasm-social-proof"
+```
+
+Entity: `RasmSocialProofRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSocialProof` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ACTIVATE`, `SOCIAL_PROOF_PAINT` | `SOCIAL_PROOF_PAINT`, `RASM_PAINT`, `SOCIAL_PROOF_SELECT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSocialProof` | `bodyHeight` | `number` | Body height |
+| `RasmSocialProof` | `deselectable` | `boolean` | Deselectable |
+| `RasmSocialProof` | `expandable` | `boolean` | Expandable |
+| `RasmSocialProof` | `headerHeight` | `number` | Header height |
+| `RasmSocialProof` | `id` | `string` | Id |
+| `RasmSocialProof` | `indent` | `number` | Indent |
+| `RasmSocialProof` | `items` | `[RasmRowItem]` | Items |
+| `RasmSocialProof` | `multiple` | `boolean` | Multiple |
+| `RasmSocialProof` | `orientation` | `string` | Orientation |
+| `RasmSocialProof` | `padding` | `number` | Padding |
+| `RasmSocialProof` | `rowHeight` | `number` | Row height |
+| `RasmSocialProof` | `rowRole` | `string` | Row role |
+| `RasmSocialProof` | `select` | `event` | Select event |
+| `RasmSocialProof` | `selected` | `[string]` | Selected |
+| `RasmSocialProof` | `sticky` | `boolean` | Sticky |
+| `RasmSocialProof` | `title` | `MessageKey` | Title |
+| `RasmSocialProof` | `z` | `number` | Z |
+
 ### `std-rasm-source`
 
 a Rasm card that turns over to show a described trait's own .lolo source. With given on it shows any text SOURCE_SET hands it instead of a described trait, and with window on it paints only the lines that fit its height from a scroll offset (SOURCE_SCROLL). Otherwise it describes its subject trait once (behavior/describe, the build answers it on a page with no host), then SOURCE_AT { state, from, event } names where the machine rests and how it got there: in the moves scope the card shows the lines of the transition that arrived (from `from` by `event` to `state`, highlighted) and every transition that leaves `state`, cut from the source by the line ranges describe reports, never retyped. SOURCE_TOGGLE turns the card over or back, SOURCE_HIDE turns it back. Placed at zero width or height (a grid shape that leaves it out), it paints nothing. The code is set in one size that fits the card's width and height between minFont and maxFont, every line is painted, and RASM_EXTENT reports the height the lines need. SOURCE_SHOWN { shown } announces each turn so the page can hide the face underneath. With `pick` on, each line of a leaving transition is a button and pressing it emits SOURCE_PICK { from, event, to }. In the whole scope it shows every line of the trait, the arrived transition highlighted and no captions. Looks are the card's `look` (default stack/source/idle; empty for no panel), text/code/idle and text/code/active.
@@ -2449,6 +6866,60 @@ Entity: `RasmSourceRun` (runtime)
 | `RasmSource` | `subject` | `trait` | Subject |
 | `RasmSource` | `window` | `boolean` | Window |
 | `RasmSource` | `z` | `number` | Z |
+
+### `std-rasm-sparkline`
+
+a tiny trend line on the Rasm canvas: the `data` values drawn as one stroked path across the placed rect, scaled between their smallest and largest, from the reading start (mirrored under rtl), optionally with the area under it filled. The stroke comes from the look sparkline/<variant>/idle; auto picks success for a series ending at or above its start and error for one ending below. Fewer than two values paint nothing.
+
+```clojure
+uses RasmSparkline from "std/behaviors/std-rasm-sparkline"
+```
+
+Entity: `RasmSparklineRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSparkline` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SPARKLINE_PAINT` | `SPARKLINE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSparkline` | `area` | `boolean` | Area |
+| `RasmSparkline` | `data` | `[number]` | Data |
+| `RasmSparkline` | `id` | `string` | Id |
+| `RasmSparkline` | `strokeWidth` | `number` | Stroke width |
+| `RasmSparkline` | `variant` | `string` | Variant |
+| `RasmSparkline` | `z` | `number` | Z |
+
+### `std-rasm-spinner`
+
+a busy ring on the Rasm canvas: an open ring in the look spinner/ring/idle turning once per `periodMs` on the canvas clock, centred in the placed rect, optionally over a scrim (spinner/scrim/idle) that blocks the pointer across the rect (the overlay form), with an optional status label key for assistive technology.
+
+```clojure
+uses RasmSpinner from "std/behaviors/std-rasm-spinner"
+```
+
+Entity: `RasmSpinnerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSpinner` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SPINNER_PAINT` | `SPINNER_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSpinner` | `id` | `string` | Id |
+| `RasmSpinner` | `label` | `MessageKey` | Label |
+| `RasmSpinner` | `overlay` | `boolean` | Overlay |
+| `RasmSpinner` | `periodMs` | `number` | Period |
+| `RasmSpinner` | `ringWidth` | `number` | Ring width |
+| `RasmSpinner` | `z` | `number` | Z |
 
 ### `std-rasm-spy`
 
@@ -2533,6 +7004,156 @@ Entity: `RasmStackRun` (runtime)
 | `RasmStack` | `variants` | `Map<string,RasmStackShape>` | Variants |
 | `RasmStack` | `z` | `number` | Z |
 
+### `std-rasm-star-rating`
+
+a row of `max` stars on the Rasm canvas. The first `value` stars paint in the look and the rest in `emptyLook`; with precision half a half star paints clipped. Unless readOnly, a press and release over a star (or its half) sets the value and emits the configured action with { value }. Stars follow the reading direction.
+
+```clojure
+uses RasmStarRating from "std/behaviors/std-rasm-star-rating"
+```
+
+Entity: `RasmStarRatingRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmStarRating` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `STAR_RATING_PAINT` | `STAR_RATING_PAINT`, `RASM_PAINT`, `RASM_RATED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmStarRating` | `action` | `event` | action |
+| `RasmStarRating` | `emptyLook` | `string` | emptyLook |
+| `RasmStarRating` | `id` | `string` | Id |
+| `RasmStarRating` | `label` | `MessageKey` | label |
+| `RasmStarRating` | `look` | `string` | Look |
+| `RasmStarRating` | `max` | `number` | max |
+| `RasmStarRating` | `order` | `number` | Order |
+| `RasmStarRating` | `precision` | `string` | precision |
+| `RasmStarRating` | `readOnly` | `boolean` | readOnly |
+| `RasmStarRating` | `size` | `string` | size |
+| `RasmStarRating` | `value` | `number` | value |
+| `RasmStarRating` | `z` | `number` | Z |
+
+### `std-rasm-stat-badge`
+
+a labelled value painted on the orbital canvas: a plate with the label small at the top and the value large under it, an optional icon path at the reading start. RASM_STAT_SET { id, value } changes the value. Covers the stat-badge pattern (label, value, displayValue, max, icon); `source`/`field` entity binding, the `format` and the asset icons are not realised (the owner sends RASM_STAT_SET with the number).
+
+```clojure
+uses RasmStatBadge from "std/behaviors/std-rasm-stat-badge"
+```
+
+Entity: `RasmStatBadgeRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmStatBadge` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_STAT_SET`, `STAT_BADGE_PAINT` | `STAT_BADGE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmStatBadge` | `align` | `string` | Align |
+| `RasmStatBadge` | `displayValue` | `MessageKey` | Display value |
+| `RasmStatBadge` | `icon` | `string` | Icon |
+| `RasmStatBadge` | `iconSize` | `number` | Icon size |
+| `RasmStatBadge` | `id` | `string` | Id |
+| `RasmStatBadge` | `label` | `MessageKey` | Label |
+| `RasmStatBadge` | `labelLook` | `string` | Label look |
+| `RasmStatBadge` | `max` | `number` | Max |
+| `RasmStatBadge` | `pad` | `number` | Pad |
+| `RasmStatBadge` | `surfaceLook` | `string` | Surface look |
+| `RasmStatBadge` | `value` | `number` | Value |
+| `RasmStatBadge` | `valueLook` | `string` | Value look |
+| `RasmStatBadge` | `z` | `number` | Z |
+
+### `std-rasm-stat-card`
+
+a statistic card on the Rasm canvas: a frame, the label, the value in `valueLook`, an optional icon path in `iconLook`, an optional trend line in the look `<trendLook>/<positive|negative|neutral>` (from `trend`, or computed from previousValue and currentValue when previousValue is above zero), an optional subtitle and an optional sparkline along the bottom. A release over it emits the configured action.
+
+```clojure
+uses RasmStatCard from "std/behaviors/std-rasm-stat-card"
+```
+
+Entity: `RasmStatCardRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmStatCard` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `STAT_CARD_PAINT` | `STAT_CARD_PAINT`, `RASM_PAINT`, `RASM_STAT_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmStatCard` | `action` | `event` | action |
+| `RasmStatCard` | `compact` | `boolean` | compact |
+| `RasmStatCard` | `currentValue` | `number` | currentValue |
+| `RasmStatCard` | `icon` | `string` | icon |
+| `RasmStatCard` | `iconLook` | `string` | iconLook |
+| `RasmStatCard` | `id` | `string` | Id |
+| `RasmStatCard` | `invertTrend` | `boolean` | invertTrend |
+| `RasmStatCard` | `label` | `string` | label |
+| `RasmStatCard` | `look` | `string` | Look |
+| `RasmStatCard` | `order` | `number` | Order |
+| `RasmStatCard` | `previousValue` | `number` | previousValue |
+| `RasmStatCard` | `sparklineData` | `[number]` | sparklineData |
+| `RasmStatCard` | `subtitle` | `string` | subtitle |
+| `RasmStatCard` | `trend` | `number` | trend |
+| `RasmStatCard` | `trendDirection` | `string` | trendDirection |
+| `RasmStatCard` | `trendLook` | `string` | trendLook |
+| `RasmStatCard` | `value` | `string` | value |
+| `RasmStatCard` | `valueLook` | `string` | valueLook |
+| `RasmStatCard` | `z` | `number` | Z |
+
+### `std-rasm-stat-display`
+
+a statistic on the Rasm canvas in one of five appearances: elevated (framed), flat (no frame), progress-backed (a bar behind the value, filled to value over max, with a tick at target), gauge (a half-ring filled to value over max) or sparkline (a line along the bottom). The look is `<look>/<variant>`; the trend shows with its sign in the look `<trendLook>/<positive|negative|neutral>`, judged by the polarity. A release over it emits the configured click event.
+
+```clojure
+uses RasmStatDisplay from "std/behaviors/std-rasm-stat-display"
+```
+
+Entity: `RasmStatDisplayRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmStatDisplay` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `STAT_DISPLAY_PAINT` | `STAT_DISPLAY_PAINT`, `RASM_PAINT`, `RASM_STAT_CLICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmStatDisplay` | `appearance` | `string` | appearance |
+| `RasmStatDisplay` | `caption` | `string` | caption |
+| `RasmStatDisplay` | `clickEvent` | `event` | clickEvent |
+| `RasmStatDisplay` | `compact` | `boolean` | compact |
+| `RasmStatDisplay` | `icon` | `string` | icon |
+| `RasmStatDisplay` | `id` | `string` | Id |
+| `RasmStatDisplay` | `label` | `string` | label |
+| `RasmStatDisplay` | `look` | `string` | Look |
+| `RasmStatDisplay` | `max` | `number` | max |
+| `RasmStatDisplay` | `order` | `number` | Order |
+| `RasmStatDisplay` | `prefix` | `string` | prefix |
+| `RasmStatDisplay` | `size` | `string` | size |
+| `RasmStatDisplay` | `sparklineData` | `[number]` | sparklineData |
+| `RasmStatDisplay` | `suffix` | `string` | suffix |
+| `RasmStatDisplay` | `target` | `number` | target |
+| `RasmStatDisplay` | `trend` | `number` | trend |
+| `RasmStatDisplay` | `trendFormat` | `string` | trendFormat |
+| `RasmStatDisplay` | `trendLook` | `string` | trendLook |
+| `RasmStatDisplay` | `trendPolarity` | `string` | trendPolarity |
+| `RasmStatDisplay` | `value` | `number` | value |
+| `RasmStatDisplay` | `variant` | `string` | variant |
+| `RasmStatDisplay` | `z` | `number` | Z |
+
 ### `std-rasm-state`
 
 the Rasm kit's page state block: what a page paints in place of its content while it loads, when it has nothing to show, when something failed and when it has a notice. One `kind` (loading, empty, error, notice or hidden) set by the knob and, at runtime, by RASM_STATE_SET {id, kind, title, body, action}. loading paints pulsing skeleton bars in the state/skeleton/idle look. empty, error and notice paint an icon mark (state/mark/<kind>), a title, a body and an optional action button (state/action/idle, state/action/focused). hidden paints nothing and reports a height of 0. The title, the body and the action label RASM_STATE_SET carries are the program's own literal text; one it leaves empty falls back to the kind's catalog key (emptyTitle, errorBody, noticeTitle and so on, loadingLabel for the loading status) and the action button shows only when a literal action label exists or the `actionShown` knob is on (labelled by `actionKey`). Pressing the button (pointer release, or RASM_ACTIVATE from the keyboard) emits the `action` event (for example RETRY); RASM_FOCUS gives it the focused look and the focused flag. The region is announced to assistive technology as `status`, or `alert` for an error. RASM_MEASURED hands back the title, body and label sizes, so the block reports its whole height on RASM_EXTENT after every paint and its parent stack can size it. `align` center centres the block, start puts it on the reading edge; under rtl the bars, the mark, the text and the button mirror. RASM_ENTER plays its entry choreography.
@@ -2578,6 +7199,70 @@ Entity: `RasmStateRun` (runtime)
 | `RasmState` | `padY` | `number` | Vertical padding |
 | `RasmState` | `textGap` | `number` | Text gap |
 | `RasmState` | `z` | `number` | Z |
+
+### `std-rasm-state-json-view`
+
+a collapsible panel of key and value rows painted on the orbital canvas, for showing a state machine's name, initial state and states as text. The rows are given as `rows` (key, value, depth) or replaced with RASM_DEBUG_TABS; releasing the title row folds or unfolds it. Covers the state-json-view pattern as a rendering of rows the owner builds (name, initialState and states are the owner's rows from `behavior/describe`; gap: the atom does not read a trait itself); the row text is data, not a catalog key.
+
+```clojure
+uses RasmStateJsonView from "std/behaviors/std-rasm-state-json-view"
+```
+
+Entity: `RasmStateJsonViewRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmStateJsonView` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_DEBUG_ROWS`, `RASM_POINTER`, `STATE_JSON_VIEW_PAINT` | `STATE_JSON_VIEW_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmStateJsonView` | `collapsed` | `boolean` | Collapsed |
+| `RasmStateJsonView` | `headerHeight` | `number` | Header height |
+| `RasmStateJsonView` | `id` | `string` | Id |
+| `RasmStateJsonView` | `indent` | `number` | Indent |
+| `RasmStateJsonView` | `keyLook` | `string` | Key look |
+| `RasmStateJsonView` | `keyWidth` | `number` | Key width |
+| `RasmStateJsonView` | `order` | `number` | Order |
+| `RasmStateJsonView` | `pad` | `number` | Pad |
+| `RasmStateJsonView` | `rowHeight` | `number` | Row height |
+| `RasmStateJsonView` | `rows` | `[DebugRow]` | Rows |
+| `RasmStateJsonView` | `surfaceLook` | `string` | Surface look |
+| `RasmStateJsonView` | `title` | `MessageKey` | Title |
+| `RasmStateJsonView` | `titleLook` | `string` | Title look |
+| `RasmStateJsonView` | `valueLook` | `string` | Value look |
+| `RasmStateJsonView` | `z` | `number` | Z |
+
+### `std-rasm-status-dot`
+
+a status dot on the Rasm canvas: an ellipse in the look `<look>/<status>` (online, offline, away, busy, warning, critical), sized sm, md or lg, with an optional second ring that fades and repeats while `pulse` is on and an optional label at the reading end.
+
+```clojure
+uses RasmStatusDot from "std/behaviors/std-rasm-status-dot"
+```
+
+Entity: `RasmStatusDotRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmStatusDot` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `STATUS_DOT_PAINT` | `STATUS_DOT_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmStatusDot` | `id` | `string` | Id |
+| `RasmStatusDot` | `label` | `MessageKey` | label |
+| `RasmStatusDot` | `look` | `string` | Look |
+| `RasmStatusDot` | `pulse` | `boolean` | pulse |
+| `RasmStatusDot` | `size` | `string` | size |
+| `RasmStatusDot` | `status` | `string` | status |
+| `RasmStatusDot` | `z` | `number` | Z |
 
 ### `std-rasm-stepper`
 
@@ -2638,6 +7323,38 @@ Entity: `RasmStreamRun` (runtime)
 | `RasmStream` | `loop` | `boolean` | Loop |
 | `RasmStream` | `startOn` | `string` | Start on |
 
+### `std-rasm-subagent-trace-panel`
+
+a trace of subagent activity on the Rasm canvas: an optional header and one line per activity, in the look `<look>/<kind>`, with its text, the meta at the reading end and the value (a time or a count). A line released over emits the configured event with { id }.
+
+```clojure
+uses RasmSubagentTracePanel from "std/behaviors/std-rasm-subagent-trace-panel"
+```
+
+Entity: `RasmSubagentTracePanelRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSubagentTracePanel` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `SUBAGENT_TRACE_PANEL_PAINT` | `SUBAGENT_TRACE_PANEL_PAINT`, `RASM_PAINT`, `RASM_TRACE_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSubagentTracePanel` | `action` | `event` | action |
+| `RasmSubagentTracePanel` | `headerH` | `number` | headerH |
+| `RasmSubagentTracePanel` | `id` | `string` | Id |
+| `RasmSubagentTracePanel` | `look` | `string` | Look |
+| `RasmSubagentTracePanel` | `order` | `number` | Order |
+| `RasmSubagentTracePanel` | `pad` | `number` | pad |
+| `RasmSubagentTracePanel` | `rowH` | `number` | rowH |
+| `RasmSubagentTracePanel` | `rows` | `[RasmListRow]` | rows |
+| `RasmSubagentTracePanel` | `selectedLook` | `string` | selectedLook |
+| `RasmSubagentTracePanel` | `title` | `MessageKey` | title |
+| `RasmSubagentTracePanel` | `z` | `number` | Z |
+
 ### `std-rasm-surface`
 
 the Rasm kit's one canvas. It paints the ground look, then every control's RASM_PAINT nodes ordered by z, on an orbital-painter canvas, and turns the canvas's pointer, measure and key events into the kit's RASM_POINTER, RASM_MEASURED and RASM_KEY. It emits the root RASM_PLACE so layout can start.
@@ -2676,6 +7393,424 @@ Entity: `RasmSurfaceRun` (runtime)
 | `RasmSurface` | `transition` | `RasmTransition` | Content transition |
 | `RasmSurface` | `width` | `number` | Width |
 
+### `std-rasm-svg-branch`
+
+a branching mark on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: a fork (one line splitting into `branches` curves), a merge (curves joining into one line) or a diamond, in the stroke of its look, with a dot at the junction of a fork or merge.
+
+```clojure
+uses RasmSvgBranch from "std/behaviors/std-rasm-svg-branch"
+```
+
+Entity: `RasmSvgBranchRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgBranch` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_BRANCH_PAINT` | `SVG_BRANCH_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgBranch` | `branches` | `number` | branches |
+| `RasmSvgBranch` | `height` | `number` | height |
+| `RasmSvgBranch` | `id` | `string` | Id |
+| `RasmSvgBranch` | `look` | `string` | Look |
+| `RasmSvgBranch` | `opacity` | `number` | opacity |
+| `RasmSvgBranch` | `size` | `number` | size |
+| `RasmSvgBranch` | `variant` | `string` | variant |
+| `RasmSvgBranch` | `width` | `number` | width |
+| `RasmSvgBranch` | `x` | `number` | x |
+| `RasmSvgBranch` | `y` | `number` | y |
+| `RasmSvgBranch` | `z` | `number` | Z |
+
+### `std-rasm-svg-connection`
+
+a straight connector on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: a line from (x1, y1) to (x2, y2) in the stroke of its look, solid or dashed, or dashed with a repeating fade for animated.
+
+```clojure
+uses RasmSvgConnection from "std/behaviors/std-rasm-svg-connection"
+```
+
+Entity: `RasmSvgConnectionRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgConnection` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_CONNECTION_PAINT` | `SVG_CONNECTION_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgConnection` | `height` | `number` | height |
+| `RasmSvgConnection` | `id` | `string` | Id |
+| `RasmSvgConnection` | `look` | `string` | Look |
+| `RasmSvgConnection` | `opacity` | `number` | opacity |
+| `RasmSvgConnection` | `strokeWidth` | `number` | strokeWidth |
+| `RasmSvgConnection` | `variant` | `string` | variant |
+| `RasmSvgConnection` | `width` | `number` | width |
+| `RasmSvgConnection` | `x1` | `number` | x1 |
+| `RasmSvgConnection` | `x2` | `number` | x2 |
+| `RasmSvgConnection` | `y1` | `number` | y1 |
+| `RasmSvgConnection` | `y2` | `number` | y2 |
+| `RasmSvgConnection` | `z` | `number` | Z |
+
+### `std-rasm-svg-flow`
+
+a polyline flow on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: a line through `points` in the stroke of its look with an arrowhead at the last point, with a repeating fade while `animated`. Fewer than two points paint nothing.
+
+```clojure
+uses RasmSvgFlow from "std/behaviors/std-rasm-svg-flow"
+```
+
+Entity: `RasmSvgFlowRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgFlow` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_FLOW_PAINT` | `SVG_FLOW_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgFlow` | `animated` | `boolean` | animated |
+| `RasmSvgFlow` | `height` | `number` | height |
+| `RasmSvgFlow` | `id` | `string` | Id |
+| `RasmSvgFlow` | `look` | `string` | Look |
+| `RasmSvgFlow` | `opacity` | `number` | opacity |
+| `RasmSvgFlow` | `points` | `[RasmPoint]` | points |
+| `RasmSvgFlow` | `strokeWidth` | `number` | strokeWidth |
+| `RasmSvgFlow` | `width` | `number` | width |
+| `RasmSvgFlow` | `z` | `number` | Z |
+
+### `std-rasm-svg-grid`
+
+a dot grid on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: `cols` by `rows` dots `spacing` apart from (x, y), in the stroke of its look, faint except the dots whose index (row times cols plus col) is in `highlights`, which are larger and full.
+
+```clojure
+uses RasmSvgGrid from "std/behaviors/std-rasm-svg-grid"
+```
+
+Entity: `RasmSvgGridRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgGrid` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_GRID_PAINT` | `SVG_GRID_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgGrid` | `cols` | `number` | cols |
+| `RasmSvgGrid` | `height` | `number` | height |
+| `RasmSvgGrid` | `highlights` | `[number]` | highlights |
+| `RasmSvgGrid` | `id` | `string` | Id |
+| `RasmSvgGrid` | `look` | `string` | Look |
+| `RasmSvgGrid` | `nodeRadius` | `number` | nodeRadius |
+| `RasmSvgGrid` | `opacity` | `number` | opacity |
+| `RasmSvgGrid` | `rows` | `number` | rows |
+| `RasmSvgGrid` | `spacing` | `number` | spacing |
+| `RasmSvgGrid` | `width` | `number` | width |
+| `RasmSvgGrid` | `x` | `number` | x |
+| `RasmSvgGrid` | `y` | `number` | y |
+| `RasmSvgGrid` | `z` | `number` | Z |
+
+### `std-rasm-svg-lobe`
+
+a pair of mirrored lobes on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: `shells` (1 to 3) nested ellipse pairs, each smaller and fainter, rotated by `rotation` degrees about (cx, cy), in the stroke of its look.
+
+```clojure
+uses RasmSvgLobe from "std/behaviors/std-rasm-svg-lobe"
+```
+
+Entity: `RasmSvgLobeRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgLobe` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_LOBE_PAINT` | `SVG_LOBE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgLobe` | `cx` | `number` | cx |
+| `RasmSvgLobe` | `cy` | `number` | cy |
+| `RasmSvgLobe` | `height` | `number` | height |
+| `RasmSvgLobe` | `id` | `string` | Id |
+| `RasmSvgLobe` | `look` | `string` | Look |
+| `RasmSvgLobe` | `opacity` | `number` | opacity |
+| `RasmSvgLobe` | `rotation` | `number` | rotation |
+| `RasmSvgLobe` | `rx` | `number` | rx |
+| `RasmSvgLobe` | `ry` | `number` | ry |
+| `RasmSvgLobe` | `shells` | `number` | shells |
+| `RasmSvgLobe` | `width` | `number` | width |
+| `RasmSvgLobe` | `z` | `number` | Z |
+
+### `std-rasm-svg-mesh`
+
+a node mesh on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: `nodes` dots evenly on a circle of `radius` around (cx, cy), joined by the first `connectionDensity` share of all node pairs in faint lines, in the stroke of its look.
+
+```clojure
+uses RasmSvgMesh from "std/behaviors/std-rasm-svg-mesh"
+```
+
+Entity: `RasmSvgMeshRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgMesh` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_MESH_PAINT` | `SVG_MESH_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgMesh` | `connectionDensity` | `number` | connectionDensity |
+| `RasmSvgMesh` | `cx` | `number` | cx |
+| `RasmSvgMesh` | `cy` | `number` | cy |
+| `RasmSvgMesh` | `height` | `number` | height |
+| `RasmSvgMesh` | `id` | `string` | Id |
+| `RasmSvgMesh` | `look` | `string` | Look |
+| `RasmSvgMesh` | `nodes` | `number` | nodes |
+| `RasmSvgMesh` | `opacity` | `number` | opacity |
+| `RasmSvgMesh` | `radius` | `number` | radius |
+| `RasmSvgMesh` | `width` | `number` | width |
+| `RasmSvgMesh` | `z` | `number` | Z |
+
+### `std-rasm-svg-morph`
+
+a transformation mark on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: text lines, a dashed arrow and code brackets (text-to-code), code brackets, an arrow and an app tile (code-to-app), or a circle, an arrow and a square (generic), in the stroke of its look.
+
+```clojure
+uses RasmSvgMorph from "std/behaviors/std-rasm-svg-morph"
+```
+
+Entity: `RasmSvgMorphRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgMorph` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_MORPH_PAINT` | `SVG_MORPH_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgMorph` | `height` | `number` | height |
+| `RasmSvgMorph` | `id` | `string` | Id |
+| `RasmSvgMorph` | `look` | `string` | Look |
+| `RasmSvgMorph` | `opacity` | `number` | opacity |
+| `RasmSvgMorph` | `size` | `number` | size |
+| `RasmSvgMorph` | `variant` | `string` | variant |
+| `RasmSvgMorph` | `width` | `number` | width |
+| `RasmSvgMorph` | `x` | `number` | x |
+| `RasmSvgMorph` | `y` | `number` | y |
+| `RasmSvgMorph` | `z` | `number` | Z |
+
+### `std-rasm-svg-node`
+
+a graph node on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: a dot of radius `r` (filled, or a stroked ring), with a faint outer ring for pulse and an optional label under it, in the stroke of its look.
+
+```clojure
+uses RasmSvgNode from "std/behaviors/std-rasm-svg-node"
+```
+
+Entity: `RasmSvgNodeRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgNode` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_NODE_PAINT` | `SVG_NODE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgNode` | `height` | `number` | height |
+| `RasmSvgNode` | `id` | `string` | Id |
+| `RasmSvgNode` | `label` | `string` | label |
+| `RasmSvgNode` | `look` | `string` | Look |
+| `RasmSvgNode` | `opacity` | `number` | opacity |
+| `RasmSvgNode` | `r` | `number` | r |
+| `RasmSvgNode` | `variant` | `string` | variant |
+| `RasmSvgNode` | `width` | `number` | width |
+| `RasmSvgNode` | `x` | `number` | x |
+| `RasmSvgNode` | `y` | `number` | y |
+| `RasmSvgNode` | `z` | `number` | Z |
+
+### `std-rasm-svg-pulse`
+
+concentric pulse rings on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: `rings` stroked circles out to `maxRadius` around (cx, cy) and a centre dot, in the stroke of its look. While `animated` each ring beats at its own rate; otherwise each paints at its static fade.
+
+```clojure
+uses RasmSvgPulse from "std/behaviors/std-rasm-svg-pulse"
+```
+
+Entity: `RasmSvgPulseRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgPulse` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_PULSE_PAINT` | `SVG_PULSE_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgPulse` | `animated` | `boolean` | animated |
+| `RasmSvgPulse` | `cx` | `number` | cx |
+| `RasmSvgPulse` | `cy` | `number` | cy |
+| `RasmSvgPulse` | `height` | `number` | height |
+| `RasmSvgPulse` | `id` | `string` | Id |
+| `RasmSvgPulse` | `look` | `string` | Look |
+| `RasmSvgPulse` | `maxRadius` | `number` | maxRadius |
+| `RasmSvgPulse` | `opacity` | `number` | opacity |
+| `RasmSvgPulse` | `rings` | `number` | rings |
+| `RasmSvgPulse` | `width` | `number` | width |
+| `RasmSvgPulse` | `z` | `number` | Z |
+
+### `std-rasm-svg-ring`
+
+a ring on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: a stroked circle of radius `r` around (cx, cy), solid, dashed or glow (a faint filled disc behind it), with an optional label above, in the stroke of its look.
+
+```clojure
+uses RasmSvgRing from "std/behaviors/std-rasm-svg-ring"
+```
+
+Entity: `RasmSvgRingRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgRing` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_RING_PAINT` | `SVG_RING_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgRing` | `cx` | `number` | cx |
+| `RasmSvgRing` | `cy` | `number` | cy |
+| `RasmSvgRing` | `height` | `number` | height |
+| `RasmSvgRing` | `id` | `string` | Id |
+| `RasmSvgRing` | `label` | `string` | label |
+| `RasmSvgRing` | `look` | `string` | Look |
+| `RasmSvgRing` | `opacity` | `number` | opacity |
+| `RasmSvgRing` | `r` | `number` | r |
+| `RasmSvgRing` | `strokeWidth` | `number` | strokeWidth |
+| `RasmSvgRing` | `variant` | `string` | variant |
+| `RasmSvgRing` | `width` | `number` | width |
+| `RasmSvgRing` | `z` | `number` | Z |
+
+### `std-rasm-svg-shield`
+
+a shield mark on the Rasm canvas, drawn in a `width` by `height` space fitted to the placed rect: the shield outline (outline), the filled shield (filled) or the filled shield with a tick cut out in the ground look (check), centred on (x, y), in the stroke of its look.
+
+```clojure
+uses RasmSvgShield from "std/behaviors/std-rasm-svg-shield"
+```
+
+Entity: `RasmSvgShieldRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgShield` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_SHIELD_PAINT` | `SVG_SHIELD_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgShield` | `height` | `number` | height |
+| `RasmSvgShield` | `id` | `string` | Id |
+| `RasmSvgShield` | `look` | `string` | Look |
+| `RasmSvgShield` | `opacity` | `number` | opacity |
+| `RasmSvgShield` | `size` | `number` | size |
+| `RasmSvgShield` | `variant` | `string` | variant |
+| `RasmSvgShield` | `width` | `number` | width |
+| `RasmSvgShield` | `x` | `number` | x |
+| `RasmSvgShield` | `y` | `number` | y |
+| `RasmSvgShield` | `z` | `number` | Z |
+
+### `std-rasm-svg-stack`
+
+a stack of layered cards on the Rasm canvas, drawn in a `width` by `svgHeight` space fitted to the placed rect: `layers` (2 to 4) rounded rects each offset up and to the reading end, the front one strongest and the back ones fainter, each with its label from `labels`, in the look.
+
+```clojure
+uses RasmSvgStack from "std/behaviors/std-rasm-svg-stack"
+```
+
+Entity: `RasmSvgStackRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSvgStack` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `SVG_STACK_PAINT` | `SVG_STACK_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSvgStack` | `cardHeight` | `number` | cardHeight |
+| `RasmSvgStack` | `cardWidth` | `number` | cardWidth |
+| `RasmSvgStack` | `height` | `number` | height |
+| `RasmSvgStack` | `id` | `string` | Id |
+| `RasmSvgStack` | `labels` | `[string]` | labels |
+| `RasmSvgStack` | `layers` | `number` | layers |
+| `RasmSvgStack` | `look` | `string` | Look |
+| `RasmSvgStack` | `opacity` | `number` | opacity |
+| `RasmSvgStack` | `width` | `number` | width |
+| `RasmSvgStack` | `x` | `number` | x |
+| `RasmSvgStack` | `y` | `number` | y |
+| `RasmSvgStack` | `z` | `number` | Z |
+
+### `std-rasm-swipeable-row`
+
+a list row on the Rasm canvas that slides sideways to show action buttons. A press and release that travels `threshold` px or more toward the reading end opens the leftActions behind it, toward the other side the rightActions; a shorter travel, or a release over an open row, closes it. A release over an action emits the configured action event with { action, itemId } and closes the row. Each action paints in the look `<look>/<kind>`, the row in `<look>/body`.
+
+```clojure
+uses RasmSwipeableRow from "std/behaviors/std-rasm-swipeable-row"
+```
+
+Entity: `RasmSwipeableRowRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmSwipeableRow` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `SWIPEABLE_ROW_PAINT` | `SWIPEABLE_ROW_PAINT`, `RASM_PAINT`, `RASM_ROW_ACTION` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmSwipeableRow` | `action` | `event` | action |
+| `RasmSwipeableRow` | `actionWidth` | `number` | actionWidth |
+| `RasmSwipeableRow` | `id` | `string` | Id |
+| `RasmSwipeableRow` | `itemId` | `string` | itemId |
+| `RasmSwipeableRow` | `label` | `MessageKey` | label |
+| `RasmSwipeableRow` | `leftActions` | `[RasmSwipeAction]` | leftActions |
+| `RasmSwipeableRow` | `look` | `string` | Look |
+| `RasmSwipeableRow` | `order` | `number` | Order |
+| `RasmSwipeableRow` | `rightActions` | `[RasmSwipeAction]` | rightActions |
+| `RasmSwipeableRow` | `threshold` | `number` | threshold |
+| `RasmSwipeableRow` | `z` | `number` | Z |
+
 ### `std-rasm-system-layers`
 
 one design system's layers, held once and handed over on request. Its knobs are the layers a std ui/rasm/systems file sets on its page (looks, breakpoint looks, palette, fonts, layout, motion, sounds, sound base). RASM_SYSTEM_ASK { name } naming this system answers RASM_SYSTEM_SET with every layer, for std-rasm-theme (surface, palette, fonts) and std-rasm-trend (layout, motion); a name that is not this system answers nothing. std-rasm-page composes it as its Layers trait, so a page that switches systems at run time imports another system file's Layers alone with `uses lazy` and `only { Layers }`, and that file loads the first time the viewer asks for it.
@@ -2707,6 +7842,47 @@ Entity: `RasmSystemLayersRun` (runtime)
 | `RasmSystemLayers` | `sounds` | `Map<string,RasmSound>` | Sounds |
 | `RasmSystemLayers` | `system` | `string` | System |
 | `RasmSystemLayers` | `systemBreakpointLooks` | `Map<string,Map<string,RasmLook>>` | Breakpoint looks |
+
+### `std-rasm-tabbed-container`
+
+a tab strip that swaps the paint ids shown under it: each tab names, in `panels`, the ids of its content; releasing a tab makes it active, emits itemEvent and sends RASM_VISIBLE for this atom's id with that tab's ids shown and every other tab's hidden (a std-rasm-surface whose `transition` names this id as an owner animates the swap). Covers the tabbed-container pattern (tabs as `items`, defaultTab as `active`); the `position` side is a placement choice of the owner.
+
+```clojure
+uses RasmTabbedContainer from "std/behaviors/std-rasm-tabbed-container"
+```
+
+Entity: `RasmTabbedContainerRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTabbedContainer` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `TABBED_CONTAINER_PAINT` | `TABBED_CONTAINER_PAINT`, `RASM_PAINT`, `RASM_TAB_CHANGED`, `RASM_VISIBLE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTabbedContainer` | `active` | `string` | Active |
+| `RasmTabbedContainer` | `activeLook` | `string` | Active look |
+| `RasmTabbedContainer` | `columns` | `number` | Columns |
+| `RasmTabbedContainer` | `id` | `string` | Id |
+| `RasmTabbedContainer` | `indicator` | `string` | Indicator |
+| `RasmTabbedContainer` | `itemEvent` | `event` | Item event |
+| `RasmTabbedContainer` | `itemHeight` | `number` | Item height |
+| `RasmTabbedContainer` | `itemLook` | `string` | Item look |
+| `RasmTabbedContainer` | `itemRole` | `string` | Item role |
+| `RasmTabbedContainer` | `itemWidth` | `number` | Item width |
+| `RasmTabbedContainer` | `items` | `[RasmNavItem]` | Items |
+| `RasmTabbedContainer` | `justify` | `string` | Justify |
+| `RasmTabbedContainer` | `labelAlign` | `string` | Label align |
+| `RasmTabbedContainer` | `order` | `number` | Order |
+| `RasmTabbedContainer` | `orientation` | `string` | Orientation |
+| `RasmTabbedContainer` | `pad` | `number` | Pad |
+| `RasmTabbedContainer` | `panels` | `Map<string,[string]>` | Panels |
+| `RasmTabbedContainer` | `surface` | `boolean` | Surface |
+| `RasmTabbedContainer` | `surfaceLook` | `string` | Surface look |
+| `RasmTabbedContainer` | `z` | `number` | Z |
 
 ### `std-rasm-table`
 
@@ -2748,6 +7924,82 @@ Entity: `RasmTableRun` (runtime)
 | `RasmTable` | `wideAt` | `number` | Wide at |
 | `RasmTable` | `z` | `number` | Z |
 
+### `std-rasm-tabs`
+
+a tab strip painted on the orbital canvas: one cell per item, the active one marked by a rule under it (or by the active look). Releasing a cell makes it active and emits itemEvent with its id; RASM_ITEM_ACTIVE sets it from outside. Covers the tabs pattern (items, defaultActiveTab as `active`, tabChangeEvent as `itemEvent`, orientation); the tab panel content is the owner's, shown with RASM_VISIBLE (std-rasm-tabbed-container does that).
+
+```clojure
+uses RasmTabs from "std/behaviors/std-rasm-tabs"
+```
+
+Entity: `RasmTabsRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTabs` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `TABS_PAINT` | `TABS_PAINT`, `RASM_PAINT`, `RASM_TAB_CHANGED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTabs` | `active` | `string` | Active |
+| `RasmTabs` | `activeLook` | `string` | Active look |
+| `RasmTabs` | `columns` | `number` | Columns |
+| `RasmTabs` | `id` | `string` | Id |
+| `RasmTabs` | `indicator` | `string` | Indicator |
+| `RasmTabs` | `itemEvent` | `event` | Item event |
+| `RasmTabs` | `itemHeight` | `number` | Item height |
+| `RasmTabs` | `itemLook` | `string` | Item look |
+| `RasmTabs` | `itemRole` | `string` | Item role |
+| `RasmTabs` | `itemWidth` | `number` | Item width |
+| `RasmTabs` | `items` | `[RasmNavItem]` | Items |
+| `RasmTabs` | `justify` | `string` | Justify |
+| `RasmTabs` | `labelAlign` | `string` | Label align |
+| `RasmTabs` | `order` | `number` | Order |
+| `RasmTabs` | `orientation` | `string` | Orientation |
+| `RasmTabs` | `pad` | `number` | Pad |
+| `RasmTabs` | `surface` | `boolean` | Surface |
+| `RasmTabs` | `surfaceLook` | `string` | Surface look |
+| `RasmTabs` | `z` | `number` | Z |
+
+### `std-rasm-tag-input`
+
+a tag entry painted on the orbital canvas: the tags as chips in rows inside a box, each with a remove mark, and the rect of a std-rasm-textfield placed after the last chip (RASM_PLACE for `inputSlot`). A value that textfield submits (RASM_TEXT_SUBMITTED) becomes a tag unless `unique` and it exists; a remove mark removes one; addEvent and removeEvent carry { tag }. Covers the tag-input pattern (value, unique, disabled, addEvent, removeEvent, placeholder through the textfield); `variant`, `helperText` and the `onChange` callback are not realised.
+
+```clojure
+uses RasmTagInput from "std/behaviors/std-rasm-tag-input"
+```
+
+Entity: `RasmTagInputRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTagInput` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_TEXT_SUBMITTED`, `RASM_POINTER`, `TAG_INPUT_PAINT` | `TAG_INPUT_PAINT`, `RASM_PAINT`, `RASM_TAG_ADDED`, `RASM_TAG_REMOVED`, `RASM_PLACE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTagInput` | `addEvent` | `event` | Add event |
+| `RasmTagInput` | `chipHeight` | `number` | Chip height |
+| `RasmTagInput` | `chipLook` | `string` | Chip look |
+| `RasmTagInput` | `chipWidth` | `number` | Chip width |
+| `RasmTagInput` | `disabled` | `boolean` | Disabled |
+| `RasmTagInput` | `gap` | `number` | Gap |
+| `RasmTagInput` | `id` | `string` | Id |
+| `RasmTagInput` | `inputSlot` | `string` | Input slot |
+| `RasmTagInput` | `order` | `number` | Order |
+| `RasmTagInput` | `pad` | `number` | Pad |
+| `RasmTagInput` | `removeEvent` | `event` | Remove event |
+| `RasmTagInput` | `surfaceLook` | `string` | Surface look |
+| `RasmTagInput` | `unique` | `boolean` | Unique |
+| `RasmTagInput` | `value` | `[string]` | Value |
+| `RasmTagInput` | `z` | `number` | Z |
+
 ### `std-rasm-text`
 
 the Rasm kit's paragraph. Once it has a rect wider than zero and looks it paints one measured, wrapping draw-text in the text/<intent>/idle look (text/<intent>/inverse with tone inverse), so its parent stack can size it from RASM_MEASURED. RASM_ENTER plays its entry choreography. A title, display or poster paragraph is a heading node (level 1 for display and poster, 2 for title, or `headingLevel`). With `maxChars` the paragraph is capped at that many average characters wide. A look whose `backing` is `plate` paints a rounded rect of its fill, padded 8px, behind the paragraph. A numeral stays on one line. With fit shrink the paragraph steps its font size down until it fits its placed rect; with reveal type it types out glyph by glyph. RASM_TEXT_SET paints a literal text of the program own data in place of the key (empty returns to the key), or with `key` and `params` a catalog key the surface translates. A zero-width rect (a child the active shape leaves out) paints an empty layer, so what it painted before is cleared.
@@ -2769,6 +8021,7 @@ Entity: `RasmTextRun` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `RasmText` | `decimals` | `number` | Decimals |
+| `RasmText` | `decorative` | `boolean` | Decorative |
 | `RasmText` | `fit` | `string` | Fit |
 | `RasmText` | `followAlign` | `boolean` | Follow the style's alignment |
 | `RasmText` | `headingLevel` | `number` | Heading level |
@@ -2785,6 +8038,38 @@ Entity: `RasmTextRun` (runtime)
 | `RasmText` | `value` | `number` | Value |
 | `RasmText` | `vertical` | `boolean` | Vertical |
 | `RasmText` | `z` | `number` | Z |
+
+### `std-rasm-text-highlight`
+
+a highlighted span of text on the Rasm canvas: the text on a body in the look `<look>/<highlightType>` (question, note) and an underline in its stroke, with a ring in `activeLook` while isActive. A release over it emits the configured action with { annotationId }; the pointer entering and leaving emits the hover event with { hovered, annotationId }.
+
+```clojure
+uses RasmTextHighlight from "std/behaviors/std-rasm-text-highlight"
+```
+
+Entity: `RasmTextHighlightRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTextHighlight` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `TEXT_HIGHLIGHT_PAINT` | `TEXT_HIGHLIGHT_PAINT`, `RASM_PAINT`, `RASM_HIGHLIGHT_CLICKED`, `RASM_HIGHLIGHT_HOVERED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTextHighlight` | `action` | `event` | action |
+| `RasmTextHighlight` | `activeLook` | `string` | activeLook |
+| `RasmTextHighlight` | `annotationId` | `string` | annotationId |
+| `RasmTextHighlight` | `highlightType` | `string` | highlightType |
+| `RasmTextHighlight` | `hoverEvent` | `event` | hoverEvent |
+| `RasmTextHighlight` | `id` | `string` | Id |
+| `RasmTextHighlight` | `isActive` | `boolean` | isActive |
+| `RasmTextHighlight` | `look` | `string` | Look |
+| `RasmTextHighlight` | `order` | `number` | Order |
+| `RasmTextHighlight` | `text` | `MessageKey` | text |
+| `RasmTextHighlight` | `z` | `number` | Z |
 
 ### `std-rasm-textfield`
 
@@ -2920,6 +8205,102 @@ Entity: `RasmTicketRun` (runtime)
 | `RasmTicket` | `variants` | `Map<string,RasmTicketShape>` | Variants |
 | `RasmTicket` | `z` | `number` | Z |
 
+### `std-rasm-time-slot-cell`
+
+one time slot of a calendar on the Rasm canvas: a body in the look `<look>/free` or `<look>/occupied` with the time as text at its reading start. A release over it emits the configured action with { time }; every pointer phase over it (down, up, leave) is also reported with { phase, time } so a page can recognize a long press.
+
+```clojure
+uses RasmTimeSlotCell from "std/behaviors/std-rasm-time-slot-cell"
+```
+
+Entity: `RasmTimeSlotCellRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTimeSlotCell` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `TIME_SLOT_CELL_PAINT` | `TIME_SLOT_CELL_PAINT`, `RASM_PAINT`, `RASM_SLOT_CLICKED`, `RASM_SLOT_POINTER` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTimeSlotCell` | `action` | `event` | action |
+| `RasmTimeSlotCell` | `id` | `string` | Id |
+| `RasmTimeSlotCell` | `isOccupied` | `boolean` | isOccupied |
+| `RasmTimeSlotCell` | `look` | `string` | Look |
+| `RasmTimeSlotCell` | `order` | `number` | Order |
+| `RasmTimeSlotCell` | `pointerEvent` | `event` | pointerEvent |
+| `RasmTimeSlotCell` | `time` | `string` | time |
+| `RasmTimeSlotCell` | `z` | `number` | Z |
+
+### `std-rasm-timeline`
+
+a vertical timeline on the Rasm canvas: one line per event, a status swatch in the look `<look>/<kind>`, the event text, and the date as meta at the reading end. A line released over emits the configured event with { id }.
+
+```clojure
+uses RasmTimeline from "std/behaviors/std-rasm-timeline"
+```
+
+Entity: `RasmTimelineRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTimeline` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `TIMELINE_PAINT` | `TIMELINE_PAINT`, `RASM_PAINT`, `RASM_TIMELINE_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTimeline` | `action` | `event` | action |
+| `RasmTimeline` | `id` | `string` | Id |
+| `RasmTimeline` | `look` | `string` | Look |
+| `RasmTimeline` | `order` | `number` | Order |
+| `RasmTimeline` | `pad` | `number` | pad |
+| `RasmTimeline` | `rowH` | `number` | rowH |
+| `RasmTimeline` | `rows` | `[RasmListRow]` | rows |
+| `RasmTimeline` | `selectedLook` | `string` | selectedLook |
+| `RasmTimeline` | `z` | `number` | Z |
+
+### `std-rasm-timer-display`
+
+a countdown timer painted on the orbital canvas as mm:ss (or ss) on a plate, counting down once a second while running and emitting finishedEvent once at 0; the value paints in `lowLook` at or below lowThreshold. RASM_TIMER_SET { id, seconds, running } sets it. Covers the timer-display pattern (seconds, running, format, lowThreshold); `iconAsset` is an icon path here and `displayText` is not realised.
+
+```clojure
+uses RasmTimerDisplay from "std/behaviors/std-rasm-timer-display"
+```
+
+Entity: `RasmTimerDisplayRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTimerDisplay` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_TIMER_SET`, `TIMER_TICK`, `TIMER_DISPLAY_PAINT` | `TIMER_DISPLAY_PAINT`, `RASM_PAINT`, `TIMER_TICK`, `RASM_TIMER_FINISHED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTimerDisplay` | `align` | `string` | Align |
+| `RasmTimerDisplay` | `finishedEvent` | `event` | Finished event |
+| `RasmTimerDisplay` | `format` | `string` | Format |
+| `RasmTimerDisplay` | `icon` | `string` | Icon |
+| `RasmTimerDisplay` | `iconSize` | `number` | Icon size |
+| `RasmTimerDisplay` | `id` | `string` | Id |
+| `RasmTimerDisplay` | `label` | `MessageKey` | Label |
+| `RasmTimerDisplay` | `labelLook` | `string` | Label look |
+| `RasmTimerDisplay` | `lowLook` | `string` | Low look |
+| `RasmTimerDisplay` | `lowThreshold` | `number` | Low threshold |
+| `RasmTimerDisplay` | `pad` | `number` | Pad |
+| `RasmTimerDisplay` | `running` | `boolean` | Running |
+| `RasmTimerDisplay` | `seconds` | `number` | Seconds |
+| `RasmTimerDisplay` | `surfaceLook` | `string` | Surface look |
+| `RasmTimerDisplay` | `valueLook` | `string` | Value look |
+| `RasmTimerDisplay` | `z` | `number` | Z |
+
 ### `std-rasm-tips`
 
 a guide's running commentary: picks which line a mascot's speech balloon says. It paints nothing; it sends RASM_TEXT_KEY to one std-rasm-text (usually inside a std-rasm-balloon) and RASM_PRESENCE_PLAY for the ids in `play`, so each new line enters again. Lines are grouped in declared topics, each named by `on`: a section, which `sections` names for each row std-rasm-spy reports as the one the reader is in (RASM_SPY_ACTIVE { index }), or a reaction name the composing program sends with TIPS_REACT when the reader does something. A section topic that becomes active says its first line; scrolling back to it says it again. A reaction says its first line, and the same reaction again says its next one. A press on one of the `tapOn` ids says the next line of the topic shown, wrapping. When the reader stays `idleSeconds` in a section without a reaction or a tap, its `idle` line is said once. A line stays until the next one replaces it.
@@ -2999,6 +8380,76 @@ Entity: `RasmTonesRun` (runtime)
 | `RasmTones` | `languages` | `Map<string,[ToneRule]>` | Language rules |
 | `RasmTones` | `rules` | `[ToneRule]` | Rules |
 
+### `std-rasm-tooltip`
+
+a hover tooltip on the Rasm canvas. The pointer entering the control named by `anchor` starts a wait of `delay` ms (a tick every 50 ms); when it passes the bubble in the placed rect paints with its content and, with showArrow, an arrow on the edge facing the anchor. The pointer leaving hides it. Its rect is placed by std-rasm-anchor.
+
+```clojure
+uses RasmTooltip from "std/behaviors/std-rasm-tooltip"
+```
+
+Entity: `RasmTooltipRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTooltip` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `TOOLTIP_PAINT`, `TOOLTIP_TICK` | `TOOLTIP_PAINT`, `RASM_PAINT`, `TOOLTIP_TICK` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTooltip` | `anchor` | `string` | anchor |
+| `RasmTooltip` | `content` | `MessageKey` | content |
+| `RasmTooltip` | `delay` | `number` | delay |
+| `RasmTooltip` | `id` | `string` | Id |
+| `RasmTooltip` | `look` | `string` | Look |
+| `RasmTooltip` | `position` | `string` | position |
+| `RasmTooltip` | `showArrow` | `boolean` | showArrow |
+| `RasmTooltip` | `z` | `number` | Z |
+
+### `std-rasm-top-nav-item`
+
+one link of a top navigation bar painted on the orbital canvas: its label (and optional icon) in a cell that wears the active look when its address is the page shown, or the idle look otherwise. Releasing it navigates to the address and emits itemEvent. Covers the top-nav-item pattern (item as a one-entry `items`, activeHref, tone as the look pair named by itemLook and activeLook).
+
+```clojure
+uses RasmTopNavItem from "std/behaviors/std-rasm-top-nav-item"
+```
+
+Entity: `RasmTopNavItemRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTopNavItem` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `TOP_NAV_ITEM_PAINT` | `TOP_NAV_ITEM_PAINT`, `RASM_PAINT`, `RASM_TOP_NAV_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTopNavItem` | `activeHref` | `string` | Active href |
+| `RasmTopNavItem` | `activeLook` | `string` | Active look |
+| `RasmTopNavItem` | `columns` | `number` | Columns |
+| `RasmTopNavItem` | `iconSize` | `number` | Icon size |
+| `RasmTopNavItem` | `id` | `string` | Id |
+| `RasmTopNavItem` | `indicator` | `string` | Indicator |
+| `RasmTopNavItem` | `itemEvent` | `event` | Item event |
+| `RasmTopNavItem` | `itemHeight` | `number` | Item height |
+| `RasmTopNavItem` | `itemLook` | `string` | Item look |
+| `RasmTopNavItem` | `itemRole` | `string` | Item role |
+| `RasmTopNavItem` | `itemWidth` | `number` | Item width |
+| `RasmTopNavItem` | `items` | `[RasmNavItem]` | Items |
+| `RasmTopNavItem` | `justify` | `string` | Justify |
+| `RasmTopNavItem` | `labelAlign` | `string` | Label align |
+| `RasmTopNavItem` | `order` | `number` | Order |
+| `RasmTopNavItem` | `orientation` | `string` | Orientation |
+| `RasmTopNavItem` | `pad` | `number` | Pad |
+| `RasmTopNavItem` | `surface` | `boolean` | Surface |
+| `RasmTopNavItem` | `surfaceLook` | `string` | Surface look |
+| `RasmTopNavItem` | `z` | `number` | Z |
+
 ### `std-rasm-trace`
 
 draws a fixed line into a std-rasm-sketch pad as a progress value goes from 0 to 1, so a line appears to be drawn in. The composer declares the line once as `points` (fractions of the pad, 0 to 1 across and down) and the pad's id as `pad`. Each RASM_TWEEN_STEP for the `tween` id hands the pad the first part of the line through RASM_SKETCH_SET { id, strokes }: the points up to the step's progress t (at least two, so the start of the line shows), all of them at t = 1. Wire a std-rasm-tween's step here and set that tween's startOn, so the line draws in when its section enters; under reduced motion the tween lands at t = 1 at once and the whole line shows. RASM_TRACE_SHOW { id } shows the whole line without a tween.
@@ -3022,6 +8473,44 @@ Entity: `RasmTraceRun` (runtime)
 | `RasmTrace` | `pad` | `string` | Pad |
 | `RasmTrace` | `points` | `[RasmSketchPoint]` | Points |
 | `RasmTrace` | `tween` | `string` | Tween |
+
+### `std-rasm-trait-slot`
+
+an equipment slot of a game painted on the orbital canvas: a plate with the equipped item label (or the empty label), or the lock label while locked, and a remove mark; the plate wears the active look while selected. Releasing it emits clickEvent, the mark removeEvent; RASM_X_SELECTED sets `selected`. Covers the trait-slot pattern (slotNumber is the owner's id, equippedItem as `label`, locked, lockLabel, selected, clickEvent, removeEvent); the tooltip, drag-in (std-rasm-drag over `<id>:plate`), categoryColors and feedback flash are not realised.
+
+```clojure
+uses RasmTraitSlot from "std/behaviors/std-rasm-trait-slot"
+```
+
+Entity: `RasmTraitSlotRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTraitSlot` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_X_SELECTED`, `RASM_POINTER`, `TRAIT_SLOT_PAINT` | `TRAIT_SLOT_PAINT`, `RASM_PAINT`, `RASM_SLOT_CLICKED`, `RASM_SLOT_REMOVED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTraitSlot` | `activeLook` | `string` | Active look |
+| `RasmTraitSlot` | `align` | `string` | Align |
+| `RasmTraitSlot` | `clickEvent` | `event` | Click event |
+| `RasmTraitSlot` | `icon` | `string` | Icon |
+| `RasmTraitSlot` | `iconSize` | `number` | Icon size |
+| `RasmTraitSlot` | `id` | `string` | Id |
+| `RasmTraitSlot` | `label` | `MessageKey` | Label |
+| `RasmTraitSlot` | `labelLook` | `string` | Label look |
+| `RasmTraitSlot` | `lockLabel` | `MessageKey` | Lock label |
+| `RasmTraitSlot` | `locked` | `boolean` | Locked |
+| `RasmTraitSlot` | `order` | `number` | Order |
+| `RasmTraitSlot` | `pad` | `number` | Pad |
+| `RasmTraitSlot` | `removable` | `boolean` | Removable |
+| `RasmTraitSlot` | `removeEvent` | `event` | Remove event |
+| `RasmTraitSlot` | `selected` | `boolean` | Selected |
+| `RasmTraitSlot` | `surfaceLook` | `string` | Surface look |
+| `RasmTraitSlot` | `z` | `number` | Z |
 
 ### `std-rasm-trend`
 
@@ -3049,6 +8538,36 @@ Entity: `RasmTrendRun` (runtime)
 | `RasmTrend` | `system` | `string` | System |
 | `RasmTrend` | `trend` | `string` | Trend |
 | `RasmTrend` | `trends` | `Map<string,RasmTrend>` | Trends |
+
+### `std-rasm-trend-indicator`
+
+a trend arrow with its signed percentage on the Rasm canvas. The arrow (up, down or flat) and the figure paint in the look `<look>/positive`, `/negative` or `/flat`: up is positive unless `invert` is set. With no direction (none) it paints nothing. The optional label follows at the reading end.
+
+```clojure
+uses RasmTrendIndicator from "std/behaviors/std-rasm-trend-indicator"
+```
+
+Entity: `RasmTrendIndicatorRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTrendIndicator` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `TREND_INDICATOR_PAINT` | `TREND_INDICATOR_PAINT`, `RASM_PAINT` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTrendIndicator` | `direction` | `string` | direction |
+| `RasmTrendIndicator` | `id` | `string` | Id |
+| `RasmTrendIndicator` | `invert` | `boolean` | invert |
+| `RasmTrendIndicator` | `label` | `MessageKey` | label |
+| `RasmTrendIndicator` | `look` | `string` | Look |
+| `RasmTrendIndicator` | `showValue` | `boolean` | showValue |
+| `RasmTrendIndicator` | `size` | `string` | size |
+| `RasmTrendIndicator` | `value` | `number` | value |
+| `RasmTrendIndicator` | `z` | `number` | Z |
 
 ### `std-rasm-tween`
 
@@ -3078,6 +8597,139 @@ Entity: `RasmTweenItem` (runtime)
 | `RasmTween` | `startOn` | `string` | Start on |
 | `RasmTween` | `startTo` | `number` | To |
 | `RasmTween` | `step` | `event` | Step |
+
+### `std-rasm-typewriter-text`
+
+text revealed one character per `speed` ms after `startDelay` ms on the Rasm canvas. A tick every 20 ms advances the reveal; when the last character is shown it moves to done and emits the configured completion event. When the surface reports reduced motion the whole text shows at once and completion emits.
+
+```clojure
+uses RasmTypewriterText from "std/behaviors/std-rasm-typewriter-text"
+```
+
+Entity: `RasmTypewriterTextRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmTypewriterText` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `TYPEWRITER_TEXT_TICK`, `RASM_MOTION`, `TYPEWRITER_TEXT_PAINT` | `TYPEWRITER_TEXT_PAINT`, `RASM_PAINT`, `TYPEWRITER_TEXT_TICK`, `RASM_TYPEWRITER_DONE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmTypewriterText` | `id` | `string` | Id |
+| `RasmTypewriterText` | `look` | `string` | Look |
+| `RasmTypewriterText` | `onComplete` | `event` | onComplete |
+| `RasmTypewriterText` | `speed` | `number` | speed |
+| `RasmTypewriterText` | `startDelay` | `number` | startDelay |
+| `RasmTypewriterText` | `text` | `string` | text |
+| `RasmTypewriterText` | `z` | `number` | Z |
+
+### `std-rasm-upload-drop-zone`
+
+a drop zone on the Rasm canvas: a dashed body with an icon path, a label and a description. A release over it asks the host to pick files, emitting the configured action with { accept, maxSize, maxFiles, readAs }; the host answers RASM_FILES_PICKED { id, names } and the picked file names list under the description. Disabled paints without a hit region.
+
+```clojure
+uses RasmUploadDropZone from "std/behaviors/std-rasm-upload-drop-zone"
+```
+
+Entity: `RasmUploadDropZoneRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmUploadDropZone` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_FILES_PICKED`, `UPLOAD_DROP_ZONE_PAINT` | `UPLOAD_DROP_ZONE_PAINT`, `RASM_PAINT`, `RASM_UPLOAD_PICK` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmUploadDropZone` | `accept` | `string` | accept |
+| `RasmUploadDropZone` | `action` | `event` | action |
+| `RasmUploadDropZone` | `description` | `MessageKey` | description |
+| `RasmUploadDropZone` | `disabled` | `boolean` | disabled |
+| `RasmUploadDropZone` | `icon` | `string` | icon |
+| `RasmUploadDropZone` | `id` | `string` | Id |
+| `RasmUploadDropZone` | `label` | `MessageKey` | label |
+| `RasmUploadDropZone` | `look` | `string` | Look |
+| `RasmUploadDropZone` | `maxFiles` | `number` | maxFiles |
+| `RasmUploadDropZone` | `maxSize` | `number` | maxSize |
+| `RasmUploadDropZone` | `order` | `number` | Order |
+| `RasmUploadDropZone` | `readAs` | `string` | readAs |
+| `RasmUploadDropZone` | `z` | `number` | Z |
+
+### `std-rasm-version-diff`
+
+a line diff of two versions on the Rasm canvas, painted inline: one line per hunk line in the look `<look>/<kind>` (add, remove, context) with its text and the optional line label at the reading end. A line released over emits the configured event with { id }.
+
+```clojure
+uses RasmVersionDiff from "std/behaviors/std-rasm-version-diff"
+```
+
+Entity: `RasmVersionDiffRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmVersionDiff` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `VERSION_DIFF_PAINT` | `VERSION_DIFF_PAINT`, `RASM_PAINT`, `RASM_DIFF_LINE_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmVersionDiff` | `action` | `event` | action |
+| `RasmVersionDiff` | `headerH` | `number` | headerH |
+| `RasmVersionDiff` | `id` | `string` | Id |
+| `RasmVersionDiff` | `look` | `string` | Look |
+| `RasmVersionDiff` | `order` | `number` | Order |
+| `RasmVersionDiff` | `pad` | `number` | pad |
+| `RasmVersionDiff` | `rowH` | `number` | rowH |
+| `RasmVersionDiff` | `rows` | `[RasmListRow]` | rows |
+| `RasmVersionDiff` | `selectedLook` | `string` | selectedLook |
+| `RasmVersionDiff` | `title` | `MessageKey` | title |
+| `RasmVersionDiff` | `z` | `number` | Z |
+
+### `std-rasm-video-embed`
+
+the control of an embedded video on the Rasm canvas: a poster body with a play glyph, or, with neither videoId nor src, the noVideoLabel. A release over it emits the configured play event with { videoId, src, start, autoplay, controls } for the host to play. The host answers RASM_VIDEO_STATE { id, state } with ready (emits the ready event) or one of the error codes (api-unavailable, invalid, playback-failed, not-found, not-embeddable), after which the matching message paints and the error event emits.
+
+```clojure
+uses RasmVideoEmbed from "std/behaviors/std-rasm-video-embed"
+```
+
+Entity: `RasmVideoEmbedRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmVideoEmbed` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_VIDEO_STATE`, `VIDEO_EMBED_PAINT` | `VIDEO_EMBED_PAINT`, `RASM_PAINT`, `RASM_VIDEO_PLAY`, `RASM_VIDEO_READY`, `RASM_VIDEO_ERROR` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmVideoEmbed` | `apiUnavailableMessage` | `MessageKey` | apiUnavailableMessage |
+| `RasmVideoEmbed` | `autoplay` | `boolean` | autoplay |
+| `RasmVideoEmbed` | `controls` | `boolean` | controls |
+| `RasmVideoEmbed` | `errorEvent` | `event` | errorEvent |
+| `RasmVideoEmbed` | `id` | `string` | Id |
+| `RasmVideoEmbed` | `invalidVideoMessage` | `MessageKey` | invalidVideoMessage |
+| `RasmVideoEmbed` | `look` | `string` | Look |
+| `RasmVideoEmbed` | `noVideoLabel` | `MessageKey` | noVideoLabel |
+| `RasmVideoEmbed` | `notEmbeddableMessage` | `MessageKey` | notEmbeddableMessage |
+| `RasmVideoEmbed` | `notFoundMessage` | `MessageKey` | notFoundMessage |
+| `RasmVideoEmbed` | `order` | `number` | Order |
+| `RasmVideoEmbed` | `playEvent` | `event` | playEvent |
+| `RasmVideoEmbed` | `playbackFailedMessage` | `MessageKey` | playbackFailedMessage |
+| `RasmVideoEmbed` | `readyEvent` | `event` | readyEvent |
+| `RasmVideoEmbed` | `src` | `string` | src |
+| `RasmVideoEmbed` | `start` | `number` | start |
+| `RasmVideoEmbed` | `videoId` | `string` | videoId |
+| `RasmVideoEmbed` | `z` | `number` | Z |
 
 ### `std-rasm-viewer`
 
@@ -3134,6 +8786,81 @@ Entity: `RasmViewsRun` (runtime)
 | `RasmViews` | `hoverShow` | `string` | Hover control |
 | `RasmViews` | `view` | `string` | First view |
 | `RasmViews` | `views` | `[RasmView]` | Views |
+
+### `std-rasm-violation-alert`
+
+a rule violation alert painted on the orbital canvas: a severity plate, the message, an optional field-navigation action and a close mark. Covers the violation-alert pattern; the structured violation object is flattened into the message key and the severity (gap).
+
+```clojure
+uses RasmViolationAlert from "std/behaviors/std-rasm-violation-alert"
+```
+
+Entity: `RasmViolationAlertRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmViolationAlert` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `VIOLATION_ALERT_PAINT` | `VIOLATION_ALERT_PAINT`, `RASM_PAINT`, `RASM_VIOLATION_NAVIGATE`, `RASM_DISMISS` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmViolationAlert` | `accentLook` | `string` | Accent look |
+| `RasmViolationAlert` | `actionEvent` | `event` | Action event |
+| `RasmViolationAlert` | `actionHeight` | `number` | Action height |
+| `RasmViolationAlert` | `actionLabel` | `MessageKey` | Action label |
+| `RasmViolationAlert` | `actionWidth` | `number` | Action width |
+| `RasmViolationAlert` | `align` | `string` | Align |
+| `RasmViolationAlert` | `bodyHeight` | `number` | Body height |
+| `RasmViolationAlert` | `bodyLook` | `string` | Body look |
+| `RasmViolationAlert` | `dismissEvent` | `event` | Dismiss event |
+| `RasmViolationAlert` | `dismissible` | `boolean` | Dismissible |
+| `RasmViolationAlert` | `id` | `string` | Id |
+| `RasmViolationAlert` | `message` | `MessageKey` | Message |
+| `RasmViolationAlert` | `order` | `number` | Order |
+| `RasmViolationAlert` | `pad` | `number` | Pad |
+| `RasmViolationAlert` | `surface` | `boolean` | Surface |
+| `RasmViolationAlert` | `surfaceLook` | `string` | Surface look |
+| `RasmViolationAlert` | `titleHeight` | `number` | Title height |
+| `RasmViolationAlert` | `titleLook` | `string` | Title look |
+| `RasmViolationAlert` | `variant` | `string` | Variant |
+| `RasmViolationAlert` | `variantLooks` | `Map<string,string>` | Variant looks |
+| `RasmViolationAlert` | `z` | `number` | Z |
+
+### `std-rasm-vote-stack`
+
+an up arrow, a count and a down arrow on the Rasm canvas, stacked or in a row. The arrow of the person's vote paints in `activeLook`. A release over an arrow toggles that vote, moves the count by the matching delta and emits the configured vote event with { direction } (up, down or none). Disabled paints the arrows with no hit regions.
+
+```clojure
+uses RasmVoteStack from "std/behaviors/std-rasm-vote-stack"
+```
+
+Entity: `RasmVoteStackRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmVoteStack` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `VOTE_STACK_PAINT` | `VOTE_STACK_PAINT`, `RASM_PAINT`, `RASM_VOTE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmVoteStack` | `activeLook` | `string` | activeLook |
+| `RasmVoteStack` | `count` | `number` | count |
+| `RasmVoteStack` | `disabled` | `boolean` | disabled |
+| `RasmVoteStack` | `id` | `string` | Id |
+| `RasmVoteStack` | `label` | `MessageKey` | label |
+| `RasmVoteStack` | `look` | `string` | Look |
+| `RasmVoteStack` | `order` | `number` | Order |
+| `RasmVoteStack` | `size` | `string` | size |
+| `RasmVoteStack` | `userVote` | `string` | userVote |
+| `RasmVoteStack` | `variant` | `string` | variant |
+| `RasmVoteStack` | `voteEvent` | `event` | voteEvent |
+| `RasmVoteStack` | `z` | `number` | Z |
 
 ### `std-rasm-waveform`
 
@@ -3228,6 +8955,56 @@ Entity: `RasmWizardRun` (runtime)
 | `RasmWizard` | `tween` | `string` | Tween |
 | `RasmWizard` | `z` | `number` | Z |
 
+### `std-rasm-wizard-navigation`
+
+the back, next and complete buttons of a wizard painted on the orbital canvas: back at the reading start, next (or complete on the last step) at the end in the active look, disabled while `isValid` is false. Releasing one emits onBack, onNext or onComplete. Covers the wizard-navigation pattern (currentStep, totalSteps, isValid, show flags, labels, the three events); `compact` and the click callbacks are not realised.
+
+```clojure
+uses RasmWizardNavigation from "std/behaviors/std-rasm-wizard-navigation"
+```
+
+Entity: `RasmWizardNavigationRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RasmWizardNavigation` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `WIZARD_NAVIGATION_PAINT` | `WIZARD_NAVIGATION_PAINT`, `RASM_PAINT`, `WIZARD_BACK`, `WIZARD_NEXT`, `WIZARD_COMPLETE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RasmWizardNavigation` | `active` | `string` | Active |
+| `RasmWizardNavigation` | `activeLook` | `string` | Active look |
+| `RasmWizardNavigation` | `backLabel` | `MessageKey` | Back label |
+| `RasmWizardNavigation` | `columns` | `number` | Columns |
+| `RasmWizardNavigation` | `completeLabel` | `MessageKey` | Complete label |
+| `RasmWizardNavigation` | `currentStep` | `number` | Current step |
+| `RasmWizardNavigation` | `id` | `string` | Id |
+| `RasmWizardNavigation` | `indicator` | `string` | Indicator |
+| `RasmWizardNavigation` | `isValid` | `boolean` | Is valid |
+| `RasmWizardNavigation` | `itemHeight` | `number` | Item height |
+| `RasmWizardNavigation` | `itemLook` | `string` | Item look |
+| `RasmWizardNavigation` | `itemRole` | `string` | Item role |
+| `RasmWizardNavigation` | `itemWidth` | `number` | Item width |
+| `RasmWizardNavigation` | `justify` | `string` | Justify |
+| `RasmWizardNavigation` | `labelAlign` | `string` | Label align |
+| `RasmWizardNavigation` | `nextLabel` | `MessageKey` | Next label |
+| `RasmWizardNavigation` | `onBack` | `event` | On back |
+| `RasmWizardNavigation` | `onComplete` | `event` | On complete |
+| `RasmWizardNavigation` | `onNext` | `event` | On next |
+| `RasmWizardNavigation` | `order` | `number` | Order |
+| `RasmWizardNavigation` | `orientation` | `string` | Orientation |
+| `RasmWizardNavigation` | `pad` | `number` | Pad |
+| `RasmWizardNavigation` | `showBack` | `boolean` | Show back |
+| `RasmWizardNavigation` | `showComplete` | `boolean` | Show complete |
+| `RasmWizardNavigation` | `showNext` | `boolean` | Show next |
+| `RasmWizardNavigation` | `surface` | `boolean` | Surface |
+| `RasmWizardNavigation` | `surfaceLook` | `string` | Surface look |
+| `RasmWizardNavigation` | `totalSteps` | `number` | Total steps |
+| `RasmWizardNavigation` | `z` | `number` | Z |
+
 ### `std-rasm-zigzag`
 
 zig-zag feature rows on the Rasm canvas, painted from the records RASM_CARDS hands it: one row per record, a picture on one half and its text on the other, the picture swapping sides every row (the first on the reading-start side, mirrored under rtl). A row's text is an optional numeral (the record's position as two digits, with `numbered`), the badge, the title and the body, in the text/numeral/idle, text/eyebrow/idle, text/title/idle (falling back to text/card/idle) and text/body/idle looks, centred against the picture; the picture is cover-cropped into the card/media/idle corners (falling back to card/surface/idle) over its slot fill. On a std-rasm-surface with pageScroll on each row arrives the first time its top crosses the `viewAt` line of the view: its picture slides in from the side it sits on and its text from the other side while both fade in, `staggerMs` after the row before it, once, and a row already above the line when the page loads arrives at once. Under reduced motion (RASM_MOTION { reduced: true }) every row is simply shown. With variantBy breakpoint and `variants` a row's height, picture height, gap and whether the picture stacks above the text (stacked, the shape for a phone) change per breakpoint. It reports its height in RASM_EXTENT after every layout and holds no rows of its own: a program reads its data and sends the records.
@@ -3313,6 +9090,147 @@ Entity: `RasmZoomthroughRun` (runtime)
 
 ## organism
 
+### `std-rasm-detail-tabs`
+
+the workspace detail look on one orbital canvas: a tab strip over two std-rasm-detail-panel faces, Overview and Details, only the active tab's face drawn. It composes std-rasm-tabbed-container (RASM_VISIBLE swaps the faces; the strip's `active` knob is the tab open from the start, and RASM_ITEM_ACTIVE { id: "tabs", active } opens another from outside, which is the `activeTab` of the detail-panel pattern) with two std-rasm-detail-panel traits whose rows a call site overrides. A tab declared with id `overview` replaces the built-in overview: the Overview face is this organism's own and no second one is added. RASM_TAB_CHANGED { id } leaves the strip.
+
+```clojure
+uses RasmDetailTabs from "std/behaviors/std-rasm-detail-tabs"
+```
+
+Entity: `RasmDetailTabsView` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `DetailStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `BodyLayer` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Tabs` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `RASM_ITEM_ACTIVE`, `TABBED_CONTAINER_PAINT` | `TABBED_CONTAINER_PAINT`, `RASM_PAINT`, `RASM_TAB_CHANGED`, `RASM_VISIBLE` |
+| `OverviewFace` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `DETAIL_PANEL_PAINT` | `DETAIL_PANEL_PAINT`, `RASM_PAINT`, `RASM_DETAIL_FIELD_PICKED` |
+| `DetailsFace` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `DETAIL_PANEL_PAINT` | `DETAIL_PANEL_PAINT`, `RASM_PAINT`, `RASM_DETAIL_FIELD_PICKED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `Theme` | `base` | `Map<string,std-rasm-theme::RasmLook>` | Base looks |
+| `Theme` | `breakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Breakpoint looks |
+| `Theme` | `breakpoints` | `[std-rasm-theme::RasmBreakpoint]` | Breakpoints |
+| `Theme` | `fonts` | `Map<string,std-rasm-theme::RasmFont>` | Fonts |
+| `Theme` | `gutter` | `number` | Preset gutter |
+| `Theme` | `looks` | `Map<string,std-rasm-theme::RasmLook>` | System looks |
+| `Theme` | `mode` | `string` | Mode |
+| `Theme` | `modes` | `Map<string,std-rasm-theme::RasmSystemMode>` | Modes |
+| `Theme` | `pageLooks` | `Map<string,std-rasm-theme::RasmLook>` | Page looks |
+| `Theme` | `pagePalette` | `Map<string,string>` | Page palette |
+| `Theme` | `palette` | `Map<string,string>` | Palette |
+| `Theme` | `preset` | `string` | Preset |
+| `Theme` | `presets` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Presets |
+| `Theme` | `section` | `number` | Preset section gap |
+| `Theme` | `space` | `Map<string,std-rasm-theme::RasmSpaceStep>` | Spacing scale |
+| `Theme` | `style` | `string` | Style |
+| `Theme` | `styles` | `Map<string,std-rasm-theme::RasmStyle>` | Styles |
+| `Theme` | `system` | `string` | System |
+| `Theme` | `systemBreakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | System breakpoint looks |
+| `Theme` | `toggleA` | `string` | Toggle from |
+| `Theme` | `toggleB` | `string` | Toggle to |
+| `Surface` | `align` | `string` | Align |
+| `Surface` | `fill` | `boolean` | Fill |
+| `Surface` | `fixed` | `[string]` | Fixed paints |
+| `Surface` | `fixedOn` | `[string]` | Fixed on |
+| `Surface` | `height` | `number` | Height |
+| `Surface` | `hotkeys` | `[string]` | Hot keys |
+| `Surface` | `id` | `string` | Id |
+| `Surface` | `landmark` | `string` | Landmark |
+| `Surface` | `margin` | `number` | Margin |
+| `Surface` | `minHeight` | `number` | Least height |
+| `Surface` | `pageScroll` | `boolean` | Page scroll |
+| `Surface` | `rootChild` | `string` | Root child |
+| `Surface` | `rootRect` | `std-rasm-surface::RasmRect` | Root rect |
+| `Surface` | `scrollReportMs` | `number` | Scroll report interval |
+| `Surface` | `targets` | `[std-rasm-surface::RasmTarget]` | Render targets |
+| `Surface` | `transition` | `std-rasm-surface::RasmTransition` | Content transition |
+| `Surface` | `width` | `number` | Width |
+| `DetailStack` | `axis` | `string` | Axis |
+| `DetailStack` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `DetailStack` | `divider` | `string` | Divider look |
+| `DetailStack` | `fallbackLook` | `string` | Fallback look |
+| `DetailStack` | `gap` | `number` | Gap |
+| `DetailStack` | `headerH` | `number` | Header height |
+| `DetailStack` | `headerText` | `MessageKey` | Header text |
+| `DetailStack` | `hoverChildren` | `[string]` | Hover children |
+| `DetailStack` | `hoverGrow` | `number` | Hover growth |
+| `DetailStack` | `id` | `string` | Id |
+| `DetailStack` | `lead` | `number` | Lead |
+| `DetailStack` | `look` | `string` | Look |
+| `DetailStack` | `padding` | `number` | Padding |
+| `DetailStack` | `shownBy` | `Map<string,string>` | Shown by |
+| `DetailStack` | `variantBy` | `string` | Variant by |
+| `DetailStack` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `DetailStack` | `z` | `number` | Z |
+| `BodyLayer` | `axis` | `string` | Axis |
+| `BodyLayer` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `BodyLayer` | `divider` | `string` | Divider look |
+| `BodyLayer` | `fallbackLook` | `string` | Fallback look |
+| `BodyLayer` | `gap` | `number` | Gap |
+| `BodyLayer` | `headerH` | `number` | Header height |
+| `BodyLayer` | `headerText` | `MessageKey` | Header text |
+| `BodyLayer` | `hoverChildren` | `[string]` | Hover children |
+| `BodyLayer` | `hoverGrow` | `number` | Hover growth |
+| `BodyLayer` | `id` | `string` | Id |
+| `BodyLayer` | `lead` | `number` | Lead |
+| `BodyLayer` | `look` | `string` | Look |
+| `BodyLayer` | `padding` | `number` | Padding |
+| `BodyLayer` | `shownBy` | `Map<string,string>` | Shown by |
+| `BodyLayer` | `variantBy` | `string` | Variant by |
+| `BodyLayer` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `BodyLayer` | `z` | `number` | Z |
+| `Tabs` | `active` | `string` | Active |
+| `Tabs` | `activeLook` | `string` | Active look |
+| `Tabs` | `columns` | `number` | Columns |
+| `Tabs` | `id` | `string` | Id |
+| `Tabs` | `indicator` | `string` | Indicator |
+| `Tabs` | `itemEvent` | `event` | Item event |
+| `Tabs` | `itemHeight` | `number` | Item height |
+| `Tabs` | `itemLook` | `string` | Item look |
+| `Tabs` | `itemRole` | `string` | Item role |
+| `Tabs` | `itemWidth` | `number` | Item width |
+| `Tabs` | `items` | `[std-rasm-tabbed-container::RasmNavItem]` | Items |
+| `Tabs` | `justify` | `string` | Justify |
+| `Tabs` | `labelAlign` | `string` | Label align |
+| `Tabs` | `order` | `number` | Order |
+| `Tabs` | `orientation` | `string` | Orientation |
+| `Tabs` | `pad` | `number` | Pad |
+| `Tabs` | `panels` | `Map<string,[string]>` | Panels |
+| `Tabs` | `surface` | `boolean` | Surface |
+| `Tabs` | `surfaceLook` | `string` | Surface look |
+| `Tabs` | `z` | `number` | Z |
+| `OverviewFace` | `action` | `event` | action |
+| `OverviewFace` | `headerH` | `number` | headerH |
+| `OverviewFace` | `id` | `string` | Id |
+| `OverviewFace` | `look` | `string` | Look |
+| `OverviewFace` | `order` | `number` | Order |
+| `OverviewFace` | `pad` | `number` | pad |
+| `OverviewFace` | `rowH` | `number` | rowH |
+| `OverviewFace` | `rows` | `[std-rasm-detail-panel::RasmListRow]` | rows |
+| `OverviewFace` | `selectedLook` | `string` | selectedLook |
+| `OverviewFace` | `title` | `MessageKey` | title |
+| `OverviewFace` | `z` | `number` | Z |
+| `DetailsFace` | `action` | `event` | action |
+| `DetailsFace` | `headerH` | `number` | headerH |
+| `DetailsFace` | `id` | `string` | Id |
+| `DetailsFace` | `look` | `string` | Look |
+| `DetailsFace` | `order` | `number` | Order |
+| `DetailsFace` | `pad` | `number` | pad |
+| `DetailsFace` | `rowH` | `number` | rowH |
+| `DetailsFace` | `rows` | `[std-rasm-detail-panel::RasmListRow]` | rows |
+| `DetailsFace` | `selectedLook` | `string` | selectedLook |
+| `DetailsFace` | `title` | `MessageKey` | title |
+| `DetailsFace` | `z` | `number` | Z |
+
 ### `std-rasm-gallery`
 
 every Rasm atom on one orbital canvas, switchable across sixteen look presets (naqsh, glass, sand, instrument, terminal, paper, taif-day, taif-night). Controls: a pressable, a disabled pressable, a switch, a range, a text field and a choice. Layout: a stack and a grid. Containers: an overlay opened by a button and a scroll over twelve items. Motion: the staggered entry, a tween-driven bar, a gesture area reporting swipe and fling, and a drag chip with two drop targets. Life: a button that bursts sparks from its edge and a mirrored card painted through a render target. Variants: every option of the controls (secondary and disabled buttons, check boxes and switches on and off, a stepped and a read-only range, prefilled, disabled and multiline text fields, a horizontal stack, a horizontal scroll with a partial edge, end and start side panels and an anchored popover, a secondary particle stream and an unflipped mirror). The gallery trait Readout turns the choice, button and motion events into the commands the atoms listen to and paints the readout.
@@ -3389,7 +9307,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Swipe` | `RASM_BOOT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_TOUCHES`, `RASM_WHEEL` | `RASM_PAINT`, `RASM_SWIPE`, `RASM_FLING`, `RASM_PINCH`, `RASM_STEPPED` |
 | `Chip` | `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `REPAINT`, `RASM_POINTER` | `RASM_PAINT`, `REPAINT`, `RASM_DRAG_OVER`, `RASM_DRAG_DROPPED`, `RASM_DRAG_RELEASED` |
 | `Enter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Anchor` | `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_ANCHOR` | `RASM_PLACE` |
 | `LifeRow` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `HLife` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
@@ -3748,6 +9666,7 @@ Entity: `RasmGalleryView` (runtime)
 | `LGrid` | `variants` | `Map<string,std-rasm-grid::RasmGridShape>` | Variants |
 | `LGrid` | `z` | `number` | Z |
 | `TitleText` | `decimals` | `number` | Decimals |
+| `TitleText` | `decorative` | `boolean` | Decorative |
 | `TitleText` | `fit` | `string` | Fit |
 | `TitleText` | `followAlign` | `boolean` | Follow the style's alignment |
 | `TitleText` | `headingLevel` | `number` | Heading level |
@@ -3765,6 +9684,7 @@ Entity: `RasmGalleryView` (runtime)
 | `TitleText` | `vertical` | `boolean` | Vertical |
 | `TitleText` | `z` | `number` | Z |
 | `HControls` | `decimals` | `number` | Decimals |
+| `HControls` | `decorative` | `boolean` | Decorative |
 | `HControls` | `fit` | `string` | Fit |
 | `HControls` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HControls` | `headingLevel` | `number` | Heading level |
@@ -3782,6 +9702,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HControls` | `vertical` | `boolean` | Vertical |
 | `HControls` | `z` | `number` | Z |
 | `HLayout` | `decimals` | `number` | Decimals |
+| `HLayout` | `decorative` | `boolean` | Decorative |
 | `HLayout` | `fit` | `string` | Fit |
 | `HLayout` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HLayout` | `headingLevel` | `number` | Heading level |
@@ -3799,6 +9720,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HLayout` | `vertical` | `boolean` | Vertical |
 | `HLayout` | `z` | `number` | Z |
 | `HContainers` | `decimals` | `number` | Decimals |
+| `HContainers` | `decorative` | `boolean` | Decorative |
 | `HContainers` | `fit` | `string` | Fit |
 | `HContainers` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HContainers` | `headingLevel` | `number` | Heading level |
@@ -3816,6 +9738,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HContainers` | `vertical` | `boolean` | Vertical |
 | `HContainers` | `z` | `number` | Z |
 | `HMotion` | `decimals` | `number` | Decimals |
+| `HMotion` | `decorative` | `boolean` | Decorative |
 | `HMotion` | `fit` | `string` | Fit |
 | `HMotion` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HMotion` | `headingLevel` | `number` | Heading level |
@@ -3833,6 +9756,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HMotion` | `vertical` | `boolean` | Vertical |
 | `HMotion` | `z` | `number` | Z |
 | `S1` | `decimals` | `number` | Decimals |
+| `S1` | `decorative` | `boolean` | Decorative |
 | `S1` | `fit` | `string` | Fit |
 | `S1` | `followAlign` | `boolean` | Follow the style's alignment |
 | `S1` | `headingLevel` | `number` | Heading level |
@@ -3850,6 +9774,7 @@ Entity: `RasmGalleryView` (runtime)
 | `S1` | `vertical` | `boolean` | Vertical |
 | `S1` | `z` | `number` | Z |
 | `S2` | `decimals` | `number` | Decimals |
+| `S2` | `decorative` | `boolean` | Decorative |
 | `S2` | `fit` | `string` | Fit |
 | `S2` | `followAlign` | `boolean` | Follow the style's alignment |
 | `S2` | `headingLevel` | `number` | Heading level |
@@ -3867,6 +9792,7 @@ Entity: `RasmGalleryView` (runtime)
 | `S2` | `vertical` | `boolean` | Vertical |
 | `S2` | `z` | `number` | Z |
 | `S3` | `decimals` | `number` | Decimals |
+| `S3` | `decorative` | `boolean` | Decorative |
 | `S3` | `fit` | `string` | Fit |
 | `S3` | `followAlign` | `boolean` | Follow the style's alignment |
 | `S3` | `headingLevel` | `number` | Heading level |
@@ -3884,6 +9810,7 @@ Entity: `RasmGalleryView` (runtime)
 | `S3` | `vertical` | `boolean` | Vertical |
 | `S3` | `z` | `number` | Z |
 | `OpenHint` | `decimals` | `number` | Decimals |
+| `OpenHint` | `decorative` | `boolean` | Decorative |
 | `OpenHint` | `fit` | `string` | Fit |
 | `OpenHint` | `followAlign` | `boolean` | Follow the style's alignment |
 | `OpenHint` | `headingLevel` | `number` | Heading level |
@@ -3901,6 +9828,7 @@ Entity: `RasmGalleryView` (runtime)
 | `OpenHint` | `vertical` | `boolean` | Vertical |
 | `OpenHint` | `z` | `number` | Z |
 | `DlgText` | `decimals` | `number` | Decimals |
+| `DlgText` | `decorative` | `boolean` | Decorative |
 | `DlgText` | `fit` | `string` | Fit |
 | `DlgText` | `followAlign` | `boolean` | Follow the style's alignment |
 | `DlgText` | `headingLevel` | `number` | Heading level |
@@ -3918,6 +9846,7 @@ Entity: `RasmGalleryView` (runtime)
 | `DlgText` | `vertical` | `boolean` | Vertical |
 | `DlgText` | `z` | `number` | Z |
 | `Item0` | `decimals` | `number` | Decimals |
+| `Item0` | `decorative` | `boolean` | Decorative |
 | `Item0` | `fit` | `string` | Fit |
 | `Item0` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item0` | `headingLevel` | `number` | Heading level |
@@ -3935,6 +9864,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item0` | `vertical` | `boolean` | Vertical |
 | `Item0` | `z` | `number` | Z |
 | `Item1` | `decimals` | `number` | Decimals |
+| `Item1` | `decorative` | `boolean` | Decorative |
 | `Item1` | `fit` | `string` | Fit |
 | `Item1` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item1` | `headingLevel` | `number` | Heading level |
@@ -3952,6 +9882,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item1` | `vertical` | `boolean` | Vertical |
 | `Item1` | `z` | `number` | Z |
 | `Item2` | `decimals` | `number` | Decimals |
+| `Item2` | `decorative` | `boolean` | Decorative |
 | `Item2` | `fit` | `string` | Fit |
 | `Item2` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item2` | `headingLevel` | `number` | Heading level |
@@ -3969,6 +9900,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item2` | `vertical` | `boolean` | Vertical |
 | `Item2` | `z` | `number` | Z |
 | `Item3` | `decimals` | `number` | Decimals |
+| `Item3` | `decorative` | `boolean` | Decorative |
 | `Item3` | `fit` | `string` | Fit |
 | `Item3` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item3` | `headingLevel` | `number` | Heading level |
@@ -3986,6 +9918,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item3` | `vertical` | `boolean` | Vertical |
 | `Item3` | `z` | `number` | Z |
 | `Item4` | `decimals` | `number` | Decimals |
+| `Item4` | `decorative` | `boolean` | Decorative |
 | `Item4` | `fit` | `string` | Fit |
 | `Item4` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item4` | `headingLevel` | `number` | Heading level |
@@ -4003,6 +9936,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item4` | `vertical` | `boolean` | Vertical |
 | `Item4` | `z` | `number` | Z |
 | `Item5` | `decimals` | `number` | Decimals |
+| `Item5` | `decorative` | `boolean` | Decorative |
 | `Item5` | `fit` | `string` | Fit |
 | `Item5` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item5` | `headingLevel` | `number` | Heading level |
@@ -4020,6 +9954,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item5` | `vertical` | `boolean` | Vertical |
 | `Item5` | `z` | `number` | Z |
 | `Item6` | `decimals` | `number` | Decimals |
+| `Item6` | `decorative` | `boolean` | Decorative |
 | `Item6` | `fit` | `string` | Fit |
 | `Item6` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item6` | `headingLevel` | `number` | Heading level |
@@ -4037,6 +9972,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item6` | `vertical` | `boolean` | Vertical |
 | `Item6` | `z` | `number` | Z |
 | `Item7` | `decimals` | `number` | Decimals |
+| `Item7` | `decorative` | `boolean` | Decorative |
 | `Item7` | `fit` | `string` | Fit |
 | `Item7` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item7` | `headingLevel` | `number` | Heading level |
@@ -4054,6 +9990,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item7` | `vertical` | `boolean` | Vertical |
 | `Item7` | `z` | `number` | Z |
 | `Item8` | `decimals` | `number` | Decimals |
+| `Item8` | `decorative` | `boolean` | Decorative |
 | `Item8` | `fit` | `string` | Fit |
 | `Item8` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item8` | `headingLevel` | `number` | Heading level |
@@ -4071,6 +10008,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item8` | `vertical` | `boolean` | Vertical |
 | `Item8` | `z` | `number` | Z |
 | `Item9` | `decimals` | `number` | Decimals |
+| `Item9` | `decorative` | `boolean` | Decorative |
 | `Item9` | `fit` | `string` | Fit |
 | `Item9` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item9` | `headingLevel` | `number` | Heading level |
@@ -4088,6 +10026,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item9` | `vertical` | `boolean` | Vertical |
 | `Item9` | `z` | `number` | Z |
 | `Item10` | `decimals` | `number` | Decimals |
+| `Item10` | `decorative` | `boolean` | Decorative |
 | `Item10` | `fit` | `string` | Fit |
 | `Item10` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item10` | `headingLevel` | `number` | Heading level |
@@ -4105,6 +10044,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Item10` | `vertical` | `boolean` | Vertical |
 | `Item10` | `z` | `number` | Z |
 | `Item11` | `decimals` | `number` | Decimals |
+| `Item11` | `decorative` | `boolean` | Decorative |
 | `Item11` | `fit` | `string` | Fit |
 | `Item11` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Item11` | `headingLevel` | `number` | Heading level |
@@ -4501,6 +10441,7 @@ Entity: `RasmGalleryView` (runtime)
 | `LifeRow` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `LifeRow` | `z` | `number` | Z |
 | `HLife` | `decimals` | `number` | Decimals |
+| `HLife` | `decorative` | `boolean` | Decorative |
 | `HLife` | `fit` | `string` | Fit |
 | `HLife` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HLife` | `headingLevel` | `number` | Heading level |
@@ -4568,6 +10509,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Reflection` | `view` | `std-rasm-mirror::RasmRect` | View |
 | `Reflection` | `z` | `number` | Z |
 | `HVariants` | `decimals` | `number` | Decimals |
+| `HVariants` | `decorative` | `boolean` | Decorative |
 | `HVariants` | `fit` | `string` | Fit |
 | `HVariants` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HVariants` | `headingLevel` | `number` | Heading level |
@@ -4585,6 +10527,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HVariants` | `vertical` | `boolean` | Vertical |
 | `HVariants` | `z` | `number` | Z |
 | `HScrollX` | `decimals` | `number` | Decimals |
+| `HScrollX` | `decorative` | `boolean` | Decorative |
 | `HScrollX` | `fit` | `string` | Fit |
 | `HScrollX` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HScrollX` | `headingLevel` | `number` | Heading level |
@@ -4602,6 +10545,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HScrollX` | `vertical` | `boolean` | Vertical |
 | `HScrollX` | `z` | `number` | Z |
 | `HOverlays` | `decimals` | `number` | Decimals |
+| `HOverlays` | `decorative` | `boolean` | Decorative |
 | `HOverlays` | `fit` | `string` | Fit |
 | `HOverlays` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HOverlays` | `headingLevel` | `number` | Heading level |
@@ -4619,6 +10563,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HOverlays` | `vertical` | `boolean` | Vertical |
 | `HOverlays` | `z` | `number` | Z |
 | `HLife2` | `decimals` | `number` | Decimals |
+| `HLife2` | `decorative` | `boolean` | Decorative |
 | `HLife2` | `fit` | `string` | Fit |
 | `HLife2` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HLife2` | `headingLevel` | `number` | Heading level |
@@ -4834,6 +10779,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HStackPanel` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `HStackPanel` | `z` | `number` | Z |
 | `HS1` | `decimals` | `number` | Decimals |
+| `HS1` | `decorative` | `boolean` | Decorative |
 | `HS1` | `fit` | `string` | Fit |
 | `HS1` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HS1` | `headingLevel` | `number` | Heading level |
@@ -4851,6 +10797,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HS1` | `vertical` | `boolean` | Vertical |
 | `HS1` | `z` | `number` | Z |
 | `HS2` | `decimals` | `number` | Decimals |
+| `HS2` | `decorative` | `boolean` | Decorative |
 | `HS2` | `fit` | `string` | Fit |
 | `HS2` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HS2` | `headingLevel` | `number` | Heading level |
@@ -4868,6 +10815,7 @@ Entity: `RasmGalleryView` (runtime)
 | `HS2` | `vertical` | `boolean` | Vertical |
 | `HS2` | `z` | `number` | Z |
 | `HS3` | `decimals` | `number` | Decimals |
+| `HS3` | `decorative` | `boolean` | Decorative |
 | `HS3` | `fit` | `string` | Fit |
 | `HS3` | `followAlign` | `boolean` | Follow the style's alignment |
 | `HS3` | `headingLevel` | `number` | Heading level |
@@ -4900,6 +10848,7 @@ Entity: `RasmGalleryView` (runtime)
 | `XList` | `step` | `number` | Step |
 | `XList` | `z` | `number` | Z |
 | `X0` | `decimals` | `number` | Decimals |
+| `X0` | `decorative` | `boolean` | Decorative |
 | `X0` | `fit` | `string` | Fit |
 | `X0` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X0` | `headingLevel` | `number` | Heading level |
@@ -4917,6 +10866,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X0` | `vertical` | `boolean` | Vertical |
 | `X0` | `z` | `number` | Z |
 | `X1` | `decimals` | `number` | Decimals |
+| `X1` | `decorative` | `boolean` | Decorative |
 | `X1` | `fit` | `string` | Fit |
 | `X1` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X1` | `headingLevel` | `number` | Heading level |
@@ -4934,6 +10884,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X1` | `vertical` | `boolean` | Vertical |
 | `X1` | `z` | `number` | Z |
 | `X2` | `decimals` | `number` | Decimals |
+| `X2` | `decorative` | `boolean` | Decorative |
 | `X2` | `fit` | `string` | Fit |
 | `X2` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X2` | `headingLevel` | `number` | Heading level |
@@ -4951,6 +10902,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X2` | `vertical` | `boolean` | Vertical |
 | `X2` | `z` | `number` | Z |
 | `X3` | `decimals` | `number` | Decimals |
+| `X3` | `decorative` | `boolean` | Decorative |
 | `X3` | `fit` | `string` | Fit |
 | `X3` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X3` | `headingLevel` | `number` | Heading level |
@@ -4968,6 +10920,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X3` | `vertical` | `boolean` | Vertical |
 | `X3` | `z` | `number` | Z |
 | `X4` | `decimals` | `number` | Decimals |
+| `X4` | `decorative` | `boolean` | Decorative |
 | `X4` | `fit` | `string` | Fit |
 | `X4` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X4` | `headingLevel` | `number` | Heading level |
@@ -4985,6 +10938,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X4` | `vertical` | `boolean` | Vertical |
 | `X4` | `z` | `number` | Z |
 | `X5` | `decimals` | `number` | Decimals |
+| `X5` | `decorative` | `boolean` | Decorative |
 | `X5` | `fit` | `string` | Fit |
 | `X5` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X5` | `headingLevel` | `number` | Heading level |
@@ -5002,6 +10956,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X5` | `vertical` | `boolean` | Vertical |
 | `X5` | `z` | `number` | Z |
 | `X6` | `decimals` | `number` | Decimals |
+| `X6` | `decorative` | `boolean` | Decorative |
 | `X6` | `fit` | `string` | Fit |
 | `X6` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X6` | `headingLevel` | `number` | Heading level |
@@ -5019,6 +10974,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X6` | `vertical` | `boolean` | Vertical |
 | `X6` | `z` | `number` | Z |
 | `X7` | `decimals` | `number` | Decimals |
+| `X7` | `decorative` | `boolean` | Decorative |
 | `X7` | `fit` | `string` | Fit |
 | `X7` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X7` | `headingLevel` | `number` | Heading level |
@@ -5036,6 +10992,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X7` | `vertical` | `boolean` | Vertical |
 | `X7` | `z` | `number` | Z |
 | `X8` | `decimals` | `number` | Decimals |
+| `X8` | `decorative` | `boolean` | Decorative |
 | `X8` | `fit` | `string` | Fit |
 | `X8` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X8` | `headingLevel` | `number` | Heading level |
@@ -5053,6 +11010,7 @@ Entity: `RasmGalleryView` (runtime)
 | `X8` | `vertical` | `boolean` | Vertical |
 | `X8` | `z` | `number` | Z |
 | `X9` | `decimals` | `number` | Decimals |
+| `X9` | `decorative` | `boolean` | Decorative |
 | `X9` | `fit` | `string` | Fit |
 | `X9` | `followAlign` | `boolean` | Follow the style's alignment |
 | `X9` | `headingLevel` | `number` | Heading level |
@@ -5220,6 +11178,7 @@ Entity: `RasmGalleryView` (runtime)
 | `Popover` | `width` | `number` | Width |
 | `Popover` | `z` | `number` | Z |
 | `EndText` | `decimals` | `number` | Decimals |
+| `EndText` | `decorative` | `boolean` | Decorative |
 | `EndText` | `fit` | `string` | Fit |
 | `EndText` | `followAlign` | `boolean` | Follow the style's alignment |
 | `EndText` | `headingLevel` | `number` | Heading level |
@@ -5237,6 +11196,7 @@ Entity: `RasmGalleryView` (runtime)
 | `EndText` | `vertical` | `boolean` | Vertical |
 | `EndText` | `z` | `number` | Z |
 | `StartText` | `decimals` | `number` | Decimals |
+| `StartText` | `decorative` | `boolean` | Decorative |
 | `StartText` | `fit` | `string` | Fit |
 | `StartText` | `followAlign` | `boolean` | Follow the style's alignment |
 | `StartText` | `headingLevel` | `number` | Heading level |
@@ -5254,6 +11214,7 @@ Entity: `RasmGalleryView` (runtime)
 | `StartText` | `vertical` | `boolean` | Vertical |
 | `StartText` | `z` | `number` | Z |
 | `PopText` | `decimals` | `number` | Decimals |
+| `PopText` | `decorative` | `boolean` | Decorative |
 | `PopText` | `fit` | `string` | Fit |
 | `PopText` | `followAlign` | `boolean` | Follow the style's alignment |
 | `PopText` | `headingLevel` | `number` | Heading level |
@@ -5317,6 +11278,158 @@ Entity: `RasmGalleryView` (runtime)
 | `PlainMirror` | `view` | `std-rasm-mirror::RasmRect` | View |
 | `PlainMirror` | `z` | `number` | Z |
 
+### `std-rasm-notification-popover`
+
+the dashboard header's notification bell on one orbital canvas: a bell button and, released, a popover anchored under it that lists the notifications as std-rasm-detail-panel lines (a call site overrides the Notes face's `rows`). RASM_BELL_PRESSED leaves the button, so an app that sends the bell straight to a page (the `notificationPopover` false of the dashboard-layout pattern) listens to it and the popover is simply never opened: this organism opens the popover only through its own Popover trait. RASM_NOTE_PICKED { id } leaves the list when a line is chosen.
+
+```clojure
+uses RasmNotificationPopover from "std/behaviors/std-rasm-notification-popover"
+```
+
+Entity: `RasmNotificationPopoverView` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `HeaderStack` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Bell` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_BELL_PRESSED` |
+| `Popover` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_POINTER`, `RASM_KEYPRESS`, `RASM_PLACE`, `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT` | `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ANCHOR`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_VISIBLE`, `RASM_OVERLAY_DISMISSED` |
+| `Notes` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_POINTER`, `DETAIL_PANEL_PAINT` | `DETAIL_PANEL_PAINT`, `RASM_PAINT`, `RASM_NOTE_PICKED` |
+| `Anchor` | `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_ANCHOR` | `RASM_PLACE` |
+| `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
+| `Enter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `Theme` | `base` | `Map<string,std-rasm-theme::RasmLook>` | Base looks |
+| `Theme` | `breakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Breakpoint looks |
+| `Theme` | `breakpoints` | `[std-rasm-theme::RasmBreakpoint]` | Breakpoints |
+| `Theme` | `fonts` | `Map<string,std-rasm-theme::RasmFont>` | Fonts |
+| `Theme` | `gutter` | `number` | Preset gutter |
+| `Theme` | `looks` | `Map<string,std-rasm-theme::RasmLook>` | System looks |
+| `Theme` | `mode` | `string` | Mode |
+| `Theme` | `modes` | `Map<string,std-rasm-theme::RasmSystemMode>` | Modes |
+| `Theme` | `pageLooks` | `Map<string,std-rasm-theme::RasmLook>` | Page looks |
+| `Theme` | `pagePalette` | `Map<string,string>` | Page palette |
+| `Theme` | `palette` | `Map<string,string>` | Palette |
+| `Theme` | `preset` | `string` | Preset |
+| `Theme` | `presets` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | Presets |
+| `Theme` | `section` | `number` | Preset section gap |
+| `Theme` | `space` | `Map<string,std-rasm-theme::RasmSpaceStep>` | Spacing scale |
+| `Theme` | `style` | `string` | Style |
+| `Theme` | `styles` | `Map<string,std-rasm-theme::RasmStyle>` | Styles |
+| `Theme` | `system` | `string` | System |
+| `Theme` | `systemBreakpointLooks` | `Map<string,Map<string,std-rasm-theme::RasmLook>>` | System breakpoint looks |
+| `Theme` | `toggleA` | `string` | Toggle from |
+| `Theme` | `toggleB` | `string` | Toggle to |
+| `Surface` | `align` | `string` | Align |
+| `Surface` | `fill` | `boolean` | Fill |
+| `Surface` | `fixed` | `[string]` | Fixed paints |
+| `Surface` | `fixedOn` | `[string]` | Fixed on |
+| `Surface` | `height` | `number` | Height |
+| `Surface` | `hotkeys` | `[string]` | Hot keys |
+| `Surface` | `id` | `string` | Id |
+| `Surface` | `landmark` | `string` | Landmark |
+| `Surface` | `margin` | `number` | Margin |
+| `Surface` | `minHeight` | `number` | Least height |
+| `Surface` | `pageScroll` | `boolean` | Page scroll |
+| `Surface` | `rootChild` | `string` | Root child |
+| `Surface` | `rootRect` | `std-rasm-surface::RasmRect` | Root rect |
+| `Surface` | `scrollReportMs` | `number` | Scroll report interval |
+| `Surface` | `targets` | `[std-rasm-surface::RasmTarget]` | Render targets |
+| `Surface` | `transition` | `std-rasm-surface::RasmTransition` | Content transition |
+| `Surface` | `width` | `number` | Width |
+| `HeaderStack` | `axis` | `string` | Axis |
+| `HeaderStack` | `children` | `[std-rasm-stack::RasmChild]` | Children |
+| `HeaderStack` | `divider` | `string` | Divider look |
+| `HeaderStack` | `fallbackLook` | `string` | Fallback look |
+| `HeaderStack` | `gap` | `number` | Gap |
+| `HeaderStack` | `headerH` | `number` | Header height |
+| `HeaderStack` | `headerText` | `MessageKey` | Header text |
+| `HeaderStack` | `hoverChildren` | `[string]` | Hover children |
+| `HeaderStack` | `hoverGrow` | `number` | Hover growth |
+| `HeaderStack` | `id` | `string` | Id |
+| `HeaderStack` | `lead` | `number` | Lead |
+| `HeaderStack` | `look` | `string` | Look |
+| `HeaderStack` | `padding` | `number` | Padding |
+| `HeaderStack` | `shownBy` | `Map<string,string>` | Shown by |
+| `HeaderStack` | `variantBy` | `string` | Variant by |
+| `HeaderStack` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
+| `HeaderStack` | `z` | `number` | Z |
+| `Bell` | `action` | `event` | Action |
+| `Bell` | `chrome` | `boolean` | Chrome |
+| `Bell` | `disabled` | `boolean` | Disabled |
+| `Bell` | `family` | `string` | Look family |
+| `Bell` | `href` | `string` | Address |
+| `Bell` | `icon` | `string` | Icon |
+| `Bell` | `iconOnly` | `boolean` | Icon only |
+| `Bell` | `iconRtl` | `string` | Icon under rtl |
+| `Bell` | `iconSize` | `number` | Icon size |
+| `Bell` | `id` | `string` | Id |
+| `Bell` | `intent` | `string` | Intent |
+| `Bell` | `label` | `MessageKey` | Label |
+| `Bell` | `link` | `boolean` | Link |
+| `Bell` | `minTarget` | `number` | Smallest hit target |
+| `Bell` | `order` | `number` | Order |
+| `Bell` | `tooltipWidth` | `number` | Tooltip width |
+| `Bell` | `variantBy` | `string` | Variant by |
+| `Bell` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
+| `Bell` | `z` | `number` | Z |
+| `Popover` | `anchor` | `string` | Anchor |
+| `Popover` | `content` | `string` | Content |
+| `Popover` | `contents` | `[string]` | Contents |
+| `Popover` | `direction` | `string` | Direction |
+| `Popover` | `dismissOnEscape` | `boolean` | Dismiss on escape |
+| `Popover` | `dismissOnScrim` | `boolean` | Dismiss on scrim |
+| `Popover` | `durationMs` | `number` | Fade duration |
+| `Popover` | `height` | `number` | Height |
+| `Popover` | `id` | `string` | Id |
+| `Popover` | `intent` | `string` | Intent |
+| `Popover` | `labelledBy` | `string` | Labelled by |
+| `Popover` | `margin` | `number` | Margin |
+| `Popover` | `open` | `boolean` | Open |
+| `Popover` | `order` | `number` | Order |
+| `Popover` | `padding` | `number` | Padding |
+| `Popover` | `placement` | `string` | Placement |
+| `Popover` | `side` | `string` | Side |
+| `Popover` | `surfaceHeight` | `number` | Surface height |
+| `Popover` | `surfaceWidth` | `number` | Surface width |
+| `Popover` | `trap` | `[string]` | Focus trap |
+| `Popover` | `width` | `number` | Width |
+| `Popover` | `z` | `number` | Z |
+| `Notes` | `action` | `event` | action |
+| `Notes` | `headerH` | `number` | headerH |
+| `Notes` | `id` | `string` | Id |
+| `Notes` | `look` | `string` | Look |
+| `Notes` | `order` | `number` | Order |
+| `Notes` | `pad` | `number` | pad |
+| `Notes` | `rowH` | `number` | rowH |
+| `Notes` | `rows` | `[std-rasm-detail-panel::RasmListRow]` | rows |
+| `Notes` | `selectedLook` | `string` | selectedLook |
+| `Notes` | `title` | `MessageKey` | title |
+| `Notes` | `z` | `number` | Z |
+| `Anchor` | `gap` | `number` | Gap |
+| `Anchor` | `height` | `number` | Height |
+| `Anchor` | `width` | `number` | Width |
+| `Trend` | `layout` | `std-rasm-trend::RasmLayout` | Layout |
+| `Trend` | `motion` | `std-rasm-trend::RasmMotion` | Motion |
+| `Trend` | `signatures` | `Map<string,std-rasm-trend::RasmEntry>` | Motion signatures |
+| `Trend` | `system` | `string` | System |
+| `Trend` | `trend` | `string` | Trend |
+| `Trend` | `trends` | `Map<string,std-rasm-trend::RasmTrend>` | Trends |
+| `Enter` | `motion` | `std-rasm-presence::RasmMotion` | Motion |
+| `Enter` | `onView` | `[std-rasm-presence::RasmPresenceView]` | On view |
+| `Enter` | `order` | `[string]` | Order |
+| `Enter` | `staggerMs` | `number` | Stagger |
+| `Enter` | `viewAt` | `number` | View line |
+| `Focus` | `order` | `[string]` | Order |
+
 ### `std-rasm-page`
 
 the page shell for a composed Rasm page and nothing else: a Theme (std-rasm-theme, knobs preset and style), a Surface that scrolls inside itself (pageScroll on), a Focus, and a root Page stack whose children are the `sections` knob. It has no bar, hero, cards, emblem or text. A program extends the orbital RasmPage (`orbital MyPage = Shell.orbitals.RasmPage { ... }`), sets `sections`, and adds its own traits from the kit (grids, texts, images, materials, pressables, presence, scrub, ribbon, window, ticket, balloon), each wiring its `listens` to Theme.RASM_THEME, Theme.RASM_STYLE, Surface.RASM_DIRECTION, Surface.RASM_RESIZE as it needs and to its parent's RASM_PLACE, and wires every grid, stack and section atom it adds with `Surface.RASM_BREAKPOINT -> RASM_BREAKPOINT` when it declares breakpoint variants (variantBy breakpoint) (the Theme and the root Page stack here already do), and adds orbital-level routes `X.RASM_PAINT -> Surface.RASM_PAINT` for every painting trait and `X.RASM_EXTENT -> Page.RASM_EXTENT` for every stack whose height the page measures; pressables join focus through `Focus` config order.
@@ -5335,7 +11448,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -5515,6 +11628,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -5633,7 +11747,7 @@ Entity: `RasmPanelView` (runtime)
 | `SoundToggle` | `RASM_TOGGLE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_CHANGED` |
 | `WarmthRange` | `RASM_RANGE_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `REPAINT`, `RASM_STEP` | `RASM_PAINT`, `REPAINT`, `RASM_WARMTH_CHANGED` |
 | `Enter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `NameField` | `RASM_TEXTFIELD_SET`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PLACE`, `RASM_ENTER`, `BUFFER_KEY`, `BUFFER_HOVER`, `BUFFER_EDITED`, `CURSOR_MOVED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `REPAINT`, `RASM_TEXT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `LOAD_TEXT`, `INSERT_TEXT`, `BACKSPACE`, `MOTION`, `OPERATE`, `CURSOR_SET`, `RASM_NAME_CHANGED`, `RASM_NAME_SUBMITTED` |
 | `SeasonChoice` | `RASM_CHOICE_SET`, `RASM_CHOICE_OPTIONS`, `RASM_DIRECTION`, `RASM_BOOT`, `RASM_THEME`, `RASM_PAGE_ORIGINS`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP`, `REPAINT`, `RASM_KEYPRESS` | `RASM_PAINT`, `REPAINT`, `RASM_ANCHOR`, `RASM_SEASON_CHANGED` |
 | `Anchor` | `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_ANCHOR` | `RASM_PLACE` |
@@ -5732,6 +11846,7 @@ Entity: `RasmPanelView` (runtime)
 | `ActionsStack` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ActionsStack` | `z` | `number` | Z |
 | `TitleText` | `decimals` | `number` | Decimals |
+| `TitleText` | `decorative` | `boolean` | Decorative |
 | `TitleText` | `fit` | `string` | Fit |
 | `TitleText` | `followAlign` | `boolean` | Follow the style's alignment |
 | `TitleText` | `headingLevel` | `number` | Heading level |
@@ -5749,6 +11864,7 @@ Entity: `RasmPanelView` (runtime)
 | `TitleText` | `vertical` | `boolean` | Vertical |
 | `TitleText` | `z` | `number` | Z |
 | `BodyText` | `decimals` | `number` | Decimals |
+| `BodyText` | `decorative` | `boolean` | Decorative |
 | `BodyText` | `fit` | `string` | Fit |
 | `BodyText` | `followAlign` | `boolean` | Follow the style's alignment |
 | `BodyText` | `headingLevel` | `number` | Heading level |
@@ -5895,7 +12011,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -5969,7 +12085,7 @@ Entity: `RasmPageView` (runtime)
 | `Menu` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_OVERLAY_OPEN`, `RASM_OVERLAY_CLOSE`, `RASM_POINTER`, `RASM_KEYPRESS`, `RASM_PLACE`, `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT` | `OVERLAY_LAYOUT`, `OVERLAY_PLACED`, `OVERLAY_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ANCHOR`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_VISIBLE`, `RASM_OVERLAY_DISMISSED` |
 | `MenuTitle` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `MenuList` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `MenuCards` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_BREAKPOINT`, `RASM_RESIZE`, `RASM_DIRECTION`, `RASM_PAGE_SCROLLED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_CARDS`, `RASM_CARDS_LOADING`, `RASM_MEASURED`, `CARDS_PAINT` | `CARDS_PAINT`, `STORY_MENU_PICK`, `RASM_PAINT`, `RASM_EXTENT` |
+| `MenuCards` | `RASM_THEME`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_BREAKPOINT`, `RASM_RESIZE`, `RASM_DIRECTION`, `RASM_PAGE_SCROLLED`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_CARDS`, `RASM_CARDS_LOADING`, `RASM_MEASURED`, `CARDS_PAINT` | `RASM_FOCUS_GROUP`, `CARDS_PAINT`, `STORY_MENU_PICK`, `RASM_PAINT`, `RASM_EXTENT` |
 | `MenuScroll` | `RASM_DIRECTION`, `RASM_THEME`, `RASM_PLACE`, `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `RASM_WHEEL`, `RASM_EXTENT`, `RASM_SCROLL_SET`, `RASM_SCROLL_BY`, `RASM_STEP`, `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_POINTER`, `SCROLL_PAINT` | `SCROLL_METRICS`, `SCROLL_FIT`, `SCROLL_TO`, `SCROLL_LAYOUT`, `SCROLL_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_VISIBLE`, `RASM_SCROLLED` |
 | `Passages` | `STORY_PASSAGES`, `STORY_MENU`, `STORY_MENU_SCROLL`, `STORY_MENU_PICK` | `PASSAGES_TEXT`, `RASM_CARDS`, `RASM_EXTENT`, `STORY_MENU_PICKED` |
 | `Spy` | `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_BREAKPOINT`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `SPY_PAINT` | `RASM_SCROLL_TO`, `SPY_PAINT`, `RASM_PAINT`, `RASM_VISIBLE`, `RASM_SPY_RANGES`, `RASM_SPY_ACTIVE` |
@@ -6152,6 +12268,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -6672,6 +12789,7 @@ Entity: `RasmPageView` (runtime)
 | `Ctl` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `Ctl` | `z` | `number` | Z |
 | `Eyebrow` | `decimals` | `number` | Decimals |
+| `Eyebrow` | `decorative` | `boolean` | Decorative |
 | `Eyebrow` | `fit` | `string` | Fit |
 | `Eyebrow` | `followAlign` | `boolean` | Follow the style's alignment |
 | `Eyebrow` | `headingLevel` | `number` | Heading level |
@@ -6755,6 +12873,7 @@ Entity: `RasmPageView` (runtime)
 | `NextEnd` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `NextEnd` | `z` | `number` | Z |
 | `B1T` | `decimals` | `number` | Decimals |
+| `B1T` | `decorative` | `boolean` | Decorative |
 | `B1T` | `fit` | `string` | Fit |
 | `B1T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B1T` | `headingLevel` | `number` | Heading level |
@@ -6772,6 +12891,7 @@ Entity: `RasmPageView` (runtime)
 | `B1T` | `vertical` | `boolean` | Vertical |
 | `B1T` | `z` | `number` | Z |
 | `B1P` | `decimals` | `number` | Decimals |
+| `B1P` | `decorative` | `boolean` | Decorative |
 | `B1P` | `fit` | `string` | Fit |
 | `B1P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B1P` | `headingLevel` | `number` | Heading level |
@@ -6789,6 +12909,7 @@ Entity: `RasmPageView` (runtime)
 | `B1P` | `vertical` | `boolean` | Vertical |
 | `B1P` | `z` | `number` | Z |
 | `B2T` | `decimals` | `number` | Decimals |
+| `B2T` | `decorative` | `boolean` | Decorative |
 | `B2T` | `fit` | `string` | Fit |
 | `B2T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B2T` | `headingLevel` | `number` | Heading level |
@@ -6806,6 +12927,7 @@ Entity: `RasmPageView` (runtime)
 | `B2T` | `vertical` | `boolean` | Vertical |
 | `B2T` | `z` | `number` | Z |
 | `B2P` | `decimals` | `number` | Decimals |
+| `B2P` | `decorative` | `boolean` | Decorative |
 | `B2P` | `fit` | `string` | Fit |
 | `B2P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B2P` | `headingLevel` | `number` | Heading level |
@@ -6823,6 +12945,7 @@ Entity: `RasmPageView` (runtime)
 | `B2P` | `vertical` | `boolean` | Vertical |
 | `B2P` | `z` | `number` | Z |
 | `B3T` | `decimals` | `number` | Decimals |
+| `B3T` | `decorative` | `boolean` | Decorative |
 | `B3T` | `fit` | `string` | Fit |
 | `B3T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B3T` | `headingLevel` | `number` | Heading level |
@@ -6840,6 +12963,7 @@ Entity: `RasmPageView` (runtime)
 | `B3T` | `vertical` | `boolean` | Vertical |
 | `B3T` | `z` | `number` | Z |
 | `B3P` | `decimals` | `number` | Decimals |
+| `B3P` | `decorative` | `boolean` | Decorative |
 | `B3P` | `fit` | `string` | Fit |
 | `B3P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B3P` | `headingLevel` | `number` | Heading level |
@@ -6857,6 +12981,7 @@ Entity: `RasmPageView` (runtime)
 | `B3P` | `vertical` | `boolean` | Vertical |
 | `B3P` | `z` | `number` | Z |
 | `B4T` | `decimals` | `number` | Decimals |
+| `B4T` | `decorative` | `boolean` | Decorative |
 | `B4T` | `fit` | `string` | Fit |
 | `B4T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B4T` | `headingLevel` | `number` | Heading level |
@@ -6874,6 +12999,7 @@ Entity: `RasmPageView` (runtime)
 | `B4T` | `vertical` | `boolean` | Vertical |
 | `B4T` | `z` | `number` | Z |
 | `B4P` | `decimals` | `number` | Decimals |
+| `B4P` | `decorative` | `boolean` | Decorative |
 | `B4P` | `fit` | `string` | Fit |
 | `B4P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B4P` | `headingLevel` | `number` | Heading level |
@@ -6891,6 +13017,7 @@ Entity: `RasmPageView` (runtime)
 | `B4P` | `vertical` | `boolean` | Vertical |
 | `B4P` | `z` | `number` | Z |
 | `B5T` | `decimals` | `number` | Decimals |
+| `B5T` | `decorative` | `boolean` | Decorative |
 | `B5T` | `fit` | `string` | Fit |
 | `B5T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B5T` | `headingLevel` | `number` | Heading level |
@@ -6908,6 +13035,7 @@ Entity: `RasmPageView` (runtime)
 | `B5T` | `vertical` | `boolean` | Vertical |
 | `B5T` | `z` | `number` | Z |
 | `B5P` | `decimals` | `number` | Decimals |
+| `B5P` | `decorative` | `boolean` | Decorative |
 | `B5P` | `fit` | `string` | Fit |
 | `B5P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B5P` | `headingLevel` | `number` | Heading level |
@@ -6925,6 +13053,7 @@ Entity: `RasmPageView` (runtime)
 | `B5P` | `vertical` | `boolean` | Vertical |
 | `B5P` | `z` | `number` | Z |
 | `B6T` | `decimals` | `number` | Decimals |
+| `B6T` | `decorative` | `boolean` | Decorative |
 | `B6T` | `fit` | `string` | Fit |
 | `B6T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B6T` | `headingLevel` | `number` | Heading level |
@@ -6942,6 +13071,7 @@ Entity: `RasmPageView` (runtime)
 | `B6T` | `vertical` | `boolean` | Vertical |
 | `B6T` | `z` | `number` | Z |
 | `B6P` | `decimals` | `number` | Decimals |
+| `B6P` | `decorative` | `boolean` | Decorative |
 | `B6P` | `fit` | `string` | Fit |
 | `B6P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B6P` | `headingLevel` | `number` | Heading level |
@@ -6959,6 +13089,7 @@ Entity: `RasmPageView` (runtime)
 | `B6P` | `vertical` | `boolean` | Vertical |
 | `B6P` | `z` | `number` | Z |
 | `B7T` | `decimals` | `number` | Decimals |
+| `B7T` | `decorative` | `boolean` | Decorative |
 | `B7T` | `fit` | `string` | Fit |
 | `B7T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B7T` | `headingLevel` | `number` | Heading level |
@@ -6976,6 +13107,7 @@ Entity: `RasmPageView` (runtime)
 | `B7T` | `vertical` | `boolean` | Vertical |
 | `B7T` | `z` | `number` | Z |
 | `B7P` | `decimals` | `number` | Decimals |
+| `B7P` | `decorative` | `boolean` | Decorative |
 | `B7P` | `fit` | `string` | Fit |
 | `B7P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B7P` | `headingLevel` | `number` | Heading level |
@@ -6993,6 +13125,7 @@ Entity: `RasmPageView` (runtime)
 | `B7P` | `vertical` | `boolean` | Vertical |
 | `B7P` | `z` | `number` | Z |
 | `B8T` | `decimals` | `number` | Decimals |
+| `B8T` | `decorative` | `boolean` | Decorative |
 | `B8T` | `fit` | `string` | Fit |
 | `B8T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B8T` | `headingLevel` | `number` | Heading level |
@@ -7010,6 +13143,7 @@ Entity: `RasmPageView` (runtime)
 | `B8T` | `vertical` | `boolean` | Vertical |
 | `B8T` | `z` | `number` | Z |
 | `B8P` | `decimals` | `number` | Decimals |
+| `B8P` | `decorative` | `boolean` | Decorative |
 | `B8P` | `fit` | `string` | Fit |
 | `B8P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B8P` | `headingLevel` | `number` | Heading level |
@@ -7027,6 +13161,7 @@ Entity: `RasmPageView` (runtime)
 | `B8P` | `vertical` | `boolean` | Vertical |
 | `B8P` | `z` | `number` | Z |
 | `B9T` | `decimals` | `number` | Decimals |
+| `B9T` | `decorative` | `boolean` | Decorative |
 | `B9T` | `fit` | `string` | Fit |
 | `B9T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B9T` | `headingLevel` | `number` | Heading level |
@@ -7044,6 +13179,7 @@ Entity: `RasmPageView` (runtime)
 | `B9T` | `vertical` | `boolean` | Vertical |
 | `B9T` | `z` | `number` | Z |
 | `B9P` | `decimals` | `number` | Decimals |
+| `B9P` | `decorative` | `boolean` | Decorative |
 | `B9P` | `fit` | `string` | Fit |
 | `B9P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B9P` | `headingLevel` | `number` | Heading level |
@@ -7061,6 +13197,7 @@ Entity: `RasmPageView` (runtime)
 | `B9P` | `vertical` | `boolean` | Vertical |
 | `B9P` | `z` | `number` | Z |
 | `B10T` | `decimals` | `number` | Decimals |
+| `B10T` | `decorative` | `boolean` | Decorative |
 | `B10T` | `fit` | `string` | Fit |
 | `B10T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B10T` | `headingLevel` | `number` | Heading level |
@@ -7078,6 +13215,7 @@ Entity: `RasmPageView` (runtime)
 | `B10T` | `vertical` | `boolean` | Vertical |
 | `B10T` | `z` | `number` | Z |
 | `B10P` | `decimals` | `number` | Decimals |
+| `B10P` | `decorative` | `boolean` | Decorative |
 | `B10P` | `fit` | `string` | Fit |
 | `B10P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B10P` | `headingLevel` | `number` | Heading level |
@@ -7095,6 +13233,7 @@ Entity: `RasmPageView` (runtime)
 | `B10P` | `vertical` | `boolean` | Vertical |
 | `B10P` | `z` | `number` | Z |
 | `B11T` | `decimals` | `number` | Decimals |
+| `B11T` | `decorative` | `boolean` | Decorative |
 | `B11T` | `fit` | `string` | Fit |
 | `B11T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B11T` | `headingLevel` | `number` | Heading level |
@@ -7112,6 +13251,7 @@ Entity: `RasmPageView` (runtime)
 | `B11T` | `vertical` | `boolean` | Vertical |
 | `B11T` | `z` | `number` | Z |
 | `B11P` | `decimals` | `number` | Decimals |
+| `B11P` | `decorative` | `boolean` | Decorative |
 | `B11P` | `fit` | `string` | Fit |
 | `B11P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B11P` | `headingLevel` | `number` | Heading level |
@@ -7129,6 +13269,7 @@ Entity: `RasmPageView` (runtime)
 | `B11P` | `vertical` | `boolean` | Vertical |
 | `B11P` | `z` | `number` | Z |
 | `B12T` | `decimals` | `number` | Decimals |
+| `B12T` | `decorative` | `boolean` | Decorative |
 | `B12T` | `fit` | `string` | Fit |
 | `B12T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B12T` | `headingLevel` | `number` | Heading level |
@@ -7146,6 +13287,7 @@ Entity: `RasmPageView` (runtime)
 | `B12T` | `vertical` | `boolean` | Vertical |
 | `B12T` | `z` | `number` | Z |
 | `B12P` | `decimals` | `number` | Decimals |
+| `B12P` | `decorative` | `boolean` | Decorative |
 | `B12P` | `fit` | `string` | Fit |
 | `B12P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B12P` | `headingLevel` | `number` | Heading level |
@@ -7163,6 +13305,7 @@ Entity: `RasmPageView` (runtime)
 | `B12P` | `vertical` | `boolean` | Vertical |
 | `B12P` | `z` | `number` | Z |
 | `B13T` | `decimals` | `number` | Decimals |
+| `B13T` | `decorative` | `boolean` | Decorative |
 | `B13T` | `fit` | `string` | Fit |
 | `B13T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B13T` | `headingLevel` | `number` | Heading level |
@@ -7180,6 +13323,7 @@ Entity: `RasmPageView` (runtime)
 | `B13T` | `vertical` | `boolean` | Vertical |
 | `B13T` | `z` | `number` | Z |
 | `B13P` | `decimals` | `number` | Decimals |
+| `B13P` | `decorative` | `boolean` | Decorative |
 | `B13P` | `fit` | `string` | Fit |
 | `B13P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B13P` | `headingLevel` | `number` | Heading level |
@@ -7197,6 +13341,7 @@ Entity: `RasmPageView` (runtime)
 | `B13P` | `vertical` | `boolean` | Vertical |
 | `B13P` | `z` | `number` | Z |
 | `B14T` | `decimals` | `number` | Decimals |
+| `B14T` | `decorative` | `boolean` | Decorative |
 | `B14T` | `fit` | `string` | Fit |
 | `B14T` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B14T` | `headingLevel` | `number` | Heading level |
@@ -7214,6 +13359,7 @@ Entity: `RasmPageView` (runtime)
 | `B14T` | `vertical` | `boolean` | Vertical |
 | `B14T` | `z` | `number` | Z |
 | `B14P` | `decimals` | `number` | Decimals |
+| `B14P` | `decorative` | `boolean` | Decorative |
 | `B14P` | `fit` | `string` | Fit |
 | `B14P` | `followAlign` | `boolean` | Follow the style's alignment |
 | `B14P` | `headingLevel` | `number` | Heading level |
@@ -7231,6 +13377,7 @@ Entity: `RasmPageView` (runtime)
 | `B14P` | `vertical` | `boolean` | Vertical |
 | `B14P` | `z` | `number` | Z |
 | `TurnC` | `decimals` | `number` | Decimals |
+| `TurnC` | `decorative` | `boolean` | Decorative |
 | `TurnC` | `fit` | `string` | Fit |
 | `TurnC` | `followAlign` | `boolean` | Follow the style's alignment |
 | `TurnC` | `headingLevel` | `number` | Heading level |
@@ -7292,6 +13439,7 @@ Entity: `RasmPageView` (runtime)
 | `Menu` | `width` | `number` | Width |
 | `Menu` | `z` | `number` | Z |
 | `MenuTitle` | `decimals` | `number` | Decimals |
+| `MenuTitle` | `decorative` | `boolean` | Decorative |
 | `MenuTitle` | `fit` | `string` | Fit |
 | `MenuTitle` | `followAlign` | `boolean` | Follow the style's alignment |
 | `MenuTitle` | `headingLevel` | `number` | Heading level |
@@ -7333,6 +13481,7 @@ Entity: `RasmPageView` (runtime)
 | `MenuCards` | `cols` | `number` | Columns |
 | `MenuCards` | `divider` | `boolean` | Divider |
 | `MenuCards` | `dividerGap` | `number` | Divider gap |
+| `MenuCards` | `focusAnchor` | `string` | Focus anchor |
 | `MenuCards` | `gap` | `number` | Gap |
 | `MenuCards` | `groupBy` | `string` | Group by |
 | `MenuCards` | `groups` | `[string]` | Groups |
@@ -7639,7 +13788,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -7819,6 +13968,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -7927,7 +14077,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -8107,6 +14257,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -8215,7 +14366,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -8395,6 +14546,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -8503,7 +14655,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -8683,6 +14835,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -8791,7 +14944,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -8971,6 +15124,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -9079,7 +15233,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -9259,6 +15413,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -9367,7 +15522,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -9547,6 +15702,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -9655,7 +15811,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -9835,6 +15991,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -9943,7 +16100,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -10123,6 +16280,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -10231,7 +16389,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -10411,6 +16569,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -10519,7 +16678,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -10699,6 +16858,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -10807,7 +16967,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -10987,6 +17147,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -11095,7 +17256,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -11275,6 +17436,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -11383,7 +17545,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -11563,6 +17725,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -11671,7 +17834,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -11851,6 +18014,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -11959,7 +18123,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -12139,6 +18303,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -12247,7 +18412,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -12427,6 +18592,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -12535,7 +18701,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -12715,6 +18881,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -12823,7 +18990,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -13003,6 +19170,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -13111,7 +19279,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -13291,6 +19459,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -13399,7 +19568,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -13579,6 +19748,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -13687,7 +19857,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -13867,6 +20037,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -14263,7 +20434,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -14443,6 +20614,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -14551,7 +20723,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -14731,6 +20903,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -14839,7 +21012,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -15019,6 +21192,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -15127,7 +21301,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -15307,6 +21481,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -15415,7 +21590,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -15595,6 +21770,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -15703,7 +21879,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -15883,6 +22059,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -15991,7 +22168,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -16171,6 +22348,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -16279,7 +22457,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -16459,6 +22637,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -16567,7 +22746,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -16747,6 +22926,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -16855,7 +23035,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -17035,6 +23215,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -17143,7 +23324,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -17323,6 +23504,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -17431,7 +23613,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -17611,6 +23793,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -17719,7 +23902,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -17899,6 +24082,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -18007,7 +24191,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -18187,6 +24371,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -18295,7 +24480,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -18475,6 +24660,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -18583,7 +24769,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -18763,6 +24949,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -18871,7 +25058,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -19051,6 +25238,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -19158,20 +25346,20 @@ Entity: `RasmPageView` (runtime)
 | `Theme` | `RASM_BOOT`, `RASM_THEME_SET`, `RASM_SYSTEM_SET`, `RASM_MODE_SET`, `RASM_MODE_NEXT`, `RASM_THEME_TOGGLE`, `RASM_BREAKPOINT`, `THEME_ANNOUNCE`, `RASM_TREND`, `SPACE_ANNOUNCE` | `THEME_ANNOUNCE`, `SPACE_ANNOUNCE`, `RASM_SPACE`, `RASM_THEME`, `RASM_STYLE` |
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
-| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
-| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
 | `Pin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
-| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
-| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
-| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_SET`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
+| `ThemeBar` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
+| `ThemePrev` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_PREV` |
+| `ThemeNext` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_THEME_NEXT` |
+| `ThemeLabel` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_THEME`, `RASM_PLACE`, `RASM_TEXT_KEY`, `RASM_TEXT_VALUE`, `RASM_TEXT_PARAMS`, `RASM_ENTER`, `TEXT_PAINT` | `TEXT_PAINT`, `RASM_PAINT` |
 | `SoundPin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
+| `SoundToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_SOUND_TOGGLE` |
 | `ModePin` | `RASM_DIRECTION`, `RASM_PLACE`, `RASM_RESIZE`, `RASM_BREAKPOINT`, `PIN_PLACE` | `RASM_PLACE`, `PIN_PLACE` |
-| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_PRESS_SET`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
+| `ModeToggle` | `RASM_BOOT`, `RASM_PRESS_KEY`, `RASM_DIRECTION`, `RASM_THEME`, `RASM_BREAKPOINT`, `RASM_PRESS_VARIANT`, `RASM_PLACE`, `RASM_ENTER`, `RASM_POINTER`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_MEASURED`, `REPAINT` | `RASM_PAINT`, `REPAINT`, `RASM_MODE_NEXT` |
 | `Sound` | `CUE`, `MUSIC`, `STOP_MUSIC`, `MUTE`, `UNMUTE`, `TOGGLE_MUTE`, `SET_VOLUME`, `RESTART` | `AUDIO_MUTED` |
 
 **Config knobs**
@@ -19236,7 +25424,6 @@ Entity: `RasmPageView` (runtime)
 | `Focus` | `order` | `[string]` | Order |
 | `Page` | `axis` | `string` | Axis |
 | `Page` | `children` | `[std-rasm-stack::RasmChild]` | Children |
-| `Page` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `Page` | `divider` | `string` | Divider look |
 | `Page` | `fallbackLook` | `string` | Fallback look |
 | `Page` | `gap` | `number` | Gap |
@@ -19278,7 +25465,6 @@ Entity: `RasmPageView` (runtime)
 | `Pin` | `width` | `number` | Width |
 | `ThemeBar` | `axis` | `string` | Axis |
 | `ThemeBar` | `children` | `[std-rasm-stack::RasmChild]` | Children |
-| `ThemeBar` | `collapseHidden` | `boolean` | Collapse hidden children |
 | `ThemeBar` | `divider` | `string` | Divider look |
 | `ThemeBar` | `fallbackLook` | `string` | Fallback look |
 | `ThemeBar` | `gap` | `number` | Gap |
@@ -19295,12 +25481,9 @@ Entity: `RasmPageView` (runtime)
 | `ThemeBar` | `variants` | `Map<string,std-rasm-stack::RasmStackShape>` | Variants |
 | `ThemeBar` | `z` | `number` | Z |
 | `ThemePrev` | `action` | `event` | Action |
-| `ThemePrev` | `badgeHeight` | `number` | Badge height |
 | `ThemePrev` | `chrome` | `boolean` | Chrome |
-| `ThemePrev` | `disableBy` | `string` | Disabled from |
 | `ThemePrev` | `disabled` | `boolean` | Disabled |
 | `ThemePrev` | `family` | `string` | Look family |
-| `ThemePrev` | `hidden` | `boolean` | Hidden |
 | `ThemePrev` | `href` | `string` | Address |
 | `ThemePrev` | `icon` | `string` | Icon |
 | `ThemePrev` | `iconOnly` | `boolean` | Icon only |
@@ -19317,12 +25500,9 @@ Entity: `RasmPageView` (runtime)
 | `ThemePrev` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemePrev` | `z` | `number` | Z |
 | `ThemeNext` | `action` | `event` | Action |
-| `ThemeNext` | `badgeHeight` | `number` | Badge height |
 | `ThemeNext` | `chrome` | `boolean` | Chrome |
-| `ThemeNext` | `disableBy` | `string` | Disabled from |
 | `ThemeNext` | `disabled` | `boolean` | Disabled |
 | `ThemeNext` | `family` | `string` | Look family |
-| `ThemeNext` | `hidden` | `boolean` | Hidden |
 | `ThemeNext` | `href` | `string` | Address |
 | `ThemeNext` | `icon` | `string` | Icon |
 | `ThemeNext` | `iconOnly` | `boolean` | Icon only |
@@ -19339,6 +25519,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -19367,12 +25548,9 @@ Entity: `RasmPageView` (runtime)
 | `SoundPin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `SoundPin` | `width` | `number` | Width |
 | `SoundToggle` | `action` | `event` | Action |
-| `SoundToggle` | `badgeHeight` | `number` | Badge height |
 | `SoundToggle` | `chrome` | `boolean` | Chrome |
-| `SoundToggle` | `disableBy` | `string` | Disabled from |
 | `SoundToggle` | `disabled` | `boolean` | Disabled |
 | `SoundToggle` | `family` | `string` | Look family |
-| `SoundToggle` | `hidden` | `boolean` | Hidden |
 | `SoundToggle` | `href` | `string` | Address |
 | `SoundToggle` | `icon` | `string` | Icon |
 | `SoundToggle` | `iconOnly` | `boolean` | Icon only |
@@ -19400,12 +25578,9 @@ Entity: `RasmPageView` (runtime)
 | `ModePin` | `variants` | `Map<string,std-rasm-pin::RasmPinShape>` | Variants |
 | `ModePin` | `width` | `number` | Width |
 | `ModeToggle` | `action` | `event` | Action |
-| `ModeToggle` | `badgeHeight` | `number` | Badge height |
 | `ModeToggle` | `chrome` | `boolean` | Chrome |
-| `ModeToggle` | `disableBy` | `string` | Disabled from |
 | `ModeToggle` | `disabled` | `boolean` | Disabled |
 | `ModeToggle` | `family` | `string` | Look family |
-| `ModeToggle` | `hidden` | `boolean` | Hidden |
 | `ModeToggle` | `href` | `string` | Address |
 | `ModeToggle` | `icon` | `string` | Icon |
 | `ModeToggle` | `iconOnly` | `boolean` | Icon only |
@@ -19447,7 +25622,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -19627,6 +25802,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -19735,7 +25911,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -19915,6 +26091,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -20023,7 +26200,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -20203,6 +26380,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -20311,7 +26489,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -20491,6 +26669,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -20599,7 +26778,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -20779,6 +26958,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -20887,7 +27067,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -21067,6 +27247,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -21175,7 +27356,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -21355,6 +27536,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -21463,7 +27645,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -21643,6 +27825,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -21751,7 +27934,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -21931,6 +28114,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -22039,7 +28223,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -22219,6 +28403,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -22327,7 +28512,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -22507,6 +28692,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -22615,7 +28801,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -22795,6 +28981,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -22903,7 +29090,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -23083,6 +29270,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -23191,7 +29379,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -23371,6 +29559,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -23479,7 +29668,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -23659,6 +29848,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |
@@ -23767,7 +29957,7 @@ Entity: `RasmPageView` (runtime)
 | `Trend` | `RASM_BOOT`, `RASM_SYSTEM_SET` | `RASM_TREND` |
 | `Layers` | `RASM_SYSTEM_ASK` | `RASM_SYSTEM_SET` |
 | `Surface` | `RASM_THEME`, `RASM_RESIZE`, `RASM_EXTENT`, `SURFACE_RESIZE`, `SURFACE_TEXT`, `SURFACE_KEY`, `SURFACE_ACCESS`, `SURFACE_MOTION`, `SURFACE_DIRECTION`, `SURFACE_WHEEL`, `SURFACE_SCROLLED`, `RASM_PLACE`, `RASM_ORIGIN`, `RASM_FOCUS`, `RASM_PAINT`, `RASM_SCRUB`, `RASM_SCROLL_TO`, `RASM_VISIBLE`, `SURFACE_REPAINT`, `POINTER_DOWN`, `POINTER_UP`, `POINTER_HOLD`, `POINTER_CONTEXT`, `POINTER_DOUBLE`, `POINTER_ENTER`, `POINTER_LEAVE`, `POINTER_MOVE`, `SURFACE_ORIGINS`, `SURFACE_MEASURED`, `KEY_NEXT`, `KEY_PREVIOUS`, `KEY_ACTIVATE`, `KEY_INCREASE`, `KEY_DECREASE`, `KEY_ESCAPE`, `KEY_PAGE_UP`, `KEY_PAGE_DOWN`, `KEY_HOME`, `KEY_END`, `KEY_HOT_0`, `KEY_HOT_1`, `KEY_HOT_2`, `KEY_HOT_3`, `KEY_HOT_4`, `KEY_HOT_5`, `KEY_HOT_6`, `KEY_HOT_7`, `KEY_HOT_8`, `KEY_HOT_9`, `KEY_HOT_10`, `KEY_HOT_11`, `KEY_HOT_12`, `KEY_HOT_13`, `KEY_HOT_14`, `KEY_HOT_15`, `KEY_HOT_16`, `KEY_HOT_17`, `KEY_HOT_18`, `KEY_HOT_19` | `RASM_HIDDEN`, `RASM_BOOT`, `RASM_PAGE_ORIGINS`, `SURFACE_REPAINT`, `RASM_PLACE`, `RASM_POINTER`, `RASM_MEASURED`, `RASM_RESIZE`, `RASM_TEXT`, `RASM_KEYPRESS`, `RASM_TOUCHES`, `RASM_WHEEL`, `RASM_ACCESS`, `RASM_KEY`, `RASM_HOTKEY`, `RASM_BREAKPOINT`, `RASM_DIRECTION`, `RASM_MOTION`, `RASM_PAGE_SCROLLED` |
-| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
+| `Focus` | `RASM_KEY`, `RASM_POINTER`, `RASM_ACCESS`, `RASM_FOCUS_TRAP`, `RASM_FOCUS_RELEASE`, `RASM_FOCUS_GROUP`, `RASM_HIDDEN` | `RASM_KEYPRESS`, `RASM_FOCUS`, `RASM_ACTIVATE`, `RASM_STEP` |
 | `Page` | `RASM_DIRECTION`, `RASM_TREND`, `RASM_HIDDEN`, `RASM_VISIBLE`, `RASM_BREAKPOINT`, `RASM_PAGE_ORIGINS`, `RASM_THEME`, `RASM_PLACE`, `RASM_MEASURED`, `RASM_EXTENT`, `RASM_POINTER`, `RASM_ENTER`, `STACK_LAYOUT`, `STACK_PAINT` | `STACK_LAYOUT`, `STACK_PAINT`, `RASM_PLACE`, `RASM_PAINT`, `RASM_ORIGIN`, `RASM_EXTENT` |
 | `Cycle` | `RASM_BOOT`, `RASM_THEME_NEXT`, `RASM_THEME_PREV`, `RASM_THEME_SELECT`, `RASM_THEME_BOUND`, `RASM_THEME_REFUSED`, `SYSTEM_STEP` | `SYSTEM_STEP`, `RASM_SYSTEM_ASK`, `RASM_THEME_SET`, `RASM_TEXT_KEY` |
 | `ThemeEnter` | `RASM_BOOT`, `RASM_PRESENCE_PLAY`, `RASM_PLACE`, `RASM_PAGE_ORIGINS`, `RASM_RESIZE`, `RASM_PAGE_SCROLLED`, `PRESENCE_CHECK`, `RASM_TREND`, `PRESENCE_GO` | `PRESENCE_GO`, `PRESENCE_CHECK`, `RASM_ENTER` |
@@ -23947,6 +30137,7 @@ Entity: `RasmPageView` (runtime)
 | `ThemeNext` | `variants` | `Map<string,std-rasm-pressable::RasmPressShape>` | Variants |
 | `ThemeNext` | `z` | `number` | Z |
 | `ThemeLabel` | `decimals` | `number` | Decimals |
+| `ThemeLabel` | `decorative` | `boolean` | Decorative |
 | `ThemeLabel` | `fit` | `string` | Fit |
 | `ThemeLabel` | `followAlign` | `boolean` | Follow the style's alignment |
 | `ThemeLabel` | `headingLevel` | `number` | Heading level |

@@ -2,7 +2,7 @@
 
 # UI core
 
-294 behaviors · std/behaviors
+295 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -47,7 +47,7 @@ Entity: `AppSearchTarget` (runtime)
 
 ### `std-behavior-catalog`
 
-two traits: BehaviorCatalogData lists, searches, selects and emits (no UI), BehaviorCatalog is the cards view that draws from the data trait's CATALOG_SHOWN and sends the person's actions back through CATALOG_SEARCH, CATALOG_PICK, CATALOG_TOGGLE, CATALOG_DESCRIBE and CATALOG_RETRY (a page that only needs the data composes just BehaviorCatalogData). Browse the installed behaviors under the `scope` registry folders (`behavior/catalog`), search them by meaning (a plain listing carries no vectors and a host never attaches them, so a search refuses with a toast naming that unless the rows it lists carry a description vector, which only std-catalog-vectors attaches; a search lists the current topic's registry folder, or the whole scope, embeds the query with std-llm (LLM_EMBED) and ranks by cosine similarity to each behavior's description; results under `minScore` drop out), open one's knobs and events (`behavior/describe`), and pick one: PICKED { behavior, trait, value } carries the behavior name, its first trait as a value ready to bind, and the whole behavior as a value ready to embed or store. With `pick: toggle` each card carries an on/off switch instead: TOGGLED { behavior, checked, topic, value } per change, and SELECTION { behaviors } seeds which are on. After listing it emits CATALOG_TOPICS { topics } (each package and topic once, with its count), and SCOPE { paths } replaces the scope knob's registry folders at run time (the catalog lists them again; a SCOPE naming exactly the folders it already lists, in the same order, and carrying no fingerprints or the same ones, is ignored and reads nothing; fingerprints are one opaque string per folder that changes when the folder's files do), With prefetch, listing (the start, CATALOG_LOAD or a SCOPE) lists every behavior once and announces the whole tree as CATALOG_TREE, so opening a topic reads nothing. TOPIC { package, topic } narrows the rows and search results to that topic (an empty topic lists everything). Pick for block libraries, plugin pickers, plugin on/off settings and any page that lets users choose a building block.
+two traits: BehaviorCatalogData lists, searches, selects and emits (no UI), BehaviorCatalog is the cards view that draws from the data trait's CATALOG_SHOWN and sends the person's actions back through CATALOG_SEARCH, CATALOG_PICK, CATALOG_TOGGLE, CATALOG_DESCRIBE and CATALOG_RETRY (a page that only needs the data composes just BehaviorCatalogData). Browse the installed behaviors under the `scope` registry folders (`behavior/catalog`), search them by meaning (a plain listing carries no vectors and a host never attaches them, so a search asks std-catalog-vectors for the current topic's registry folder, or the whole scope, with its vectors (CATALOG_VECTORS_ASK answered by CATALOG_VECTORS_ROWS or CATALOG_VECTORS_REFUSED, wired by the composer), embeds the query with std-llm (LLM_EMBED) and has std-catalog-rank rank the rows by cosine similarity to each behavior's description; results under `minScore` drop out, and a refusal shows as a toast), open one's knobs and events (`behavior/describe`), and pick one: PICKED { behavior, trait, value } carries the behavior name, its first trait as a value ready to bind, and the whole behavior as a value ready to embed or store. With `pick: toggle` each card carries an on/off switch instead: TOGGLED { behavior, checked, topic, value } per change, and SELECTION { behaviors } seeds which are on. After listing it emits CATALOG_TOPICS { topics } (each package and topic once, with its count), and SCOPE { paths } replaces the scope knob's registry folders at run time (the catalog lists them again; a SCOPE naming exactly the folders it already lists, in the same order, and carrying no fingerprints or the same ones, is ignored and reads nothing; fingerprints are one opaque string per folder that changes when the folder's files do), With prefetch, listing (the start, CATALOG_LOAD or a SCOPE) lists every behavior once and announces the whole tree as CATALOG_TREE, so opening a topic reads nothing. TOPIC { package, topic } narrows the rows and search results to that topic (an empty topic lists everything). Pick for block libraries, plugin pickers, plugin on/off settings and any page that lets users choose a building block.
 
 ```clojure
 uses BehaviorCatalog from "std/behaviors/std-behavior-catalog"
@@ -59,15 +59,16 @@ Entity: `BehaviorCatalogView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `BehaviorCatalogLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `BehaviorCatalogLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `CatRank` | `CATALOG_RANK` | `CATALOG_RANKED`, `CATALOG_RANK_REFUSED` |
 | `CatEmbedWait` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `CAT_EMBED_WAITED`, `TIMER_DUE`, `KEYED_DUE` |
-| `CatEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `CatEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `CatEmbedRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `CatEmbedRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `CatEmbedHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `CatEmbedHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `BehaviorCatalogData` | `SCOPE`, `CATALOG_LOAD`, `SELECTION`, `SEARCH`, `DESCRIBE`, `TOPIC`, `LISTED`, `LIST_FAILED`, `PICK`, `TOGGLE`, `SEARCH_LISTED`, `SEARCH_LIST_FAILED`, `EMBEDDED`, `SEARCH_FAILED`, `DESCRIBED`, `DESCRIBE_FAILED`, `RETRY` | `PICKED`, `TOGGLED`, `CATALOG_SHOWN`, `CATALOG_SETTLED`, `CATALOG_TREE`, `CATALOG_TOPICS`, `LISTED`, `LIST_FAILED`, `SEARCH_LISTED`, `SEARCH_LIST_FAILED`, `LLM_EMBED`, `DESCRIBED`, `DESCRIBE_FAILED` |
-| `BehaviorCatalog` | `DRAW`, `SEARCH`, `PICK`, `TOGGLE`, `DESCRIBE`, `RETRY` | `DRAW`, `CATALOG_SEARCH`, `CATALOG_PICK`, `CATALOG_TOGGLE`, `CATALOG_DESCRIBE`, `CATALOG_RETRY` |
+| `BehaviorCatalogData` | `SCOPE`, `CATALOG_LOAD`, `SELECTION`, `SEARCH`, `DESCRIBE`, `TOPIC`, `LISTED`, `LIST_FAILED`, `PICK`, `TOGGLE`, `CATALOG_VECTORS_ROWS`, `CATALOG_VECTORS_REFUSED`, `EMBEDDED`, `CAT_RANKED`, `CAT_RANK_REFUSED`, `SEARCH_FAILED`, `DESCRIBED`, `DESCRIBE_FAILED`, `RETRY` | `PICKED`, `TOGGLED`, `CATALOG_SHOWN`, `CATALOG_SETTLED`, `CATALOG_NOTICE`, `CATALOG_TREE`, `CATALOG_TOPICS`, `LISTED`, `LIST_FAILED`, `CATALOG_VECTORS_ASK`, `CAT_RANK`, `LLM_EMBED`, `DESCRIBED`, `DESCRIBE_FAILED` |
+| `BehaviorCatalog` | `NOTICE`, `DRAW`, `SEARCH`, `PICK`, `TOGGLE`, `DESCRIBE`, `RETRY` | `DRAW`, `CATALOG_SEARCH`, `CATALOG_PICK`, `CATALOG_TOGGLE`, `CATALOG_DESCRIBE`, `CATALOG_RETRY` |
 
 **Config knobs**
 
@@ -82,12 +83,13 @@ Entity: `BehaviorCatalogView` (runtime)
 | `BehaviorCatalogLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `BehaviorCatalogLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `BehaviorCatalogLlm` | `embedModel` | `string` | Embedding model |
-| `BehaviorCatalogLlm` | `embedProvider` | `string` | Embedding provider |
+| `BehaviorCatalogLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `BehaviorCatalogLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `BehaviorCatalogLlm` | `firstToolChoice` | `string` | First tool call |
+| `BehaviorCatalogLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `BehaviorCatalogLlm` | `model` | `string` | Default chat model |
 | `BehaviorCatalogLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `BehaviorCatalogLlm` | `provider` | `string` | Chat provider |
+| `BehaviorCatalogLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `BehaviorCatalogLlm` | `providerOrder` | `[string]` | Provider order |
 | `BehaviorCatalogLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `BehaviorCatalogLlm` | `providerSort` | `string` | Provider sort |
@@ -106,9 +108,11 @@ Entity: `BehaviorCatalogView` (runtime)
 | `CatEmbedRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `CatEmbedRequest` | `nextMarkers` | `[string]` | Next markers |
 | `CatEmbedRequest` | `paginations` | `[string]` | Paginations |
+| `CatEmbedRequest` | `portEnv` | `string` | Port variable |
 | `CatEmbedRequest` | `queryEncoding` | `string` | Query encoding |
 | `CatEmbedRequest` | `textType` | `string` | Text content type |
 | `CatEmbedRequest` | `timeoutMs` | `number` | Request timeout |
+| `CatEmbedRequest` | `tlsEnv` | `string` | TLS variable |
 | `CatEmbedRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `CatEmbedRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `CatEmbedHttp` | `alpn` | `[string]` | ALPN |
@@ -134,14 +138,15 @@ Entity: `BehaviorCatalogView` (runtime)
 | `CatEmbedHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CatEmbedHttp` | `pool` | `string` | Connection pool |
 | `CatEmbedHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CatEmbedHttp` | `port` | `number` | Port |
+| `CatEmbedHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CatEmbedHttp` | `recvBytes` | `number` | Read size |
 | `CatEmbedHttp` | `serverName` | `string` | Server name |
 | `CatEmbedHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CatEmbedHttp` | `statusLinePattern` | `string` | Status line |
+| `CatEmbedHttp` | `stepOwner` | `string` |  |
 | `CatEmbedHttp` | `streams` | `[string]` | Streams |
 | `CatEmbedHttp` | `targetPattern` | `string` | Target |
-| `CatEmbedHttp` | `tls` | `boolean` | TLS |
+| `CatEmbedHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CatEmbedHttp` | `tokenPattern` | `string` | Token |
 | `CatEmbedHttp` | `valuePattern` | `string` | Header value |
 | `BehaviorCatalogData` | `loadOnInit` | `boolean` | List on start |
@@ -150,6 +155,7 @@ Entity: `BehaviorCatalogView` (runtime)
 | `BehaviorCatalogData` | `scope` | `[string]` | Where to look |
 | `BehaviorCatalogData` | `startPackage` | `string` | Starting package |
 | `BehaviorCatalogData` | `startTopic` | `string` | Starting topic |
+| `BehaviorCatalogData` | `stepOwner` | `string` |  |
 | `BehaviorCatalog` | `describeLabel` | `string` | Details button label |
 | `BehaviorCatalog` | `emptyDescription` | `string` | Empty explanation |
 | `BehaviorCatalog` | `emptyIcon` | `string` | Empty icon |
@@ -251,8 +257,8 @@ Entity: `BoardView` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `BoardItemBoardModel` | `BoardItemsLoaded`, `BoardItemsLoadFailed`, `BoardItemsSaved`, `BoardItemDeleted`, `BoardItemsSaveFailed`, `OPEN_CARD`, `ADD_CARD`, `MOVE_CARD`, `REORDER_CARD`, `REORDER_POSITION`, `REFETCH_QUERY`, `BoardItemsRelatedLoaded`, `REFETCH_FILTER`, `APPLY_FILTERS`, `BoardFiltersReapplied`, `REFETCH_PAGE`, `BoardChildRowsLoaded`, `BoardLinkRowsLoaded`, `BoardItemsPageLoaded`, `CLOSE_CARD`, `MOVE_PICKED`, `DELETE_CARD`, `SAVE_CARD`, `CANCEL_ADD` | `BoardFiltersReapplied`, `BoardChildRowsLoaded`, `BoardLinkRowsLoaded`, `BoardItemsRelatedLoaded`, `BOARD_SCENE`, `BoardItemsLoaded`, `BoardItemsPageLoaded`, `BoardItemsLoadFailed`, `BoardItemsSaved`, `BoardItemDeleted`, `BoardItemsSaveFailed` |
-| `BoardItemBoard` | `BOARD_SCENE`, `REFETCH_QUERY`, `REORDER_POSITION`, `APPLY_FILTERS` | `OPEN_CARD`, `CLOSE_CARD`, `ADD_CARD`, `CANCEL_ADD`, `SAVE_CARD`, `MOVE_PICKED`, `MOVE_CARD`, `REORDER_CARD`, `REORDER_POSITION`, `DELETE_CARD`, `REFETCH_QUERY`, `APPLY_FILTERS`, `BOARD_SEARCH_PRESSED`, `BOARD_POSITION_PRESSED`, `BOARD_FILTERS_PRESSED`, `EDIT_CARD`, `QUICK_EDIT_CARD` |
+| `BoardItemBoardModel` | `BoardOptionsLoaded`, `BoardOptionsFailed`, `BoardAskNext`, `BoardItemsLoadedFetched`, `RowsIncluded`, `BoardItemsLoaded`, `BoardItemsLoadFailed`, `BoardItemsSaved`, `BoardItemDeleted`, `BoardItemsSaveFailed`, `OPEN_CARD`, `ADD_CARD`, `MOVE_CARD`, `REORDER_CARD`, `REORDER_POSITION`, `REFETCH_QUERY`, `BoardItemsRelatedLoaded`, `REFETCH_FILTER`, `APPLY_FILTERS`, `BoardFiltersReapplied`, `REFETCH_PAGE`, `BoardChildRowsLoaded`, `BOARD_LINKS_CHANGED`, `BoardLinkRowsLoaded`, `BoardItemsPageLoadedFetched`, `BoardItemsPageLoaded`, `CLOSE_CARD`, `MOVE_PICKED`, `DELETE_CARD`, `DELETED`, `DELETE_REFUSED`, `SAVE_CARD`, `CANCEL_ADD` | `GUARDED_DELETE`, `IncludeRows`, `BoardItemsLoadedFetched`, `BoardItemsPageLoadedFetched`, `BoardFiltersReapplied`, `BoardChildRowsLoaded`, `BoardLinkRowsLoaded`, `BoardItemsRelatedLoaded`, `BOARD_SCENE`, `BoardItemsLoaded`, `BoardItemsPageLoaded`, `BoardItemsLoadFailed`, `BoardItemsSaved`, `BoardItemDeleted`, `BoardItemsSaveFailed`, `BoardOptionsLoaded`, `BoardOptionsFailed`, `BoardAskNext` |
+| `BoardItemBoard` | `BOARD_SCENE`, `REFETCH_QUERY`, `REORDER_POSITION`, `APPLY_FILTERS` | `OPEN_CARD`, `CARD_LINK_OPENED`, `CLOSE_CARD`, `ADD_CARD`, `CANCEL_ADD`, `SAVE_CARD`, `MOVE_PICKED`, `MOVE_CARD`, `REORDER_CARD`, `REORDER_POSITION`, `DELETE_CARD`, `REFETCH_QUERY`, `APPLY_FILTERS`, `BOARD_SEARCH_PRESSED`, `BOARD_POSITION_PRESSED`, `BOARD_FILTERS_PRESSED`, `EDIT_CARD`, `QUICK_EDIT_CARD` |
 | `BoardItemBoardRasm` | `BOARD_SCENE`, `BOARD_ROW_PRESSED`, `BOARD_ADD_PRESSED` | `RASM_STATE_SET`, `RASM_LIST_ROWS`, `RASM_PRESS_SET`, `BOARD_CARD_SCENE`, `BOARD_ADD_SCENE`, `CARD_OPENED`, `ADD_CARD` |
 
 **Config knobs**
@@ -263,8 +269,8 @@ Entity: `BoardView` (persistent)
 | `BoardItemBoardModel` | `cardPanel` | `boolean` | Does the board show its own card panel? |
 | `BoardItemBoardModel` | `childRowsField` | `field` | Which field holds the card a child row belongs to? |
 | `BoardItemBoardModel` | `columns` | `[BoardColumnSpec]` | Columns |
+| `BoardItemBoardModel` | `formFields` | `[field]` | New-card fields |
 | `BoardItemBoardModel` | `groupByField` | `field` | Group-by field |
-| `BoardItemBoardModel` | `include` | `[string]` | Which relation fields to hydrate? |
 | `BoardItemBoardModel` | `linksEntity` | `entity` | Entity of the link rows |
 | `BoardItemBoardModel` | `matchField` | `field` | Only show cards whose field has one value? |
 | `BoardItemBoardModel` | `matchValue` | `string` | The value matchField must equal |
@@ -274,6 +280,8 @@ Entity: `BoardView` (persistent)
 | `BoardItemBoardModel` | `relatedEntity` | `entity` | Related entity |
 | `BoardItemBoardModel` | `relatedMaxRows` | `number` | Related rows matched per search |
 | `BoardItemBoardModel` | `relatedSearchField` | `field` | Related search field |
+| `BoardItemBoardModel` | `relationFields` | `[BoardRelationField]` | Which relation fields does the add form pick from? |
+| `BoardItemBoardModel` | `relationsIncluded` | `boolean` | Do the loaded rows pass through relation includes? |
 | `BoardItemBoardModel` | `scopeField` | `field` | Only show cards owned by the signed-in user? |
 | `BoardItemBoardModel` | `searchField` | `field` | Which column does the search box match against? |
 | `BoardItemBoardModel` | `searchRelation` | `field` | Search through relation |
@@ -286,9 +294,11 @@ Entity: `BoardView` (persistent)
 | `BoardItemBoard` | `cardActions` | `[ItemAction]` | Card panel action list |
 | `BoardItemBoard` | `cardActionsContent` | `render-ui` | Card panel actions |
 | `BoardItemBoard` | `cardChildGroups` | `[CardChildGroup]` | Expandable child lists on each card |
+| `BoardItemBoard` | `cardChildOpenEvent` | `string` | Event a child row emits when clicked |
 | `BoardItemBoard` | `cardDescriptionBinding` | `string` | Card description binding |
 | `BoardItemBoard` | `cardEnter` | `string` | Card entrance |
 | `BoardItemBoard` | `cardIdBinding` | `string` | Card id binding |
+| `BoardItemBoard` | `cardLinks` | `[CardLink]` | Named links on each card |
 | `BoardItemBoard` | `cardLook` | `string` | Card look |
 | `BoardItemBoard` | `cardNotesBinding` | `string` | Card notes binding |
 | `BoardItemBoard` | `cardQuickEdit` | `boolean` | Show an Edit button on each card? |
@@ -331,12 +341,12 @@ Entity: `BrowseItem` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `MasterListView` | `DataListLoadFailed`, `DataListLoaded` | `VIEW` |
-| `BrowseItemModel` | `SET_SCOPE`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `REFETCH_QUERY`, `BrowseItemRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `BROWSE_RESHOW` | `BROWSE_ASK`, `BROWSE_ROWS`, `BrowseItemRelatedLoaded`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `BROWSE_SCENE` |
-| `BrowseItemBrowse` | `BROWSE_SCENE`, `VIEW`, `CLOSE`, `REFETCH_QUERY`, `REFETCH_FILTER`, `REFETCH_PAGE` | `VIEW`, `EDIT`, `TOGGLE`, `DELETE`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED`, `BROWSE_RESHOW_PRESSED` |
-| `BrowseItemRasm` | `BROWSE_SCENE`, `BROWSE_KEPT`, `BROWSE_ROW_PICKED`, `BROWSE_ROW_TRAIL`, `BROWSE_SEARCH_CHANGED`, `BROWSE_PREV`, `BROWSE_NEXT` | `RASM_LIST_ROWS`, `RASM_STATE_SET`, `RASM_PRESS_SET`, `RASM_TEXT_SET`, `ROW_PRESSED`, `ROW_ACTION_PRESSED`, `REFETCH_PAGE_PRESSED`, `REFETCH_QUERY_PRESSED` |
-| `BrowseItemKeptCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `BrowseKeptRead` |
-| `BrowseItemBrowseInlineBrowseKeptView1` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
-| `BrowseItemBrowseInlineBrowseKeptView2` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
+| `BrowseItemModel` | `BrowseItemLoadedFetched`, `RowsIncluded`, `SET_SCOPE`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `REFETCH_QUERY`, `BrowseItemRelatedLoaded`, `REFETCH_FILTER`, `APPLY_FILTERS`, `REFETCH_PAGE`, `BrowseFiltersReapplied`, `BROWSE_RESHOW` | `BrowseFiltersReapplied`, `IncludeRows`, `BrowseItemLoadedFetched`, `BROWSE_ASK`, `BROWSE_ROWS`, `BrowseItemRelatedLoaded`, `BrowseItemLoaded`, `BrowseItemLoadFailed`, `BROWSE_SCENE` |
+| `BrowseItemBrowse` | `BROWSE_SCENE`, `VIEW`, `CLOSE`, `REFETCH_QUERY`, `REFETCH_FILTER`, `REFETCH_PAGE` | `BrowseMasterRows`, `VIEW`, `EDIT`, `TOGGLE`, `DELETE`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED`, `BROWSE_RESHOW_PRESSED` |
+| `BrowseItemRasm` | `BROWSE_SCENE`, `BROWSE_KEPT`, `BROWSE_ROW_PICKED`, `BROWSE_ROW_TRAIL`, `BROWSE_ROW_ACTION`, `BROWSE_SEARCH_CHANGED`, `BROWSE_PREV`, `BROWSE_NEXT` | `RASM_LIST_ROWS`, `RASM_STATE_SET`, `RASM_PRESS_SET`, `RASM_TEXT_SET`, `ROW_PRESSED`, `ROW_ACTION_PRESSED`, `ITEM_ACTION_PRESSED`, `REFETCH_PAGE_PRESSED`, `REFETCH_QUERY_PRESSED` |
+| `BrowseItemKeptCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED`, `CACHE_OTHERS_LISTED` | `BrowseKeptRead` |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `BROWSE_KEPT`, `BROWSE_LIVE` | `BROWSE_ASK`, `VIEW` |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `BROWSE_KEPT`, `BROWSE_LIVE` | `BROWSE_ASK`, `VIEW` |
 
 **Config knobs**
 
@@ -371,8 +381,7 @@ Entity: `BrowseItem` (runtime)
 | `MasterListView` | `error` | `ui-data-list::DataListError` | Error |
 | `MasterListView` | `fields` | `[ui-data-list::DataListFieldsItem]` | Fields |
 | `MasterListView` | `gap` | `string` | Gap |
-| `MasterListView` | `groupBy` | `string` | Group By |
-| `MasterListView` | `groupFormat` | `string` | Group Format |
+| `MasterListView` | `groups` | `[ui-data-list::DataListGroupsItem]` | Groups |
 | `MasterListView` | `hasMore` | `boolean` | Has More |
 | `MasterListView` | `infiniteScroll` | `boolean` | Infinite Scroll |
 | `MasterListView` | `isLoading` | `boolean` | Is Loading |
@@ -407,11 +416,11 @@ Entity: `BrowseItem` (runtime)
 | `BrowseItemModel` | `excludeMatchField` | `field` | Which field leaves rows out when it holds a given value? |
 | `BrowseItemModel` | `excludeMatchValue` | `string` | What value leaves a row out? |
 | `BrowseItemModel` | `excludeOwnField` | `field` | Leave out records the signed-in user raised? |
-| `BrowseItemModel` | `include` | `[string]` | Which relation fields to hydrate? |
 | `BrowseItemModel` | `initialFilterField` | `field` | Which field does the first load filter on? |
 | `BrowseItemModel` | `initialFilterValue` | `string` | What value does the first load filter for? |
 | `BrowseItemModel` | `keptCopy` | `boolean` | Keep a copy in the browser? |
 | `BrowseItemModel` | `keptKey` | `string` | Kept copy key |
+| `BrowseItemModel` | `keptView` | `string` | Where is the kept copy drawn? |
 | `BrowseItemModel` | `matchField` | `field` | Which field must every row match? |
 | `BrowseItemModel` | `matchValue` | `string` | What value must the match field equal? |
 | `BrowseItemModel` | `maxRows` | `number` | Most rows per load |
@@ -420,6 +429,7 @@ Entity: `BrowseItem` (runtime)
 | `BrowseItemModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
 | `BrowseItemModel` | `relatedEntity` | `entity` | Related entity |
 | `BrowseItemModel` | `relatedSearchField` | `field` | Related search field |
+| `BrowseItemModel` | `relationsIncluded` | `boolean` | Do the loaded rows pass through relation includes? |
 | `BrowseItemModel` | `scopeField` | `field` | Only show records owned by the signed-in user? |
 | `BrowseItemModel` | `searchField` | `field` | Which column does the search box match against? |
 | `BrowseItemModel` | `searchRelation` | `field` | Search through relation |
@@ -459,6 +469,7 @@ Entity: `BrowseItem` (runtime)
 | `BrowseItemBrowse` | `rowLook` | `string` | How do the rows look? (list look) |
 | `BrowseItemBrowse` | `searchInFilterBar` | `boolean` | Put the search box in the filter bar? |
 | `BrowseItemBrowse` | `searchPlaceholder` | `string` | Search box placeholder text |
+| `BrowseItemBrowse` | `selectEvent` | `event` | Event fired when the ticked rows change |
 | `BrowseItemBrowse` | `selectable` | `boolean` | Show row selection checkboxes? |
 | `BrowseItemBrowse` | `singlePagePager` | `string` | Show the pager when there is only one page? |
 | `BrowseItemBrowse` | `sortBy` | `string` | Sort rows by (list look) |
@@ -469,16 +480,20 @@ Entity: `BrowseItem` (runtime)
 | `BrowseItemBrowse` | `whenEmpty` | `string` | How does an empty list look? (list look) |
 | `BrowseItemRasm` | `emptyKey` | `MessageKey` | Empty title key |
 | `BrowseItemRasm` | `failedKey` | `MessageKey` | Load failed key |
+| `BrowseItemRasm` | `itemActions` | `[BrowseRasmAction]` | Row actions |
 | `BrowseItemRasm` | `listId` | `string` | List id |
 | `BrowseItemRasm` | `markField` | `field` | Row mark field |
 | `BrowseItemRasm` | `nextId` | `string` | Next id |
 | `BrowseItemRasm` | `pagerId` | `string` | Page counter id |
 | `BrowseItemRasm` | `prevId` | `string` | Previous id |
+| `BrowseItemRasm` | `rowEntity` | `entity` | Row entity |
 | `BrowseItemRasm` | `stateId` | `string` | State id |
 | `BrowseItemRasm` | `subtitleField` | `field` | Row subtitle field |
 | `BrowseItemRasm` | `titleField` | `field` | Row title field |
 | `BrowseItemRasm` | `trailField` | `field` | Row trailing field |
+| `BrowseItemRasm` | `viewerRole` | `string` | Viewer's role |
 | `BrowseItemKeptCache` | `store` | `string` | Store |
+| `BrowseItemBrowseInlineBrowseKeptView1` | `askOnMount` | `boolean` | Ask for the copy on open? |
 | `BrowseItemBrowseInlineBrowseKeptView1` | `browseLook` | `string` | Look |
 | `BrowseItemBrowseInlineBrowseKeptView1` | `cols` | `number` | Grid columns |
 | `BrowseItemBrowseInlineBrowseKeptView1` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
@@ -497,6 +512,7 @@ Entity: `BrowseItem` (runtime)
 | `BrowseItemBrowseInlineBrowseKeptView1` | `mobileCard` | `std-browse-kept::MobileCardSpec` | Phone card layout |
 | `BrowseItemBrowseInlineBrowseKeptView1` | `surface` | `string` | Surface |
 | `BrowseItemBrowseInlineBrowseKeptView1` | `viewerRole` | `string` | Viewer role |
+| `BrowseItemBrowseInlineBrowseKeptView2` | `askOnMount` | `boolean` | Ask for the copy on open? |
 | `BrowseItemBrowseInlineBrowseKeptView2` | `browseLook` | `string` | Look |
 | `BrowseItemBrowseInlineBrowseKeptView2` | `cols` | `number` | Grid columns |
 | `BrowseItemBrowseInlineBrowseKeptView2` | `columns` | `[std-browse-kept::ColumnSpec]` | Columns |
@@ -530,14 +546,15 @@ Entity: `BrowseItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `BrowseKeptCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `BrowseKeptRead` |
-| `BrowseKeptView` | `BROWSE_KEPT`, `BROWSE_LIVE` | `VIEW` |
+| `BrowseKeptCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED`, `CACHE_OTHERS_LISTED` | `BrowseKeptRead` |
+| `BrowseKeptView` | `BROWSE_KEPT`, `BROWSE_LIVE` | `BROWSE_ASK`, `VIEW` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `BrowseKeptCache` | `store` | `string` | Store |
+| `BrowseKeptView` | `askOnMount` | `boolean` | Ask for the copy on open? |
 | `BrowseKeptView` | `browseLook` | `string` | Look |
 | `BrowseKeptView` | `cols` | `number` | Grid columns |
 | `BrowseKeptView` | `columns` | `[ColumnSpec]` | Columns |
@@ -571,7 +588,7 @@ Entity: `CalendarEvent` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CalendarEventCalendarModel` | `CalendarEventRelatedLoaded`, `CalendarEventLoaded`, `CalendarEventLoadFailed`, `SELECT_DAY`, `CALENDAR_PREV_WEEK`, `CALENDAR_NEXT_WEEK`, `REFETCH_QUERY`, `REFETCH_FILTER`, `RETRY` | `CalendarEventRelatedLoaded`, `CalendarEventLoaded`, `CalendarEventLoadFailed`, `CALENDAR_SCENE` |
+| `CalendarEventCalendarModel` | `CalendarEventRelatedLoaded`, `CalendarEventLoadedFetched`, `RowsIncluded`, `CalendarEventLoaded`, `CalendarEventLoadFailed`, `SELECT_DAY`, `CALENDAR_PREV_WEEK`, `CALENDAR_NEXT_WEEK`, `REFETCH_QUERY`, `REFETCH_FILTER`, `RETRY` | `IncludeRows`, `CalendarEventLoadedFetched`, `CalendarEventRelatedLoaded`, `CalendarEventLoaded`, `CalendarEventLoadFailed`, `CALENDAR_SCENE` |
 | `CalendarEventCalendar` | `CALENDAR_SCENE`, `SELECT_DAY`, `CALENDAR_PREV_WEEK`, `CALENDAR_NEXT_WEEK`, `REFETCH_QUERY`, `REFETCH_FILTER`, `RETRY` | `SELECT_DAY_PRESSED`, `CALENDAR_PREV_WEEK_PRESSED`, `CALENDAR_NEXT_WEEK_PRESSED`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `RETRY_PRESSED`, `CALENDAR_EVENT_OPENED` |
 | `CalendarEventCalendarRasm` | `CALENDAR_SCENE`, `CALENDAR_RASM_EVENT_TAPPED`, `CALENDAR_RASM_NAVIGATED` | `RASM_CALENDAR_SET`, `CALENDAR_PREV_WEEK_PRESSED`, `CALENDAR_NEXT_WEEK_PRESSED`, `CALENDAR_EVENT_OPENED` |
 
@@ -579,18 +596,18 @@ Entity: `CalendarEvent` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `CalendarEventCalendarModel` | `include` | `[string]` | Which relation fields to hydrate? |
 | `CalendarEventCalendarModel` | `maxRows` | `number` | Calendar event cap |
 | `CalendarEventCalendarModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
 | `CalendarEventCalendarModel` | `relatedEntity` | `entity` | Related entity |
 | `CalendarEventCalendarModel` | `relatedMaxRows` | `number` | Related rows matched per search |
 | `CalendarEventCalendarModel` | `relatedSearchField` | `field` | Related search field |
+| `CalendarEventCalendarModel` | `relationsIncluded` | `boolean` | Do the loaded rows pass through relation includes? |
 | `CalendarEventCalendarModel` | `rowWhen` | `SExpr` | Which rows does the calendar show? |
 | `CalendarEventCalendarModel` | `scopeField` | `field` | Only show entries owned by the signed-in user? |
 | `CalendarEventCalendarModel` | `searchField` | `field` | Which column does the search box match against? |
 | `CalendarEventCalendarModel` | `searchRelation` | `field` | Search through relation |
 | `CalendarEventCalendarModel` | `startField` | `field` | Start field |
-| `CalendarEventCalendar` | `agendaGroupBy` | `string` | Agenda group-by field |
+| `CalendarEventCalendar` | `agendaGroupBy` | `field` | Agenda group-by field |
 | `CalendarEventCalendar` | `agendaItemActions` | `[ItemAction]` | Agenda item actions |
 | `CalendarEventCalendar` | `agendaListBodyContent` | `render-ui` | Agenda list body content tree |
 | `CalendarEventCalendar` | `badgeBinding` | `string` | Badge binding |
@@ -632,7 +649,7 @@ Entity: `CanvasThemeRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CtMerge` | `THEME_KEYS`, `THEME_RESOLVE`, `THEME_MERGE`, `THEME_CSS_VARS`, `THEME_CARRY` | `THEME_KEYS_RESULT`, `THEME_RESOLVED`, `THEME_MERGED`, `THEME_CSS_VARS_RESULT`, `THEME_CARRIED` |
+| `CtMerge` | `THEME_KEYS`, `THEME_RESOLVE`, `THEME_MERGE`, `THEME_CSS_VARS`, `THEME_CSS_TEXT`, `THEME_CSS_SHEET`, `THEME_FONT_REFS`, `THEME_CARRY` | `THEME_KEYS_RESULT`, `THEME_RESOLVED`, `THEME_MERGED`, `THEME_CSS_VARS_RESULT`, `THEME_CSS_TEXT_RESULT`, `THEME_CSS_SHEET_RESULT`, `THEME_FONT_REFS_RESULT`, `THEME_CARRIED` |
 | `CanvasTheme` | `CANVAS_THEME_PRESET`, `THEME_MERGED`, `CANVAS_THEME_RESOLVE` | `THEME_MERGE`, `CANVAS_THEME_RESOLVE`, `CANVAS_THEME_RESULT` |
 
 ### `std-card-grid`
@@ -683,24 +700,24 @@ Entity: `WorkspaceMessage` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `WorkspaceShell` | `CONVERSATION_OPEN`, `CONVERSATION_CLOSE` | `CONVERSATION_OPENED`, `CONVERSATION_CLOSED` |
-| `ChannelRail` | `RAIL_SET`, `RAIL_FAILED`, `CHANNEL_ROW`, `NEW_CHANNEL`, `MARK_OPEN` | `CHANNEL_PICKED`, `DIRECT_UNREAD`, `NEW_CHANNEL_REQUESTED` |
+| `ChannelRail` | `RAIL_SET`, `RAIL_FAILED`, `CHANNEL_ROW`, `OPEN_CHANNEL_NAME`, `NEW_CHANNEL`, `MARK_OPEN` | `CHANNEL_PICKED`, `DIRECT_UNREAD`, `NEW_CHANNEL_REQUESTED` |
 | `ChannelRailData` | `RELOAD`, `RailMembershipsLoaded`, `RailLoadFailed` | `RAIL_FED`, `MY_CHANNELS`, `RAIL_FAILED`, `RailLoadFailed` |
-| `ChannelRailCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `RailCached` |
+| `ChannelRailCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED`, `CACHE_OTHERS_LISTED` | `RailCached` |
 | `ChannelBrowser` | `BROWSE_OPEN`, `BROWSE_CLOSE`, `JOINED`, `BROWSE_FED`, `JOIN_ROW`, `BROWSE_FAILED` | `BROWSE_REQUESTED`, `JOIN_PRESSED` |
 | `ChannelBrowserData` | `BROWSE_REQUESTED`, `BrowseChannelsLoaded`, `BrowseLoadFailed`, `JOIN_PRESSED` | `BROWSE_FED`, `BROWSE_FAILED`, `CHANNEL_JOIN`, `BrowseLoadFailed` |
 | `PeopleRail` | `PEOPLE_SET`, `UNREAD`, `PEOPLE_FAILED`, `NEW_MESSAGE`, `NEW_MESSAGE_CANCEL`, `PERSON_ROW`, `OPENED` | `PERSON_PICKED` |
 | `PeopleRailData` | `RailPeopleLoaded`, `PeopleLoadFailed` | `PEOPLE_FED`, `PEOPLE_FAILED`, `PeopleLoadFailed` |
-| `PeopleRailCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `PeopleCached` |
+| `PeopleRailCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED`, `CACHE_OTHERS_LISTED` | `PeopleCached` |
 | `ConversationHeader` | `CONVERSATION_SHOWN`, `HEADER_SET`, `PAINT`, `MEMBERS_COUNTED` | `HEADER_BACK`, `MEMBERS_OPEN`, `PINNED_OPEN`, `PAINT`, `SEARCH_OPEN` |
 | `ConversationHeaderData` | `CONVERSATION_SHOWN`, `HeaderChannelLoaded`, `HeaderLoadFailed` | `HEADER_FED`, `HeaderLoadFailed` |
-| `ConversationHeaderCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `HeaderCached` |
+| `ConversationHeaderCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED`, `CACHE_OTHERS_LISTED` | `HeaderCached` |
 | `MessageFeed` | `SHOW`, `FEED_SET`, `FEED_FAILED` | `THREAD_OPEN`, `PIN_TOGGLE`, `SENDER_OPEN` |
 | `MessageFeedData` | `SHOW`, `REFRESH`, `FeedLoaded`, `FeedRepliesLoaded`, `FeedRepliesLoadFailed`, `FeedPeopleLoaded`, `FeedPeopleLoadFailed`, `FeedPaint`, `FeedLoadFailed` | `FEED_FED`, `FEED_FAILED`, `FeedLoadFailed`, `FeedRepliesLoadFailed`, `FeedRepliesLoaded`, `FeedPeopleLoadFailed`, `FeedPaint` |
-| `MessageFeedCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `FeedCached` |
+| `MessageFeedCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED`, `CACHE_OTHERS_LISTED` | `FeedCached` |
 | `MessageComposer` | `OPENED`, `TOOL_PRESSED`, `DRAFT_CHANGED`, `SUGGEST`, `PAINT`, `TAGS_LOADED`, `TAG_SUGGESTION_PICKED`, `EMOJI_PICKED`, `APPEND`, `ATTACHED`, `DETACH`, `SEND` | `SEND_MESSAGE`, `TOOL_USED`, `TAG_PICKED`, `SUGGEST`, `PAINT` |
 | `TagSource` | `TagRowsLoaded`, `TagLoadFailed` | `TAGS_LOADED` |
 | `ThreadPanel` | `SWITCHED`, `THREAD_SHOW`, `PINNED_SHOW`, `PANEL_CLOSE`, `THREAD_FED`, `REPLY_DRAFT`, `REPLY_QUOTE`, `REPLY_SEND`, `REFRESH`, `PANEL_FAILED`, `PINNED_FED` | `PANEL_CLOSE`, `THREAD_REQUESTED`, `PINNED_REQUESTED`, `REPLY_PRESSED` |
-| `ThreadPanelData` | `THREAD_REQUESTED`, `PINNED_REQUESTED`, `ThreadRowsLoaded`, `PinnedRowsLoaded`, `PanelLoadFailed`, `REPLY_PRESSED` | `THREAD_FED`, `PINNED_FED`, `PANEL_FAILED`, `SEND_MESSAGE`, `PanelLoadFailed` |
+| `ThreadPanelData` | `PanelPeopleLoaded`, `PanelPeopleLoadFailed`, `THREAD_REQUESTED`, `PINNED_REQUESTED`, `ThreadRowsLoaded`, `PinnedRowsLoaded`, `PanelLoadFailed`, `REPLY_PRESSED` | `THREAD_FED`, `PINNED_FED`, `PANEL_FAILED`, `SEND_MESSAGE`, `PanelLoadFailed`, `PanelPeopleLoaded`, `PanelPeopleLoadFailed` |
 | `MembersPanel` | `MEMBERS_SHOW`, `HIDE`, `MEMBERS_FED`, `ADD_PEOPLE_PRESSED`, `MEMBER_ROW`, `MEMBER_REMOVE`, `REFRESH`, `MEMBERS_FAILED` | `ADD_PEOPLE`, `MEMBER_OPENED`, `MEMBERS_REQUESTED`, `MEMBER_REMOVE_PRESSED` |
 | `MembersPanelData` | `MEMBERS_REQUESTED`, `PanelMembersLoaded`, `MembersLoadFailed`, `MEMBER_REMOVE_PRESSED` | `MEMBERS_FED`, `MEMBERS_FAILED`, `MEMBER_REMOVE_REQUESTED`, `MembersLoadFailed` |
 | `MemberCounter` | `COUNT`, `RECOUNT`, `CountMembersLoaded`, `CountLoadFailed` | `MEMBERS_COUNTED`, `CountLoadFailed` |
@@ -734,6 +751,7 @@ Entity: `WorkspaceMessage` (runtime)
 | `WorkspaceShell` | `pickTitle` | `string` | Title shown before a conversation is open |
 | `WorkspaceShell` | `searchPanelTrait` | `trait` | Message search panel |
 | `WorkspaceShell` | `threadPanelTrait` | `trait` | Thread and pinned panel |
+| `ChannelRail` | `canCreate` | `boolean` | Can create channels |
 | `ChannelRail` | `channelsTitle` | `string` | Title over the channels |
 | `ChannelRail` | `defaultChannel` | `string` | Channel opened on entry |
 | `ChannelRail` | `newChannelLabel` | `string` | Label of the new-channel button |
@@ -790,11 +808,13 @@ Entity: `WorkspaceMessage` (runtime)
 | `ThreadPanel` | `threadTitle` | `string` |  |
 | `ThreadPanelData` | `maxRows` | `number` |  |
 | `MembersPanel` | `addPeopleLabel` | `string` |  |
+| `MembersPanel` | `canAdd` | `boolean` | Can add people |
 | `MembersPanel` | `canRemove` | `boolean` | Can remove members |
 | `MembersPanel` | `closeLabel` | `string` |  |
 | `MembersPanel` | `leaveLabel` | `string` |  |
 | `MembersPanel` | `membersTitle` | `string` |  |
 | `MembersPanel` | `removeLabel` | `string` |  |
+| `MembersPanel` | `retryLabel` | `string` |  |
 | `MembersPanelData` | `maxRows` | `number` |  |
 | `MemberCounter` | `maxRows` | `number` |  |
 | `SearchPanel` | `closeLabel` | `string` |  |
@@ -825,6 +845,7 @@ Entity: `WorkspaceMessage` (runtime)
 | `ThreadPanelRasm` | `stateId` | `string` | State id |
 | `ThreadPanelRasm` | `threadTitleKey` | `MessageKey` | Thread title |
 | `ThreadPanelRasm` | `titleId` | `string` | Title id |
+| `MembersPanelRasm` | `canAdd` | `boolean` | Can the viewer add people? |
 | `MembersPanelRasm` | `canRemove` | `boolean` | Can the viewer remove members? |
 | `MembersPanelRasm` | `leaveKey` | `MessageKey` | Leave label |
 | `MembersPanelRasm` | `listId` | `string` | List id |
@@ -933,6 +954,7 @@ Entity: `ConfirmAction` (runtime)
 |---|---|---|---|
 | `ConfirmActionModel` | `alertMessage` | `string` | Alert message |
 | `ConfirmActionModel` | `maxRows` | `number` | Most rows per load |
+| `ConfirmActionModel` | `nameOf` | `SExpr` | What names the row in the dialog? |
 | `ConfirmActionModel` | `title` | `string` | Modal title |
 | `ConfirmActionConfirmation` | `alertMessage` | `string` | Alert message |
 | `ConfirmActionConfirmation` | `confirmLabel` | `string` | Confirm button |
@@ -1101,11 +1123,11 @@ Entity: `SignatureSession` (persistent)
 | Trait | events | emits |
 |---|---|---|
 | `SignatureSessionBrowse` | `SignatureSessionLoaded`, `SignatureSessionLoadFailed`, `SESSION_PICKED`, `REFETCH_PAGE`, `RETRY` | `SIGNATURE_SESSION_OPENED`, `CREATE`, `RESEND_REQUEST`, `CHECK_ENVELOPE_STATUS`, `SEND_FOR_SIGNATURE`, `REQUEST_DELETE`, `SignatureSessionLoaded`, `SignatureSessionLoadFailed` |
-| `SignatureSessionCreateModel` | `SAVE`, `ModalRecordLoadFailed`, `SEED`, `CREATE`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `SAVE`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `SignatureSessionCreateModel` | `ModalOptionsLoaded`, `ModalOptionsFailed`, `ModalAskNext`, `SAVE`, `ModalRecordLoadFailed`, `SEED`, `CREATE`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `SAVE`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded`, `ModalOptionsLoaded`, `ModalOptionsFailed`, `ModalAskNext` |
 | `SignatureSessionCreate` | `MODAL_SCENE`, `FORM_SUBMIT`, `CLOSE` | `SAVE_PRESSED`, `CLOSE_PRESSED` |
 | `SignatureSessionDeleteModel` | `ConfirmActionLoadFailed`, `CONFIRM_DELETE`, `DELETE`, `ConfirmActionLoaded`, `CANCEL`, `CLOSE` | `CONFIRM_DELETE`, `ConfirmActionLoadFailed`, `ConfirmActionLoaded`, `CONFIRM_SCENE` |
 | `SignatureSessionDelete` | `CONFIRM_SCENE`, `CONFIRM_CLICK`, `CANCEL_CLICK`, `CLOSE` | `CONFIRM_PRESSED`, `CANCEL_PRESSED`, `CLOSE_PRESSED` |
-| `SignatureSessionPersistor` | `DO_CREATE`, `DO_RESEND`, `DO_DELETE`, `SESSION_WRITE_FAILED` | `SESSION_CREATED`, `SESSION_RESENT`, `SESSION_DELETED`, `SESSION_WRITE_FAILED` |
+| `SignatureSessionPersistor` | `DO_CREATE`, `DO_RESEND`, `DO_DELETE`, `DELETED`, `DELETE_REFUSED`, `SESSION_WRITE_FAILED` | `GUARDED_DELETE`, `SESSION_CREATED`, `SESSION_RESENT`, `SESSION_DELETED`, `SESSION_WRITE_FAILED` |
 | `EnvelopeSendDialog` | `REQUEST_SEND`, `SEND_ENVELOPE`, `CLOSE` | `SEND_ENVELOPE` |
 | `EnvelopeDispatcher` | `SEND_ENVELOPE`, `CHECK_ENVELOPE_STATUS`, `ENVELOPE_STAMPED`, `ENVELOPE_STAMP_FAILED`, `ENVELOPE_SENT`, `ENVELOPE_SEND_FAILED`, `ENVELOPE_STATUS_LOADED`, `ENVELOPE_STATUS_FAILED` | `ESIGN_SEND_ENVELOPE`, `ESIGN_GET_ENVELOPE_STATUS`, `ENVELOPE_STAMPED`, `ENVELOPE_STAMP_FAILED` |
 | `EsignGateway` | `ESIGN_SEND_ENVELOPE`, `ESIGN_SEND_ENVELOPE_REPLIED`, `ESIGN_SEND_ENVELOPE_UNREACHED`, `ESIGN_GET_ENVELOPE_STATUS`, `ESIGN_GET_ENVELOPE_STATUS_REPLIED`, `ESIGN_GET_ENVELOPE_STATUS_UNREACHED`, `ESIGN_DOWNLOAD_DOCUMENT`, `ESIGN_DOWNLOAD_DOCUMENT_REPLIED`, `ESIGN_DOWNLOAD_DOCUMENT_UNREACHED` | `ESIGN_HTTP_SEND`, `ESIGN_ENVELOPE_SENT`, `ESIGN_ENVELOPE_STATUS`, `ESIGN_DOCUMENT_DOWNLOADED`, `ESIGN_SEND_ENVELOPE_FAILED`, `ESIGN_GET_ENVELOPE_STATUS_FAILED`, `ESIGN_DOWNLOAD_DOCUMENT_FAILED` |
@@ -1120,15 +1142,20 @@ Entity: `SignatureSession` (persistent)
 | `SignatureSessionBrowse` | `pageSize` | `number` | How many signature requests to fetch per page? |
 | `SignatureSessionBrowse` | `viewerRole` | `string` | Viewer's role |
 | `SignatureSessionCreateModel` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `SignatureSessionCreateModel` | `fields` | `[field]` | Which fields does the form show? |
 | `SignatureSessionCreateModel` | `maxRows` | `number` | Most rows per load |
 | `SignatureSessionCreateModel` | `mode` | `string` | Is this for creating or editing? |
+| `SignatureSessionCreateModel` | `relationFields` | `[std-modal::ModalRelationField]` | Which relation fields does the form pick from? |
+| `SignatureSessionCreateModel` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
+| `SignatureSessionCreateModel` | `relationsData` | `Map<string,[std-modal::ModalRelationOption]>` | Which options are authored for a relation field? |
 | `SignatureSessionCreateModel` | `reopenOnOpen` | `boolean` | Does a second Open repaint the open form? |
 | `SignatureSessionCreateModel` | `savedMessage` | `string` | What should the confirmation say? |
 | `SignatureSessionCreate` | `conditionalFields` | `Map<string,SExpr>` | Which fields show only under a condition? |
+| `SignatureSessionCreate` | `descriptionHints` | `boolean` | Should each field show its schema description as help text? |
 | `SignatureSessionCreate` | `detailPattern` | `pattern` | Layout pattern |
 | `SignatureSessionCreate` | `detailSlot` | `slot` | Render slot |
 | `SignatureSessionCreate` | `fieldOverrides` | `[std-modal::ModalFieldOverride]` | Any per-field display copy overrides? |
-| `SignatureSessionCreate` | `fields` | `[string]` | Which fields appear in the form? |
+| `SignatureSessionCreate` | `fields` | `[field]` | Which fields appear in the form? |
 | `SignatureSessionCreate` | `icon` | `string` | Which icon appears in the modal header? |
 | `SignatureSessionCreate` | `relationOptions` | `Map<string,SExpr>` | Which options does a relation field offer? |
 | `SignatureSessionCreate` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
@@ -1137,6 +1164,7 @@ Entity: `SignatureSession` (persistent)
 | `SignatureSessionCreate` | `title` | `string` | What should the modal heading say? |
 | `SignatureSessionDeleteModel` | `alertMessage` | `string` | Alert message |
 | `SignatureSessionDeleteModel` | `maxRows` | `number` | Most rows per load |
+| `SignatureSessionDeleteModel` | `nameOf` | `SExpr` | What names the row in the dialog? |
 | `SignatureSessionDeleteModel` | `title` | `string` | Modal title |
 | `SignatureSessionDelete` | `alertMessage` | `string` | Alert message |
 | `SignatureSessionDelete` | `confirmLabel` | `string` | Confirm button |
@@ -1167,17 +1195,19 @@ Entity: `SignatureSession` (persistent)
 | `EsignGatewayHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `EsignGatewayHttp` | `pool` | `string` | Connection pool |
 | `EsignGatewayHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `EsignGatewayHttp` | `port` | `number` | Port |
+| `EsignGatewayHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `EsignGatewayHttp` | `recvBytes` | `number` | Read size |
 | `EsignGatewayHttp` | `serverName` | `string` | Server name |
 | `EsignGatewayHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `EsignGatewayHttp` | `statusLinePattern` | `string` | Status line |
+| `EsignGatewayHttp` | `stepOwner` | `string` |  |
 | `EsignGatewayHttp` | `streams` | `[string]` | Streams |
 | `EsignGatewayHttp` | `targetPattern` | `string` | Target |
-| `EsignGatewayHttp` | `tls` | `boolean` | TLS |
+| `EsignGatewayHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `EsignGatewayHttp` | `tokenPattern` | `string` | Token |
 | `EsignGatewayHttp` | `valuePattern` | `string` | Header value |
 | `EsignGatewayTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `EsignGatewayTimeout` | `stepOwner` | `string` |  |
 | `EsignGatewayTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 
 ### `std-esign-request`
@@ -1281,7 +1311,7 @@ Entity: `EventLogView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `EventLogModel` | `EventLogLoaded`, `EventLogLoadFailed`, `EventLogSaved`, `EventLogSaveFailed`, `APPLY_FILTER`, `REFETCH_QUERY`, `EventLogRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `OPEN_BACKFILL`, `SAVE_BACKFILL`, `CANCEL_BACKFILL` | `EventLogRelatedLoaded`, `EventLogLoaded`, `EventLogLoadFailed`, `EventLogSaved`, `EventLogSaveFailed`, `EVENT_LOG_SCENE` |
+| `EventLogModel` | `EventLogLoaded`, `EventLogLoadFailed`, `EventLogSaved`, `EventLogSaveFailed`, `APPLY_FILTER`, `REFETCH_QUERY`, `EventLogRelatedLoaded`, `REFETCH_FILTER`, `REFETCH_PAGE`, `OPEN_BACKFILL`, `RELATION_OPTIONS`, `SAVE_BACKFILL`, `CANCEL_BACKFILL` | `EventLogRelatedLoaded`, `EventLogLoaded`, `EventLogLoadFailed`, `RELATION_OPTIONS_ASK`, `EventLogSaved`, `EventLogSaveFailed`, `EVENT_LOG_SCENE` |
 | `EventLogHeaderSkeleton` | none | none |
 | `EventLogListSkeleton` | none | none |
 | `EventLogTimeline` | `EVENT_LOG_SCENE`, `OPEN_BACKFILL_CLICK`, `CANCEL_BACKFILL_CLICK`, `SAVE_BACKFILL_CLICK`, `APPLY_FILTER_CLICK`, `REFETCH_QUERY_CLICK`, `REFETCH_FILTER_CLICK`, `REFETCH_PAGE_CLICK` | `OPEN_BACKFILL_PRESSED`, `CANCEL_BACKFILL_PRESSED`, `SAVE_BACKFILL_PRESSED`, `APPLY_FILTER_PRESSED`, `REFETCH_QUERY_PRESSED`, `REFETCH_FILTER_PRESSED`, `REFETCH_PAGE_PRESSED` |
@@ -1291,7 +1321,9 @@ Entity: `EventLogView` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `EventLogModel` | `cardLook` | `string` |  |
 | `EventLogModel` | `dateField` | `field` | Date field |
+| `EventLogModel` | `formFields` | `[field]` | Backfill fields |
 | `EventLogModel` | `kindField` | `field` | Which column holds each entry's kind? |
 | `EventLogModel` | `kindOptions` | `[KindOption]` | Event kinds |
 | `EventLogModel` | `pageSize` | `number` | How many entries per page? |
@@ -1493,7 +1525,7 @@ Entity: `FormEntry` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `FormEntryModel` | `CANCEL`, `SUBMIT`, `FormEntryLoaded`, `FormEntryLoadFailed`, `RESET`, `FormEntrySaved`, `FormEntrySaveFailed` | `FormEntryLoaded`, `FormEntryLoadFailed`, `FormEntrySaved`, `FormEntrySaveFailed`, `FORM_ENTRY_SCENE` |
+| `FormEntryModel` | `FormOptionsLoaded`, `FormOptionsFailed`, `FormAskNext`, `CANCEL`, `SUBMIT`, `FormEntryLoaded`, `FormEntryLoadFailed`, `RESET`, `FormEntrySaved`, `FormEntrySaveFailed` | `FormOptionsLoaded`, `FormOptionsFailed`, `FormAskNext`, `FormEntryLoaded`, `FormEntryLoadFailed`, `FormEntrySaved`, `FormEntrySaveFailed`, `FORM_ENTRY_SCENE` |
 | `FormEntryFormAdvanced` | `FORM_ENTRY_SCENE`, `SUBMIT`, `CANCEL`, `RESET` | `SUBMIT_PRESSED`, `CANCEL_PRESSED`, `RESET_PRESSED` |
 
 **Config knobs**
@@ -1501,6 +1533,9 @@ Entity: `FormEntry` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `FormEntryModel` | `maxRows` | `number` | Most rows per load |
+| `FormEntryModel` | `relationFields` | `[FormRelationField]` | Which relation fields does the form pick from? |
+| `FormEntryModel` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
+| `FormEntryModel` | `relationsData` | `Map<string,[FormRelationOption]>` | Which options are authored for a relation field? |
 | `FormEntryFormAdvanced` | `cancelLabel` | `string` | Cancel button |
 | `FormEntryFormAdvanced` | `fields` | `[FieldSpec]` | Form fields |
 | `FormEntryFormAdvanced` | `icon` | `string` | Header icon |
@@ -1769,17 +1804,18 @@ Entity: `GanttItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `TaskGanttScheduleModel` | `TaskLoaded`, `TaskLoadFailed`, `RETRY`, `SET_ZOOM`, `APPLY_FILTERS` | `TaskLoaded`, `TaskLoadFailed`, `GANTT_SCENE` |
-| `TaskGanttSchedule` | `GANTT_SCENE`, `ZOOM_CLICK`, `RETRY_CLICK` | `ZOOM_PRESSED`, `RETRY_PRESSED` |
+| `TaskGanttScheduleModel` | `TaskLoadedFetched`, `RowsIncluded`, `TaskLoaded`, `TaskLoadFailed`, `RETRY`, `SET_ZOOM`, `APPLY_FILTERS` | `IncludeRows`, `TaskLoadedFetched`, `TaskLoaded`, `TaskLoadFailed`, `GANTT_SCENE` |
+| `TaskGanttSchedule` | `GANTT_SCENE`, `ZOOM_CLICK`, `RETRY_CLICK`, `BAR_CLICK` | `ZOOM_PRESSED`, `RETRY_PRESSED`, `BAR_PRESSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `TaskGanttScheduleModel` | `include` | `[string]` | Which relation fields to hydrate? |
 | `TaskGanttScheduleModel` | `maxRows` | `number` | Most rows per load |
 | `TaskGanttScheduleModel` | `parentField` | `field` | Which field ties these rows to the page's record? |
+| `TaskGanttScheduleModel` | `relationsIncluded` | `boolean` | Do the loaded rows pass through relation includes? |
 | `TaskGanttScheduleModel` | `zoomable` | `boolean` | Offer week, month and quarter zoom? |
+| `TaskGanttSchedule` | `clickableBars` | `boolean` | Clickable bars |
 | `TaskGanttSchedule` | `dayWidth` | `number` | Day width |
 | `TaskGanttSchedule` | `durationField` | `field` | Duration field |
 | `TaskGanttSchedule` | `emptyDescription` | `string` | Empty schedule description |
@@ -2062,7 +2098,7 @@ Entity: `UploadedImage` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `UploadedImageModel` | `UploadedImageLoaded`, `UploadedImageLoadFailed`, `UPLOAD`, `DELETE`, `REFETCH_PAGE`, `UploadedImageDeleted`, `UploadedImageDeleteFailed`, `UploadedImageStorageFailed`, `UploadedImageStored`, `UploadedImageCreated`, `UploadedImageUploadFailed` | `STORAGE_UPLOAD_MANY`, `IMAGES_SCENE`, `UPLOAD`, `UploadedImageLoaded`, `UploadedImageLoadFailed`, `UploadedImageCreated`, `UploadedImageUploadFailed`, `UploadedImageDeleted`, `UploadedImageDeleteFailed` |
+| `UploadedImageModel` | `UploadedImageLoaded`, `UploadedImageLoadFailed`, `UPLOAD`, `DELETE`, `DELETED`, `DELETE_REFUSED`, `REFETCH_PAGE`, `UploadedImageDeleted`, `UploadedImageDeleteFailed`, `UploadedImageStorageFailed`, `UploadedImageStored`, `UploadedImageCreated`, `UploadedImageUploadFailed` | `GUARDED_DELETE`, `STORAGE_UPLOAD_MANY`, `IMAGES_SCENE`, `UPLOAD`, `UploadedImageLoaded`, `UploadedImageLoadFailed`, `UploadedImageCreated`, `UploadedImageUploadFailed`, `UploadedImageDeleted`, `UploadedImageDeleteFailed` |
 | `UploadedImageHeaderSkeleton` | none | none |
 | `UploadedImageGridSkeleton` | none | none |
 | `UploadedImageUploadingTitle` | none | none |
@@ -2083,6 +2119,7 @@ Entity: `UploadedImage` (persistent)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `UploadedImageModel` | `bucket` | `string` | Storage bucket |
+| `UploadedImageModel` | `guardedDelete` | `boolean` | Is a delete checked against dependent rows? |
 | `UploadedImageModel` | `maxBytesPerImage` | `number` | Size limit (bytes) |
 | `UploadedImageModel` | `pageSize` | `number` | How many images to fetch per page? |
 | `UploadedImageHeaderSkeleton` | `ariaBusy` | `boolean` | Aria-busy |
@@ -2218,17 +2255,22 @@ Entity: `UploadedImage` (persistent)
 | `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
 | `StorageClient` | `clientOps` | `[string]` | What a client may do |
 | `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
+| `StorageClient` | `stepOwner` | `string` |  |
 | `StorageGate` | `hostEnv` | `string` | Host variable |
 | `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
 | `StorageGate` | `port` | `number` | Port |
 | `StorageGate` | `publicUrlEnv` | `string` | Public url variable |
 | `StorageGate` | `region` | `string` | Signing region |
 | `StorageGate` | `regionEnv` | `string` | Region variable |
+| `StorageGate` | `stepOwner` | `string` |  |
 | `StorageGate` | `tls` | `boolean` | TLS |
 | `StorageCall` | `bucketPublic` | `boolean` | Is the bucket itself publicly readable? |
 | `StorageCall` | `pathPrefix` | `string` | Path prefix |
 | `StorageCall` | `pathStyle` | `boolean` | Bucket in the path |
+| `StorageCall` | `stepOwner` | `string` |  |
 | `StorageSigner` | `secretAccessKey` | `secret` | Secret access key credential |
+| `StorageSigner` | `stepOwner` | `string` |  |
+| `StorageKeyed` | `stepOwner` | `string` |  |
 | `StorageHttp` | `alpn` | `[string]` | ALPN |
 | `StorageHttp` | `bodyMethods` | `[string]` | Body methods |
 | `StorageHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -2252,22 +2294,25 @@ Entity: `UploadedImage` (persistent)
 | `StorageHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `StorageHttp` | `pool` | `string` | Connection pool |
 | `StorageHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `StorageHttp` | `port` | `number` | Port |
+| `StorageHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `StorageHttp` | `recvBytes` | `number` | Read size |
 | `StorageHttp` | `serverName` | `string` | Server name |
 | `StorageHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `StorageHttp` | `statusLinePattern` | `string` | Status line |
+| `StorageHttp` | `stepOwner` | `string` |  |
 | `StorageHttp` | `streams` | `[string]` | Streams |
 | `StorageHttp` | `targetPattern` | `string` | Target |
-| `StorageHttp` | `tls` | `boolean` | TLS |
+| `StorageHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `StorageHttp` | `tokenPattern` | `string` | Token |
 | `StorageHttp` | `valuePattern` | `string` | Header value |
 | `StorageTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `StorageTimeout` | `stepOwner` | `string` |  |
 | `StorageTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `StorageRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `StorageRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `StorageRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `StorageRetry` | `multiplier` | `number` | Backoff multiplier |
+| `StorageRetry` | `stepOwner` | `string` |  |
 
 ### `std-import`
 
@@ -2292,6 +2337,7 @@ Entity: `ImportPanel` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `ImportMenuModel` | `accept` | `string` | Accepted file types |
+| `ImportMenuModel` | `menuSources` | `[SourceOption]` | Import source menu entries |
 | `ImportMenuModel` | `sources` | `[SourceOption]` | Import sources |
 | `ImportMenu` | `buttonLabel` | `string` | Button label |
 | `ImportMenuRasm` | `buttonId` | `string` | Trigger id |
@@ -2366,7 +2412,7 @@ Entity: `ModalRecord` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `ModalRecordModel` | `SAVE`, `ModalRecordLoadFailed`, `SEED`, `OPEN`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `SAVE`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded` |
+| `ModalRecordModel` | `ModalOptionsLoaded`, `ModalOptionsFailed`, `ModalAskNext`, `SAVE`, `ModalRecordLoadFailed`, `SEED`, `OPEN`, `ModalRecordLoaded`, `CLOSE`, `SUBMIT`, `SAVED`, `SAVE_REJECTED` | `SAVE`, `MODAL_SCENE`, `ModalRecordLoadFailed`, `ModalRecordLoaded`, `ModalOptionsLoaded`, `ModalOptionsFailed`, `ModalAskNext` |
 | `ModalRecordModal` | `MODAL_SCENE`, `FORM_SUBMIT`, `CLOSE` | `SAVE_PRESSED`, `CLOSE_PRESSED` |
 | `ModalRecordRasm` | `MODAL_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_RESIZE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `RASM_FORM_SUBMITTED`, `RASM_KEYPRESS`, `MODAL_RASM_PAINT` | `MODAL_RASM_PAINT`, `RASM_PAINT`, `RASM_FOCUS_TRAP`, `RASM_PLACE`, `RASM_FOCUS_RELEASE`, `CLOSE_PRESSED`, `RASM_FORM_SET`, `RASM_FORM_SUBMIT`, `SAVE_VALUES_PRESSED`, `ACTION_PRESSED` |
 
@@ -2375,15 +2421,20 @@ Entity: `ModalRecord` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `ModalRecordModel` | `awaitSave` | `boolean` | Keep the form open until the save is confirmed? |
+| `ModalRecordModel` | `fields` | `[field]` | Which fields does the form show? |
 | `ModalRecordModel` | `maxRows` | `number` | Most rows per load |
 | `ModalRecordModel` | `mode` | `string` | Is this for creating or editing? |
+| `ModalRecordModel` | `relationFields` | `[ModalRelationField]` | Which relation fields does the form pick from? |
+| `ModalRecordModel` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
+| `ModalRecordModel` | `relationsData` | `Map<string,[ModalRelationOption]>` | Which options are authored for a relation field? |
 | `ModalRecordModel` | `reopenOnOpen` | `boolean` | Does a second Open repaint the open form? |
 | `ModalRecordModel` | `savedMessage` | `string` | What should the confirmation say? |
 | `ModalRecordModal` | `conditionalFields` | `Map<string,SExpr>` | Which fields show only under a condition? |
+| `ModalRecordModal` | `descriptionHints` | `boolean` | Should each field show its schema description as help text? |
 | `ModalRecordModal` | `detailPattern` | `pattern` | Layout pattern |
 | `ModalRecordModal` | `detailSlot` | `slot` | Render slot |
 | `ModalRecordModal` | `fieldOverrides` | `[ModalFieldOverride]` | Any per-field display copy overrides? |
-| `ModalRecordModal` | `fields` | `[string]` | Which fields appear in the form? |
+| `ModalRecordModal` | `fields` | `[field]` | Which fields appear in the form? |
 | `ModalRecordModal` | `icon` | `string` | Which icon appears in the modal header? |
 | `ModalRecordModal` | `relationOptions` | `Map<string,SExpr>` | Which options does a relation field offer? |
 | `ModalRecordModal` | `relationScopes` | `Map<string,string>` | Which field of a related row does each relation option carry? |
@@ -2393,6 +2444,7 @@ Entity: `ModalRecord` (runtime)
 | `ModalRecordRasm` | `actions` | `[RasmModalAction]` | Actions |
 | `ModalRecordRasm` | `buttonH` | `number` | Button height |
 | `ModalRecordRasm` | `cancelLabel` | `MessageKey` | Cancel label |
+| `ModalRecordRasm` | `deniedLabel` | `MessageKey` | Refused by an access rule |
 | `ModalRecordRasm` | `errorH` | `number` | Error line height |
 | `ModalRecordRasm` | `fieldH` | `number` | Field height |
 | `ModalRecordRasm` | `fields` | `[string]` | Fields |
@@ -2667,6 +2719,34 @@ Entity: `OnboardingRecord` (persistent)
 | `OnboardingStore` | `saveFailedText` | `string` | Save failed text |
 | `OnboardingStore` | `unreadText` | `string` | Unread text |
 
+### `std-page-presence`
+
+who else is on a page right now. While a viewer has the page open, PagePresenceBeat sends a beat every beatSeconds; PagePresenceModel stamps the viewer's own row (one per page key and person) with the beat's time and reads the rows of the same page key stamped in the last windowSeconds, leaving the viewer out, and PagePresence draws them as a line of names. A page key a composer moves with PRESENCE_SCOPE (a record's id) narrows presence to one record. A viewer who leaves stops beating and drops off the line once the window passes.
+
+```clojure
+uses PagePresence from "std/behaviors/std-page-presence"
+```
+
+Entity: `PresenceScene` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `PagePresenceBeat` | none | `PRESENCE_BEAT` |
+| `PagePresenceModel` | `PRESENCE_SCOPE`, `PRESENCE_BEAT`, `PRESENCE_FAILED`, `PRESENCE_STAMPED`, `PRESENCE_READ_FAILED`, `PRESENCE_READ` | `PRESENCE_SCENE`, `PRESENCE_BEAT`, `PRESENCE_UNAVAILABLE` |
+| `PagePresence` | `PRESENCE_SCENE`, `PRESENCE_UNAVAILABLE` | none |
+| `PagePresencePreview` | none | none |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `PagePresenceModel` | `pageKey` | `string` | Page key |
+| `PagePresenceModel` | `windowSeconds` | `number` | Seconds a beat counts |
+| `PagePresence` | `hereText` | `string` | Words after the names |
+| `PagePresence` | `unavailableText` | `string` | Text when presence fails |
+
 ### `std-pagination`
 
 single primitive: pagination control. PAGE accepts the Pagination component's `{page}` emit; ITEMS_LOADED accepts an upstream `{data:[ObjectSpec], totalCount}` payload and derives totalPages = ceil(totalCount/pageSize), the size of the whole filtered result and not of the loaded slice. Molecules wire `BrowseItemLoaded -> ITEMS_LOADED` to keep it in lockstep with the data hub.
@@ -2885,8 +2965,8 @@ Entity: `QuickSearchView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `QuickSearchModel` | `QUICK_SEARCH_TYPED`, `QUICK_SEARCH_ROWS`, `QUICK_SEARCH_PAINT`, `QUICK_SEARCH_PICKED`, `QUICK_SEARCH_SUBMITTED` | `QUICK_SEARCH_LOAD`, `QUICK_SEARCH_PAINT`, `QUICK_SEARCH_SCENE` |
-| `QuickSearch` | `QUICK_SEARCH_SCENE`, `QUICK_SEARCH_INPUT`, `QUICK_SEARCH_PICK`, `QUICK_SEARCH_SUBMIT` | `QUICK_SEARCH_TYPED_PRESSED`, `QUICK_SEARCH_PICK_PRESSED`, `QUICK_SEARCH_SUBMIT_PRESSED` |
+| `QuickSearchModel` | `QUICK_SEARCH_TYPED`, `QUICK_SEARCH_ROWS`, `QUICK_SEARCH_PAINT`, `QUICK_SEARCH_PICKED`, `QUICK_SEARCH_SUBMITTED`, `QUICK_SEARCH_SCOPE_CLEARED`, `QUICK_SEARCH_SCOPE_SET` | `QUICK_SEARCH_LOAD`, `QUICK_SEARCH_PAINT`, `QUICK_SEARCH_SCENE` |
+| `QuickSearch` | `QUICK_SEARCH_SCENE`, `QUICK_SEARCH_INPUT`, `QUICK_SEARCH_PICK`, `QUICK_SEARCH_SUBMIT`, `QUICK_SEARCH_SCOPE_CLEAR` | `QUICK_SEARCH_TYPED_PRESSED`, `QUICK_SEARCH_PICK_PRESSED`, `QUICK_SEARCH_SUBMIT_PRESSED`, `QUICK_SEARCH_SCOPE_CLEAR_PRESSED` |
 | `QuickSearchRasm` | `QUICK_SEARCH_SCENE`, `BUFFER_EDITED`, `RASM_KEYPRESS`, `QUICK_SEARCH_ROW_PRESSED` | `RASM_LIST_ROWS`, `QUICK_SEARCH_TYPED_PRESSED`, `QUICK_SEARCH_PICK_PRESSED`, `QUICK_SEARCH_SUBMIT_PRESSED` |
 
 **Config knobs**
@@ -2894,9 +2974,11 @@ Entity: `QuickSearchView` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `QuickSearchModel` | `askEachQuery` | `boolean` | Ask the app on every typed text? |
+| `QuickSearchModel` | `echoRouteQuery` | `boolean` | Show the results page text in the box? |
 | `QuickSearchModel` | `enabled` | `boolean` | Suggest as the viewer types? |
 | `QuickSearchModel` | `maxSuggestions` | `number` | Most record suggestions |
 | `QuickSearchModel` | `resultsPath` | `string` | Results page path |
+| `QuickSearchModel` | `scope` | `QuickSearchScope` | Search inside |
 | `QuickSearch` | `debounceMs` | `number` | Typing pause |
 | `QuickSearch` | `expandOnPhone` | `boolean` | Open full screen on a phone? |
 | `QuickSearch` | `kindLabels` | `Map<string,string>` | Kind tags |
@@ -2915,7 +2997,7 @@ Airbnb / Amazon / Google Maps style review surface, split into models and views.
 uses RatingReview from "std/behaviors/std-rating-review"
 ```
 
-Entity: `Review` (persistent)
+Entity: `ReviewView` (runtime)
 
 **Traits**
 
@@ -2976,7 +3058,7 @@ Entity: `RecordItem` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RecordItemDetailModel` | `OPEN_VIEW`, `RecordItemLoaded`, `RecordItemSlugLoaded`, `RecordItemLoadFailed`, `CONTENT_CHANGE`, `TITLE_COMMITTED`, `DONE_EDITING`, `CLOSE_VIEW`, `EDIT_CONTENT`, `RETRY` | `CRUMB_LABEL`, `RecordItemLoaded`, `RecordItemSlugLoaded`, `RecordItemLoadFailed`, `CONTENT_SAVED`, `CONTENT_COMMITTED`, `DETAIL_SCENE` |
+| `RecordItemDetailModel` | `OPEN_VIEW`, `RecordItemLoadedFetched`, `RowsIncluded`, `RecordItemLoaded`, `RecordItemSlugLoadedFetched`, `RecordItemSlugLoaded`, `RecordItemLoadFailed`, `CONTENT_CHANGE`, `TITLE_COMMITTED`, `DONE_EDITING`, `CLOSE_VIEW`, `EDIT_CONTENT`, `RETRY` | `IncludeRows`, `RecordItemLoadedFetched`, `RecordItemSlugLoadedFetched`, `CRUMB_LABEL`, `RecordItemLoaded`, `RecordItemSlugLoaded`, `RecordItemLoadFailed`, `CONTENT_SAVED`, `CONTENT_COMMITTED`, `DETAIL_SCENE` |
 | `RecordItemDetail` | `DETAIL_SCENE` | `EDIT`, `DELETE`, `TITLE_COMMITTED`, `CLOSE_VIEW`, `EDIT_CONTENT`, `DONE_EDITING`, `CONTENT_CHANGE` |
 | `RecordLinkChips` | `SHOW_LINKS` | `RELATION_OPEN` |
 | `RecordItemWithLinks` | none | none |
@@ -2995,11 +3077,11 @@ Entity: `RecordItem` (runtime)
 | `RecordItemDetailModel` | `crumbTab` | `boolean` | Name the opened tab in the breadcrumb? |
 | `RecordItemDetailModel` | `detailLook` | `string` | Detail look |
 | `RecordItemDetailModel` | `iconField` | `field` | Which field is the document icon? |
-| `RecordItemDetailModel` | `include` | `[string]` | Which relation fields to hydrate? |
 | `RecordItemDetailModel` | `maxRows` | `number` | Most rows per load |
 | `RecordItemDetailModel` | `namesCrumb` | `boolean` | Name the breadcrumb after the record? |
 | `RecordItemDetailModel` | `openOn` | `string` | When does this surface load? |
 | `RecordItemDetailModel` | `recordKind` | `string` | Which kind of record is this surface? |
+| `RecordItemDetailModel` | `relationsIncluded` | `boolean` | Do the loaded rows pass through relation includes? |
 | `RecordItemDetailModel` | `slugField` | `field` | Which field is the address key? |
 | `RecordItemDetailModel` | `subtitleEntity` | `entity` | Subtitle's related entity |
 | `RecordItemDetailModel` | `subtitleField` | `field` | Which field is the subtitle? |
@@ -3031,6 +3113,7 @@ Entity: `RecordItem` (runtime)
 | `RecordItemDetail` | `pageBodyContent` | `render-ui` | Page look body |
 | `RecordItemDetail` | `placeholder` | `string` | Placeholder text |
 | `RecordItemDetail` | `recordLook` | `string` | Record look |
+| `RecordItemDetail` | `rowEntity` | `entity` |  |
 | `RecordItemDetail` | `sections` | `[RecordSection]` | How should the fields be grouped? |
 | `RecordItemDetail` | `showActions` | `boolean` | Show the action buttons? |
 | `RecordItemDetail` | `stageField` | `field` | Which field is the lifecycle stage? |
@@ -3129,7 +3212,7 @@ Entity: `RecurrenceView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RecurrenceEditor` | `RecurrenceLoaded`, `RecurrenceLoadFailed`, `RecurrenceSaved`, `RecurrenceSaveFailed`, `EDIT_RULE`, `OPEN_EXCEPTION`, `CANCEL_SCHEDULE`, `SAVE_RULE`, `CANCEL_RULE`, `SKIP_OCCURRENCE`, `RESCHEDULE_OCCURRENCE`, `CLOSE_EXCEPTION`, `RESTART` | `EDIT_RULE`, `SAVE_RULE`, `CANCEL_RULE`, `OPEN_EXCEPTION`, `CLOSE_EXCEPTION`, `SKIP_OCCURRENCE`, `RESCHEDULE_OCCURRENCE`, `CANCEL_SCHEDULE`, `RESTART`, `RecurrenceLoaded`, `RecurrenceLoadFailed`, `RecurrenceSaved`, `RecurrenceSaveFailed` |
+| `RecurrenceEditor` | `RecurrenceLoaded`, `RecurrenceLoadFailed`, `RecurrenceSaved`, `RecurrenceSaveFailed`, `EDIT_RULE`, `OPEN_EXCEPTION`, `EXCEPTION_PAINT`, `CANCEL_SCHEDULE`, `SAVE_RULE`, `CANCEL_RULE`, `SKIP_OCCURRENCE`, `RESCHEDULE_DATE_CHOSEN`, `RESCHEDULE_OCCURRENCE`, `CLOSE_EXCEPTION`, `RESTART` | `EDIT_RULE`, `SAVE_RULE`, `CANCEL_RULE`, `OPEN_EXCEPTION`, `CLOSE_EXCEPTION`, `SKIP_OCCURRENCE`, `RESCHEDULE_OCCURRENCE`, `RESCHEDULE_DATE_CHOSEN`, `EXCEPTION_PAINT`, `CANCEL_SCHEDULE`, `RESTART`, `RecurrenceLoaded`, `RecurrenceLoadFailed`, `RecurrenceSaved`, `RecurrenceSaveFailed` |
 
 **Config knobs**
 
@@ -3350,7 +3433,7 @@ Entity: `SlideDeck` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `SlideDeckPresenter` | `GO_TO`, `NEXT`, `PREV`, `PICK` | `SLIDE_CHANGED` |
+| `SlideDeckPresenter` | `GO_TO`, `NEXT`, `PREV`, `PICK`, `HOLD` | `SLIDE_CHANGED` |
 
 **Config knobs**
 
@@ -3381,7 +3464,7 @@ uses StatBand from "std/behaviors/std-stat-band"
 uses Stats from "std/behaviors/std-stats"
 ```
 
-Entity: `StatsRow` (runtime)
+Entity: `StatsItem` (runtime)
 
 **Traits**
 
@@ -3417,6 +3500,7 @@ Entity: `StatsRow` (runtime)
 | `StatsItemRasm` | `minCardW` | `number` | Narrowest card (px) |
 | `StatsItemRasm` | `pad` | `number` | Card padding |
 | `StatsItemRasm` | `title` | `string` | Section title |
+| `StatsItemRasm` | `valueH` | `number` | Value row height |
 | `StatsItemRasm` | `z` | `number` | Z |
 
 ### `std-status-board`
@@ -3437,7 +3521,7 @@ Entity: `StepFlowView` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `StepFlowModel` | `StepItemsLoaded`, `StepItemsLoadFailed`, `StepItemsSaved`, `StepItemsSaveFailed`, `ADVANCE`, `BACK`, `REJECT`, `ESCALATE`, `RESTART` | `ADVANCE`, `BACK`, `REJECT`, `ESCALATE`, `RESTART`, `StepItemsLoaded`, `StepItemsLoadFailed`, `STEP_FLOW_SCENE` |
+| `StepFlowModel` | `StepItemsLoaded`, `StepItemsLoadFailed`, `StepItemsSaved`, `StepItemsSaveFailed`, `ADVANCE`, `BACK`, `REJECT`, `ESCALATE`, `RESTART` | `StepItemsLoaded`, `StepItemsLoadFailed`, `STEP_FLOW_SCENE` |
 | `StepFlowReview` | `ADVANCE`, `BACK`, `REJECT`, `ESCALATE`, `RESTART`, `STEP_FLOW_SCENE` | `ADVANCE_PRESSED`, `BACK_PRESSED`, `REJECT_PRESSED`, `ESCALATE_PRESSED`, `RESTART_PRESSED` |
 | `StepFlowRasm` | `STEP_FLOW_SCENE`, `STEP_ADVANCE_TAP`, `STEP_BACK_TAP`, `STEP_REJECT_TAP`, `STEP_ESCALATE_TAP`, `STEP_RESTART_TAP` | `RASM_STATE_SET`, `RASM_STEPPER_SET`, `RASM_TEXT_SET`, `RASM_PRESS_SET`, `ADVANCE_PRESSED`, `BACK_PRESSED`, `REJECT_PRESSED`, `ESCALATE_PRESSED`, `RESTART_PRESSED` |
 
@@ -3613,7 +3697,8 @@ Entity: `ThemePick` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `ThemePicker` | `PICKS_READ`, `PICKS_UNREAD`, `THEME_PICKED`, `THEME_MODE_TOGGLED`, `THEME_BOUND`, `THEME_CLEARED`, `THEME_REFUSED`, `THEME_SHOWN`, `PICK_KEPT`, `THEME_MENU_OPENED`, `PICK_UNKEPT` | `THEME_CHOSEN` |
+| `ThemePicker` | `PICKS_READ`, `PICKS_UNREAD`, `THEME_PICKED`, `THEME_MODE_TOGGLED`, `THEME_BOUND`, `THEME_CLEARED`, `THEME_REFUSED`, `THEME_SHOWN`, `MODE_WANTED`, `MODE_ANNOUNCE`, `PICK_KEPT`, `THEME_MENU_OPENED`, `PICK_UNKEPT` | `THEME_CHOSEN`, `PICKS_WANTED`, `PICK_KEEP`, `THEME_MODE_SHOWN`, `MODE_ANNOUNCE` |
+| `ThemeKeeper` | `PICKS_WANTED`, `READ_DONE`, `READ_FAILED`, `PICK_KEEP`, `KEEP_DONE`, `KEEP_FAILED` | `KEPT_PICKS_READ`, `KEPT_PICKS_UNREAD`, `PICK_KEPT`, `PICK_UNKEPT` |
 | `ThemeRestore` | `RESTORE_WANTED`, `RESTORE_READ`, `RESTORE_UNREAD`, `RESTORE_BOUND`, `RESTORE_REFUSED` | `THEME_CHOSEN`, `THEME_RESTORE_FAILED` |
 | `ThemeLocal` | `LOCAL_READ`, `LOCAL_UNREAD`, `LOCAL_BOUND`, `LOCAL_REFUSED`, `THEME_CHOSEN`, `LOCAL_KEPT`, `LOCAL_UNKEPT` | `THEME_RESTORE_FAILED`, `THEME_APPLIED`, `THEME_LOCAL_MISSING` |
 
@@ -3654,7 +3739,7 @@ Entity: `ThreadPost` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `ThreadPostModel` | `ThreadPostLoaded`, `ThreadPostLoadFailed`, `SET_THREAD_ROOT`, `REFETCH_PAGE`, `REPLY`, `ThreadPostCreated`, `ReplyParentLoaded`, `ReplyParentLoadFailed`, `ReplyParentUpdated`, `SELECT`, `EDIT_REPLY`, `SUBMIT_REPLY`, `CANCEL_REPLY`, `ThreadPostCreateFailed` | `THREAD_SCENE`, `ThreadPostLoaded`, `ThreadPostLoadFailed`, `ThreadPostCreated`, `ReplyParentLoaded`, `ReplyParentUpdated`, `ReplyParentLoadFailed`, `ThreadPostCreateFailed` |
+| `ThreadPostModel` | `ThreadPostLoadedFetched`, `RowsIncluded`, `ThreadPostLoaded`, `ThreadPostLoadFailed`, `SET_THREAD_ROOT`, `REFETCH_PAGE`, `REPLY`, `ThreadPostCreated`, `ReplyParentLoaded`, `ReplyParentLoadFailed`, `ReplyParentUpdated`, `SELECT`, `EDIT_REPLY`, `SUBMIT_REPLY`, `CANCEL_REPLY`, `ThreadPostCreateFailed` | `IncludeRows`, `ThreadPostLoadedFetched`, `THREAD_SCENE`, `ThreadPostLoaded`, `ThreadPostLoadFailed`, `ThreadPostCreated`, `ReplyParentLoaded`, `ReplyParentUpdated`, `ReplyParentLoadFailed`, `ThreadPostCreateFailed` |
 | `ThreadPostBrowse` | `THREAD_SCENE`, `SELECT`, `REPLY`, `EDIT_REPLY`, `SUBMIT_REPLY`, `CANCEL_REPLY`, `PAGE_CLICK` | `SELECT_PRESSED`, `REPLY_PRESSED`, `EDIT_REPLY_PRESSED`, `SUBMIT_REPLY_PRESSED`, `CANCEL_REPLY_PRESSED`, `PAGE_PRESSED` |
 | `ThreadReplyButton` | none | `REPLY` |
 | `ThreadReplyGate` | none | none |
@@ -3666,6 +3751,7 @@ Entity: `ThreadPost` (persistent)
 |---|---|---|---|
 | `ThreadPostModel` | `authorAvatarUrl` | `string` | Author picture |
 | `ThreadPostModel` | `pageSize` | `number` | How many thread post rows to fetch per page? |
+| `ThreadPostModel` | `relationsIncluded` | `boolean` | Do the loaded posts pass through relation includes? |
 | `ThreadPostModel` | `rootIsTask` | `boolean` | Thread root is a task |
 | `ThreadPostModel` | `threadRootId` | `string` | Root post id |
 | `ThreadPostBrowse` | `bodyContent` | `render-ui` | Body content tree |
@@ -3701,8 +3787,6 @@ Entity: `ThreadPost` (persistent)
 | `ThreadReplyButton` | `isLoading` | `boolean` | Is Loading |
 | `ThreadReplyButton` | `label` | `string` | Label |
 | `ThreadReplyButton` | `lang` | `string` | Lang |
-| `ThreadReplyButton` | `leftIcon` | `icon` | Left Icon |
-| `ThreadReplyButton` | `rightIcon` | `icon` | Right Icon |
 | `ThreadReplyButton` | `role` | `string` | Role |
 | `ThreadReplyButton` | `size` | `string` | Size |
 | `ThreadReplyButton` | `skeleton` | `string` | Skeleton |
@@ -3907,7 +3991,7 @@ Entity: `VoterVoteRow` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `VoterVoteModel` | `SET_VOTE_TARGET`, `VoterVoteLoaded`, `VoterVoteLoadFailed`, `VOTE`, `VoteCasted`, `VoterVoteRowMissed`, `VoteCastFailed` | `VOTE`, `VoterVoteLoaded`, `VoterVoteLoadFailed`, `VoteCasted`, `VoterVoteRowMissed`, `VoteCastFailed`, `VOTE_SCENE` |
+| `VoterVoteModel` | `SET_VOTE_TARGET`, `VoterVoteLoaded`, `VoterVoteLoadFailed`, `VOTE`, `VoteCasted`, `VoterVoteRowMissed`, `VoteCastFailed` | `VoterVoteLoaded`, `VoterVoteLoadFailed`, `VoteCasted`, `VoterVoteRowMissed`, `VoteCastFailed`, `VOTE_SCENE` |
 | `VoterVote` | `VOTE_SCENE`, `VOTE` | `VOTE_PRESSED` |
 | `VoterVoteRasm` | `VOTE_SCENE`, `RASM_THEME`, `RASM_DIRECTION`, `RASM_PLACE`, `RASM_FOCUS`, `RASM_POINTER`, `RASM_ACTIVATE`, `VOTE_RASM_PAINT` | `VOTE_RASM_PAINT`, `RASM_PAINT`, `VOTE_PRESSED` |
 
@@ -3925,7 +4009,7 @@ Entity: `VoterVoteRow` (persistent)
 
 ### `std-wizard`
 
-the one step-by-step machine of the standard library. The `steps` knob lists the steps in order, one per screen: each has an id, a title, a description, an icon and a kind: info (text and a continue button), choice (pick one of the options; the answer is its value), multi (pick several; the answer is the chosen values joined by a comma), text (free text), slot (the composer's trait, the slotContent knob, shows inside the step frame; the primary button emits WIZARD_SLOT_CONTINUE and the composer answers with WIZARD_SLOT_ANSWER, enabling the button with WIZARD_SLOT_READY) or form (the step's `fields` are edited with a form-section over the wizard's entity). A step may be optional and skipped. Back, Continue or Finish and Skip move between steps; a required step with no answer shows requiredText and stays. The frame draws the heading, the progress strip, the step card and the buttons; every word a person reads is a knob. Topology = loading / stepping / finished. The wizard owns its state in its own runtime entity and knows nothing about members, records or persistence: it emits what happened and takes inputs. WIZARD_STEP { stepId, answers } is emitted whenever a step is shown, WIZARD_ANSWERED { stepId, value, answers } when an answer is given, WIZARD_DONE { answers } when the last step is answered, WIZARD_SLOT_CONTINUE { stepId } for a slot step's primary button, WIZARD_BACK { stepId } when the person goes back, WIZARD_RESTARTED { stepId } after a restart, WIZARD_CANCELLED { reason } when cancelled and WIZARD_EMPTY when there is no step to show. WIZARD_COMMIT { stepId, answers, done, didAnswer, answeredStep, answeredValue } is emitted with every change of position or answers, after the wizard has already moved (it is optimistic), so a composer can keep the position. Inputs: WIZARD_POSITION { stepId, answers, finished, problem } sets the position and the answers (a composer resumes the wizard with it; with awaitPosition on, the wizard shows loadingContent until the first one), WIZARD_REJECT { error } undoes the last change and shows the message, WIZARD_SLOT_ANSWER, WIZARD_SLOT_READY, WIZARD_OPTIONS { stepId, options } (replaces the options of a choice or multi step at run time) and WIZARD_RESTART (back to the first step, keeping the answers). Changed in 4.0.0: the old fetch of WizardView rows on mount and persist of them on finish are gone, replaced by WIZARD_DONE carrying the answers; steps use id and title instead of key and label; the Next and Submit knobs are continueLabel and finishLabel; completed and cancelled are one finished state. Distinct from std-step-flow (approval-decision): the wizard collects answers one step at a time. std-onboarding composes this trait for a per-member resumable first-run flow.
+the one step-by-step machine of the standard library. The `steps` knob lists the steps in order, one per screen: each has an id, a title, a description, an icon and a kind: info (text and a continue button), choice (pick one of the options; the answer is its value), multi (pick several; the answer is the chosen values joined by a comma), text (free text), slot (the composer's trait, the slotContent knob, shows inside the step frame; the primary button emits WIZARD_SLOT_CONTINUE and the composer answers with WIZARD_SLOT_ANSWER, enabling the button with WIZARD_SLOT_READY) or form (the step's `fields` are edited with a form-section over the wizard's entity). A step may be optional and skipped. Back, Continue or Finish and Skip move between steps; a required step with no answer shows requiredText and stays. The frame draws the heading, the progress strip, the step card and the buttons; every word a person reads is a knob. Topology = loading / stepping / finished. The wizard owns its state in its own runtime entity and knows nothing about members, records or persistence: it emits what happened and takes inputs. WIZARD_STEP { stepId, answers } is emitted whenever a step is shown, WIZARD_ANSWERED { stepId, value, answers } when an answer is given, WIZARD_DONE { answers } when the last step is answered, WIZARD_SLOT_CONTINUE { stepId } for a slot step's primary button, WIZARD_BACK { stepId } when the person goes back, WIZARD_RESTARTED { stepId } after a restart, WIZARD_CANCELLED { reason } when cancelled and WIZARD_EMPTY when there is no step to show. WIZARD_COMMIT { stepId, answers, done, didAnswer, answeredStep, answeredValue } is emitted with every change of position or answers, after the wizard has already moved (the client does not wait for the server), so a composer can keep the position. Inputs: WIZARD_POSITION { stepId, answers, finished, problem } sets the position and the answers (a composer resumes the wizard with it; with awaitPosition on, the wizard shows loadingContent until the first one), WIZARD_REJECT { error } undoes the last change and shows the message, WIZARD_SLOT_ANSWER, WIZARD_SLOT_READY, WIZARD_OPTIONS { stepId, options } (replaces the options of a choice or multi step at run time) and WIZARD_RESTART (back to the first step, keeping the answers). Changed in 4.0.0: the old fetch of WizardView rows on mount and persist of them on finish are gone, replaced by WIZARD_DONE carrying the answers; steps use id and title instead of key and label; the Next and Submit knobs are continueLabel and finishLabel; completed and cancelled are one finished state. Distinct from std-step-flow (approval-decision): the wizard collects answers one step at a time. std-onboarding composes this trait for a per-member resumable first-run flow.
 
 ```clojure
 uses Wizard from "std/behaviors/std-wizard"
@@ -4109,10 +4193,10 @@ Entity: `ThemeBootRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `BootTheme` | `THEME_KEYS`, `THEME_RESOLVE`, `THEME_MERGE`, `THEME_CSS_VARS`, `THEME_CARRY` | `THEME_KEYS_RESULT`, `THEME_RESOLVED`, `THEME_MERGED`, `THEME_CSS_VARS_RESULT`, `THEME_CARRIED` |
+| `BootTheme` | `THEME_KEYS`, `THEME_RESOLVE`, `THEME_MERGE`, `THEME_CSS_VARS`, `THEME_CSS_TEXT`, `THEME_CSS_SHEET`, `THEME_FONT_REFS`, `THEME_CARRY` | `THEME_KEYS_RESULT`, `THEME_RESOLVED`, `THEME_MERGED`, `THEME_CSS_VARS_RESULT`, `THEME_CSS_TEXT_RESULT`, `THEME_CSS_SHEET_RESULT`, `THEME_FONT_REFS_RESULT`, `THEME_CARRIED` |
 | `BootCanvas` | `CANVAS_THEME_PRESET`, `THEME_MERGED`, `CANVAS_THEME_RESOLVE` | `THEME_MERGE`, `CANVAS_THEME_RESOLVE`, `CANVAS_THEME_RESULT` |
 | `BootMotion` | `PARSE_TRANSFORM`, `TF_STEP`, `TF_PARSED`, `TF_APPLY`, `TF_TRANSLATE`, `TF_Z`, `TF_SCALE`, `CSS_TIME_MS`, `RESOLVE_MOTION`, `RESOLVE_NEXT`, `TRANSFORM_RESULT` | `TRANSFORM_RESULT`, `CSS_TIME_RESULT`, `MOTION_RESOLVED`, `TF_STEP`, `TF_PARSED`, `TF_APPLY`, `TF_TRANSLATE`, `TF_Z`, `TF_SCALE`, `RESOLVE_NEXT` |
-| `ThemeBoot` | `THEME_BOOT`, `THEME_TOGGLE`, `THEME_RESOLVED`, `THEME_MERGED`, `CANVAS_THEME_RESULT`, `MOTION_RESOLVED`, `THEME_PART` | `THEME_RESOLVE`, `CANVAS_THEME_PRESET`, `RESOLVE_MOTION`, `THEME_PART`, `THEME_APPLIED` |
+| `ThemeBoot` | `THEME_BOOT`, `THEME_TOGGLE`, `THEME_RESOLVED`, `THEME_MERGED`, `CANVAS_THEME_RESULT`, `MOTION_RESOLVED`, `THEME_SHEET_BOOT`, `SHEET_NEXT`, `THEME_CSS_VARS_RESULT`, `THEME_CSS_TEXT_RESULT`, `THEME_FONT_REFS_RESULT`, `THEME_CSS_SHEET_RESULT`, `THEME_PART` | `THEME_RESOLVE`, `CANVAS_THEME_PRESET`, `RESOLVE_MOTION`, `THEME_PART`, `SHEET_NEXT`, `THEME_CSS_VARS`, `THEME_CSS_TEXT`, `THEME_FONT_REFS`, `THEME_CSS_SHEET`, `THEME_SHEET`, `THEME_APPLIED` |
 
 <a id="factories"></a>
 

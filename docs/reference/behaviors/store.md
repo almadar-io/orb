@@ -2,7 +2,7 @@
 
 # Storage
 
-41 behaviors · std/behaviors
+46 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -10,7 +10,7 @@
 
 ### `std-answer-cache`
 
-the browser's last answer to a keyed ask, shown at once while the host answers again (stale-while-revalidate). Composed beside an asker, it hears the ask (ASKED { key }) and the host's answer (ANSWERED, the answer's own payload with its key). On an ask it reads the answer last kept under that key from the kv store (config.store, IndexedDB in a browser) and, when one is kept and no newer answer to that key has arrived meanwhile, emits it as CACHED_ANSWER, which the call site names as the answer event so the asker paints it as it would the host's. The host's answer still arrives, is painted over it, and is kept for the next visit. The store is emptied on config.clearOn (sign-out), so one browser never shows a viewer another viewer's answers. A kv failure is a miss: it never blocks or fails the ask.
+the browser's last answer to a keyed ask, shown at once while the host answers again (stale-while-revalidate). Composed beside an asker, it hears the ask (ASKED { key }) and the host's answer (ANSWERED, the answer's own payload with its key). On an ask it reads the answer last kept under that key from the kv store (config.store, IndexedDB in a browser) and, when one is kept and no newer answer to that key has arrived meanwhile, emits it as CACHED_ANSWER, which the call site names as the answer event so the asker paints it as it would the host's. The host's answer still arrives, is painted over it, and is kept for the next visit. Answers are kept and read only for a signed-in viewer, under that viewer's id; a viewer's first ask deletes every answer kept for anyone else, and the store is emptied on config.clearOn (sign-out), so one browser never shows a viewer another viewer's answers even when a sign-out navigates away before its clear finishes. A kv failure is a miss: it never blocks or fails the ask. The kept key is the asker's key (with the viewer's id), and the device store is keyed by the program's name alone, so an answer whose text depends on the viewer's locale carries the locale in its own key (for example `sl:<key>`): one language never paints another's answer.
 
 ```clojure
 uses AnswerCache from "std/behaviors/std-answer-cache"
@@ -22,7 +22,7 @@ Entity: `AnswerCacheRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AnswerCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED` | `CACHED_ANSWER` |
+| `AnswerCache` | `ASKED`, `CACHE_READ`, `CACHE_MISSED`, `ANSWERED`, `CACHE_KEPT`, `CLEAR`, `CACHE_LISTED`, `CACHE_OTHERS_LISTED` | `CACHED_ANSWER` |
 
 **Config knobs**
 
@@ -38,7 +38,7 @@ the one definition of the asset vocabulary. Entity Asset carries a visual asset 
 uses AssetTypes from "std/behaviors/std-asset-types"
 ```
 
-Entity: `Asset` (runtime)
+Entity: `AssetPackManifest` (runtime)
 
 **Traits**
 
@@ -125,8 +125,6 @@ Entity: `CacheEntry` (runtime)
 | `FetchButton` | `isLoading` | `boolean` | Is Loading |
 | `FetchButton` | `label` | `string` | Label |
 | `FetchButton` | `lang` | `string` | Lang |
-| `FetchButton` | `leftIcon` | `icon` | Left Icon |
-| `FetchButton` | `rightIcon` | `icon` | Right Icon |
 | `FetchButton` | `role` | `string` | Role |
 | `FetchButton` | `size` | `string` | Size |
 | `FetchButton` | `skeleton` | `string` | Skeleton |
@@ -157,8 +155,6 @@ Entity: `CacheEntry` (runtime)
 | `InvalidateButton` | `isLoading` | `boolean` | Is Loading |
 | `InvalidateButton` | `label` | `string` | Label |
 | `InvalidateButton` | `lang` | `string` | Lang |
-| `InvalidateButton` | `leftIcon` | `icon` | Left Icon |
-| `InvalidateButton` | `rightIcon` | `icon` | Right Icon |
 | `InvalidateButton` | `role` | `string` | Role |
 | `InvalidateButton` | `size` | `string` | Size |
 | `InvalidateButton` | `skeleton` | `string` | Skeleton |
@@ -189,8 +185,6 @@ Entity: `CacheEntry` (runtime)
 | `RefreshButton` | `isLoading` | `boolean` | Is Loading |
 | `RefreshButton` | `label` | `string` | Label |
 | `RefreshButton` | `lang` | `string` | Lang |
-| `RefreshButton` | `leftIcon` | `icon` | Left Icon |
-| `RefreshButton` | `rightIcon` | `icon` | Right Icon |
 | `RefreshButton` | `role` | `string` | Role |
 | `RefreshButton` | `size` | `string` | Size |
 | `RefreshButton` | `skeleton` | `string` | Skeleton |
@@ -221,8 +215,6 @@ Entity: `CacheEntry` (runtime)
 | `RetryButton` | `isLoading` | `boolean` | Is Loading |
 | `RetryButton` | `label` | `string` | Label |
 | `RetryButton` | `lang` | `string` | Lang |
-| `RetryButton` | `leftIcon` | `icon` | Left Icon |
-| `RetryButton` | `rightIcon` | `icon` | Right Icon |
 | `RetryButton` | `role` | `string` | Role |
 | `RetryButton` | `size` | `string` | Size |
 | `RetryButton` | `skeleton` | `string` | Skeleton |
@@ -1015,7 +1007,7 @@ Entity: `CacheEntry` (runtime)
 
 ### `std-cascade-on-delete`
 
-relational `owns` cascade. Listens for a parent-deleted sentinel (`ParentDeleted` — rename via traitOverrides.events to the consumer's actual parent-deleted event), then deletes every dependent row whose `foreignKeyField` points at the deleted parent — via a self-driving loop (delete the head of the matching set, re-fetch until none remain; each fetch is filtered by the foreign key store-side and reads one row). Emits `CascadeRowDeleted` per row and `CascadeCompleted` when done.
+relational `owns` cascade. Listens for a parent-deleted sentinel (`ParentDeleted` — rename via traitOverrides.events to the consumer's actual parent-deleted event), then deletes every dependent row whose `foreignKeyField` points at the deleted parent — via a self-driving loop (delete the head of the matching set, re-fetch until none remain; each fetch is filtered by the foreign key store-side and reads one row). Emits `CascadeRowDeleted` per row and `CascadeCompleted` when done. Off until `enabled: true`. Compose one trait per dependent entity: `uses std-cascade-on-delete`, then `trait Cascade = CascadeOnDelete.traits.CascadeOnDeleteGate -> CascadeLog { config { enabled: true, parentEntity: Parent, dependentEntity: Child, foreignKeyField: parentId } listens { *.ParentRemoved -> ParentDeleted } }`, where the parent trait emits the delete it applied with the parent row id in `data.id`.
 
 ```clojure
 uses CascadeOnDelete from "std/behaviors/std-cascade-on-delete"
@@ -1084,17 +1076,19 @@ Entity: `CouchCall` (runtime)
 | `CouchHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CouchHttp` | `pool` | `string` | Connection pool |
 | `CouchHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CouchHttp` | `port` | `number` | Port |
+| `CouchHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CouchHttp` | `recvBytes` | `number` | Read size |
 | `CouchHttp` | `serverName` | `string` | Server name |
 | `CouchHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CouchHttp` | `statusLinePattern` | `string` | Status line |
+| `CouchHttp` | `stepOwner` | `string` |  |
 | `CouchHttp` | `streams` | `[string]` | Streams |
 | `CouchHttp` | `targetPattern` | `string` | Target |
-| `CouchHttp` | `tls` | `boolean` | TLS |
+| `CouchHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CouchHttp` | `tokenPattern` | `string` | Token |
 | `CouchHttp` | `valuePattern` | `string` | Header value |
 | `CouchTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `CouchTimeout` | `stepOwner` | `string` |  |
 | `CouchTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `RowStoreDriver` | `maxAttempts` | `number` | Write attempts |
 | `RowStoreDriver` | `pageSize` | `number` | Page size |
@@ -1115,7 +1109,7 @@ Entity: `CrossRefLink` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `CrossReferenceGate` | `LinkRequested`, `UnlinkRequested`, `LinkCreated`, `FETCH_LINKS_FOR`, `LinksFetched`, `LinkOpFailed` | `LinkCreated`, `LinkRemoved`, `LinksLoaded`, `LinksFetched`, `LinkOpFailed` |
+| `CrossReferenceGate` | `LinkRequested`, `UnlinkRequested`, `LinkRemoved`, `LinkCreated`, `FETCH_LINKS_FOR`, `LinksFetched`, `LinkOpFailed` | `LinkCreated`, `LinkRemoved`, `LinksLoaded`, `LinksFetched`, `LinkOpFailed` |
 
 **Config knobs**
 
@@ -1131,7 +1125,7 @@ daily caps on something people start (a run, a question to an assistant): at mos
 uses DailyQuota from "std/behaviors/std-daily-quota"
 ```
 
-Entity: `QuotaDay` (persistent)
+Entity: `QuotaCall` (runtime)
 
 **Traits**
 
@@ -1162,6 +1156,7 @@ Entity: `ImportBatch` (persistent)
 |---|---|---|
 | `ImportRowRetention` | `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` | `LifecycleDeleted`, `ScanRecordsLoaded`, `ScanFailed`, `LifecycleStepped` |
 | `DataImportLifecycle` | `UPLOAD_CSV`, `BATCH_CREATED`, `STAGE_ROWS`, `IMPORT_PERSIST_FAILED`, `IMPORT_STATUS_WRITE_FAILED`, `DISCARD_IMPORT`, `ROWS_STAGED`, `CONFIRM_IMPORT`, `IMPORT_ROWS_FETCHED`, `RESET`, `IMPORT_CONFIRMED`, `IMPORT_ROWS_PARSED` | `STAGE_ROWS`, `BATCH_CREATED`, `ROWS_STAGED`, `IMPORT_PERSIST_FAILED`, `IMPORT_STATUS_WRITE_FAILED`, `IMPORT_CONFIRMED`, `IMPORT_ROWS_FETCHED`, `IMPORT_ROWS_PARSED`, `IMPORT_FAILED` |
+| `DataImportMark` | `MARK_IMPORTED`, `IMPORT_MARK_ROWS_FETCHED`, `IMPORT_ROWS_MARKED`, `IMPORT_MARK_FAILED` | `IMPORT_MARK_ROWS_FETCHED`, `IMPORT_ROWS_MARKED`, `IMPORT_MARKED`, `IMPORT_MARK_FAILED` |
 
 **Config knobs**
 
@@ -1179,6 +1174,8 @@ Entity: `ImportBatch` (persistent)
 | `DataImportLifecycle` | `maxRows` | `number` | Staged rows per import |
 | `DataImportLifecycle` | `sourceName` | `string` | Source name |
 | `DataImportLifecycle` | `targetEntity` | `string` | Target entity |
+| `DataImportMark` | `maxRows` | `number` | Staged rows per import |
+| `DataImportMark` | `stepOwner` | `string` |  |
 
 ### `std-drive`
 
@@ -1206,6 +1203,7 @@ Entity: `DriveRequest` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `DriveSaKeyed` | `stepOwner` | `string` |  |
 | `DriveSaHttp` | `alpn` | `[string]` | ALPN |
 | `DriveSaHttp` | `bodyMethods` | `[string]` | Body methods |
 | `DriveSaHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -1229,16 +1227,18 @@ Entity: `DriveRequest` (runtime)
 | `DriveSaHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `DriveSaHttp` | `pool` | `string` | Connection pool |
 | `DriveSaHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `DriveSaHttp` | `port` | `number` | Port |
+| `DriveSaHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `DriveSaHttp` | `recvBytes` | `number` | Read size |
 | `DriveSaHttp` | `serverName` | `string` | Server name |
 | `DriveSaHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `DriveSaHttp` | `statusLinePattern` | `string` | Status line |
+| `DriveSaHttp` | `stepOwner` | `string` |  |
 | `DriveSaHttp` | `streams` | `[string]` | Streams |
 | `DriveSaHttp` | `targetPattern` | `string` | Target |
-| `DriveSaHttp` | `tls` | `boolean` | TLS |
+| `DriveSaHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `DriveSaHttp` | `tokenPattern` | `string` | Token |
 | `DriveSaHttp` | `valuePattern` | `string` | Header value |
+| `DriveUserKeyed` | `stepOwner` | `string` |  |
 | `DriveUserHttp` | `alpn` | `[string]` | ALPN |
 | `DriveUserHttp` | `bodyMethods` | `[string]` | Body methods |
 | `DriveUserHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -1262,20 +1262,22 @@ Entity: `DriveRequest` (runtime)
 | `DriveUserHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `DriveUserHttp` | `pool` | `string` | Connection pool |
 | `DriveUserHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `DriveUserHttp` | `port` | `number` | Port |
+| `DriveUserHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `DriveUserHttp` | `recvBytes` | `number` | Read size |
 | `DriveUserHttp` | `serverName` | `string` | Server name |
 | `DriveUserHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `DriveUserHttp` | `statusLinePattern` | `string` | Status line |
+| `DriveUserHttp` | `stepOwner` | `string` |  |
 | `DriveUserHttp` | `streams` | `[string]` | Streams |
 | `DriveUserHttp` | `targetPattern` | `string` | Target |
-| `DriveUserHttp` | `tls` | `boolean` | TLS |
+| `DriveUserHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `DriveUserHttp` | `tokenPattern` | `string` | Token |
 | `DriveUserHttp` | `valuePattern` | `string` | Header value |
 | `DriveRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `DriveRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `DriveRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `DriveRetry` | `multiplier` | `number` | Backoff multiplier |
+| `DriveRetry` | `stepOwner` | `string` |  |
 | `DriveClient` | `boundary` | `string` | Multipart boundary |
 | `DriveClient` | `defaultFolderId` | `string` | Default folder id |
 | `DriveCall` | `clientId` | `secret` | OAuth client id credential |
@@ -1394,14 +1396,15 @@ Entity: `FirestoreFlight` (runtime)
 | `FirestoreHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `FirestoreHttp` | `pool` | `string` | Connection pool |
 | `FirestoreHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `FirestoreHttp` | `port` | `number` | Port |
+| `FirestoreHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `FirestoreHttp` | `recvBytes` | `number` | Read size |
 | `FirestoreHttp` | `serverName` | `string` | Server name |
 | `FirestoreHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `FirestoreHttp` | `statusLinePattern` | `string` | Status line |
+| `FirestoreHttp` | `stepOwner` | `string` |  |
 | `FirestoreHttp` | `streams` | `[string]` | Streams |
 | `FirestoreHttp` | `targetPattern` | `string` | Target |
-| `FirestoreHttp` | `tls` | `boolean` | TLS |
+| `FirestoreHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `FirestoreHttp` | `tokenPattern` | `string` | Token |
 | `FirestoreHttp` | `valuePattern` | `string` | Header value |
 | `FirestoreTokenHttp` | `alpn` | `[string]` | ALPN |
@@ -1427,17 +1430,19 @@ Entity: `FirestoreFlight` (runtime)
 | `FirestoreTokenHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `FirestoreTokenHttp` | `pool` | `string` | Connection pool |
 | `FirestoreTokenHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `FirestoreTokenHttp` | `port` | `number` | Port |
+| `FirestoreTokenHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `FirestoreTokenHttp` | `recvBytes` | `number` | Read size |
 | `FirestoreTokenHttp` | `serverName` | `string` | Server name |
 | `FirestoreTokenHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `FirestoreTokenHttp` | `statusLinePattern` | `string` | Status line |
+| `FirestoreTokenHttp` | `stepOwner` | `string` |  |
 | `FirestoreTokenHttp` | `streams` | `[string]` | Streams |
 | `FirestoreTokenHttp` | `targetPattern` | `string` | Target |
-| `FirestoreTokenHttp` | `tls` | `boolean` | TLS |
+| `FirestoreTokenHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `FirestoreTokenHttp` | `tokenPattern` | `string` | Token |
 | `FirestoreTokenHttp` | `valuePattern` | `string` | Header value |
 | `FirestoreTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `FirestoreTimeout` | `stepOwner` | `string` |  |
 | `FirestoreTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `RowStoreDriver` | `auth` | `FirestoreAuth` | Authentication |
 | `RowStoreDriver` | `databaseId` | `string` | Database id |
@@ -1449,6 +1454,7 @@ Entity: `FirestoreFlight` (runtime)
 | `RowStoreDriver` | `scope` | `string` | Token scope |
 | `RowStoreDriver` | `serviceAccountCredential` | `secret` | Service-account credential |
 | `RowStoreDriver` | `serviceAccountTokenCredential` | `secret` | Service-account access token credential |
+| `RowStoreDriver` | `stepOwner` | `string` |  |
 | `RowStoreDriver` | `tokenUrl` | `url` | Token URL |
 | `RowStoreDriver` | `transactionAttempts` | `number` | Transaction attempts |
 | `RowStoreDriver` | `writeCapabilities` | `WriteCapabilities` | Write capabilities |
@@ -1592,7 +1598,7 @@ Entity: `GraphNode` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `GraphStore` | `GRAPH_ADD_NODE`, `GRAPH_UPDATE_NODE`, `GRAPH_ADD_EDGE`, `GRAPH_REMOVE_EDGE`, `GRAPH_REMOVE_NODE`, `GRAPH_RECOMPUTE`, `GRAPH_ORDER`, `GRAPH_REACH`, `GraphNodesLoaded`, `GraphFailed`, `GraphEdgesLoaded`, `GraphComputed`, `GraphWritten`, `GraphBatchWritten` | `GRAPH_WRITTEN`, `GRAPH_REJECTED`, `GRAPH_FAILED`, `GRAPH_REACHED`, `GRAPH_ORDERED`, `GraphNodesLoaded`, `GraphEdgesLoaded`, `GraphComputed`, `GraphWritten`, `GraphBatchWritten`, `GraphFailed` |
+| `GraphStore` | `GRAPH_ADD_NODE`, `GRAPH_UPDATE_NODE`, `GRAPH_ADD_EDGE`, `GRAPH_REMOVE_EDGE`, `GRAPH_REMOVE_NODE`, `GRAPH_APPLY`, `GRAPH_RECOMPUTE`, `GRAPH_ORDER`, `GRAPH_REACH`, `GraphNodesLoaded`, `GraphFailed`, `GraphEdgesLoaded`, `GraphComputed`, `GraphWritten`, `GraphBatchWritten` | `GRAPH_WRITTEN`, `GRAPH_APPLIED`, `GRAPH_REJECTED`, `GRAPH_FAILED`, `GRAPH_REACHED`, `GRAPH_ORDERED`, `GraphNodesLoaded`, `GraphEdgesLoaded`, `GraphComputed`, `GraphWritten`, `GraphBatchWritten`, `GraphFailed` |
 
 **Config knobs**
 
@@ -1606,7 +1612,7 @@ Entity: `GraphNode` (persistent)
 
 ### `std-knowledge-base`
 
-an embedded knowledge base over chunk rows. A source document of a caller-declared kind is added page by page with KB_ADD: each page is cut with the paragraph chunker, the chunks are stored as KbChunk rows with their source, page, fetch time and sha256, and the meaning index embeds them. Re-adding a document with the same sha256 changes nothing; a changed sha256 replaces that document's chunks. KB_SEARCH answers the nearest chunks with their source, page and score, optionally limited to some kinds. KB_LIST answers every chunk of the asked kinds in document, page and chunk order, or fails when there are more than the store reads; KB_REMOVE deletes a document's chunks. KB_ASK searches, then asks the grounded answer step with those chunks as passages and maps each cited passage back to its document, source and page. Embeddings and answers go through the configured provider (OpenRouter by default). The document kinds a caller indexes are its vocabulary: it retypes `kind` and sets KbIndex `indexedTypes` at its call site.
+an embedded knowledge base over chunk rows. A source document of a caller-declared kind is added page by page with KB_ADD: each page is cut with the paragraph chunker, the chunks are stored as KbChunk rows with their source, page, fetch time and sha256, and the meaning index embeds them. Re-adding a document with the same sha256 changes nothing; a changed sha256 replaces that document's chunks. KB_SEARCH answers the nearest chunks with their source, page and score, optionally limited to some kinds. KB_LIST answers every chunk of the asked kinds in document, page and chunk order, or fails when there are more than the store reads; KB_REMOVE deletes a document's chunks; KB_REINDEX re-embeds every chunk of a knowledge base with the current embedding model, leaving the rows in place when the index fails, so a composer whose rows were embedded by an older model makes them searchable again. KB_ASK searches, then asks the grounded answer step with those chunks as passages and maps each cited passage back to its document, source and page. Embeddings and answers go through the configured provider (OpenRouter by default). The document kinds a caller indexes are its vocabulary: it retypes `kind` and sets KbIndex `indexedTypes` at its call site.
 
 ```clojure
 uses KnowledgeBase from "std/behaviors/std-knowledge-base"
@@ -1619,17 +1625,17 @@ Entity: `KbChunk` (persistent)
 | Trait | events | emits |
 |---|---|---|
 | `KbChunkParagraph` | `CHUNK` | `PAGE_CHUNKED`, `PAGE_REFUSED` |
-| `KbIndexLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `KbIndexLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
 | `KbEmbedWait` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `SEMIDX_EMBED_WAITED`, `TIMER_DUE`, `KEYED_DUE` |
-| `KbEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `KbEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `KbEmbedHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `KbIndex` | `SEMANTIC_INDEX`, `SEMANTIC_CANONICAL`, `SEMANTIC_SEARCH`, `SEMANTIC_PAIRS`, `SemanticEmbedded`, `SemanticEmbedFailed`, `SemanticStoreFailed`, `SemanticPendingLoaded`, `SemanticPendingDeleted`, `SemanticStage`, `SemanticStaged`, `SemanticPendingFailed`, `SEMANTIC_PREPARE`, `SemanticResume`, `SemanticPairsReady`, `SemanticCanonicalNext`, `SemanticWritten`, `SemanticFetched` | `KB_LLM_EMBED`, `SEMANTIC_INDEXED`, `SEMANTIC_RESULTS`, `SEMANTIC_CANONICAL_RESOLVED`, `SEMANTIC_PAIRS_RESULT`, `SEMANTIC_FAILED`, `SEMANTIC_REJECTED`, `SemanticStage`, `SemanticPairsReady`, `SemanticStaged`, `SemanticPendingFailed`, `SemanticPendingLoaded`, `SemanticPendingDeleted`, `SemanticResume`, `SEMANTIC_PREPARE`, `SemanticCanonicalNext`, `SemanticWritten`, `SemanticFetched`, `SemanticStoreFailed` |
-| `KbGroundedLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
-| `KbGroundedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `KbGroundedLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `KbGroundedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `KbGroundedHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `KbGroundedRun` | `GROUNDED_ASK`, `GROUNDED_REPLY`, `GROUNDED_CALL_FAILED`, `RESET` | `KB_LLM_GENERATE`, `GROUNDED_ANSWERED`, `GROUNDED_FAILED` |
-| `KbStore` | `KB_LOOKUP`, `LookupFetched`, `KB_CLEAR`, `ClearDone`, `KB_WRITE`, `WriteDone`, `KB_FETCH`, `IdsFetched`, `KB_LIST_ROWS`, `ListFetched`, `StoreFailed` | `KB_LOOKED_UP`, `KB_CLEARED`, `KB_WRITTEN`, `KB_FETCHED`, `KB_LISTED_ROWS`, `KB_STORE_FAILED`, `LookupFetched`, `IdsFetched`, `ListFetched`, `ClearDone`, `WriteDone`, `StoreFailed` |
-| `KbCoordinator` | `KB_ADD`, `KB_SEARCH`, `KB_LIST`, `KB_REMOVE`, `KB_ASK`, `KB_DEQUEUE`, `KB_LOOKED_UP`, `KB_STORE_FAILED`, `TIMEOUT`, `KB_CLEARED`, `ChunkNext`, `PageChunked`, `PageRefused`, `KB_WRITTEN`, `SEMANTIC_INDEXED`, `SEMANTIC_FAILED`, `SEMANTIC_REJECTED`, `SEMANTIC_RESULTS`, `KB_FETCHED`, `GROUNDED_ANSWERED`, `GROUNDED_FAILED`, `KB_LISTED_ROWS` | `KB_ADDED`, `KB_DEQUEUE`, `KB_FAILED`, `KB_HITS`, `KB_ANSWERED`, `KB_LISTED`, `KB_REMOVED`, `KB_LIST_ROWS`, `CHUNK_PAGE`, `KB_LOOKUP`, `KB_CLEAR`, `KB_WRITE`, `KB_FETCH`, `SEMANTIC_INDEX`, `SEMANTIC_SEARCH`, `GROUNDED_ASK`, `RESET`, `ChunkNext`, `TIMEOUT` |
+| `KbStore` | `KB_LOOKUP`, `LookupFetched`, `KB_CLEAR`, `ClearDone`, `KB_WRITE`, `WriteDone`, `KB_FETCH`, `IdsFetched`, `KB_LIST_ROWS`, `ListFetched`, `KB_REINDEX_ROWS`, `ReindexFetched`, `StoreFailed` | `KB_LOOKED_UP`, `KB_CLEARED`, `KB_WRITTEN`, `KB_FETCHED`, `KB_LISTED_ROWS`, `KB_REINDEX_FETCHED`, `KB_STORE_FAILED`, `LookupFetched`, `IdsFetched`, `ListFetched`, `ReindexFetched`, `ClearDone`, `WriteDone`, `StoreFailed` |
+| `KbCoordinator` | `KB_ADD`, `KB_SEARCH`, `KB_LIST`, `KB_REMOVE`, `KB_ASK`, `KB_REINDEX`, `KB_DEQUEUE`, `KB_LOOKED_UP`, `KB_STORE_FAILED`, `TIMEOUT`, `KB_CLEARED`, `ChunkNext`, `PageChunked`, `PageRefused`, `KB_WRITTEN`, `SEMANTIC_INDEXED`, `SEMANTIC_FAILED`, `SEMANTIC_REJECTED`, `SEMANTIC_RESULTS`, `KB_FETCHED`, `GROUNDED_ANSWERED`, `GROUNDED_FAILED`, `KB_LISTED_ROWS`, `KB_REINDEX_FETCHED` | `KB_ADDED`, `KB_DEQUEUE`, `KB_FAILED`, `KB_HITS`, `KB_ANSWERED`, `KB_LISTED`, `KB_REMOVED`, `KB_REINDEXED`, `KB_LIST_ROWS`, `KB_REINDEX_ROWS`, `CHUNK_PAGE`, `KB_LOOKUP`, `KB_CLEAR`, `KB_WRITE`, `KB_FETCH`, `SEMANTIC_INDEX`, `SEMANTIC_SEARCH`, `GROUNDED_ASK`, `RESET`, `ChunkNext`, `TIMEOUT` |
 
 **Config knobs**
 
@@ -1650,12 +1656,13 @@ Entity: `KbChunk` (persistent)
 | `KbIndexLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `KbIndexLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `KbIndexLlm` | `embedModel` | `string` | Embedding model |
-| `KbIndexLlm` | `embedProvider` | `string` | Embedding provider |
+| `KbIndexLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `KbIndexLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `KbIndexLlm` | `firstToolChoice` | `string` | First tool call |
+| `KbIndexLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `KbIndexLlm` | `model` | `string` | Default chat model |
 | `KbIndexLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `KbIndexLlm` | `provider` | `string` | Chat provider |
+| `KbIndexLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `KbIndexLlm` | `providerOrder` | `[string]` | Provider order |
 | `KbIndexLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `KbIndexLlm` | `providerSort` | `string` | Provider sort |
@@ -1674,9 +1681,11 @@ Entity: `KbChunk` (persistent)
 | `KbEmbedRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `KbEmbedRequest` | `nextMarkers` | `[string]` | Next markers |
 | `KbEmbedRequest` | `paginations` | `[string]` | Paginations |
+| `KbEmbedRequest` | `portEnv` | `string` | Port variable |
 | `KbEmbedRequest` | `queryEncoding` | `string` | Query encoding |
 | `KbEmbedRequest` | `textType` | `string` | Text content type |
 | `KbEmbedRequest` | `timeoutMs` | `number` | Request timeout |
+| `KbEmbedRequest` | `tlsEnv` | `string` | TLS variable |
 | `KbEmbedHttp` | `alpn` | `[string]` | ALPN |
 | `KbEmbedHttp` | `bodyMethods` | `[string]` | Body methods |
 | `KbEmbedHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -1700,14 +1709,15 @@ Entity: `KbChunk` (persistent)
 | `KbEmbedHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `KbEmbedHttp` | `pool` | `string` | Connection pool |
 | `KbEmbedHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `KbEmbedHttp` | `port` | `number` | Port |
+| `KbEmbedHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `KbEmbedHttp` | `recvBytes` | `number` | Read size |
 | `KbEmbedHttp` | `serverName` | `string` | Server name |
 | `KbEmbedHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `KbEmbedHttp` | `statusLinePattern` | `string` | Status line |
+| `KbEmbedHttp` | `stepOwner` | `string` |  |
 | `KbEmbedHttp` | `streams` | `[string]` | Streams |
 | `KbEmbedHttp` | `targetPattern` | `string` | Target |
-| `KbEmbedHttp` | `tls` | `boolean` | TLS |
+| `KbEmbedHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `KbEmbedHttp` | `tokenPattern` | `string` | Token |
 | `KbEmbedHttp` | `valuePattern` | `string` | Header value |
 | `KbIndex` | `canonicalMaxRows` | `number` | Canonical candidate cap |
@@ -1733,12 +1743,13 @@ Entity: `KbChunk` (persistent)
 | `KbGroundedLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `KbGroundedLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `KbGroundedLlm` | `embedModel` | `string` | Embedding model |
-| `KbGroundedLlm` | `embedProvider` | `string` | Embedding provider |
+| `KbGroundedLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `KbGroundedLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `KbGroundedLlm` | `firstToolChoice` | `string` | First tool call |
+| `KbGroundedLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `KbGroundedLlm` | `model` | `string` | Default chat model |
 | `KbGroundedLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `KbGroundedLlm` | `provider` | `string` | Chat provider |
+| `KbGroundedLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `KbGroundedLlm` | `providerOrder` | `[string]` | Provider order |
 | `KbGroundedLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `KbGroundedLlm` | `providerSort` | `string` | Provider sort |
@@ -1756,9 +1767,11 @@ Entity: `KbChunk` (persistent)
 | `KbGroundedRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `KbGroundedRequest` | `nextMarkers` | `[string]` | Next markers |
 | `KbGroundedRequest` | `paginations` | `[string]` | Paginations |
+| `KbGroundedRequest` | `portEnv` | `string` | Port variable |
 | `KbGroundedRequest` | `queryEncoding` | `string` | Query encoding |
 | `KbGroundedRequest` | `textType` | `string` | Text content type |
 | `KbGroundedRequest` | `timeoutMs` | `number` | Request timeout |
+| `KbGroundedRequest` | `tlsEnv` | `string` | TLS variable |
 | `KbGroundedHttp` | `alpn` | `[string]` | ALPN |
 | `KbGroundedHttp` | `bodyMethods` | `[string]` | Body methods |
 | `KbGroundedHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -1782,14 +1795,15 @@ Entity: `KbChunk` (persistent)
 | `KbGroundedHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `KbGroundedHttp` | `pool` | `string` | Connection pool |
 | `KbGroundedHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `KbGroundedHttp` | `port` | `number` | Port |
+| `KbGroundedHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `KbGroundedHttp` | `recvBytes` | `number` | Read size |
 | `KbGroundedHttp` | `serverName` | `string` | Server name |
 | `KbGroundedHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `KbGroundedHttp` | `statusLinePattern` | `string` | Status line |
+| `KbGroundedHttp` | `stepOwner` | `string` |  |
 | `KbGroundedHttp` | `streams` | `[string]` | Streams |
 | `KbGroundedHttp` | `targetPattern` | `string` | Target |
-| `KbGroundedHttp` | `tls` | `boolean` | TLS |
+| `KbGroundedHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `KbGroundedHttp` | `tokenPattern` | `string` | Token |
 | `KbGroundedHttp` | `valuePattern` | `string` | Header value |
 | `KbGroundedRun` | `instructions` | `string` | Instructions |
@@ -1873,7 +1887,7 @@ the Firestore REST source adapter of a migration run. Each fetched document of t
 uses MigrationAdapterFirestore from "std/behaviors/std-migration-adapter-firestore"
 ```
 
-Entity: `FirestoreSourceCall` (runtime)
+Entity: `MigrationAdapterFirestoreRun` (runtime)
 
 **Traits**
 
@@ -1913,17 +1927,19 @@ Entity: `FirestoreSourceCall` (runtime)
 | `MigrationAdapterFirestoreHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `MigrationAdapterFirestoreHttp` | `pool` | `string` | Connection pool |
 | `MigrationAdapterFirestoreHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `MigrationAdapterFirestoreHttp` | `port` | `number` | Port |
+| `MigrationAdapterFirestoreHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `MigrationAdapterFirestoreHttp` | `recvBytes` | `number` | Read size |
 | `MigrationAdapterFirestoreHttp` | `serverName` | `string` | Server name |
 | `MigrationAdapterFirestoreHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `MigrationAdapterFirestoreHttp` | `statusLinePattern` | `string` | Status line |
+| `MigrationAdapterFirestoreHttp` | `stepOwner` | `string` |  |
 | `MigrationAdapterFirestoreHttp` | `streams` | `[string]` | Streams |
 | `MigrationAdapterFirestoreHttp` | `targetPattern` | `string` | Target |
-| `MigrationAdapterFirestoreHttp` | `tls` | `boolean` | TLS |
+| `MigrationAdapterFirestoreHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `MigrationAdapterFirestoreHttp` | `tokenPattern` | `string` | Token |
 | `MigrationAdapterFirestoreHttp` | `valuePattern` | `string` | Header value |
 | `MigrationAdapterFirestoreTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `MigrationAdapterFirestoreTimeout` | `stepOwner` | `string` |  |
 | `MigrationAdapterFirestoreTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 
 ### `std-migration-adapter-markdown`
@@ -1982,7 +1998,7 @@ one import run of external data into the app, modeled as a persistent MigrationJ
 uses MigrationJob from "std/behaviors/std-migration-job"
 ```
 
-Entity: `MigrationSourceCall` (runtime)
+Entity: `MigrationJob` (persistent)
 
 **Traits**
 
@@ -2033,17 +2049,19 @@ Entity: `MigrationSourceCall` (runtime)
 | `MigrationJobHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `MigrationJobHttp` | `pool` | `string` | Connection pool |
 | `MigrationJobHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `MigrationJobHttp` | `port` | `number` | Port |
+| `MigrationJobHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `MigrationJobHttp` | `recvBytes` | `number` | Read size |
 | `MigrationJobHttp` | `serverName` | `string` | Server name |
 | `MigrationJobHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `MigrationJobHttp` | `statusLinePattern` | `string` | Status line |
+| `MigrationJobHttp` | `stepOwner` | `string` |  |
 | `MigrationJobHttp` | `streams` | `[string]` | Streams |
 | `MigrationJobHttp` | `targetPattern` | `string` | Target |
-| `MigrationJobHttp` | `tls` | `boolean` | TLS |
+| `MigrationJobHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `MigrationJobHttp` | `tokenPattern` | `string` | Token |
 | `MigrationJobHttp` | `valuePattern` | `string` | Header value |
 | `MigrationJobTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `MigrationJobTimeout` | `stepOwner` | `string` |  |
 | `MigrationJobTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 
 ### `std-owner-overlay`
@@ -2064,7 +2082,7 @@ Entity: `RowStoreFlight` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `PostgresSession` | `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_BROKEN`, `REPLY_TIMER_ELAPSED`, `REPLY_SHUT`, `PG_CLOSED`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_TERMINATED`, `ROWS_QUERY`, `ROWS_WRITE`, `ROWS_ENSURE_INDEXES`, `ROW_READ`, `ROW_LIST`, `ROWS_SQL`, `PG_FINISH`, `PG_CONNECTED`, `PG_IO_FAILED`, `PG_OPEN`, `PG_POOL_LISTED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_PING_SENT`, `PG_PONG`, `PG_PING_FAILED`, `PG_RECEIVED`, `PG_PROOF_FAILED`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_FRAME`, `PG_FLUSH`, `PG_PLAN`, `PG_KINDS`, `PG_KINDED`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_BUILD`, `PG_COMPOSE`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_RECORD` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `ROWS_INDEXES_ENSURED`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `SQL_ROWS`, `SQL_FAILED`, `PG_WIRE_SENT`, `PG_BROKEN`, `PG_BUILD`, `PG_CLOSED`, `PG_TERMINATED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_OPEN`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_PING_SENT`, `PG_PING_FAILED`, `PG_PONG`, `PG_COMPOSE`, `PG_CONNECTED`, `PG_FINISH`, `PG_FLUSH`, `PG_FRAME`, `PG_IO_FAILED`, `PG_KINDED`, `PG_KINDS`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_PLAN`, `PG_PROOF_FAILED`, `PG_RECEIVED`, `PG_RECORD`, `REPLY_WAIT`, `REPLY_WAIT_DONE`, `REPLY_SHUT` |
+| `PostgresSession` | `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_BROKEN`, `REPLY_TIMER_ELAPSED`, `REPLY_SHUT`, `PG_CLOSED`, `PG_POOLED`, `PG_POOL_COUNTED`, `PG_POOL_PUT_FAILED`, `PG_TERMINATED`, `ROWS_QUERY`, `ROWS_WRITE`, `ROWS_ENSURE_INDEXES`, `ROW_READ`, `ROW_LIST`, `ROWS_SQL`, `PG_FINISH`, `PG_CONNECTED`, `PG_IO_FAILED`, `PG_OPEN`, `PG_SLOT_GRANTED`, `PG_POOL_LISTED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_PING_SENT`, `PG_PONG`, `PG_PING_FAILED`, `PG_RECEIVED`, `PG_PROOF_FAILED`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_FRAME`, `PG_FLUSH`, `PG_PLAN`, `PG_KINDS`, `PG_KINDED`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_BUILD`, `PG_COMPOSE`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_RECORD` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `ROWS_INDEXES_ENSURED`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `SQL_ROWS`, `SQL_FAILED`, `PG_WIRE_SENT`, `PG_BROKEN`, `PG_BUILD`, `PG_CLOSED`, `PG_TERMINATED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_OPEN`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_PING_SENT`, `PG_PING_FAILED`, `PG_PONG`, `PG_COMPOSE`, `PG_CONNECTED`, `PG_FINISH`, `PG_FLUSH`, `PG_FRAME`, `PG_IO_FAILED`, `PG_KINDED`, `PG_KINDS`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_PLAN`, `PG_PROOF_FAILED`, `PG_RECEIVED`, `PG_RECORD`, `PG_SLOT_ASK`, `REPLY_WAIT`, `REPLY_WAIT_DONE`, `REPLY_SHUT` |
 | `PostgresReplyTimer` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `PostgresGuard` | `SQL_GUARD_CHECK` | `SQL_GUARD_CHECKED` |
 | `PostgresClient` | `PG_QUERY`, `SQL_GUARD_CHECKED`, `SQL_ROWS`, `SQL_FAILED`, `STORE_FAILED` | `PG_RESULT`, `PG_FAILED`, `SQL_GUARD_CHECK`, `ROWS_SQL` |
@@ -2073,10 +2091,13 @@ Entity: `RowStoreFlight` (runtime)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `PostgresSession` | `database` | `string` | Database |
 | `PostgresSession` | `host` | `string` | Host |
+| `PostgresSession` | `maxOpen` | `number` | Most sessions open at once |
 | `PostgresSession` | `password` | `secret` | Password |
 | `PostgresSession` | `pool` | `string` | Connection pool |
 | `PostgresSession` | `poolIdleMs` | `number` | Pooled session idle limit (ms) |
+| `PostgresSession` | `poolMax` | `number` | Idle sessions kept per URL |
 | `PostgresSession` | `poolUses` | `number` | Asks per pooled session |
 | `PostgresSession` | `port` | `number` | Port |
 | `PostgresSession` | `queryCapabilities` | `std-row-store-postgres::QueryCapabilities` |  |
@@ -2087,6 +2108,7 @@ Entity: `RowStoreFlight` (runtime)
 | `PostgresSession` | `sslmode` | `string` | SSL mode |
 | `PostgresSession` | `statementTimeoutMs` | `number` | Statement timeout (ms) |
 | `PostgresSession` | `url` | `string` | Connection URL |
+| `PostgresSession` | `user` | `string` | User |
 | `PostgresSession` | `writeCapabilities` | `std-row-store-postgres::WriteCapabilities` |  |
 | `PostgresReplyTimer` | `delayMs` | `number` | Delay (ms) |
 
@@ -2098,14 +2120,14 @@ profit and loss over the caller's own records: revenue rows (an amount, optional
 uses Profitability from "std/behaviors/std-profitability"
 ```
 
-Entity: `ProfitRevenueRecord` (persistent)
+Entity: `ProfitabilityRun` (runtime)
 
 **Traits**
 
 | Trait | events | emits |
 |---|---|---|
 | `ProfitabilityCompute` | `COMPUTE_PROFITABILITY`, `ProfitRevenueRead`, `ProfitReadFailed`, `ProfitLaborRead`, `PROFITABILITY_LABOR_STAGED`, `PROFITABILITY_COSTS_READ`, `PROFITABILITY_COSTS_FAILED`, `PROFITABILITY_SETTLE` | `PROFITABILITY_COMPUTED`, `PROFITABILITY_FAILED`, `PROFITABILITY_LABOR_STAGED`, `PROFITABILITY_SETTLE`, `PROFITABILITY_COSTS_WANTED`, `ProfitRevenueRead`, `ProfitLaborRead`, `ProfitReadFailed` |
-| `ProfitCostReader` | `COSTS_WANTED`, `ProfitCostRead`, `ProfitCostReadFailed` | `PROFITABILITY_COSTS_READ`, `PROFITABILITY_COSTS_FAILED`, `ProfitCostRead`, `ProfitCostReadFailed` |
+| `ProfitCostReader` | `COSTS_NEXT`, `COSTS_WANTED`, `ProfitCostRead`, `ProfitCostReadFailed`, `ProfitExtraCostRead`, `ProfitExtraCostReadFailed` | `COSTS_NEXT`, `COSTS_WANTED`, `PROFITABILITY_COSTS_READ`, `PROFITABILITY_COSTS_FAILED`, `ProfitCostRead`, `ProfitCostReadFailed`, `ProfitExtraCostRead`, `ProfitExtraCostReadFailed` |
 
 **Config knobs**
 
@@ -2134,6 +2156,12 @@ Entity: `ProfitRevenueRecord` (persistent)
 | `ProfitCostReader` | `costEntity` | `entity` | Other-cost records |
 | `ProfitCostReader` | `costGroupField` | `string` | Cost group field |
 | `ProfitCostReader` | `costScopeField` | `string` | Cost scope field |
+| `ProfitCostReader` | `extraCostAmountField` | `string` | Second cost amount field |
+| `ProfitCostReader` | `extraCostDateField` | `string` | Second cost date field |
+| `ProfitCostReader` | `extraCostEntity` | `entity` | Second cost records |
+| `ProfitCostReader` | `extraCostGroupField` | `string` | Second cost group field |
+| `ProfitCostReader` | `extraCostScopeField` | `string` | Second cost scope field |
+| `ProfitCostReader` | `includeExtraCosts` | `boolean` | Count a second cost source |
 | `ProfitCostReader` | `maxRows` | `number` | Most cost rows read |
 
 ### `std-progress-storage`
@@ -2217,6 +2245,62 @@ Entity: `RedisCall` (runtime)
 | `RedisWire` | `user` | `string` | ACL user |
 | `RedisReplyTimer` | `delayMs` | `number` | Delay (ms) |
 
+### `std-relation-guard`
+
+referential checks an app states explicitly, one trait per relation. CheckReference { row } fetches the related entity's rows named by the row's foreign-key field (one id or a list) and answers ReferenceValid { row } when every id names a stored row, else ReferenceBroken { row, missing } listing the ids that name none; a row whose foreign key is empty answers valid unless `required` is on. CheckRestrict { id } fetches the dependent rows whose foreign key is that id and answers RestrictClear { id } when there are none, else RestrictBlocked { id, count } so the caller refuses the delete. The check-only events write nothing; the caller decides what a broken reference or a blocked delete does. The write barrier: GUARDED_WRITE { entity, row } runs the reference check and persists the row (a create when it has no id, an upsert when it has one) only when every reference is valid, answering WRITTEN { row } or WRITE_REFUSED { row, missing }; GUARDED_DELETE { entity, id } runs the restrict check and deletes the row only when no dependent remains, answering DELETED { id } or DELETE_REFUSED { id, count }. `entity` names the entity written or deleted and must equal the trait's `writeEntity` (another entity's event is left to its own trait); an app routes its create, update and delete events through these two instead of writing directly. Compose: `uses std-relation-guard`, then `trait G = RelationGuard.traits.RelationGuard -> Entity { config { writeEntity, relatedEntity, foreignKeyField, dependentEntity, dependentKeyField } listens { ... } }`, one per relation. Cascade is std-cascade-on-delete.
+
+```clojure
+uses RelationGuard from "std/behaviors/std-relation-guard"
+```
+
+Entity: `RelationGuardRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RelationGuard` | `GUARDED_WRITE`, `GUARDED_DELETE`, `CheckReference`, `CheckRestrict`, `GuardFailed`, `WantedKnown`, `ReferenceLoaded`, `DependentsLoaded`, `WriteCommitted`, `DeleteCommitted`, `CommitFailed` | `WRITTEN`, `WRITE_REFUSED`, `DELETED`, `DELETE_REFUSED`, `WriteCommitted`, `DeleteCommitted`, `CommitFailed`, `ReferenceValid`, `ReferenceBroken`, `RestrictClear`, `RestrictBlocked`, `WantedKnown`, `ReferenceLoaded`, `DependentsLoaded`, `GuardFailed` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RelationGuard` | `checkReferences` | `boolean` | Check references on write |
+| `RelationGuard` | `dependentEntity` | `entity` | Dependent entity |
+| `RelationGuard` | `dependentKeyField` | `string` | Dependent foreign-key field |
+| `RelationGuard` | `foreignKeyField` | `string` | Foreign-key field |
+| `RelationGuard` | `relatedEntity` | `entity` | Related entity |
+| `RelationGuard` | `required` | `boolean` | Reference required |
+| `RelationGuard` | `writeEntity` | `entity` | Guarded entity |
+
+### `std-relation-include`
+
+populates the rows a relation field points at into rows an app already holds. IncludeRows { rows } fetches the related entity's rows whose id appears in the rows' foreign-key field (a single id or a list of ids), then answers RowsIncluded { rows } with each row carrying its related row (to-one) or related rows (to-many) under `attachAs`. A row with no foreign key is returned unchanged; a to-one row whose foreign key matches no related row (deleted, or one the viewer may not read) gets null under `attachAs`, so a field declared `Row?` reads the unreadable case. A to-many row keeps the related rows that were found. When the related fetch fails the held rows are still answered on RowsIncluded, each row with a foreign key carrying null under `attachAs` (the relation is unavailable), and RelationIncludeFailed { error } is emitted, so a list shows and the failure is visible. One trait per relation: compose one with relatedEntity, foreignKeyField and attachAs set; the inclusion is one explicit fetch, stated in the app, and the kernel reads no relation on its own. Depth is one level: a related row is attached as stored. The second trait, RelationOptions, answers a picker: RELATION_OPTIONS_ASK { entity, labelField } fetches that entity's rows and answers RELATION_OPTIONS { entity, options } with one { id, label } per row (label read from labelField), or RELATION_OPTIONS_FAILED { entity, error }; a form binds its relation field's picker to that list. Compose: `uses std-relation-include`, then `trait Inc = RelationInclude.traits.RelationInclude -> Entity { config { relatedEntity, foreignKeyField, attachAs, toMany } listens { ... } }` and `trait Opts = RelationInclude.traits.RelationOptions { config { relatedEntity } listens { ... } }`, one per relation (an ask answers only the trait whose relatedEntity it names).
+
+```clojure
+uses RelationInclude from "std/behaviors/std-relation-include"
+```
+
+Entity: `RelationIncludeRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `RelationInclude` | `IncludeRows`, `IncludeFailed`, `WantedCounted`, `RelatedLoaded` | `RelationIncludeFailed`, `RowsIncluded`, `RelatedLoaded`, `WantedCounted`, `IncludeFailed` |
+| `RelationOptions` | `RELATION_OPTIONS_ASK`, `OptionsLoaded`, `OptionsFailed` | `RELATION_OPTIONS`, `RELATION_OPTIONS_FAILED`, `OptionsLoaded`, `OptionsFailed` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `RelationInclude` | `attachAs` | `string` | Attach as |
+| `RelationInclude` | `foreignKeyField` | `string` | Foreign-key field |
+| `RelationInclude` | `relatedEntity` | `entity` | Related entity |
+| `RelationInclude` | `toMany` | `boolean` | To-many relation |
+| `RelationOptions` | `maxOptions` | `number` | Most options |
+| `RelationOptions` | `relatedEntity` | `entity` | Related entity |
+
 ### `std-resp-client`
 
 RESP2 over os/tcp-connect, os/send, os/recv and os/close, bytes/* and str/*: the wire of the retired runtime drivers/redis. RESP_RUN { key, argv } is one command; calls with different keys run concurrently over ONE connection: the first call connects, later calls are written at once (or after the handshake when one is configured), the keys in flight are an ordered table because RESP replies come back in the order the commands were written, and each reply frame answers the oldest key. The connection closes when the table empties. A configured AUTH and SELECT db (db above 0) are one pipelined write whose reply is checked to be +OK before any command goes out. A command is a RESP array of bulk strings (the length counts UTF-8 bytes); a reply split across reads asks for more until the frame is whole. Replies map: +OK is text, an integer is a number, $-1 and *-1 are null, a bulk is UTF-8 text (invalid UTF-8 answers kind unsupported), -ERR word ... answers that key with kind redis and the first word as code while the other keys go on; a frame with an unknown type byte, a non-integer or too small length or a bulk not CRLF-terminated, a close inside a reply, a read timeout, a refused or failed transport or a reply past the largest reply fails EVERY key in flight with the same kind (protocol, failed, timeout, refused) and closes. A read or failure that belongs to an earlier socket (its ask key names the socket) is ignored. When authenticated, AUTH [user] password is the first command of the handshake pipeline: the password is the password credential, a secret knob the host fills into the os/send at the boundary as a credential segment, so the program, the journal and RESP_WIRE_SENT never hold it (the wire diagnostic shows the frame without the password bytes); a credential that is not held fails every key in flight with kind unconfigured before any connect. Not carried yet: array replies (kind unsupported), integers beyond 2^53 and TLS (rediss).
@@ -2251,7 +2335,7 @@ Entity: `RespCall` (runtime)
 
 ### `std-row-store-file`
 
-a row-store driver over one JSON file per entity type (<dir><entityType>.json holding { rows, changes }: the rows and the change log in the same file). ROW_READ answers the row with the id (or none), ROW_LIST every row; ROWS_QUERY is answered only for the plain whole-table query (no policy, filter, order, window or nearest: ROWS_PAGE or ROWS_IDS with the file's row count) and is STORE_UNSUPPORTED otherwise, because the file store pushes no query down (queryCapabilities lists nothing, so the kernel reads ROW_LIST and filters itself). ROWS_WRITE applies the batch's create, upsert, update and delete ops in order against the file's rows with the kernel's reference semantics: create on a taken id is duplicate-id, update or delete of a miss is not-found, a guard that does not hold on the stored row is refused (guards run through row/matches, the kernel's one predicate evaluator, so every guard form is declared), and update and delete report the row as it was only when the op carried a guard. An atomic batch writes nothing when an op fails and reports rolled-back for the earlier ops; a stop batch keeps what was applied and reports only the ops that ran. All ops of a batch must name one entity type. The entity type names the file, so it is letters, digits, _ and - only; anything else is STORE_FAILED. A batch lands through one temp file: the whole new value { rows, changes } (the log is the old changes plus one record { op, entityType, id, at } per applied create, update or delete; a record never copies the row, so the file grows with the live rows, not with the number of writes, and a record written before that rule loses its row copy on the next write) is written to <file>.tmp, then ONE rename puts it onto <type>.json, so rows and log can never disagree and a failed write leaves the previous file unchanged. A null counts as absent at every depth: op data is folded bottom-up (tree/fold over the nullable recursive type OpCell) so create and upsert store and report the row with every null map entry removed and every null list element removed (the list shrinks, later elements shift down), and an update merges the same normalized data and additionally removes each top-level field whose data value is null from the stored row; the file never holds a null anywhere and always reads back as a Row. A bare-array <type>.json (the retired format) is not accepted or migrated: reading one (or malformed JSON) is STORE_FAILED naming the expected { rows, changes } shape; a typed json/parse is not checked at run time, so conformance is decided by json/valid plus the presence of rows and changes; a missing file is empty. Needs the fs grants on the directory (read, write, remove, create).
+a row-store driver over one JSON file per entity type (<dir><entityType>.json holding { rows, changes }: the rows and the change log in the same file). ROW_READ answers the row with the id (or none), ROW_LIST every row; ROWS_QUERY is answered only for the plain whole-table query (no policy, filter, order, window or nearest: ROWS_PAGE or ROWS_IDS with the file's row count) and is STORE_UNSUPPORTED otherwise, because the file store pushes no query down (queryCapabilities lists nothing, so the kernel reads ROW_LIST and filters itself). ROWS_WRITE applies the batch's create, upsert, update and delete ops in order against the file's rows with the kernel's reference semantics: create on a taken id is duplicate-id, update or delete of a miss is not-found, a guard that does not hold on the stored row is refused (guards run through row/matches, the kernel's one predicate evaluator, so every guard form is declared), and update and delete report the row as it was only when the op carried a guard. An atomic batch writes nothing when an op fails and reports rolled-back for the earlier ops; a stop batch keeps what was applied and reports only the ops that ran. All ops of a batch must name one entity type. The entity type names the file, so it is letters, digits, _ and - only; anything else is STORE_FAILED. A batch lands through one temp file: the whole new value { rows, changes } (the log is the old changes plus one record { op, entityType, id, at } per applied create, update or delete; a record never copies the row, so the file grows with the live rows, not with the number of writes, and a record written before that rule loses its row copy on the next write) is written to <file>.tmp, then ONE rename puts it onto <type>.json, so rows and log can never disagree and a failed write leaves the previous file unchanged. A null counts as absent at every depth: op data is folded bottom-up (tree/fold over the nullable recursive type OpCell) so create and upsert store and report the row with every null map entry removed and every null list element removed (the list shrinks, later elements shift down), and an update merges the same normalized data and additionally removes each top-level field whose data value is null from the stored row; the file never holds a null anywhere and always reads back as a Row. A bare-array <type>.json (the retired format) is not accepted or migrated: reading one (or malformed JSON) is STORE_FAILED naming the expected { rows, changes } shape; a typed json/parse is not checked at run time, so conformance is decided by json/valid plus the presence of rows and changes; a missing file is empty. Needs the fs grants on the directory (read, write, remove, create). Every ask reads the whole table: the file is read through os/open and os/read in 16 MiB pieces joined in order, so a table over the 64 MiB os/read-file cap still reads, and a ROW_READ of one row costs the whole file.
 
 ```clojure
 uses RowStoreFile from "std/behaviors/std-row-store-file"
@@ -2263,7 +2347,7 @@ Entity: `RowStoreFlight` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `RowStoreDriver` | `ROW_READ`, `ROW_LIST`, `ROWS_QUERY`, `ROWS_WRITE`, `FILE_READ`, `FILE_UNREADABLE`, `FILE_READ_FAILED`, `ROWS_LOADED`, `DIR_READY`, `WRITE_FAILED`, `ROWS_SAVED`, `ROWS_MOVED` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `ROWS_LOADED`, `FILE_UNREADABLE`, `DIR_READY`, `ROWS_SAVED`, `ROWS_MOVED`, `FILE_READ`, `FILE_READ_FAILED`, `WRITE_FAILED` |
+| `RowStoreDriver` | `ROW_READ`, `ROW_LIST`, `ROWS_QUERY`, `ROWS_WRITE`, `FILE_OPENED`, `CHUNK_READ`, `FILE_CLOSED`, `CHUNK_FAILED`, `READ_ABORTED`, `FILE_READ`, `FILE_UNREADABLE`, `FILE_READ_FAILED`, `ROWS_LOADED`, `DIR_READY`, `WRITE_FAILED`, `ROWS_SAVED`, `ROWS_MOVED` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `ROWS_LOADED`, `FILE_UNREADABLE`, `DIR_READY`, `ROWS_SAVED`, `ROWS_MOVED`, `FILE_READ`, `FILE_READ_FAILED`, `FILE_OPENED`, `CHUNK_READ`, `CHUNK_FAILED`, `FILE_CLOSED`, `READ_ABORTED`, `WRITE_FAILED` |
 
 **Config knobs**
 
@@ -2276,7 +2360,7 @@ Entity: `RowStoreFlight` (runtime)
 
 ### `std-row-store-postgres`
 
-a row-store driver over a Postgres v3 session per ask, in .lolo over os/tcp-connect, os/send, os/recv and os/close, bytes/*, str/*, hash/* and bit/* (no postgres effect, no new operator): the native twin of runtime/src/stores/pg_rows.rs. It answers the row-store typed verbs (ROW_READ, ROW_LIST, ROWS_QUERY, ROWS_WRITE, ROWS_ENSURE_INDEXES) with the exact SQL of spec/store/row-store-postgres.lolo: one table per entity (snake_case, pluralised, or the declared collection), stamps in created_at and updated_at, parameterised two-valued-logic predicates pushed down, an exact total from a window count, atomic batches in BEGIN and COMMIT, stop batches and the atomic take in one statement, and column kinds discovered from information_schema. The wire is spoken here: an SSLRequest unless sslmode is disable or allow (an S answer is STORE_FAILED because os sockets carry no TLS), the startup message, cleartext, md5 and SCRAM-SHA-256 login (HMAC built from hash/sha 256 over bytes), then every statement is one Parse, Bind, Describe, Execute and Sync send read until ReadyForQuery. Each ask opens its own session and closes it when the ask is answered (it sends Terminate and closes once that send settles, EXEC-QUEUE-10) or fails: the store seam asks in a fresh frame per ask key (EXEC-STORE-4), so no frame ever sends a second ask on a session it holds, and a session kept open would be a server connection nothing uses again. A NULL cell is absent from an entity row (an SQL answer keeps it null), as Firestore leaves an unset field absent: the kernel takes an absent field at any declaration and refuses null at a non-nullable one (EXEC-EVAL-10). Every send emits PG_WIRE_SENT with the stage, the SQL, the binds and the exact frame, the diagnostic the replay goldens assert. One request is in flight per frame: the store seam asks the driver in a frame keyed by the ask (EXEC-STORE-4), and orb validate refuses a trait outside the driver that emits a row verb (ORB_STORE_VERB_OUTSIDE_SEAM).
+a row-store driver over a Postgres v3 session per ask, in .lolo over os/tcp-connect, os/send, os/recv and os/close, bytes/*, str/*, hash/* and bit/* (no postgres effect, no new operator): a native .lolo driver, the one place the Postgres row-store behavior lives. It answers the row-store typed verbs (ROW_READ, ROW_LIST, ROWS_QUERY, ROWS_WRITE, ROWS_ENSURE_INDEXES) with the exact SQL of spec/store/row-store-postgres.lolo: one table per entity (snake_case, pluralised, or the declared collection), stamps in created_at and updated_at, parameterised two-valued-logic predicates pushed down, an exact total from a window count, atomic batches in BEGIN and COMMIT, stop batches and the atomic take in one statement, and column kinds discovered from information_schema. The wire is spoken here: an SSLRequest unless sslmode is disable or allow (an S answer is STORE_FAILED because os sockets carry no TLS), the startup message, cleartext, md5 and SCRAM-SHA-256 login (HMAC built from hash/sha 256 over bytes), then every statement is one Parse, Bind, Describe, Execute and Sync send read until ReadyForQuery. Each ask opens its own session and closes it when the ask is answered (it sends Terminate and closes once that send settles, EXEC-QUEUE-10) or fails: the store seam asks in a fresh frame per ask key (EXEC-STORE-4), so no frame ever sends a second ask on a session it holds, and a session kept open would be a server connection nothing uses again. A NULL cell is absent from an entity row (an SQL answer keeps it null), as Firestore leaves an unset field absent: the kernel takes an absent field at any declaration and refuses null at a non-nullable one (EXEC-EVAL-10). Every send emits PG_WIRE_SENT with the stage, the SQL, the binds and the exact frame, the diagnostic the replay goldens assert. One request is in flight per frame: the store seam asks the driver in a frame keyed by the ask (EXEC-STORE-4), and orb validate refuses a trait outside the driver that emits a row verb (ORB_STORE_VERB_OUTSIDE_SEAM).
 
 ```clojure
 uses RowStorePostgres from "std/behaviors/std-row-store-postgres"
@@ -2288,18 +2372,22 @@ Entity: `RowStoreFlight` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
+| `OpenGate` | `SLOT_ASK`, `SLOT_DONE` | `SLOT_GRANTED` |
 | `ReplyTimer` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
-| `RowStoreDriver` | `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_BROKEN`, `REPLY_TIMER_ELAPSED`, `REPLY_SHUT`, `PG_CLOSED`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_TERMINATED`, `ROWS_QUERY`, `ROWS_WRITE`, `ROWS_ENSURE_INDEXES`, `ROW_READ`, `ROW_LIST`, `ROWS_SQL`, `PG_FINISH`, `PG_CONNECTED`, `PG_IO_FAILED`, `PG_OPEN`, `PG_POOL_LISTED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_PING_SENT`, `PG_PONG`, `PG_PING_FAILED`, `PG_RECEIVED`, `PG_PROOF_FAILED`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_FRAME`, `PG_FLUSH`, `PG_PLAN`, `PG_KINDS`, `PG_KINDED`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_BUILD`, `PG_COMPOSE`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_RECORD` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `ROWS_INDEXES_ENSURED`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `SQL_ROWS`, `SQL_FAILED`, `PG_WIRE_SENT`, `PG_BROKEN`, `PG_BUILD`, `PG_CLOSED`, `PG_TERMINATED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_OPEN`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_PING_SENT`, `PG_PING_FAILED`, `PG_PONG`, `PG_COMPOSE`, `PG_CONNECTED`, `PG_FINISH`, `PG_FLUSH`, `PG_FRAME`, `PG_IO_FAILED`, `PG_KINDED`, `PG_KINDS`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_PLAN`, `PG_PROOF_FAILED`, `PG_RECEIVED`, `PG_RECORD`, `REPLY_WAIT`, `REPLY_WAIT_DONE`, `REPLY_SHUT` |
+| `RowStoreDriver` | `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_BROKEN`, `REPLY_TIMER_ELAPSED`, `REPLY_SHUT`, `PG_CLOSED`, `PG_POOLED`, `PG_POOL_COUNTED`, `PG_POOL_PUT_FAILED`, `PG_TERMINATED`, `ROWS_QUERY`, `ROWS_WRITE`, `ROWS_ENSURE_INDEXES`, `ROW_READ`, `ROW_LIST`, `ROWS_SQL`, `PG_FINISH`, `PG_CONNECTED`, `PG_IO_FAILED`, `PG_OPEN`, `PG_SLOT_GRANTED`, `PG_POOL_LISTED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_PING_SENT`, `PG_PONG`, `PG_PING_FAILED`, `PG_RECEIVED`, `PG_PROOF_FAILED`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_FRAME`, `PG_FLUSH`, `PG_PLAN`, `PG_KINDS`, `PG_KINDED`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_BUILD`, `PG_COMPOSE`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_RECORD` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `ROWS_INDEXES_ENSURED`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `SQL_ROWS`, `SQL_FAILED`, `PG_WIRE_SENT`, `PG_BROKEN`, `PG_BUILD`, `PG_CLOSED`, `PG_TERMINATED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_OPEN`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_PING_SENT`, `PG_PING_FAILED`, `PG_PONG`, `PG_COMPOSE`, `PG_CONNECTED`, `PG_FINISH`, `PG_FLUSH`, `PG_FRAME`, `PG_IO_FAILED`, `PG_KINDED`, `PG_KINDS`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_PLAN`, `PG_PROOF_FAILED`, `PG_RECEIVED`, `PG_RECORD`, `PG_SLOT_ASK`, `REPLY_WAIT`, `REPLY_WAIT_DONE`, `REPLY_SHUT` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `ReplyTimer` | `delayMs` | `number` | Delay (ms) |
+| `RowStoreDriver` | `database` | `string` | Database |
 | `RowStoreDriver` | `host` | `string` | Host |
+| `RowStoreDriver` | `maxOpen` | `number` | Most sessions open at once |
 | `RowStoreDriver` | `password` | `secret` | Password |
 | `RowStoreDriver` | `pool` | `string` | Connection pool |
 | `RowStoreDriver` | `poolIdleMs` | `number` | Pooled session idle limit (ms) |
+| `RowStoreDriver` | `poolMax` | `number` | Idle sessions kept per URL |
 | `RowStoreDriver` | `poolUses` | `number` | Asks per pooled session |
 | `RowStoreDriver` | `port` | `number` | Port |
 | `RowStoreDriver` | `queryCapabilities` | `QueryCapabilities` |  |
@@ -2310,6 +2398,7 @@ Entity: `RowStoreFlight` (runtime)
 | `RowStoreDriver` | `sslmode` | `string` | SSL mode |
 | `RowStoreDriver` | `statementTimeoutMs` | `number` | Statement timeout (ms) |
 | `RowStoreDriver` | `url` | `string` | Connection URL |
+| `RowStoreDriver` | `user` | `string` | User |
 | `RowStoreDriver` | `writeCapabilities` | `WriteCapabilities` |  |
 
 ### `std-row-target`
@@ -2336,22 +2425,17 @@ an S3-compatible object store served by the program itself over std-http-server,
 uses S3Server from "std/behaviors/std-s3-server"
 ```
 
-Entity: `S3ServerRun` (runtime)
+```clojure
+uses SeedInstances from "std/behaviors/std-seed-instances"
+```
+
+Entity: `SeedInstancesRun` (runtime)
 
 **Traits**
 
 | Trait | events | emits |
 |---|---|---|
-| `S3Signer` | `SIGV4_SIGN` | `SIGV4_SIGNED`, `SIGV4_FAILED` |
-| `S3Route` | `S3_KEY_ID`, `S3_KEY_ID_UNREAD`, `ROUTE_EXTERNAL`, `S3_ROUTED`, `S3_PRESIGNED`, `SIGNED`, `SIGN_FAILED`, `S3_OBJECT_DIR_MADE`, `S3_META_DIR_MADE`, `S3_OBJECT_WRITTEN`, `S3_META_WRITTEN`, `S3_WRITE_FAILED`, `S3_META_READ`, `S3_OBJECT_READ`, `S3_MISSING`, `S3_OBJECT_REMOVED`, `S3_META_REMOVED`, `S3_REFUSE`, `REQUEST_ANSWERED`, `STREAM_CLOSED` | `S3_ROUTED`, `RESPOND`, `S3_SIGV4`, `S3_REFUSE`, `S3_PRESIGNED` |
-
-**Config knobs**
-
-| Trait | Knob | Type | Label |
-|---|---|---|---|
-| `S3Signer` | `secretAccessKey` | `secret` | Secret access key credential |
-| `S3Route` | `prefix` | `string` | Path prefix |
-| `S3Route` | `publicBuckets` | `[string]` | Public buckets |
+| `SeedInstances` | `SeedProgramRead`, `SeedFailed`, `SeedNext`, `SeedRowWritten`, `SeedRowRefused` | `InstancesSeeded`, `SeedInstancesFailed`, `InstanceSeeding`, `SeedNext`, `SeedProgramRead`, `SeedRowWritten`, `SeedRowRefused`, `SeedFailed` |
 
 ### `std-semantic-index`
 
@@ -2367,9 +2451,9 @@ Entity: `SemanticRow` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `SemanticIndexLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `SemanticIndexLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
 | `SemIdxEmbedWait` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `SEMIDX_EMBED_WAITED`, `TIMER_DUE`, `KEYED_DUE` |
-| `SemIdxEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `SemIdxEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `SemIdxEmbedRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `SemIdxEmbedRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `SemIdxEmbedHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
@@ -2389,12 +2473,13 @@ Entity: `SemanticRow` (persistent)
 | `SemanticIndexLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `SemanticIndexLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `SemanticIndexLlm` | `embedModel` | `string` | Embedding model |
-| `SemanticIndexLlm` | `embedProvider` | `string` | Embedding provider |
+| `SemanticIndexLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `SemanticIndexLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `SemanticIndexLlm` | `firstToolChoice` | `string` | First tool call |
+| `SemanticIndexLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `SemanticIndexLlm` | `model` | `string` | Default chat model |
 | `SemanticIndexLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `SemanticIndexLlm` | `provider` | `string` | Chat provider |
+| `SemanticIndexLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `SemanticIndexLlm` | `providerOrder` | `[string]` | Provider order |
 | `SemanticIndexLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `SemanticIndexLlm` | `providerSort` | `string` | Provider sort |
@@ -2413,9 +2498,11 @@ Entity: `SemanticRow` (persistent)
 | `SemIdxEmbedRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `SemIdxEmbedRequest` | `nextMarkers` | `[string]` | Next markers |
 | `SemIdxEmbedRequest` | `paginations` | `[string]` | Paginations |
+| `SemIdxEmbedRequest` | `portEnv` | `string` | Port variable |
 | `SemIdxEmbedRequest` | `queryEncoding` | `string` | Query encoding |
 | `SemIdxEmbedRequest` | `textType` | `string` | Text content type |
 | `SemIdxEmbedRequest` | `timeoutMs` | `number` | Request timeout |
+| `SemIdxEmbedRequest` | `tlsEnv` | `string` | TLS variable |
 | `SemIdxEmbedRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `SemIdxEmbedRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `SemIdxEmbedHttp` | `alpn` | `[string]` | ALPN |
@@ -2441,14 +2528,15 @@ Entity: `SemanticRow` (persistent)
 | `SemIdxEmbedHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `SemIdxEmbedHttp` | `pool` | `string` | Connection pool |
 | `SemIdxEmbedHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `SemIdxEmbedHttp` | `port` | `number` | Port |
+| `SemIdxEmbedHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `SemIdxEmbedHttp` | `recvBytes` | `number` | Read size |
 | `SemIdxEmbedHttp` | `serverName` | `string` | Server name |
 | `SemIdxEmbedHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `SemIdxEmbedHttp` | `statusLinePattern` | `string` | Status line |
+| `SemIdxEmbedHttp` | `stepOwner` | `string` |  |
 | `SemIdxEmbedHttp` | `streams` | `[string]` | Streams |
 | `SemIdxEmbedHttp` | `targetPattern` | `string` | Target |
-| `SemIdxEmbedHttp` | `tls` | `boolean` | TLS |
+| `SemIdxEmbedHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `SemIdxEmbedHttp` | `tokenPattern` | `string` | Token |
 | `SemIdxEmbedHttp` | `valuePattern` | `string` | Header value |
 | `SemanticIndex` | `canonicalMaxRows` | `number` | Canonical candidate cap |
@@ -2474,7 +2562,7 @@ gapless sequential numbers per scope (invoices, tickets, receipts). NEXT_NUMBER_
 uses SequenceNumber from "std/behaviors/std-sequence-number"
 ```
 
-Entity: `SequenceCounter` (persistent)
+Entity: `SequenceRun` (runtime)
 
 **Traits**
 
@@ -2513,6 +2601,7 @@ Entity: `SigV4Run` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `SigV4Signer` | `secretAccessKey` | `secret` | Secret access key credential |
+| `SigV4Signer` | `stepOwner` | `string` |  |
 
 ### `std-social-graph`
 
@@ -2530,7 +2619,8 @@ Entity: `NodePresence` (persistent)
 |---|---|---|
 | `SocialPresence` | `SOCIAL_TOUCH`, `SOCIAL_PEERS`, `PresenceStored`, `PeerFailed`, `PresenceLoaded`, `TokensDrawn`, `TokensStored` | `SOCIAL_TOUCHED`, `SOCIAL_PEERS_LISTED`, `SOCIAL_REJECTED`, `SOCIAL_FAILED`, `PresenceStored`, `PresenceLoaded`, `TokensDrawn`, `TokensStored`, `PeerFailed` |
 | `SocialConnections` | `SOCIAL_OPEN`, `SOCIAL_OPEN_NAMED`, `SOCIAL_VIEW`, `SOCIAL_SET_BADGE`, `SOCIAL_SEND`, `REFETCH_PAGE`, `SOCIAL_BADGES_PROVIDED`, `SOCIAL_BADGES_FAILED`, `SOCIAL_MODERATION_SCORED`, `SOCIAL_MODERATION_FAILED`, `PendingDeleted`, `TokenDeleted`, `PendingStored`, `ConnFailed`, `TokenLoaded`, `NamedLoaded`, `BadgesReady`, `PendingLoaded`, `ModerationStored`, `ConnLoaded`, `ConnArchived`, `ConnReady`, `MessagesLoaded`, `ConnCreated`, `NamedReopened`, `BadgeStored`, `MessageCreated`, `ActivityStored` | `SOCIAL_OPENED`, `SOCIAL_VIEWED`, `SOCIAL_BADGE_SET`, `SOCIAL_SENT`, `SOCIAL_CONNECTION_REJECTED`, `SOCIAL_CONNECTION_FAILED`, `SOCIAL_BADGES_REQUESTED`, `SOCIAL_MODERATION_REQUESTED`, `PendingStored`, `PendingLoaded`, `PendingDeleted`, `TokenDeleted`, `TokenLoaded`, `BadgesReady`, `ConnCreated`, `ConnLoaded`, `NamedLoaded`, `NamedReopened`, `ConnArchived`, `ConnReady`, `MessagesLoaded`, `BadgeStored`, `MessageCreated`, `ActivityStored`, `ModerationStored`, `ConnFailed` |
-| `SocialPeople` | `SOCIAL_INVITE`, `SOCIAL_ACCEPT_INVITE`, `SOCIAL_CONTACTS`, `SOCIAL_REMOVE_CONTACT`, `SOCIAL_FOLLOW`, `SOCIAL_UNFOLLOW`, `SOCIAL_FOLLOWING`, `SOCIAL_FOLLOWERS`, `SOCIAL_SET_PROFILE`, `SOCIAL_PROFILES`, `InviteTokenDrawn`, `PeopleFailed`, `ContactCreated`, `InviteLoaded`, `InviteAccepted`, `ContactsLoaded`, `RemoveLoaded`, `FollowingLoaded`, `FollowersLoaded`, `ProfilesLoaded`, `FollowStored`, `UnfollowStored`, `ProfileStored`, `ContactRemoved` | `SOCIAL_INVITE_RESULT`, `SOCIAL_ACCEPT_INVITE_RESULT`, `SOCIAL_CONTACTS_RESULT`, `SOCIAL_REMOVE_CONTACT_RESULT`, `SOCIAL_FOLLOW_RESULT`, `SOCIAL_UNFOLLOW_RESULT`, `SOCIAL_FOLLOWING_RESULT`, `SOCIAL_FOLLOWERS_RESULT`, `SOCIAL_SET_PROFILE_RESULT`, `SOCIAL_PROFILES_RESULT`, `SOCIAL_PEOPLE_FAILED`, `InviteTokenDrawn`, `ContactCreated`, `InviteLoaded`, `InviteAccepted`, `ContactsLoaded`, `RemoveLoaded`, `ContactRemoved`, `FollowStored`, `UnfollowStored`, `FollowingLoaded`, `FollowersLoaded`, `ProfileStored`, `ProfilesLoaded`, `PeopleFailed` |
+| `SocialInviteAccept` | `SOCIAL_ACCEPT_INVITE`, `InviteLoaded`, `PeopleFailed`, `InviteAccepted` | `SOCIAL_ACCEPT_INVITE_RESULT`, `SOCIAL_PEOPLE_FAILED`, `InviteLoaded`, `InviteAccepted`, `PeopleFailed` |
+| `SocialPeople` | `SOCIAL_INVITE`, `SOCIAL_CONTACTS`, `SOCIAL_REMOVE_CONTACT`, `SOCIAL_FOLLOW`, `SOCIAL_UNFOLLOW`, `SOCIAL_FOLLOWING`, `SOCIAL_FOLLOWERS`, `SOCIAL_SET_PROFILE`, `SOCIAL_PROFILES`, `InviteTokenDrawn`, `PeopleFailed`, `ContactCreated`, `ContactsLoaded`, `RemoveLoaded`, `FollowingLoaded`, `FollowersLoaded`, `ProfilesLoaded`, `FollowStored`, `UnfollowStored`, `ProfileStored`, `ContactRemoved` | `SOCIAL_INVITE_RESULT`, `SOCIAL_CONTACTS_RESULT`, `SOCIAL_REMOVE_CONTACT_RESULT`, `SOCIAL_FOLLOW_RESULT`, `SOCIAL_UNFOLLOW_RESULT`, `SOCIAL_FOLLOWING_RESULT`, `SOCIAL_FOLLOWERS_RESULT`, `SOCIAL_SET_PROFILE_RESULT`, `SOCIAL_PROFILES_RESULT`, `SOCIAL_PEOPLE_FAILED`, `InviteTokenDrawn`, `ContactCreated`, `ContactsLoaded`, `RemoveLoaded`, `ContactRemoved`, `FollowStored`, `UnfollowStored`, `FollowingLoaded`, `FollowersLoaded`, `ProfileStored`, `ProfilesLoaded`, `PeopleFailed` |
 
 **Config knobs**
 
@@ -2549,6 +2639,7 @@ Entity: `NodePresence` (persistent)
 | `SocialConnections` | `flagThreshold` | `number` | Flag threshold |
 | `SocialConnections` | `moderationFromLlm` | `boolean` | Moderate with a model |
 | `SocialConnections` | `pageSize` | `number` | Messages per page |
+| `SocialInviteAccept` | `stepOwner` | `string` |  |
 | `SocialPeople` | `epoch` | `instant` |  |
 | `SocialPeople` | `maxRows` | `number` | Rows read per request |
 | `SocialPeople` | `tokenBytes` | `number` | Invite token size in bytes |
@@ -2582,6 +2673,59 @@ Entity: `StoreCopyRun` (runtime)
 | `StoreCopy` | `pgHost` | `string` | Postgres host |
 | `StoreCopy` | `pgPort` | `number` | Postgres port |
 | `StoreCopy` | `sampleSize` | `number` | Sample size |
+
+### `std-store-migration`
+
+one declared conversion of the stored rows of one entity, for a release that changes a stored field (P-070, G-CROSS-850). An app composes it once per changed field, bound to that entity (`trait LeaveStartMigration = Migration.traits.StoreMigration -> LeaveRequestRecord { config { field: "startDate", kind: date } }`) on a boot page. MIGRATE reads the rows raw with `store/sample` (a program-session-only read that returns a row the new declaration no longer fits instead of refusing it), converts the cells it must change and writes them with one `persist batch` of updates on the bound entity. `map` replaces each stored value listed in `values` with its new value, `date` keeps the date of a stored datetime text (`2026-11-23T07:00:00.000Z` becomes `2026-11-23`), `rename` copies the field into `renameTo` and clears it, and `lookup` sets a field to the id of the row of another entity whose field equals this row's field (one read of that entity, exact equality, a row already set or without a single match is left alone and counted unmatched). A cell that is neither already converted nor convertible (a map value not listed, a date that is no datetime text) is not guessed: the migration fails and names the rows. Nothing to change writes nothing, so running it again is harmless. A table holding `limit` rows or more is refused, never half converted. Outcomes are announced: MIGRATED { changed } or MIGRATION_FAILED { error, ids }.
+
+```clojure
+uses StoreMigration from "std/behaviors/std-store-migration"
+```
+
+Entity: `StoreMigrationRow` (persistent)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `StoreMigration` | `WRITTEN`, `WRITE_FAILED`, `MIGRATE`, `TARGETS_SAMPLED`, `SAMPLE_REFUSED`, `ROWS_SAMPLED`, `SAMPLED` | `MIGRATE`, `MIGRATED`, `MIGRATION_FAILED` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `StoreMigration` | `field` | `string` | Field |
+| `StoreMigration` | `kind` | `string` | Conversion |
+| `StoreMigration` | `limit` | `number` | Most rows read |
+| `StoreMigration` | `lookup` | `StoreLookupSpec` | Lookup |
+| `StoreMigration` | `renameTo` | `string` | Rename to |
+| `StoreMigration` | `runOnBoot` | `boolean` | Run on boot |
+| `StoreMigration` | `values` | `[StoreMigrationPair]` | Value map |
+
+### `std-store-seed-run`
+
+the seed logic of `orb store seed <app.lolo|app.orb> [--count N] [--seed S]`: it reads the app's program by its path, asks std-mock-seed to plan the app's whole declared mock dataset in one run (identity store first, every relation linked inside the run), then for each planned entity in store order ensures the typed Postgres table and upserts its rows, all as this command's own store session, with no viewer and no page visit. The destination is the Postgres database the app's own driver binds (its url); that driver must bind config.pgHost and config.pgPort. Re-running upserts the same ids.
+
+```clojure
+uses StoreSeedRun from "std/behaviors/std-store-seed-run"
+```
+
+Entity: `StoreSeedRun` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `ArgsCli` | `ARGS_PARSE` | `ARGS_PARSED` |
+| `StoreSeed` | `SEED_CALLED`, `SEED_ARGS_DONE`, `SEED_READ_FILE`, `SEED_READ_FAILED`, `SEED_RESOLVED`, `SEED_PLANNED`, `SEED_PLAN_FAILED`, `SEED_TABLE_NEXT`, `PG_ENSURED`, `PG_FAILED`, `SEED_WRITE_NEXT`, `PG_WRITTEN` | `SEED_ANSWERED`, `SEED_ARGS_PARSE`, `SEED_READ_FILE`, `SEED_PLAN`, `SEED_TABLE_NEXT`, `SEED_WRITE_NEXT`, `PG_ENSURE`, `PG_WRITE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `StoreSeed` | `pageSize` | `number` | Page size |
+| `StoreSeed` | `pgHost` | `string` | Postgres host |
+| `StoreSeed` | `pgPort` | `number` | Postgres port |
 
 ---
 

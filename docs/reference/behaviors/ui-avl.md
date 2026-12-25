@@ -126,10 +126,16 @@ Entity: `LiveMachineView` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `LiveMachine` | `annotations` | `DiagramNotes` | Notes |
+| `LiveMachine` | `codeLanguage` | `string` | Code language |
 | `LiveMachine` | `codeShare` | `number` | Code share |
+| `LiveMachine` | `codeText` | `string` | Code text |
+| `LiveMachine` | `codeTexts` | `[string]` | Code per transition |
 | `LiveMachine` | `diagramShare` | `number` | Diagram share |
+| `LiveMachine` | `focusCode` | `boolean` | Focus code |
 | `LiveMachine` | `focusShare` | `number` | Hovered share |
+| `LiveMachine` | `plainCode` | `boolean` | Plain code box |
 | `LiveMachine` | `showHeader` | `boolean` | Show header |
+| `LiveMachine` | `shown` | `[string]` | Shown events |
 | `LiveMachine` | `subject` | `trait` | Trait |
 | `LiveMachine` | `view` | `render-ui` | Diagram view |
 | `LiveMachineOrbit` | `expandDepth` | `number` | Expand depth |
@@ -151,7 +157,7 @@ Entity: `MapState` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `MapInteraction` | `MAP_DATA`, `MAP_CHANGES`, `MAP_POSITIONS`, `MAP_MENU_ITEMS`, `MAP_RESIZE`, `MAP_RELAYOUT`, `MAP_SWEEP`, `MAP_DIRTY`, `MAP_POINTER`, `MAP_TOGGLE`, `MAP_ZOOM`, `MAP_PAN`, `MAP_KEY`, `MAP_FIT` | `MAP_SCENE`, `MAP_LAYOUT_ASK`, `MAP_SELECTION`, `MAP_MERGE_ASKED`, `MAP_LINK_ASKED`, `MAP_UNLINK_ASKED`, `MAP_OPEN`, `MAP_EXPANDED`, `MAP_ACTION`, `MAP_PINNED`, `MAP_SWEEP`, `MAP_DIRTY`, `MAP_RELAYOUT`, `MAP_TOGGLE`, `MAP_FIT` |
+| `MapInteraction` | `MAP_DATA`, `MAP_CHANGES`, `MAP_POSITIONS`, `MAP_MENU_ITEMS`, `MAP_RESIZE`, `MAP_RELAYOUT`, `MAP_SWEEP`, `MAP_DIRTY`, `MAP_PAINT`, `MAP_POINTER`, `MAP_TOGGLE`, `MAP_ZOOM`, `MAP_PAN`, `MAP_KEY`, `MAP_FIT` | `MAP_SCENE`, `MAP_LAYOUT_ASK`, `MAP_SELECTION`, `MAP_MERGE_ASKED`, `MAP_LINK_ASKED`, `MAP_UNLINK_ASKED`, `MAP_OPEN`, `MAP_EXPANDED`, `MAP_ACTION`, `MAP_PINNED`, `MAP_SWEEP`, `MAP_DIRTY`, `MAP_PAINT`, `MAP_RELAYOUT`, `MAP_TOGGLE`, `MAP_FIT` |
 
 **Config knobs**
 

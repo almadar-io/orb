@@ -248,14 +248,15 @@ Entity: `AnalyticsCollector` (runtime)
 | `AnalyticsRowsFirestoreHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `AnalyticsRowsFirestoreHttp` | `pool` | `string` | Connection pool |
 | `AnalyticsRowsFirestoreHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `AnalyticsRowsFirestoreHttp` | `port` | `number` | Port |
+| `AnalyticsRowsFirestoreHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `AnalyticsRowsFirestoreHttp` | `recvBytes` | `number` | Read size |
 | `AnalyticsRowsFirestoreHttp` | `serverName` | `string` | Server name |
 | `AnalyticsRowsFirestoreHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `AnalyticsRowsFirestoreHttp` | `statusLinePattern` | `string` | Status line |
+| `AnalyticsRowsFirestoreHttp` | `stepOwner` | `string` |  |
 | `AnalyticsRowsFirestoreHttp` | `streams` | `[string]` | Streams |
 | `AnalyticsRowsFirestoreHttp` | `targetPattern` | `string` | Target |
-| `AnalyticsRowsFirestoreHttp` | `tls` | `boolean` | TLS |
+| `AnalyticsRowsFirestoreHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `AnalyticsRowsFirestoreHttp` | `tokenPattern` | `string` | Token |
 | `AnalyticsRowsFirestoreHttp` | `valuePattern` | `string` | Header value |
 | `AnalyticsRowsFirestoreTokenHttp` | `alpn` | `[string]` | ALPN |
@@ -281,17 +282,19 @@ Entity: `AnalyticsCollector` (runtime)
 | `AnalyticsRowsFirestoreTokenHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `AnalyticsRowsFirestoreTokenHttp` | `pool` | `string` | Connection pool |
 | `AnalyticsRowsFirestoreTokenHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `AnalyticsRowsFirestoreTokenHttp` | `port` | `number` | Port |
+| `AnalyticsRowsFirestoreTokenHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `AnalyticsRowsFirestoreTokenHttp` | `recvBytes` | `number` | Read size |
 | `AnalyticsRowsFirestoreTokenHttp` | `serverName` | `string` | Server name |
 | `AnalyticsRowsFirestoreTokenHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `AnalyticsRowsFirestoreTokenHttp` | `statusLinePattern` | `string` | Status line |
+| `AnalyticsRowsFirestoreTokenHttp` | `stepOwner` | `string` |  |
 | `AnalyticsRowsFirestoreTokenHttp` | `streams` | `[string]` | Streams |
 | `AnalyticsRowsFirestoreTokenHttp` | `targetPattern` | `string` | Target |
-| `AnalyticsRowsFirestoreTokenHttp` | `tls` | `boolean` | TLS |
+| `AnalyticsRowsFirestoreTokenHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `AnalyticsRowsFirestoreTokenHttp` | `tokenPattern` | `string` | Token |
 | `AnalyticsRowsFirestoreTokenHttp` | `valuePattern` | `string` | Header value |
 | `AnalyticsRowsFirestoreTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `AnalyticsRowsFirestoreTimeout` | `stepOwner` | `string` |  |
 | `AnalyticsRowsFirestoreTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `AnalyticsRowsRowStoreDriver` | `auth` | `std-firestore::FirestoreAuth` | Authentication |
 | `AnalyticsRowsRowStoreDriver` | `databaseId` | `string` | Database id |
@@ -303,6 +306,7 @@ Entity: `AnalyticsCollector` (runtime)
 | `AnalyticsRowsRowStoreDriver` | `scope` | `string` | Token scope |
 | `AnalyticsRowsRowStoreDriver` | `serviceAccountCredential` | `secret` | Service-account credential |
 | `AnalyticsRowsRowStoreDriver` | `serviceAccountTokenCredential` | `secret` | Service-account access token credential |
+| `AnalyticsRowsRowStoreDriver` | `stepOwner` | `string` |  |
 | `AnalyticsRowsRowStoreDriver` | `tokenUrl` | `url` | Token URL |
 | `AnalyticsRowsRowStoreDriver` | `transactionAttempts` | `number` | Transaction attempts |
 | `AnalyticsRowsRowStoreDriver` | `writeCapabilities` | `std-firestore::WriteCapabilities` | Write capabilities |
@@ -315,7 +319,7 @@ the collector std-analytics reports to. A beacon (`{ n, d, u, r?, w?, p? }` JSON
 uses AnalyticsCollector from "std/behaviors/std-analytics-collector"
 ```
 
-Entity: `AnalyticsEvent` (persistent)
+Entity: `AnalyticsRetentionLog` (runtime)
 
 **Traits**
 
@@ -336,6 +340,7 @@ Entity: `AnalyticsEvent` (persistent)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `AnalyticsIntake` | `countryHeader` | `string` | Country header |
 | `AnalyticsIntake` | `domains` | `[string]` | Accepted sites |
 | `AnalyticsIntake` | `epoch` | `instant` | Epoch |
 | `AnalyticsIntake` | `statusSlot` | `slot` | Status slot |
@@ -598,7 +603,7 @@ Entity: `AppHostingBoard` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AhGcloud` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `AhGcloud` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `AhApiFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `AhApi` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `AH_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `AH_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `AhToken` | `GCLOUD_TOKEN_ENSURE`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` | `AH_TOKEN_READY`, `AH_TOKEN_MISSING`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` |
@@ -617,6 +622,7 @@ Entity: `AppHostingBoard` (runtime)
 | `AhGcloud` | `passEnv` | `[string]` | Host variables passed through |
 | `AhGcloud` | `priority` | `string` | Scheduling priority |
 | `AhGcloud` | `stdio` | `string` | Standard streams |
+| `AhGcloud` | `stepOwner` | `string` |  |
 | `AhApi` | `alpn` | `[string]` | ALPN |
 | `AhApi` | `bodyMethods` | `[string]` | Body methods |
 | `AhApi` | `chunkSizePattern` | `string` | Chunk size |
@@ -640,14 +646,15 @@ Entity: `AppHostingBoard` (runtime)
 | `AhApi` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `AhApi` | `pool` | `string` | Connection pool |
 | `AhApi` | `poolUses` | `number` | Calls per pooled socket |
-| `AhApi` | `port` | `number` | Port |
+| `AhApi` | `port` | `std-http-client::HttpPortPart` | Port |
 | `AhApi` | `recvBytes` | `number` | Read size |
 | `AhApi` | `serverName` | `string` | Server name |
 | `AhApi` | `signatureHeaders` | `[string]` | Signature headers |
 | `AhApi` | `statusLinePattern` | `string` | Status line |
+| `AhApi` | `stepOwner` | `string` |  |
 | `AhApi` | `streams` | `[string]` | Streams |
 | `AhApi` | `targetPattern` | `string` | Target |
-| `AhApi` | `tls` | `boolean` | TLS |
+| `AhApi` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `AhApi` | `tokenPattern` | `string` | Token |
 | `AhApi` | `valuePattern` | `string` | Header value |
 | `AhToken` | `clientId` | `secret` | OAuth client id credential |
@@ -689,7 +696,7 @@ Entity: `AwsBoard` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AwsCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `AwsCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `AwsView` | `BOARD_OPEN`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `BOARD_LOADING`, `BOARD_SHOW`, `BOARD_FAILED`, `BOARD_DETAIL`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED`, `ROW_ACTION_CLICKED` | `BOARD_LOAD`, `BOARD_REFRESH`, `BOARD_ROW_OPENED`, `BOARD_ROW_ACTION`, `ROW_ACTION_CLICKED`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED` |
 | `AwsStatus` | `AWS_LOAD`, `AWS_REFRESH`, `AWS_SHOW`, `AWS_ROW_OPENED`, `AWS_RAN`, `AWS_CLI_FAILED`, `AWS_BUCKET_NEXT`, `AWS_QUOTA_NEXT` | `AWS_BOARD`, `AWS_LOAD`, `AWS_SHOW`, `AWS_BOARD_LOADING`, `AWS_BOARD_SHOW`, `AWS_BOARD_FAILED`, `AWS_BOARD_DETAIL`, `AWS_RUN`, `AWS_BUCKET_NEXT`, `AWS_QUOTA_NEXT` |
 
@@ -705,6 +712,7 @@ Entity: `AwsBoard` (runtime)
 | `AwsCli` | `passEnv` | `[string]` | Host variables passed through |
 | `AwsCli` | `priority` | `string` | Scheduling priority |
 | `AwsCli` | `stdio` | `string` | Standard streams |
+| `AwsCli` | `stepOwner` | `string` |  |
 | `AwsView` | `bodyContent` | `render-ui` | Body content tree |
 | `AwsView` | `emptyDescription` | `string` | Empty description |
 | `AwsView` | `emptyTitle` | `string` | Empty title |
@@ -782,6 +790,7 @@ Entity: `BucketUsageRun` (runtime)
 | `BucketUsage` | `buckets` | `[string]` | Buckets |
 | `BucketUsage` | `depth` | `number` | Prefix depth |
 | `BucketUsage` | `intervalMs` | `number` | Re-read period |
+| `BucketUsage` | `stepOwner` | `string` |  |
 | `BucketUsageView` | `bodyContent` | `node` | Body content tree |
 | `BucketUsageView` | `prefixOpenEvent` | `event` | On prefix click |
 | `BucketUsageView` | `title` | `string` | Title |
@@ -789,17 +798,22 @@ Entity: `BucketUsageRun` (runtime)
 | `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
 | `StorageClient` | `clientOps` | `[string]` | What a client may do |
 | `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
+| `StorageClient` | `stepOwner` | `string` |  |
 | `StorageGate` | `hostEnv` | `string` | Host variable |
 | `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
 | `StorageGate` | `port` | `number` | Port |
 | `StorageGate` | `publicUrlEnv` | `string` | Public url variable |
 | `StorageGate` | `region` | `string` | Signing region |
 | `StorageGate` | `regionEnv` | `string` | Region variable |
+| `StorageGate` | `stepOwner` | `string` |  |
 | `StorageGate` | `tls` | `boolean` | TLS |
 | `StorageCall` | `bucketPublic` | `boolean` | Is the bucket itself publicly readable? |
 | `StorageCall` | `pathPrefix` | `string` | Path prefix |
 | `StorageCall` | `pathStyle` | `boolean` | Bucket in the path |
+| `StorageCall` | `stepOwner` | `string` |  |
 | `StorageSigner` | `secretAccessKey` | `secret` | Secret access key credential |
+| `StorageSigner` | `stepOwner` | `string` |  |
+| `StorageKeyed` | `stepOwner` | `string` |  |
 | `StorageHttp` | `alpn` | `[string]` | ALPN |
 | `StorageHttp` | `bodyMethods` | `[string]` | Body methods |
 | `StorageHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -823,22 +837,25 @@ Entity: `BucketUsageRun` (runtime)
 | `StorageHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `StorageHttp` | `pool` | `string` | Connection pool |
 | `StorageHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `StorageHttp` | `port` | `number` | Port |
+| `StorageHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `StorageHttp` | `recvBytes` | `number` | Read size |
 | `StorageHttp` | `serverName` | `string` | Server name |
 | `StorageHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `StorageHttp` | `statusLinePattern` | `string` | Status line |
+| `StorageHttp` | `stepOwner` | `string` |  |
 | `StorageHttp` | `streams` | `[string]` | Streams |
 | `StorageHttp` | `targetPattern` | `string` | Target |
-| `StorageHttp` | `tls` | `boolean` | TLS |
+| `StorageHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `StorageHttp` | `tokenPattern` | `string` | Token |
 | `StorageHttp` | `valuePattern` | `string` | Header value |
 | `StorageTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `StorageTimeout` | `stepOwner` | `string` |  |
 | `StorageTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `StorageRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `StorageRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `StorageRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `StorageRetry` | `multiplier` | `number` | Backoff multiplier |
+| `StorageRetry` | `stepOwner` | `string` |  |
 
 ### `std-ci-run-logs`
 
@@ -854,7 +871,7 @@ Entity: `CiRunLogsRead` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CiLogsGh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `CiLogsGh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `CiRunLogs` | `CI_LOGS_LOAD`, `CI_LOGS_RAN`, `CI_LOGS_NEXT`, `CI_LOGS_GH_FAILED` | `CI_LOGS`, `CI_LOGS_FAILED`, `CI_LOGS_GH`, `CI_LOGS_LOAD`, `CI_LOGS_READING`, `CI_LOGS_SHOWN`, `CI_LOGS_VIEW_FAILED`, `CI_LOGS_NEXT` |
 | `CiRunLogsView` | `CI_LOGS_READING`, `CI_LOGS_SHOWN`, `CI_LOGS_VIEW_FAILED` | none |
 
@@ -870,6 +887,7 @@ Entity: `CiRunLogsRead` (runtime)
 | `CiLogsGh` | `passEnv` | `[string]` | Host variables passed through |
 | `CiLogsGh` | `priority` | `string` | Scheduling priority |
 | `CiLogsGh` | `stdio` | `string` | Standard streams |
+| `CiLogsGh` | `stepOwner` | `string` |  |
 | `CiRunLogs` | `loadOnInit` | `boolean` | Load from the page route |
 | `CiRunLogsView` | `statusSlot` | `slot` | Status slot |
 
@@ -893,7 +911,7 @@ Entity: `CiStatusBoard` (runtime)
 | `CiRetry` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ATTEMPT`, `RETRY_SCHEDULED`, `COMPLETED`, `GAVE_UP`, `TIMER_DUE` |
 | `CiBoard` | `BOARD_OPEN`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `BOARD_LOADING`, `BOARD_SHOW`, `BOARD_FAILED`, `BOARD_DETAIL`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED`, `ROW_ACTION_CLICKED` | `BOARD_LOAD`, `BOARD_REFRESH`, `BOARD_ROW_OPENED`, `BOARD_ROW_ACTION`, `ROW_ACTION_CLICKED`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED` |
 | `CiRunLogs` | `CI_LOGS_LOAD`, `CI_LOGS_RAN`, `CI_LOGS_NEXT`, `CI_LOGS_GH_FAILED` | `CI_LOGS`, `CI_LOGS_FAILED`, `CI_LOGS_GH`, `CI_LOGS_LOAD`, `CI_LOGS_READING`, `CI_LOGS_SHOWN`, `CI_LOGS_VIEW_FAILED`, `CI_LOGS_NEXT` |
-| `CiLogsGh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `CiLogsGh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `CiStatus` | `CI_STATUS_LOAD`, `CI_STATUS_REFRESH`, `CI_ANSWER`, `CI_ATTEMPT`, `CI_GQL_ANSWERED`, `CI_GQL_FAILED`, `CI_GAVE_UP`, `CI_READ_FAILED` | `CI_STATUS`, `CI_GQL`, `CI_RETRY_START`, `CI_RETRY_SUCCEEDED`, `CI_RETRY_FAILED`, `CI_RETRY_CANCEL`, `CI_BOARD_LOADING`, `CI_BOARD_SHOW`, `CI_BOARD_FAILED`, `CI_DETAIL_ROWS`, `CI_ANSWER`, `CI_READ_FAILED` |
 | `CiDetail` | `CI_DETAIL_ROWS`, `CI_DETAIL_OPEN`, `CI_DETAIL_NEXT`, `CI_JOBS_READ`, `CI_JOBS_FAILED`, `CI_LOGS`, `CI_LOGS_FAILED` | `CI_JOBS`, `CI_BOARD_DETAIL`, `CI_LOGS_LOAD`, `CI_DETAIL_NEXT` |
 
@@ -928,22 +946,25 @@ Entity: `CiStatusBoard` (runtime)
 | `CiGhHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CiGhHttp` | `pool` | `string` | Connection pool |
 | `CiGhHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CiGhHttp` | `port` | `number` | Port |
+| `CiGhHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CiGhHttp` | `recvBytes` | `number` | Read size |
 | `CiGhHttp` | `serverName` | `string` | Server name |
 | `CiGhHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CiGhHttp` | `statusLinePattern` | `string` | Status line |
+| `CiGhHttp` | `stepOwner` | `string` |  |
 | `CiGhHttp` | `streams` | `[string]` | Streams |
 | `CiGhHttp` | `targetPattern` | `string` | Target |
-| `CiGhHttp` | `tls` | `boolean` | TLS |
+| `CiGhHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CiGhHttp` | `tokenPattern` | `string` | Token |
 | `CiGhHttp` | `valuePattern` | `string` | Header value |
 | `CiGhTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `CiGhTimeout` | `stepOwner` | `string` |  |
 | `CiGhTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `CiRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `CiRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `CiRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `CiRetry` | `multiplier` | `number` | Backoff multiplier |
+| `CiRetry` | `stepOwner` | `string` |  |
 | `CiBoard` | `bodyContent` | `render-ui` | Body content tree |
 | `CiBoard` | `emptyDescription` | `string` | Empty description |
 | `CiBoard` | `emptyTitle` | `string` | Empty title |
@@ -965,6 +986,7 @@ Entity: `CiStatusBoard` (runtime)
 | `CiLogsGh` | `passEnv` | `[string]` | Host variables passed through |
 | `CiLogsGh` | `priority` | `string` | Scheduling priority |
 | `CiLogsGh` | `stdio` | `string` | Standard streams |
+| `CiLogsGh` | `stepOwner` | `string` |  |
 | `CiStatus` | `appId` | `number` | Checks app id |
 | `CiStatus` | `cacheTtlMs` | `number` | Cache window |
 | `CiStatus` | `checkSuiteDepth` | `number` | Check suites per repository |
@@ -989,7 +1011,7 @@ Entity: `KeyedRun` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `CliKeyed` | `CLI_RUN`, `CLI_CANCEL`, `KEY_REFUSED` | `CLI_FAILED`, `DELIVERY_REJECTED`, `KEYED_RUN`, `KEYED_CANCEL` |
-| `KeyedCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `KeyedCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 
 **Config knobs**
 
@@ -1003,6 +1025,7 @@ Entity: `KeyedRun` (runtime)
 | `KeyedCli` | `passEnv` | `[string]` | Host variables passed through |
 | `KeyedCli` | `priority` | `string` | Scheduling priority |
 | `KeyedCli` | `stdio` | `string` | Standard streams |
+| `KeyedCli` | `stepOwner` | `string` |  |
 
 ### `std-cloud-run-board`
 
@@ -1018,8 +1041,8 @@ Entity: `CloudRunBoard` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CrGcloud` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `CrBq` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `CrGcloud` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `CrBq` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `CrMonitoringFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `CrMonitoring` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `CR_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `CR_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `CrToken` | `GCLOUD_TOKEN_ENSURE`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` | `CR_TOKEN_READY`, `CR_TOKEN_MISSING`, `GCLOUD_TOKEN_PROBED`, `GCLOUD_TOKEN_PROBE_FAILED`, `GCLOUD_TOKEN_CONNECTED`, `GCLOUD_TOKEN_CONNECT_FAILED` |
@@ -1038,6 +1061,7 @@ Entity: `CloudRunBoard` (runtime)
 | `CrGcloud` | `passEnv` | `[string]` | Host variables passed through |
 | `CrGcloud` | `priority` | `string` | Scheduling priority |
 | `CrGcloud` | `stdio` | `string` | Standard streams |
+| `CrGcloud` | `stepOwner` | `string` |  |
 | `CrBq` | `binaryOutput` | `boolean` | Binary output |
 | `CrBq` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `CrBq` | `cwd` | `string` | Working directory |
@@ -1046,6 +1070,7 @@ Entity: `CloudRunBoard` (runtime)
 | `CrBq` | `passEnv` | `[string]` | Host variables passed through |
 | `CrBq` | `priority` | `string` | Scheduling priority |
 | `CrBq` | `stdio` | `string` | Standard streams |
+| `CrBq` | `stepOwner` | `string` |  |
 | `CrMonitoring` | `alpn` | `[string]` | ALPN |
 | `CrMonitoring` | `bodyMethods` | `[string]` | Body methods |
 | `CrMonitoring` | `chunkSizePattern` | `string` | Chunk size |
@@ -1069,14 +1094,15 @@ Entity: `CloudRunBoard` (runtime)
 | `CrMonitoring` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CrMonitoring` | `pool` | `string` | Connection pool |
 | `CrMonitoring` | `poolUses` | `number` | Calls per pooled socket |
-| `CrMonitoring` | `port` | `number` | Port |
+| `CrMonitoring` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CrMonitoring` | `recvBytes` | `number` | Read size |
 | `CrMonitoring` | `serverName` | `string` | Server name |
 | `CrMonitoring` | `signatureHeaders` | `[string]` | Signature headers |
 | `CrMonitoring` | `statusLinePattern` | `string` | Status line |
+| `CrMonitoring` | `stepOwner` | `string` |  |
 | `CrMonitoring` | `streams` | `[string]` | Streams |
 | `CrMonitoring` | `targetPattern` | `string` | Target |
-| `CrMonitoring` | `tls` | `boolean` | TLS |
+| `CrMonitoring` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CrMonitoring` | `tokenPattern` | `string` | Token |
 | `CrMonitoring` | `valuePattern` | `string` | Header value |
 | `CrToken` | `clientId` | `secret` | OAuth client id credential |
@@ -1154,8 +1180,8 @@ Entity: `DbBackupRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `DumpCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `PsqlCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `DumpCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `PsqlCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `DbBackup` | `DB_BOX`, `DB_BOX_UNREAD`, `BACKUP_ASKED`, `BACKUP_RUN`, `DB_NEXT`, `DB_DUMPED`, `DB_DUMP_REFUSED`, `DB_UPLOADED`, `DB_CLEAN`, `DB_LISTED`, `DB_DELETE`, `DB_DELETED`, `DB_STORE_FAILED`, `RESTORE`, `DB_DOWNLOADED`, `DB_UNPACKED`, `DB_RESTORED`, `DB_RESTORE_REFUSED` | `BACKUP_DONE`, `BACKUP_FAILED`, `RESTORE_DONE`, `RESTORE_FAILED`, `BACKUP_RUN`, `RESTORE`, `BACKUP_ANSWERED`, `DB_UNPACKED`, `DB_NEXT`, `DB_CLEAN`, `DB_DELETE`, `DB_DUMP_EXEC`, `DB_PSQL_EXEC`, `STORAGE_UPLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_DOWNLOAD` |
 | `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_UPLOAD_MANY`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL`, `STORAGE_DO_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_UPLOAD`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL`, `STORAGE_REQUEST` |
 | `StorageGate` | `STORAGE_ENV_HOST`, `STORAGE_ENV_HOST_UNREAD`, `STORAGE_ENV_REGION`, `STORAGE_ENV_REGION_UNREAD`, `STORAGE_ENV_KEY_ID`, `STORAGE_ENV_KEY_ID_UNREAD`, `STORAGE_ENV_PUBLIC`, `STORAGE_ENV_PUBLIC_UNREAD`, `STORAGE_REQUEST` | `STORAGE_FAILED`, `STORAGE_READY` |
@@ -1178,6 +1204,7 @@ Entity: `DbBackupRun` (runtime)
 | `DumpCli` | `passEnv` | `[string]` | Host variables passed through |
 | `DumpCli` | `priority` | `string` | Scheduling priority |
 | `DumpCli` | `stdio` | `string` | Standard streams |
+| `DumpCli` | `stepOwner` | `string` |  |
 | `PsqlCli` | `binaryOutput` | `boolean` | Binary output |
 | `PsqlCli` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `PsqlCli` | `cwd` | `string` | Working directory |
@@ -1186,6 +1213,7 @@ Entity: `DbBackupRun` (runtime)
 | `PsqlCli` | `passEnv` | `[string]` | Host variables passed through |
 | `PsqlCli` | `priority` | `string` | Scheduling priority |
 | `PsqlCli` | `stdio` | `string` | Standard streams |
+| `PsqlCli` | `stepOwner` | `string` |  |
 | `DbBackup` | `databases` | `[string]` | Databases |
 | `DbBackup` | `dumpArgs` | `[string]` | Extra pg_dump arguments |
 | `DbBackup` | `host` | `string` | Postgres host |
@@ -1202,17 +1230,22 @@ Entity: `DbBackupRun` (runtime)
 | `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
 | `StorageClient` | `clientOps` | `[string]` | What a client may do |
 | `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
+| `StorageClient` | `stepOwner` | `string` |  |
 | `StorageGate` | `hostEnv` | `string` | Host variable |
 | `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
 | `StorageGate` | `port` | `number` | Port |
 | `StorageGate` | `publicUrlEnv` | `string` | Public url variable |
 | `StorageGate` | `region` | `string` | Signing region |
 | `StorageGate` | `regionEnv` | `string` | Region variable |
+| `StorageGate` | `stepOwner` | `string` |  |
 | `StorageGate` | `tls` | `boolean` | TLS |
 | `StorageCall` | `bucketPublic` | `boolean` | Is the bucket itself publicly readable? |
 | `StorageCall` | `pathPrefix` | `string` | Path prefix |
 | `StorageCall` | `pathStyle` | `boolean` | Bucket in the path |
+| `StorageCall` | `stepOwner` | `string` |  |
 | `StorageSigner` | `secretAccessKey` | `secret` | Secret access key credential |
+| `StorageSigner` | `stepOwner` | `string` |  |
+| `StorageKeyed` | `stepOwner` | `string` |  |
 | `StorageHttp` | `alpn` | `[string]` | ALPN |
 | `StorageHttp` | `bodyMethods` | `[string]` | Body methods |
 | `StorageHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -1236,22 +1269,25 @@ Entity: `DbBackupRun` (runtime)
 | `StorageHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `StorageHttp` | `pool` | `string` | Connection pool |
 | `StorageHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `StorageHttp` | `port` | `number` | Port |
+| `StorageHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `StorageHttp` | `recvBytes` | `number` | Read size |
 | `StorageHttp` | `serverName` | `string` | Server name |
 | `StorageHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `StorageHttp` | `statusLinePattern` | `string` | Status line |
+| `StorageHttp` | `stepOwner` | `string` |  |
 | `StorageHttp` | `streams` | `[string]` | Streams |
 | `StorageHttp` | `targetPattern` | `string` | Target |
-| `StorageHttp` | `tls` | `boolean` | TLS |
+| `StorageHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `StorageHttp` | `tokenPattern` | `string` | Token |
 | `StorageHttp` | `valuePattern` | `string` | Header value |
 | `StorageTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `StorageTimeout` | `stepOwner` | `string` |  |
 | `StorageTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `StorageRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `StorageRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `StorageRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `StorageRetry` | `multiplier` | `number` | Backoff multiplier |
+| `StorageRetry` | `stepOwner` | `string` |  |
 
 ### `std-db-board`
 
@@ -1302,14 +1338,15 @@ Entity: `DbBoardRun` (runtime)
 | `DbbLocalHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `DbbLocalHttp` | `pool` | `string` | Connection pool |
 | `DbbLocalHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `DbbLocalHttp` | `port` | `number` | Port |
+| `DbbLocalHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `DbbLocalHttp` | `recvBytes` | `number` | Read size |
 | `DbbLocalHttp` | `serverName` | `string` | Server name |
 | `DbbLocalHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `DbbLocalHttp` | `statusLinePattern` | `string` | Status line |
+| `DbbLocalHttp` | `stepOwner` | `string` |  |
 | `DbbLocalHttp` | `streams` | `[string]` | Streams |
 | `DbbLocalHttp` | `targetPattern` | `string` | Target |
-| `DbbLocalHttp` | `tls` | `boolean` | TLS |
+| `DbbLocalHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `DbbLocalHttp` | `tokenPattern` | `string` | Token |
 | `DbbLocalHttp` | `valuePattern` | `string` | Header value |
 | `DbbRemoteHttp` | `alpn` | `[string]` | ALPN |
@@ -1335,14 +1372,15 @@ Entity: `DbBoardRun` (runtime)
 | `DbbRemoteHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `DbbRemoteHttp` | `pool` | `string` | Connection pool |
 | `DbbRemoteHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `DbbRemoteHttp` | `port` | `number` | Port |
+| `DbbRemoteHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `DbbRemoteHttp` | `recvBytes` | `number` | Read size |
 | `DbbRemoteHttp` | `serverName` | `string` | Server name |
 | `DbbRemoteHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `DbbRemoteHttp` | `statusLinePattern` | `string` | Status line |
+| `DbbRemoteHttp` | `stepOwner` | `string` |  |
 | `DbbRemoteHttp` | `streams` | `[string]` | Streams |
 | `DbbRemoteHttp` | `targetPattern` | `string` | Target |
-| `DbbRemoteHttp` | `tls` | `boolean` | TLS |
+| `DbbRemoteHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `DbbRemoteHttp` | `tokenPattern` | `string` | Token |
 | `DbbRemoteHttp` | `valuePattern` | `string` | Header value |
 | `DbbDelay` | `delayMs` | `number` | Delay (ms) |
@@ -1370,7 +1408,7 @@ Entity: `DbExploreRun` (runtime)
 |---|---|---|
 | `DbExplore` | `DB_ASKED`, `HEALTH_SAMPLE`, `HEALTH_STEP`, `DB_NEXT`, `DB_RESULT`, `DB_FAILED` | `HEALTH_SAMPLE`, `HEALTH_STEP`, `DB_ANSWERED`, `DB_NEXT`, `PG_QUERY` |
 | `PostgresClient` | `PG_QUERY`, `SQL_GUARD_CHECKED`, `SQL_ROWS`, `SQL_FAILED`, `STORE_FAILED` | `PG_RESULT`, `PG_FAILED`, `SQL_GUARD_CHECK`, `ROWS_SQL` |
-| `PostgresSession` | `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_BROKEN`, `REPLY_TIMER_ELAPSED`, `REPLY_SHUT`, `PG_CLOSED`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_TERMINATED`, `ROWS_QUERY`, `ROWS_WRITE`, `ROWS_ENSURE_INDEXES`, `ROW_READ`, `ROW_LIST`, `ROWS_SQL`, `PG_FINISH`, `PG_CONNECTED`, `PG_IO_FAILED`, `PG_OPEN`, `PG_POOL_LISTED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_PING_SENT`, `PG_PONG`, `PG_PING_FAILED`, `PG_RECEIVED`, `PG_PROOF_FAILED`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_FRAME`, `PG_FLUSH`, `PG_PLAN`, `PG_KINDS`, `PG_KINDED`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_BUILD`, `PG_COMPOSE`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_RECORD` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `ROWS_INDEXES_ENSURED`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `SQL_ROWS`, `SQL_FAILED`, `PG_WIRE_SENT`, `PG_BROKEN`, `PG_BUILD`, `PG_CLOSED`, `PG_TERMINATED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_OPEN`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_PING_SENT`, `PG_PING_FAILED`, `PG_PONG`, `PG_COMPOSE`, `PG_CONNECTED`, `PG_FINISH`, `PG_FLUSH`, `PG_FRAME`, `PG_IO_FAILED`, `PG_KINDED`, `PG_KINDS`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_PLAN`, `PG_PROOF_FAILED`, `PG_RECEIVED`, `PG_RECORD`, `REPLY_WAIT`, `REPLY_WAIT_DONE`, `REPLY_SHUT` |
+| `PostgresSession` | `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_BROKEN`, `REPLY_TIMER_ELAPSED`, `REPLY_SHUT`, `PG_CLOSED`, `PG_POOLED`, `PG_POOL_COUNTED`, `PG_POOL_PUT_FAILED`, `PG_TERMINATED`, `ROWS_QUERY`, `ROWS_WRITE`, `ROWS_ENSURE_INDEXES`, `ROW_READ`, `ROW_LIST`, `ROWS_SQL`, `PG_FINISH`, `PG_CONNECTED`, `PG_IO_FAILED`, `PG_OPEN`, `PG_SLOT_GRANTED`, `PG_POOL_LISTED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_PING_SENT`, `PG_PONG`, `PG_PING_FAILED`, `PG_RECEIVED`, `PG_PROOF_FAILED`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_FRAME`, `PG_FLUSH`, `PG_PLAN`, `PG_KINDS`, `PG_KINDED`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_BUILD`, `PG_COMPOSE`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_RECORD` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `ROWS_INDEXES_ENSURED`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `SQL_ROWS`, `SQL_FAILED`, `PG_WIRE_SENT`, `PG_BROKEN`, `PG_BUILD`, `PG_CLOSED`, `PG_TERMINATED`, `PG_POOL_TAKEN`, `PG_POOL_FAILED`, `PG_OPEN`, `PG_POOLED`, `PG_POOL_PUT_FAILED`, `PG_PING_SENT`, `PG_PING_FAILED`, `PG_PONG`, `PG_COMPOSE`, `PG_CONNECTED`, `PG_FINISH`, `PG_FLUSH`, `PG_FRAME`, `PG_IO_FAILED`, `PG_KINDED`, `PG_KINDS`, `PG_KINDS_CACHED`, `PG_KINDS_UNCACHED`, `PG_KINDS_KEPT`, `PG_KINDS_UNKEPT`, `PG_NONCE_DRAWN`, `PG_NONCE_FAILED`, `PG_OP`, `PG_OPPED`, `PG_OUTCOME`, `PG_PLAN`, `PG_PROOF_FAILED`, `PG_RECEIVED`, `PG_RECORD`, `PG_SLOT_ASK`, `REPLY_WAIT`, `REPLY_WAIT_DONE`, `REPLY_SHUT` |
 | `PostgresReplyTimer` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `PostgresGuard` | `SQL_GUARD_CHECK` | `SQL_GUARD_CHECKED` |
 
@@ -1383,10 +1421,13 @@ Entity: `DbExploreRun` (runtime)
 | `DbExplore` | `jobTtlMs` | `number` | Job lifetime |
 | `DbExplore` | `pageSize` | `number` | Rows per page |
 | `DbExplore` | `urlBase` | `string` | Server URL |
+| `PostgresSession` | `database` | `string` | Database |
 | `PostgresSession` | `host` | `string` | Host |
+| `PostgresSession` | `maxOpen` | `number` | Most sessions open at once |
 | `PostgresSession` | `password` | `secret` | Password |
 | `PostgresSession` | `pool` | `string` | Connection pool |
 | `PostgresSession` | `poolIdleMs` | `number` | Pooled session idle limit (ms) |
+| `PostgresSession` | `poolMax` | `number` | Idle sessions kept per URL |
 | `PostgresSession` | `poolUses` | `number` | Asks per pooled session |
 | `PostgresSession` | `port` | `number` | Port |
 | `PostgresSession` | `queryCapabilities` | `std-row-store-postgres::QueryCapabilities` |  |
@@ -1397,6 +1438,7 @@ Entity: `DbExploreRun` (runtime)
 | `PostgresSession` | `sslmode` | `string` | SSL mode |
 | `PostgresSession` | `statementTimeoutMs` | `number` | Statement timeout (ms) |
 | `PostgresSession` | `url` | `string` | Connection URL |
+| `PostgresSession` | `user` | `string` | User |
 | `PostgresSession` | `writeCapabilities` | `std-row-store-postgres::WriteCapabilities` |  |
 | `PostgresReplyTimer` | `delayMs` | `number` | Delay (ms) |
 
@@ -1418,19 +1460,19 @@ Entity: `DeployHostRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `HostRsync` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `HostSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `HostSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `HostCurl` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `HostRsync` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `HostSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `HostSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `HostCurl` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `HostRemote` | `REMOTE_RUN` | `REMOTE_SSH`, `REMOTE_SH` |
-| `AppRelease` | `AR_START`, `AR_REMOTE_DONE`, `AR_REMOTE_FAILED`, `AR_RSYNC_DONE`, `AR_RSYNC_FAILED` | `AR_DONE`, `AR_FAILED`, `AR_RSYNC_RUN`, `AR_REMOTE` |
-| `DeployHost` | `DEPLOY_FLEET`, `DEPLOY_APP`, `PUBLISH_CLIENT`, `CR_DONE`, `CR_FAILED`, `AR_DONE`, `AR_FAILED`, `DEPLOY_RUNTIME`, `DEPLOY_BINARY`, `ROLLBACK_APP`, `SET_STACK_ENV`, `DH_RSYNC_DONE`, `DH_RSYNC_FAILED`, `DH_REMOTE_DONE`, `DH_REMOTE_FAILED`, `DH_CURL_DONE`, `DH_CURL_FAILED` | `APP_DEPLOYED`, `DEPLOY_FAILED`, `RUNTIME_DEPLOYED`, `RUNTIME_ROLLED_BACK`, `BINARY_DEPLOYED`, `BINARY_ROLLED_BACK`, `APP_ROLLED_BACK`, `STACK_ENV_SET`, `CLIENT_RELEASED`, `CLIENT_RELEASE_FAILED`, `DH_CLIENT_START`, `DH_FLEET`, `DH_APP_FAILED`, `DH_APP_START`, `DH_RSYNC_RUN`, `DH_REMOTE`, `DH_CURL_RUN` |
-| `ClientRsync` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `ClientSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `ClientSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `AppRelease` | `AR_CHECK`, `AR_START`, `AR_REMOTE_DONE`, `AR_REMOTE_FAILED`, `AR_RSYNC_DONE`, `AR_RSYNC_FAILED`, `AR_SAMPLE_PLAN`, `AR_FIT_OK` | `AR_DONE`, `AR_FAILED`, `AR_RSYNC_RUN`, `AR_REMOTE`, `AR_SAMPLE_PLAN`, `AR_FIT_OK`, `AR_CHECKED` |
+| `DeployHost` | `DEPLOY_FLEET`, `DEPLOY_APP`, `PUBLISH_CLIENT`, `CR_DONE`, `CR_FAILED`, `AR_DONE`, `AR_FAILED`, `DEPLOY_RUNTIME`, `DEPLOY_BINARY`, `ROLLBACK_APP`, `DB_SEED`, `SET_STACK_ENV`, `AR_CHECKED`, `DH_RSYNC_DONE`, `DH_REMOTE_DONE`, `DH_RSYNC_FAILED`, `DH_REMOTE_FAILED`, `DH_CURL_DONE`, `DH_CURL_FAILED` | `APP_DEPLOYED`, `DEPLOY_FAILED`, `RUNTIME_DEPLOYED`, `RUNTIME_ROLLED_BACK`, `BINARY_DEPLOYED`, `BINARY_ROLLED_BACK`, `APP_ROLLED_BACK`, `DB_SEEDED`, `STACK_ENV_SET`, `CLIENT_RELEASED`, `CLIENT_RELEASE_FAILED`, `DH_CLIENT_START`, `DH_FLEET`, `DH_APP_FAILED`, `DH_APP_START`, `DH_RSYNC_RUN`, `DH_REMOTE`, `DH_APP_CHECK`, `DH_CURL_RUN` |
+| `ClientRsync` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `ClientSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `ClientSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `ClientRelease` | `CR_START`, `CR_REMOTE_DONE`, `CR_REMOTE_FAILED`, `CR_RSYNC_DONE`, `CR_RSYNC_FAILED` | `CR_DONE`, `CR_FAILED`, `CR_RSYNC_RUN`, `CR_SSH_RUN`, `CR_SH_RUN` |
-| `FleetSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `FleetOrb` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FleetSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FleetOrb` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `FleetPlan` | `PLAN`, `FL_NEXT`, `CLIENT_PUBLISHED`, `INDEXES_PUBLISHED`, `CLIENT_PUBLISH_FAILED`, `INDEXES_PUBLISH_FAILED`, `FL_APP_DONE` | `FLEET_DONE`, `FL_NEXT`, `FL_PART_OK`, `FL_PART_BAD`, `FL_APP_START` |
 | `FleetApp` | `FL_START`, `FL_SH_DONE`, `FL_SH_FAILED`, `FL_ORB_DONE`, `FL_ORB_FAILED`, `FL_SERVER_DONE`, `FL_SERVER_FAILED`, `FL_PART_DONE`, `FL_PART_FAILED` | `FL_DONE`, `FL_SH_RUN`, `FL_ORB_RUN`, `FL_DEPLOY_APP`, `CLIENT_PUBLISH`, `INDEXES_PUBLISH` |
 
@@ -1446,6 +1488,7 @@ Entity: `DeployHostRun` (runtime)
 | `HostRsync` | `passEnv` | `[string]` | Host variables passed through |
 | `HostRsync` | `priority` | `string` | Scheduling priority |
 | `HostRsync` | `stdio` | `string` | Standard streams |
+| `HostRsync` | `stepOwner` | `string` |  |
 | `HostSsh` | `binaryOutput` | `boolean` | Binary output |
 | `HostSsh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `HostSsh` | `cwd` | `string` | Working directory |
@@ -1454,6 +1497,7 @@ Entity: `DeployHostRun` (runtime)
 | `HostSsh` | `passEnv` | `[string]` | Host variables passed through |
 | `HostSsh` | `priority` | `string` | Scheduling priority |
 | `HostSsh` | `stdio` | `string` | Standard streams |
+| `HostSsh` | `stepOwner` | `string` |  |
 | `HostSh` | `binaryOutput` | `boolean` | Binary output |
 | `HostSh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `HostSh` | `cwd` | `string` | Working directory |
@@ -1462,6 +1506,7 @@ Entity: `DeployHostRun` (runtime)
 | `HostSh` | `passEnv` | `[string]` | Host variables passed through |
 | `HostSh` | `priority` | `string` | Scheduling priority |
 | `HostSh` | `stdio` | `string` | Standard streams |
+| `HostSh` | `stepOwner` | `string` |  |
 | `HostCurl` | `binaryOutput` | `boolean` | Binary output |
 | `HostCurl` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `HostCurl` | `cwd` | `string` | Working directory |
@@ -1470,6 +1515,7 @@ Entity: `DeployHostRun` (runtime)
 | `HostCurl` | `passEnv` | `[string]` | Host variables passed through |
 | `HostCurl` | `priority` | `string` | Scheduling priority |
 | `HostCurl` | `stdio` | `string` | Standard streams |
+| `HostCurl` | `stepOwner` | `string` |  |
 | `DeployHost` | `apiOrigin` | `string` | API origin |
 | `DeployHost` | `appExtensions` | `[string]` |  |
 | `DeployHost` | `clientFirebaseInit` | `string` | Client Firebase init |
@@ -1483,8 +1529,11 @@ Entity: `DeployHostRun` (runtime)
 | `DeployHost` | `reloads` | `[StackReload]` | Reloads after start |
 | `DeployHost` | `root` | `string` | Remote root |
 | `DeployHost` | `runtime` | `string` | Runtime |
+| `DeployHost` | `sampleSize` | `number` | Rows checked |
+| `DeployHost` | `serverRoot` | `string` | Root inside the server |
 | `DeployHost` | `service` | `string` | Service |
 | `DeployHost` | `shellOrigin` | `string` | Shell origin |
+| `DeployHost` | `stackMounts` | `[StackMount]` | Stack files per service |
 | `DeployHost` | `systemctlArgs` | `[string]` | systemctl arguments |
 | `DeployHost` | `workDir` | `string` | Work folder |
 | `ClientRsync` | `binaryOutput` | `boolean` | Binary output |
@@ -1495,6 +1544,7 @@ Entity: `DeployHostRun` (runtime)
 | `ClientRsync` | `passEnv` | `[string]` | Host variables passed through |
 | `ClientRsync` | `priority` | `string` | Scheduling priority |
 | `ClientRsync` | `stdio` | `string` | Standard streams |
+| `ClientRsync` | `stepOwner` | `string` |  |
 | `ClientSsh` | `binaryOutput` | `boolean` | Binary output |
 | `ClientSsh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `ClientSsh` | `cwd` | `string` | Working directory |
@@ -1503,6 +1553,7 @@ Entity: `DeployHostRun` (runtime)
 | `ClientSsh` | `passEnv` | `[string]` | Host variables passed through |
 | `ClientSsh` | `priority` | `string` | Scheduling priority |
 | `ClientSsh` | `stdio` | `string` | Standard streams |
+| `ClientSsh` | `stepOwner` | `string` |  |
 | `ClientSh` | `binaryOutput` | `boolean` | Binary output |
 | `ClientSh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `ClientSh` | `cwd` | `string` | Working directory |
@@ -1511,6 +1562,7 @@ Entity: `DeployHostRun` (runtime)
 | `ClientSh` | `passEnv` | `[string]` | Host variables passed through |
 | `ClientSh` | `priority` | `string` | Scheduling priority |
 | `ClientSh` | `stdio` | `string` | Standard streams |
+| `ClientSh` | `stepOwner` | `string` |  |
 | `FleetSh` | `binaryOutput` | `boolean` | Binary output |
 | `FleetSh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `FleetSh` | `cwd` | `string` | Working directory |
@@ -1519,6 +1571,7 @@ Entity: `DeployHostRun` (runtime)
 | `FleetSh` | `passEnv` | `[string]` | Host variables passed through |
 | `FleetSh` | `priority` | `string` | Scheduling priority |
 | `FleetSh` | `stdio` | `string` | Standard streams |
+| `FleetSh` | `stepOwner` | `string` |  |
 | `FleetOrb` | `binaryOutput` | `boolean` | Binary output |
 | `FleetOrb` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `FleetOrb` | `cwd` | `string` | Working directory |
@@ -1527,6 +1580,9 @@ Entity: `DeployHostRun` (runtime)
 | `FleetOrb` | `passEnv` | `[string]` | Host variables passed through |
 | `FleetOrb` | `priority` | `string` | Scheduling priority |
 | `FleetOrb` | `stdio` | `string` | Standard streams |
+| `FleetOrb` | `stepOwner` | `string` |  |
+| `FleetApp` | `publishIndexes` | `boolean` | Publish store indexes |
+| `FleetApp` | `validate` | `boolean` | Validate before upload |
 
 ### `std-deployment-registry`
 
@@ -1536,7 +1592,7 @@ the versioned deployments of named artifacts (an app, a package, a site). DEPLOY
 uses DeploymentRegistry from "std/behaviors/std-deployment-registry"
 ```
 
-Entity: `Deployment` (persistent)
+Entity: `DeploymentRun` (runtime)
 
 **Traits**
 
@@ -1565,7 +1621,7 @@ Entity: `DiskBoardRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `DbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `DbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `DiskBoardView` | `VIEW_OPEN`, `SCAN_CLICKED`, `LOOK_CLICKED`, `VIEW_LOADING`, `VIEW_SHOW`, `VIEW_FAILED`, `ROW_PICKED`, `OPEN_CLICKED`, `CRUMB_PICKED`, `PICK_CLOSED`, `DELETE_CLICKED`, `VIEW_CHECK`, `CHECK_CLOSED`, `DELETE_CONFIRMED`, `VIEW_DELETED` | `DB_SCAN`, `DB_CHECK`, `DB_DELETE`, `SCAN_CLICKED`, `LOOK_CLICKED`, `OPEN_CLICKED`, `PICK_CLOSED`, `DELETE_CLICKED`, `DELETE_CONFIRMED`, `CHECK_CLOSED` |
 | `DiskBoard` | `DB_SCAN_ASKED`, `DB_CHECK_ASKED`, `DB_DELETE_ASKED`, `DB_RAN`, `DB_RUN_FAILED` | `DB_VIEW_LOADING`, `DB_VIEW_SHOW`, `DB_VIEW_FAILED`, `DB_VIEW_CHECK`, `DB_VIEW_DELETED`, `DB_CLI_RUN` |
 
@@ -1581,6 +1637,7 @@ Entity: `DiskBoardRun` (runtime)
 | `DbCli` | `passEnv` | `[string]` | Host variables passed through |
 | `DbCli` | `priority` | `string` | Scheduling priority |
 | `DbCli` | `stdio` | `string` | Standard streams |
+| `DbCli` | `stepOwner` | `string` |  |
 | `DiskBoardView` | `bodyContent` | `node` | Body content tree |
 | `DiskBoardView` | `folderMin` | `string` | Look inside min size |
 | `DiskBoardView` | `title` | `string` | Title |
@@ -1599,7 +1656,7 @@ Entity: `DockerCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `DockerCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `DockerCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `DockerDriver` | `BUILD`, `RUN`, `STOP`, `REMOVE`, `LOGS`, `STATUS`, `LIST`, `DOCKER_EXEC`, `DOCKER_CLI_FAILED`, `DOCKER_HOST_FAILED`, `DOCKER_RAN`, `DOCKER_CLOCK`, `DOCKER_BUILD_ENDED` | `BUILD_DONE`, `RUN_DONE`, `STOP_DONE`, `REMOVE_DONE`, `LOGS_DONE`, `STATUS_DONE`, `LIST_DONE`, `DOCKER_FAILED`, `DOCKER_EXEC`, `DOCKER_CLOCK`, `DOCKER_BUILD_ENDED`, `DOCKER_HOST_FAILED` |
 
 **Config knobs**
@@ -1614,6 +1671,7 @@ Entity: `DockerCall` (runtime)
 | `DockerCli` | `passEnv` | `[string]` | Host variables passed through |
 | `DockerCli` | `priority` | `string` | Scheduling priority |
 | `DockerCli` | `stdio` | `string` | Standard streams |
+| `DockerCli` | `stepOwner` | `string` |  |
 | `DockerDriver` | `env` | `Map<string,string>` | Environment |
 
 ### `std-file-finder`
@@ -1630,7 +1688,7 @@ Entity: `FinderRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `FinderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FinderCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `FileFinder` | `FINDER_OPEN`, `CLI_DONE`, `CLI_FAILED`, `FINDER_QUERY`, `FINDER_GREP`, `FINDER_PICK` | `FINDER_LIST`, `FINDER_READY`, `FINDER_RESULTS`, `GREP_RESULTS`, `FILE_PICKED`, `FINDER_FAILED` |
 
 **Config knobs**
@@ -1645,6 +1703,7 @@ Entity: `FinderRun` (runtime)
 | `FinderCli` | `passEnv` | `[string]` | Host variables passed through |
 | `FinderCli` | `priority` | `string` | Scheduling priority |
 | `FinderCli` | `stdio` | `string` | Standard streams |
+| `FinderCli` | `stepOwner` | `string` |  |
 | `FileFinder` | `grepArgs` | `[string]` | Grep arguments |
 | `FileFinder` | `listArgs` | `[string]` | Listing arguments |
 | `FileFinder` | `maxResults` | `number` | Results shown |
@@ -1663,8 +1722,8 @@ Entity: `FirebaseDeployRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `FbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `FbSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FbSh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `FirebaseDeploy` | `CLIENT_PUBLISH`, `INDEXES_PUBLISH`, `FD_HOSTING_DONE`, `FD_HOSTING_FAILED`, `FD_INDEXES_DONE`, `FD_INDEXES_FAILED` | `CLIENT_PUBLISHED`, `CLIENT_PUBLISH_FAILED`, `INDEXES_PUBLISHED`, `INDEXES_PUBLISH_FAILED`, `FD_HOSTING_START`, `FD_INDEXES_START` |
 | `HostingPublish` | `HP_START`, `HP_FB_DONE`, `HP_FB_FAILED`, `HP_SH_DONE`, `HP_SH_FAILED` | `HP_DONE`, `HP_FAILED`, `HP_FB_RUN`, `HP_SH_RUN` |
 | `IndexesPublish` | `IP_START`, `IP_SH_DONE`, `IP_SH_FAILED`, `IP_FB_DONE`, `IP_FB_FAILED` | `IP_DONE`, `IP_FAILED`, `IP_FB_RUN`, `IP_SH_RUN` |
@@ -1681,6 +1740,7 @@ Entity: `FirebaseDeployRun` (runtime)
 | `FbCli` | `passEnv` | `[string]` | Host variables passed through |
 | `FbCli` | `priority` | `string` | Scheduling priority |
 | `FbCli` | `stdio` | `string` | Standard streams |
+| `FbCli` | `stepOwner` | `string` |  |
 | `FbSh` | `binaryOutput` | `boolean` | Binary output |
 | `FbSh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `FbSh` | `cwd` | `string` | Working directory |
@@ -1689,6 +1749,7 @@ Entity: `FirebaseDeployRun` (runtime)
 | `FbSh` | `passEnv` | `[string]` | Host variables passed through |
 | `FbSh` | `priority` | `string` | Scheduling priority |
 | `FbSh` | `stdio` | `string` | Standard streams |
+| `FbSh` | `stepOwner` | `string` |  |
 | `FirebaseDeploy` | `project` | `string` | Firebase project |
 | `HostingPublish` | `hostingHeaders` | `string` | Hosting cache headers |
 
@@ -1741,7 +1802,7 @@ Entity: `FleetBoardRun` (runtime)
 | `FbLocalHttp` | `HC_CLOSED`, `FB_LOCAL_HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `FB_LOCAL_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `FB_LOCAL_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `FbRemoteHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `FbRemoteHttp` | `HC_CLOSED`, `FB_REMOTE_HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `FB_REMOTE_HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `FB_REMOTE_HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `FbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `FbCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `FleetBoardView` | `VIEW_OPEN`, `REFRESH_CLICKED`, `VIEW_LOADING`, `VIEW_SHOW`, `APP_PICKED`, `LOG_PICKED`, `VIEW_LOG`, `PICK_CLOSED`, `STOP_CLICKED` | `FB_LOAD`, `FB_LOG_OPEN`, `FB_STOP`, `FB_CONTAINER_OPENED`, `FB_STATEMENT_OPENED`, `FB_PROCESS_OPENED`, `FB_TRAIT_OPENED`, `REFRESH_CLICKED`, `PICK_CLOSED`, `STOP_CLICKED` |
 | `FleetSummaryView` | `REFRESH_CLICKED`, `VIEW_LOADING`, `VIEW_SHOW` | `FB_LOAD`, `REFRESH_CLICKED` |
 | `FleetBoard` | `FB_LOAD`, `FB_READ`, `FB_REPORTED`, `FB_UNREACHED`, `FB_NEXT_PART`, `FB_PART`, `FB_PART_UNREACHED`, `FB_NEXT_BOX`, `FB_SHOW`, `FB_LOG_OPENED`, `FB_LOG_ASK`, `FB_LOG_REPLIED`, `FB_LOG_UNREACHED`, `FB_STOP_ASKED`, `FB_PREVIEW_ASKED`, `FB_PREVIEW_PATH`, `FB_PREVIEW_UNRESOLVED`, `FB_STOPPED`, `FB_STOP_FAILED` | `FB_VIEW_LOADING`, `FB_VIEW_SHOW`, `FB_VIEW_LOG`, `FB_LOCAL_SEND`, `FB_REMOTE_SEND`, `FB_CLI_RUN`, `FB_READ`, `FB_NEXT_BOX`, `FB_NEXT_PART`, `FB_SHOW`, `FB_LOG_ASK`, `FB_PREVIEW_ANSWERED` |
@@ -1773,14 +1834,15 @@ Entity: `FleetBoardRun` (runtime)
 | `FbLocalHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `FbLocalHttp` | `pool` | `string` | Connection pool |
 | `FbLocalHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `FbLocalHttp` | `port` | `number` | Port |
+| `FbLocalHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `FbLocalHttp` | `recvBytes` | `number` | Read size |
 | `FbLocalHttp` | `serverName` | `string` | Server name |
 | `FbLocalHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `FbLocalHttp` | `statusLinePattern` | `string` | Status line |
+| `FbLocalHttp` | `stepOwner` | `string` |  |
 | `FbLocalHttp` | `streams` | `[string]` | Streams |
 | `FbLocalHttp` | `targetPattern` | `string` | Target |
-| `FbLocalHttp` | `tls` | `boolean` | TLS |
+| `FbLocalHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `FbLocalHttp` | `tokenPattern` | `string` | Token |
 | `FbLocalHttp` | `valuePattern` | `string` | Header value |
 | `FbRemoteHttp` | `alpn` | `[string]` | ALPN |
@@ -1806,14 +1868,15 @@ Entity: `FleetBoardRun` (runtime)
 | `FbRemoteHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `FbRemoteHttp` | `pool` | `string` | Connection pool |
 | `FbRemoteHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `FbRemoteHttp` | `port` | `number` | Port |
+| `FbRemoteHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `FbRemoteHttp` | `recvBytes` | `number` | Read size |
 | `FbRemoteHttp` | `serverName` | `string` | Server name |
 | `FbRemoteHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `FbRemoteHttp` | `statusLinePattern` | `string` | Status line |
+| `FbRemoteHttp` | `stepOwner` | `string` |  |
 | `FbRemoteHttp` | `streams` | `[string]` | Streams |
 | `FbRemoteHttp` | `targetPattern` | `string` | Target |
-| `FbRemoteHttp` | `tls` | `boolean` | TLS |
+| `FbRemoteHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `FbRemoteHttp` | `tokenPattern` | `string` | Token |
 | `FbRemoteHttp` | `valuePattern` | `string` | Header value |
 | `FbCli` | `binaryOutput` | `boolean` | Binary output |
@@ -1824,6 +1887,7 @@ Entity: `FleetBoardRun` (runtime)
 | `FbCli` | `passEnv` | `[string]` | Host variables passed through |
 | `FbCli` | `priority` | `string` | Scheduling priority |
 | `FbCli` | `stdio` | `string` | Standard streams |
+| `FbCli` | `stepOwner` | `string` |  |
 | `FleetBoardView` | `bodyContent` | `node` | Body content tree |
 | `FleetBoardView` | `containerOpenEvent` | `event` | On container click |
 | `FleetBoardView` | `processOpenEvent` | `event` | On process click |
@@ -1841,7 +1905,7 @@ Entity: `FleetBoardRun` (runtime)
 
 ### `std-fleet-cli`
 
-a deploy command over std-deploy-host fleets: `orb <command> deploy [--target <name>] [--only <app>[,<app>…]] [--runtime]`. The apps knob lists every app the command deploys ({ name, program, site, clientBuild, clientDir, staticDir, dataDir, env, firestoreDatabase, database, clientOrigin, auth, origins, secrets }; a prebuilt site has no program and names clientBuild (a sh -c command run from the working directory, the shell origin as $1 and its client origin as $2) and clientDir (its output, web-client/ and web-shell/), published to disk under its clientOrigin with no server release; database names a Postgres database and role ensured on the server before the release goes live, clientOrigin the origin its web client is compiled against instead of <apiOrigin>/apps/<name>, auth { issuer, googleClientId } the auth the client is published with; an app's secrets map env names to files under secretDir, read at deploy time and laid into that app's env only, so its app.env holds them and no program does, std-deploy-host's FleetAppSpec), and the targets knob the places it deploys to ({ name, env, indexes, stackEnv }): a target's env is laid over each app's env (a target name wins), and a target with indexes false deploys no store indexes (an emulator needs none). FLEET_CALLED { rawBody } (the cli hook, `{ argv, cwd }`) parses the words with std-args; a first word other than deploy, an unknown flag, an unknown target or an --only name the apps knob does not list answers the usage or the error (status 400). Otherwise it emits FLEET_DEPLOY { target, apps, only } once, which the composer routes to the std-deploy-host of that target as DEPLOY_FLEET, and answers when that host's FLEET_DONE arrives: one line per app (`ok <app> release <n>` or `failed <app>: <step error>; …`), status 200 when every app is ok, else 500. With --runtime the target's runtime record ({ steps, context, stack }) is built first: FLEET_RUNTIME_BUILD runs its steps as sh -c through std-step-runner (the first step prints the image tag), FLEET_RUNTIME_DEPLOY then starts that image on the target (std-deploy-host DEPLOY_RUNTIME from context, stack and env: CORS_ORIGIN, every app's origins in apps order without duplicates joined with a comma, under the target's stackEnv, which wins on a shared key), and the apps deploy only once FLEET_RUNTIME_UP arrives; a failed step or a runtime that did not come up answers status 500 and deploys no app. A target's secrets ({ NAME: file }) are read from secretDir under HOME after the build and written with the stack env (a file that cannot be read fails the runtime, status 500); no secret is kept in the manifest. A target without a runtime record refuses --runtime (400). The target defaults to the defaultTarget knob. Two more words run previews on a target whose record declares preview ({ orb, stage, origin, server, env, stopSteps }): `preview <file> [--name <name>] [--app <app>]` names the preview (--name, else the file name before its first dot; lower-case letters, digits and dashes, else 400), resolves the file and, when an orbital of it declares an http page, deploys the file itself (so the deploy resolves and compiles it with its lazy behaviors, as any app); otherwise runs `<orb> compose --app-name preview-<name> --resolve <file> <server> -o <stage>/preview-<name>.orb` (an atom is wrapped into an app with the preview record's server program, a std-http-server whose originFromEnv gives the web client its API origin; file and name reach the shell only as arguments) and deploys that program; either way as the app preview-<name> with its web client on the hosting site of the same name. With --app <app> the preview takes that fleet app as placed on the target (its env, secrets, database, auth and static folder, laid out exactly as a deploy of it would be, the auth naming that app as the issuer client its web client signs in as), then the preview record's env, so a program that names its own Postgres store reaches that app's data and signs in on its issuer, and no Firestore database is named; an --app the apps knob does not list is refused (400). Without --app it takes the env of the target, then of the preview record, then FIRESTORE_DATABASE_ID preview-<name> (each preview its own database). A preview reads its app's secrets as a deploy does before it deploys, and answers the deploy lines plus `preview <origin with {name} replaced>`; `stop <name>` runs the preview record's stopSteps as sh -c with preview-<name> as $1 and answers `stopped preview-<name>`. A target with no preview record refuses both (400). One call at a time: a call while one runs answers status 409.
+a deploy command over std-deploy-host fleets: `orb <command> deploy [--target <name>] [--only <app>[,<app>…]] [--runtime]`, and `orb <command> db seed|reset --app <app> [--target <name>]`, which seeds an app's Postgres database from its declared mock data with orb store seed on the target (reset backs it up, drops it and creates it again first). The apps knob lists every app the command deploys ({ name, program, site, clientBuild, clientDir, staticDir, dataDir, env, firestoreDatabase, database, clientOrigin, auth, origins, secrets }; a prebuilt site has no program and names clientBuild (a sh -c command run from the working directory, the shell origin as $1 and its client origin as $2) and clientDir (its output, web-client/ and web-shell/), published to disk under its clientOrigin with no server release; database names a Postgres database and role ensured on the server before the release goes live, clientOrigin the origin its web client is compiled against instead of <apiOrigin>/apps/<name>, auth { issuer, googleClientId } the auth the client is published with; an app's secrets map env names to files under secretDir, read at deploy time and laid into that app's env only, so its app.env holds them and no program does, std-deploy-host's FleetAppSpec), and the targets knob the places it deploys to ({ name, env, indexes, stackEnv }): a target's env is laid over each app's env (a target name wins), and a target with indexes false deploys no store indexes (an emulator needs none). FLEET_CALLED { rawBody } (the cli hook, `{ argv, cwd }`) parses the words with std-args; a first word other than deploy, an unknown flag, an unknown target or an --only name the apps knob does not list answers the usage or the error (status 400). Otherwise it emits FLEET_DEPLOY { target, apps, only } once, which the composer routes to the std-deploy-host of that target as DEPLOY_FLEET, and answers when that host's FLEET_DONE arrives: one line per app (`ok <app> release <n>` or `failed <app>: <step error>; …`), status 200 when every app is ok, else 500. With --runtime the target's runtime record ({ steps, context, stack }) is built first: FLEET_RUNTIME_BUILD runs its steps as sh -c through std-step-runner (the first step prints the image tag), FLEET_RUNTIME_DEPLOY then starts that image on the target (std-deploy-host DEPLOY_RUNTIME from context, stack and env: CORS_ORIGIN, every app's origins in apps order without duplicates joined with a comma, under the target's stackEnv, which wins on a shared key), and the apps deploy only once FLEET_RUNTIME_UP arrives; a failed step or a runtime that did not come up answers status 500 and deploys no app. A target's secrets ({ NAME: file }) are read from secretDir under HOME after the build and written with the stack env (a file that cannot be read fails the runtime, status 500); no secret is kept in the manifest. A target without a runtime record refuses --runtime (400). A target that names releasesDir (a folder under the directory the command runs in, written relative to it, holding apps/<app>/current/app.orb) has its live releases checked first: once the runtime is built, the kernel checks every app's current release under releasesDir (every folder of <releasesDir>/apps, so previews and -next/-qa copies too) against the grants of the new runtime's host program (<runtime context>/central/app.orb), the check program/open makes (program/read guestPaths), and a runtime whose opener does not grant an env, net or fs entry a release declares answers status 400 naming each such app and its entries, deploying nothing; a folder with no current release is skipped, a releasesDir with no apps folder checks nothing, and a release that is there but does not read, or an apps folder that cannot be listed, fails the runtime (500); --force deploys without the check. The target defaults to the defaultTarget knob. Two more words run previews on a target whose record declares preview ({ orb, stage, origin, server, env, stopSteps }): `preview <file> [--name <name>] [--app <app>]` names the preview (--name, else the file name before its first dot; lower-case letters, digits and dashes, else 400), resolves the file and, when an orbital of it declares an http page, deploys the file itself (so the deploy resolves and compiles it with its lazy behaviors, as any app); otherwise runs `<orb> compose --app-name preview-<name> --resolve <file> <server> -o <stage>/preview-<name>.orb` (an atom is wrapped into an app with the preview record's server program, a std-http-server whose originFromEnv gives the web client its API origin; file and name reach the shell only as arguments) and deploys that program; either way as the app preview-<name> with its web client on the hosting site of the same name. With --app <app> the preview takes that fleet app as placed on the target (its env, secrets, database, auth and static folder, laid out exactly as a deploy of it would be, the auth naming that app as the issuer client its web client signs in as), then the preview record's env, so a program that names its own Postgres store reaches that app's data and signs in on its issuer, and no Firestore database is named; an --app the apps knob does not list is refused (400). Without --app it takes the env of the target, then of the preview record, then FIRESTORE_DATABASE_ID preview-<name> (each preview its own database). A preview reads its app's secrets as a deploy does before it deploys, and answers the deploy lines plus `preview <origin with {name} replaced>`; `stop <name>` runs the preview record's stopSteps as sh -c with preview-<name> as $1 and answers `stopped preview-<name>`. A target with no preview record refuses both (400). One call at a time: a call while one runs answers status 409.
 
 ```clojure
 uses FleetCli from "std/behaviors/std-fleet-cli"
@@ -1854,7 +1918,8 @@ Entity: `FleetCliRun` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `FleetArgs` | `ARGS_PARSE` | `ARGS_PARSED` |
-| `FleetCli` | `FLEET_CALLED`, `FLEET_ARGS_DONE`, `FLEET_PREVIEW_READ`, `FLEET_PREVIEW_UNREAD`, `FLEET_RUNTIME_BUILT`, `FLEET_SECRET_NEXT`, `FLEET_SECRET_READ`, `FLEET_SECRET_UNREAD`, `FLEET_APP_SECRETS_START`, `FLEET_APP_SECRET_NEXT`, `FLEET_APP_SECRET_READ`, `FLEET_APP_SECRET_UNREAD`, `FLEET_RUNTIME_BUILD_FAILED`, `FLEET_RUNTIME_UP`, `FLEET_RUNTIME_DOWN`, `FLEET_RESULTS` | `FLEET_ANSWERED`, `FLEET_ARGS_PARSE`, `FLEET_RUNTIME_BUILD`, `FLEET_APP_SECRETS_START`, `FLEET_APP_SECRET_NEXT`, `FLEET_SECRET_NEXT`, `FLEET_RUNTIME_DEPLOY`, `FLEET_DEPLOY` |
+| `FleetEnv` | `ENV_TEXT_PARSE` | `ENV_TEXT_PARSED`, `ENV_TEXT_REFUSED` |
+| `FleetCli` | `FLEET_CALLED`, `FLEET_ARGS_DONE`, `FLEET_DB_DONE`, `FLEET_DEPLOY_GO`, `FLEET_HOST_READ`, `FLEET_HOST_UNREAD`, `FLEET_PREVIEW_READ`, `FLEET_PREVIEW_UNREAD`, `FLEET_RUNTIME_BUILT`, `FLEET_RELEASES_LISTED`, `FLEET_RELEASE_NEXT`, `FLEET_RELEASE_ENV_READ`, `FLEET_RELEASE_ENV_UNREAD`, `FLEET_RELEASE_ENV_PARSED`, `FLEET_RELEASE_ENV_REFUSED`, `FLEET_RELEASES_UNLISTED`, `FLEET_OPENER_READ`, `FLEET_OPENER_UNREAD`, `FLEET_SECRET_NEXT`, `FLEET_SECRET_READ`, `FLEET_SECRET_UNREAD`, `FLEET_APP_SECRETS_START`, `FLEET_APP_SECRET_NEXT`, `FLEET_APP_SECRET_READ`, `FLEET_APP_SECRET_UNREAD`, `FLEET_RUNTIME_BUILD_FAILED`, `FLEET_RUNTIME_UP`, `FLEET_RUNTIME_DOWN`, `FLEET_RESULTS` | `FLEET_ANSWERED`, `ENV_TEXT_PARSE`, `FLEET_ARGS_PARSE`, `FLEET_RUNTIME_BUILD`, `FLEET_DEPLOY_GO`, `FLEET_APP_SECRETS_START`, `FLEET_APP_SECRET_NEXT`, `FLEET_RELEASE_NEXT`, `FLEET_SECRET_NEXT`, `FLEET_RUNTIME_DEPLOY`, `FLEET_DB`, `FLEET_DEPLOY` |
 
 **Config knobs**
 
@@ -1893,7 +1958,7 @@ Entity: `GcloudTokenRun` (runtime)
 
 ### `std-git`
 
-runs one git step in a repository directory through std-cli (command git; every call is git -C <cwd> ..., run through std-step-runner with LC_ALL=C and GIT_TERMINAL_PROMPT=0 so a missing credential fails instead of prompting, and the host's PATH, HOME and SSH_AUTH_SOCK passed through). GIT_STEP { requestId, cwd, op, args } runs one named op: fetch [remote], status (porcelain), branch (the current branch, blank when detached), head (rev-parse HEAD), ahead [upstream] and behind [upstream] (commit counts against the upstream ref), add [paths] (all when none), commit [message] (--no-verify), tag [name], tagDelete [name], remoteTag [remote, name] (ls-remote of one tag; empty stdout means absent), deleteRemoteTag [remote, name], pushBranch [remote, branch] (HEAD:<branch>), pushTag [remote, name], submoduleStatus (git submodule status), blame [path, contents?] (blame --porcelain of the path; with contents, of that text read from stdin, so unsaved lines answer as not committed), diffNames [from, to] (diff --name-only; the working tree against HEAD when none) and revCount [from, to, paths...] (rev-list --count from..to, to defaulting to HEAD, optionally limited to paths). The authorName and authorEmail knobs, when set, add -c user.name=... and -c user.email=... to every call. GIT_DONE answers { requestId, op, exitCode, stdout, stderr } when git exited 0; ahead, behind and tagDelete also answer GIT_DONE on a non-zero exit, because the caller treats a missing upstream or tag as zero. Any other non-zero exit answers GIT_FAILED { requestId, op, code, stderr } with a code read from git's own message: git_auth (authentication failed, no credential, permission denied, 403), git_tag_exists (already exists), git_behind_remote (non-fast-forward, fetch first, rejected), git_locked (an index.lock held), git_nothing_to_commit, else git_failed. git_spawn_failed is a run that could not be made, git_unknown_op an op outside the list, git_busy a step asked for while one is in flight.
+runs one git step in a repository directory through std-cli (command git; every call is git -C <cwd> ..., run through std-step-runner with LC_ALL=C and GIT_TERMINAL_PROMPT=0 so a missing credential fails instead of prompting, and the host's PATH, HOME and SSH_AUTH_SOCK passed through). GIT_STEP { requestId, cwd, op, args } runs one named op: fetch [remote], status (porcelain), branch (the current branch, blank when detached), head (rev-parse HEAD), ahead [upstream] and behind [upstream] (commit counts against the upstream ref), add [paths] (all when none), commit [message] (--no-verify), tag [name, message?] (annotated with message when given), tagNote [name] (tag -l --format='%(objecttype) %(contents)': `tag <message>` for an annotated tag, `commit <message>` for a lightweight one, empty when absent), tagDelete [name], remoteTag [remote, name] (ls-remote of one tag; empty stdout means absent), deleteRemoteTag [remote, name], pushBranch [remote, branch] (HEAD:<branch>), pushTag [remote, name], submoduleStatus [recursive] (git submodule status, with --recursive when the first argument is recursive), staged (ls-files -s: every index entry with its mode, blob hash, stage and path), worktreeChanges (ls-files -t -m -d -o --exclude-standard: modified (C), removed (R) and untracked but not ignored (?) files, each tagged), hashPaths [paths...] (hash-object --stdin-paths: the blob hash of each path's working-tree content, one line per path in order; at least one path), blame [path, contents?] (blame --porcelain of the path; with contents, of that text read from stdin, so unsaved lines answer as not committed), diffNames [from, to] (diff --name-only; diffRaw [from, to] (diff --raw --no-abbrev --no-renames: one row per changed path with both modes and both object ids, so a caller sees which paths are submodule pins and the commits they moved between); the working tree against HEAD when none) and revCount [from, to, paths...] (rev-list --count from..to, to defaulting to HEAD, optionally limited to paths). The authorName and authorEmail knobs, when set, add -c user.name=... and -c user.email=... to every call. GIT_DONE answers { requestId, op, exitCode, stdout, stderr } when git exited 0; ahead, behind and tagDelete also answer GIT_DONE on a non-zero exit, because the caller treats a missing upstream or tag as zero. Any other non-zero exit answers GIT_FAILED { requestId, op, code, stderr } with a code read from git's own message: git_auth (authentication failed, no credential, permission denied, 403), git_tag_exists (already exists), git_behind_remote (non-fast-forward, fetch first, rejected), git_locked (an index.lock held), git_nothing_to_commit, else git_failed. git_spawn_failed is a run that could not be made, git_unknown_op an op outside the list, git_busy a step asked for while one is in flight.
 
 ```clojure
 uses Git from "std/behaviors/std-git"
@@ -1905,7 +1970,7 @@ Entity: `GitRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `GitCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `GitCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `GitSteps` | `STEPS_RUN`, `STEP_NEXT`, `STEP_EXEC`, `STEP_RAN`, `STEP_CLI_FAILED` | `STEPS_DONE`, `STEPS_FAILED`, `STEP_NEXT`, `STEP_EXEC`, `STEP_CLI_RUN` |
 | `GitStepRunner` | `GIT_STEP`, `GIT_STEPS_DONE`, `GIT_STEPS_FAILED` | `GIT_DONE`, `GIT_FAILED`, `GIT_STEPS_RUN` |
 
@@ -1921,12 +1986,13 @@ Entity: `GitRun` (runtime)
 | `GitCli` | `passEnv` | `[string]` | Host variables passed through |
 | `GitCli` | `priority` | `string` | Scheduling priority |
 | `GitCli` | `stdio` | `string` | Standard streams |
+| `GitCli` | `stepOwner` | `string` |  |
 | `GitStepRunner` | `authorEmail` | `string` | Commit author email |
 | `GitStepRunner` | `authorName` | `string` | Commit author name |
 
 ### `std-host-report`
 
-what a central host reports about itself to its operator, sampled on an interval and answered at once over the inbound hook fleet-report (POST /api/hooks/fleet-report), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (an unset credential answers 401 and runs nothing, EXEC-INBOUND-1). Each sample takes the machine's memory, cpu, load and uptime through the composed std-system-stats, then os/disk-usage of every path the diskPaths knob lists, then, when the dockerHost knob is not empty, the containers through the read-only Docker API proxy at dockerHost:dockerPort (only GET: /containers/json?all=1, then /containers/<Id>/json for each), kept as { name, image, state, status, health, restarts, startedAt } (health is empty when the container has no healthcheck; an empty dockerHost reads none and containers is []; a reply that fails or is not 200 is named in problems as containers: <reason> and the sample goes on), then os/process-list for every process the host lets this program see, keeping each one it measures as { pid, name, command, rssBytes } in descending resident memory (inside a container that is the container's own processes, the orb among them; the machine figures stay host-wide), then reads this program's own kernel with program/inputs { stats: true } as host { heldBytes, instances, cachedEntities, traits } (a refusal named in problems), then asks the composer for the hosted apps (APPS_LIST { key }, which std-program-host's ProgramApps answers as APPS_LISTED { key, apps }), reads each open guest's held bytes with program/inputs { stats: true, guest } (EXEC-COST-2, rows + frames + guests + arenas) its live trait instances and cached entity rows (instances, cachedEntities) and the instances of each trait that holds one (traits: { trait, instances, sessions, entities, states: [{ state, instances }] }, most instances first), then globs <appsDir>/*/releases/*/* and <logDir>/*/*.jsonl and stats each file: a release file's size counts toward its app's diskBytes (every release of the app), an app deployed there but not loaded is listed too (loaded false, its highest release, no guest or memory), and a log file is one row { level, day, bytes } (the layout the orb's log file writer keeps: <logDir>/<level>/<YYYY-MM-DD>.jsonl). An app the program host holds down after repeated crashes is named in problems (<app>: down after repeated crashes) and listed with loaded false. A read the host refuses is named in problems (what: why) and the rest of the sample is still taken; the previous sample's values stay until a new one replaces them. The hook's body is {} for the report or { log: { level, day } } for one log file: the report answers 200 with { sampledAt, machine, disks, processes, containers, host, apps, logs, problems } as JSON; a log file already read since its size last changed answers 200 { level, day, bytes, text } with the whole file, one not yet read answers 202 { pending: true } and is read now, so the caller asks again; a log the last sample does not list answers 404; an unverified request answers 401. An ask whose body says { turns: true } is answered with turns and steps (program/inputs { turns } of this kernel) and appTurns (each loaded app's guest), read at that moment: what each owner's dispatch turns have cost (EXEC-CONC-10). Subject-agnostic: it knows nothing of which apps or what box.
+what a central host reports about itself to its operator, sampled on an interval and answered at once over the inbound hook fleet-report (POST /api/hooks/fleet-report), which verifies the x-fleet-key header against the ORB_FLEET_KEY credential (an unset credential answers 401 and runs nothing, EXEC-INBOUND-1). Each sample takes the machine's memory, cpu, load and uptime through the composed std-system-stats, then os/disk-usage of every path the diskPaths knob lists, then, when the dockerHost knob is not empty, the containers through the read-only Docker API proxy at dockerHost:dockerPort (only GET: /containers/json?all=1, then /containers/<Id>/json for each), kept as { name, image, state, status, health, restarts, startedAt } (health is empty when the container has no healthcheck; an empty dockerHost reads none and containers is []; a reply that fails or is not 200 is named in problems as containers: <reason> and the sample goes on), then os/process-list for every process the host lets this program see, keeping each one it measures as { pid, name, command, rssBytes } in descending resident memory (inside a container that is the container's own processes, the orb among them; the machine figures stay host-wide), then reads this program's own kernel with program/inputs { stats: true } as host { heldBytes, instances, cachedEntities, traits } (a refusal named in problems), then asks the composer for the hosted apps (APPS_LIST { key }, which std-program-host's ProgramApps answers as APPS_LISTED { key, apps }), reads each open guest's held bytes with program/inputs { stats: true, guest } (EXEC-COST-2, rows + frames + guests + arenas) its live trait instances and cached entity rows (instances, cachedEntities) and the instances of each trait that holds one (traits: { trait, instances, sessions, entities, states: [{ state, instances }] }, most instances first), then globs <appsDir>/*/releases/*/* and <logDir>/*/*.jsonl and stats each file: a release file's size counts toward its app's diskBytes (every release of the app), an app deployed there but not loaded is listed too (loaded false, its highest release, no guest or memory), and a log file is one row { level, day, bytes } (the layout the orb's log file writer keeps: <logDir>/<level>/<YYYY-MM-DD>.jsonl). An app the program host holds down after repeated crashes is named in problems (<app>: down after repeated crashes) and listed with loaded false. A read the host refuses is named in problems (what: why) and the rest of the sample is still taken; the previous sample's values stay until a new one replaces them. The hook's body is {} for the report or { log: { level, day } } for one log file: the report answers 200 with { sampledAt, machine, disks, processes, containers, host, apps, logs, problems } as JSON; a log file already read since its size last changed answers 200 { level, day, bytes, text } with the whole file, one not yet read answers 202 { pending: true } and is read now, so the caller asks again; a log the last sample does not list answers 404; an unverified request answers 401. An ask whose body says { turns: true } is answered with turns, steps and tables (program/inputs { turns } of this kernel) and appTurns (the same three for each loaded app's guest), read at that moment: what each owner's dispatch turns have cost (EXEC-CONC-10) and how many entries each kernel table holds. Subject-agnostic: it knows nothing of which apps or what box.
 
 ```clojure
 uses HostReport from "std/behaviors/std-host-report"
@@ -1938,16 +2004,18 @@ Entity: `HostReportRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `HostReportMeter` | `STATS_START`, `STATS_STOP`, `STATS_WATCH`, `STATS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED`, `STATS_PROCESSES`, `STATS_PROCESSES_READ`, `STATS_PROCESSES_FAILED`, `STATS_FINISH` | `STATS_READ`, `STATS_FAILED`, `STATS_SAMPLE`, `STATS_PROCESSES`, `STATS_FINISH`, `STATS_PROCESS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED` |
+| `HostReportMeter` | `STATS_START`, `STATS_STOP`, `STATS_WATCHED`, `STATS_WATCH`, `STATS_WATCH_CHECK`, `STATS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED`, `STATS_PROCESSES`, `STATS_PROCESSES_READ`, `STATS_PROCESSES_FAILED`, `STATS_FINISH` | `STATS_READ`, `STATS_FAILED`, `STATS_SAMPLE`, `STATS_WATCH_CHECK`, `STATS_PROCESSES`, `STATS_FINISH`, `STATS_PROCESS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED` |
 | `HrDockerHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `HrDockerHttp` | `HC_CLOSED`, `HR_DOCKER_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HR_DOCKER_REPLIED`, `HTTP_STREAM_EVENT`, `HR_DOCKER_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `HostReport` | `STATS_READ`, `HOST_DISK_NEXT`, `HOST_DOCKER_REPLIED`, `HOST_DOCKER_FAILED`, `HOST_DOCKER_NEXT`, `HOST_DOCKER_DONE`, `HOST_PROCESSES_LISTED`, `HOST_PROCESSES_REFUSED`, `HOST_SELF_READ`, `HOST_SELF_FAILED`, `HOST_DISK_READ`, `HOST_DISK_FAILED`, `APPS_LISTED`, `HOST_HELD_NEXT`, `HOST_HELD_READ`, `HOST_HELD_FAILED`, `HOST_RELEASES_GLOBBED`, `HOST_RELEASES_UNGLOBBED`, `HOST_LOGS_GLOB`, `HOST_LOGS_GLOBBED`, `HOST_LOGS_UNGLOBBED`, `HOST_STAT_NEXT`, `HOST_STAT_READ`, `HOST_STAT_FAILED`, `REPORT_ASKED`, `REPORT_HOST_TURNS`, `REPORT_HOST_TURNS_FAILED`, `REPORT_TURNS_NEXT`, `REPORT_APP_TURNS`, `REPORT_APP_TURNS_FAILED`, `HOST_LOG_READ`, `HOST_LOG_UNREAD` | `HOST_REPORT_START`, `APPS_LIST`, `REPORT_ANSWERED`, `HOST_DISK_NEXT`, `HOST_HELD_NEXT`, `REPORT_TURNS_NEXT`, `HOST_LOGS_GLOB`, `HOST_STAT_NEXT`, `HR_DOCKER_SEND`, `HOST_DOCKER_NEXT`, `HOST_DOCKER_DONE` |
+| `HostReport` | `STATS_READ`, `HOST_DISK_NEXT`, `HOST_DOCKER_REPLIED`, `HOST_DOCKER_FAILED`, `HOST_DOCKER_NEXT`, `HOST_DOCKER_DONE`, `HOST_PROCESSES_LISTED`, `HOST_PROCESSES_REFUSED`, `HOST_SELF_READ`, `HOST_SELF_FAILED`, `HOST_DISK_READ`, `HOST_DISK_FAILED`, `APPS_LISTED`, `HOST_HELD_NEXT`, `HOST_HELD_READ`, `HOST_HELD_FAILED`, `HOST_RELEASES_GLOBBED`, `HOST_RELEASES_UNGLOBBED`, `HOST_LOGS_GLOB`, `HOST_LOGS_GLOBBED`, `HOST_LOGS_UNGLOBBED`, `HOST_STAT_NEXT`, `HOST_STAT_READ`, `HOST_STAT_FAILED`, `REPORT_ASKED`, `REPORT_HOST_TURNS`, `REPORT_HOST_TURNS_FAILED`, `REPORT_TURNS_NEXT`, `REPORT_APP_TURNS`, `REPORT_APP_TURNS_FAILED`, `HOST_LOG_READ`, `HOST_LOG_UNREAD` | `HOST_REPORT_START`, `HOST_REPORT_WATCHED`, `APPS_LIST`, `REPORT_ANSWERED`, `HOST_DISK_NEXT`, `HOST_HELD_NEXT`, `REPORT_TURNS_NEXT`, `HOST_LOGS_GLOB`, `HOST_STAT_NEXT`, `HR_DOCKER_SEND`, `HOST_DOCKER_NEXT`, `HOST_DOCKER_DONE` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `HostReportMeter` | `intervalMs` | `number` | Sample interval |
+| `HostReportMeter` | `stepOwner` | `string` |  |
+| `HostReportMeter` | `watchTimeoutMs` | `number` | Watch timeout |
 | `HrDockerHttp` | `alpn` | `[string]` | ALPN |
 | `HrDockerHttp` | `bodyMethods` | `[string]` | Body methods |
 | `HrDockerHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -1971,14 +2039,15 @@ Entity: `HostReportRun` (runtime)
 | `HrDockerHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `HrDockerHttp` | `pool` | `string` | Connection pool |
 | `HrDockerHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `HrDockerHttp` | `port` | `number` | Port |
+| `HrDockerHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `HrDockerHttp` | `recvBytes` | `number` | Read size |
 | `HrDockerHttp` | `serverName` | `string` | Server name |
 | `HrDockerHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `HrDockerHttp` | `statusLinePattern` | `string` | Status line |
+| `HrDockerHttp` | `stepOwner` | `string` |  |
 | `HrDockerHttp` | `streams` | `[string]` | Streams |
 | `HrDockerHttp` | `targetPattern` | `string` | Target |
-| `HrDockerHttp` | `tls` | `boolean` | TLS |
+| `HrDockerHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `HrDockerHttp` | `tokenPattern` | `string` | Token |
 | `HrDockerHttp` | `valuePattern` | `string` | Header value |
 | `HostReport` | `appsDir` | `string` | Apps folder |
@@ -2011,7 +2080,7 @@ what LLM providers cost: the OpenRouter key's usage and limit, the DeepSeek and 
 uses LlmSpendBoard from "std/behaviors/std-llm-spend-board"
 ```
 
-Entity: `LlmBalanceSnapshot` (persistent)
+Entity: `LlmSpendBoard` (runtime)
 
 **Traits**
 
@@ -2056,14 +2125,15 @@ Entity: `LlmBalanceSnapshot` (persistent)
 | `LsOrHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LsOrHttp` | `pool` | `string` | Connection pool |
 | `LsOrHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LsOrHttp` | `port` | `number` | Port |
+| `LsOrHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LsOrHttp` | `recvBytes` | `number` | Read size |
 | `LsOrHttp` | `serverName` | `string` | Server name |
 | `LsOrHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LsOrHttp` | `statusLinePattern` | `string` | Status line |
+| `LsOrHttp` | `stepOwner` | `string` |  |
 | `LsOrHttp` | `streams` | `[string]` | Streams |
 | `LsOrHttp` | `targetPattern` | `string` | Target |
-| `LsOrHttp` | `tls` | `boolean` | TLS |
+| `LsOrHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LsOrHttp` | `tokenPattern` | `string` | Token |
 | `LsOrHttp` | `valuePattern` | `string` | Header value |
 | `LsDsHttp` | `alpn` | `[string]` | ALPN |
@@ -2089,14 +2159,15 @@ Entity: `LlmBalanceSnapshot` (persistent)
 | `LsDsHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LsDsHttp` | `pool` | `string` | Connection pool |
 | `LsDsHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LsDsHttp` | `port` | `number` | Port |
+| `LsDsHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LsDsHttp` | `recvBytes` | `number` | Read size |
 | `LsDsHttp` | `serverName` | `string` | Server name |
 | `LsDsHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LsDsHttp` | `statusLinePattern` | `string` | Status line |
+| `LsDsHttp` | `stepOwner` | `string` |  |
 | `LsDsHttp` | `streams` | `[string]` | Streams |
 | `LsDsHttp` | `targetPattern` | `string` | Target |
-| `LsDsHttp` | `tls` | `boolean` | TLS |
+| `LsDsHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LsDsHttp` | `tokenPattern` | `string` | Token |
 | `LsDsHttp` | `valuePattern` | `string` | Header value |
 | `LsKmHttp` | `alpn` | `[string]` | ALPN |
@@ -2122,14 +2193,15 @@ Entity: `LlmBalanceSnapshot` (persistent)
 | `LsKmHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LsKmHttp` | `pool` | `string` | Connection pool |
 | `LsKmHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LsKmHttp` | `port` | `number` | Port |
+| `LsKmHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LsKmHttp` | `recvBytes` | `number` | Read size |
 | `LsKmHttp` | `serverName` | `string` | Server name |
 | `LsKmHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LsKmHttp` | `statusLinePattern` | `string` | Status line |
+| `LsKmHttp` | `stepOwner` | `string` |  |
 | `LsKmHttp` | `streams` | `[string]` | Streams |
 | `LsKmHttp` | `targetPattern` | `string` | Target |
-| `LsKmHttp` | `tls` | `boolean` | TLS |
+| `LsKmHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LsKmHttp` | `tokenPattern` | `string` | Token |
 | `LsKmHttp` | `valuePattern` | `string` | Header value |
 | `LsTraceHttp` | `alpn` | `[string]` | ALPN |
@@ -2155,17 +2227,19 @@ Entity: `LlmBalanceSnapshot` (persistent)
 | `LsTraceHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LsTraceHttp` | `pool` | `string` | Connection pool |
 | `LsTraceHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LsTraceHttp` | `port` | `number` | Port |
+| `LsTraceHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LsTraceHttp` | `recvBytes` | `number` | Read size |
 | `LsTraceHttp` | `serverName` | `string` | Server name |
 | `LsTraceHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LsTraceHttp` | `statusLinePattern` | `string` | Status line |
+| `LsTraceHttp` | `stepOwner` | `string` |  |
 | `LsTraceHttp` | `streams` | `[string]` | Streams |
 | `LsTraceHttp` | `targetPattern` | `string` | Target |
-| `LsTraceHttp` | `tls` | `boolean` | TLS |
+| `LsTraceHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LsTraceHttp` | `tokenPattern` | `string` | Token |
 | `LsTraceHttp` | `valuePattern` | `string` | Header value |
 | `LsTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `LsTimeout` | `stepOwner` | `string` |  |
 | `LsTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `LlmSpendView` | `bodyContent` | `render-ui` | Body content tree |
 | `LlmSpendView` | `emptyDescription` | `string` | Empty description |
@@ -2188,7 +2262,7 @@ Entity: `LlmBalanceSnapshot` (persistent)
 
 ### `std-load-ramp`
 
-a stepped load test of one HTTP server by closed-loop virtual users (spec/ops/load-ramp.lolo). LOAD_START { key, steps, stepMs, thinkMs, journey, prefix, stream, identities? } runs one step per entry of steps, the number of virtual users that step holds: users are added, never removed, between steps, so step n runs steps[n] users at once (a ramp, as k6 stages or Gatling's incrementUsersPerSec ramp it). Each user is one keyed row of std-load-user's LoadVu (composed here, on its own entity, so the ramp's own step clock, a deadline at the step's start plus stepMs (EXEC-TICK-9), is due on the ramp's row alone, EXEC-TICK-5), named vu<i>, with its own client id (<key>-vu<i>): with stream on it first mints a stream ticket (POST <prefix>/api/events/ticket?clientId=<id>) and opens the live stream (GET <prefix>/api/events?ticket=<t>, kept open for the user's life on its own key <vu>/s), then sends the journey's requests in order, forever, each after the one before has answered and thinkMs has passed (std-delay); {client} in a request's path or body is the user's client id. identities lists the headers users send: user i sends entry i modulo the count on every request and its stream; a credential is not one of them (std-http-client refuses it), it is the credential knob, one host credential every user carries. Every answer is one sample: its latency in ms (the dispatch clock from send to answer, measured at the client, so it includes the client's own queueing), its HTTP status (0 for a transport failure) and its label. A step lasts stepMs from the moment its last user was started; only samples answered while it runs count. At its end the step's result is LOAD_STEP_DONE { key, result }, result { step, vus, requests, ok, http4xx, http5xx, transport, rps, p50, p90, p95, p99, max } (ms, nearest-rank percentiles over that step's samples), and the ramp waits for LOAD_CONTINUE { key } so the caller can read the server between steps; after the last step LOAD_CONTINUE stops every user (each closes its stream and returns to its defaults once its call in flight answers) and answers LOAD_DONE { key, results }. LOAD_STOP { key } ends the run at once the same way. The HTTP client is std-http-keyed on host and port (plain HTTP/1.1, no keep-alive: every call its own connection). Subject-agnostic: it knows no app; the journey is the caller's.
+a stepped load test of one HTTP server by closed-loop virtual users (spec/ops/load-ramp.lolo). LOAD_START { key, steps, stepMs, thinkMs, journey, prefix, stream, identities?, spawnBatch?, stopP95Ms?, stopErrorRate? } runs one step per entry of steps, the number of virtual users that step holds: users are added, never removed, between steps, so step n runs steps[n] users at once (a ramp, as k6 stages or Gatling's incrementUsersPerSec ramp it). Each user is one keyed row of std-load-user's LoadVu (composed here, on its own entity, so the ramp's own step clock, a deadline at the step's start plus stepMs (EXEC-TICK-9), is due on the ramp's row alone, EXEC-TICK-5), named vu<i>, with its own client id (<key>-vu<i>): with stream on it first mints a stream ticket (POST <prefix>/api/events/ticket?clientId=<id>) and opens the live stream (GET <prefix>/api/events?ticket=<t>, kept open for the user's life on its own key <vu>/s), then sends the journey's requests in order, forever, each after the one before has answered and thinkMs has passed (std-delay); {client} in a request's path or body is the user's client id. identities lists the headers users send: user i sends entry i modulo the count on every request and its stream; a credential is not one of them (std-http-client refuses it), it is the credential knob, one host credential every user carries. Every answer is one sample: its latency in ms (the dispatch clock from send to answer, measured at the client, so it includes the client's own queueing), its HTTP status (0 for a transport failure) and its label. A step lasts stepMs from the moment its last user was started; only samples answered while it runs count. At its end the step's result is LOAD_STEP_DONE { key, result }, result { step, vus, requests, ok, http4xx, http5xx, transport, rps, p50, p90, p95, p99, max } (ms, nearest-rank percentiles over that step's samples), and the ramp waits for LOAD_CONTINUE { key } so the caller can read the server between steps; after the last step, or after a step past the stop bound (its p95 over stopP95Ms when that is above 0, or its errors, requests less ok, over stopErrorRate of its requests; by default neither stops), LOAD_CONTINUE stops every user (each closes its stream and returns to its defaults once its call in flight answers) and answers LOAD_DONE { key, results }. LOAD_STOP { key } ends the run at once the same way. LOAD_SUMMARIZE { key, results } while idle answers LOAD_SUMMARY { key, summary }: per step of the results of any number of runs, the runs that reached it, the min, median (nearest rank) and max of p50, p95 and rps, and the requests, ok answers and errors summed over those runs. The HTTP client is std-http-keyed on host and port (plain HTTP/1.1; with keepAlive and a pool, answered connections are reused, otherwise every call is its own connection). Subject-agnostic: it knows no app; the journey is the caller's.
 
 ```clojure
 uses LoadRamp from "std/behaviors/std-load-ramp"
@@ -2205,12 +2279,13 @@ Entity: `LoadRun` (runtime)
 | `LoadKeyed` | `HTTP_SEND`, `HTTP_CANCEL`, `KEY_REFUSED` | `HTTP_FAILED`, `DELIVERY_REJECTED`, `KEYED_SEND`, `KEYED_CANCEL` |
 | `LoadHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `LoadThink` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
-| `LoadRamp` | `LOAD_START`, `LOAD_CONTINUE`, `LOAD_STOP`, `VU_SPAWN`, `SAMPLE`, `STEP_END`, `VU_HALT` | `LOAD_STEP_DONE`, `LOAD_DONE`, `LOAD_FAILED`, `VU_SPAWN`, `VU_START`, `VU_HALT`, `VU_STOP`, `STEP_END` |
+| `LoadRamp` | `LOAD_START`, `LOAD_CONTINUE`, `LOAD_STOP`, `LOAD_SUMMARIZE`, `VU_SPAWN`, `SAMPLE`, `STEP_END`, `VU_HALT` | `LOAD_STEP_DONE`, `LOAD_DONE`, `LOAD_FAILED`, `LOAD_SUMMARY`, `VU_SPAWN`, `VU_START`, `VU_HALT`, `VU_STOP`, `STEP_END` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `LoadKeyed` | `stepOwner` | `string` |  |
 | `LoadHttp` | `alpn` | `[string]` | ALPN |
 | `LoadHttp` | `bodyMethods` | `[string]` | Body methods |
 | `LoadHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -2234,14 +2309,15 @@ Entity: `LoadRun` (runtime)
 | `LoadHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LoadHttp` | `pool` | `string` | Connection pool |
 | `LoadHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LoadHttp` | `port` | `number` | Port |
+| `LoadHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LoadHttp` | `recvBytes` | `number` | Read size |
 | `LoadHttp` | `serverName` | `string` | Server name |
 | `LoadHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LoadHttp` | `statusLinePattern` | `string` | Status line |
+| `LoadHttp` | `stepOwner` | `string` |  |
 | `LoadHttp` | `streams` | `[string]` | Streams |
 | `LoadHttp` | `targetPattern` | `string` | Target |
-| `LoadHttp` | `tls` | `boolean` | TLS |
+| `LoadHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LoadHttp` | `tokenPattern` | `string` | Token |
 | `LoadHttp` | `valuePattern` | `string` | Header value |
 | `LoadThink` | `delayMs` | `number` | Delay (ms) |
@@ -2274,7 +2350,7 @@ Entity: `LogDiscoverRun` (runtime)
 | `LogDiscover` | `LD_RUN`, `LD_SEND`, `LD_REPLIED`, `LD_UNREACHED`, `LD_POLL_ROUND`, `LD_ROUND_DONE`, `LD_ELAPSED`, `LD_RUN_AGAIN`, `LD_TAIL`, `LD_SAVE`, `LD_LIST_SAVED`, `LD_SAVED`, `LD_SAVE_FAILED`, `LD_DELETE_SAVED`, `LD_SAVED_LOADED`, `LD_SAVED_UNREAD`, `LD_OPEN_SAVED`, `LD_SAVED_ONE`, `LD_SAVED_MISSING` | `LD_LOCAL_SEND`, `LD_MAC_SEND`, `LD_REMOTE_SEND`, `LD_SEND`, `LD_ROUND_DONE`, `LD_POLL_ROUND`, `LD_RUN_AGAIN`, `LD_RUN_SELF`, `LD_WAIT`, `LD_SHOW_RUNNING`, `LD_SHOW_DONE`, `LD_SHOW_SAVED` |
 | `LogDiscoverView` | `QUERY_CHANGED`, `SAVE_NAME_CHANGED`, `SAVE_TOGGLED`, `PRESET_PICKED`, `LEVEL_TOGGLED`, `RUN_CLICKED`, `FIELD_PICKED`, `FILTER_REMOVED`, `FILTERS_CLEARED`, `BAR_PICKED`, `OLDER_CLICKED`, `TAIL_TOGGLED`, `SAVE_CLICKED`, `SAVED_OPENED`, `SAVED_DELETED`, `HIT_PICKED`, `HIT_CLOSED`, `SHOW_RUNNING`, `SHOW_DONE`, `SHOW_SAVED`, `SHOW_OPENED` | `LD_RUN`, `LD_TAIL`, `LD_SAVE`, `LD_OPEN_SAVED`, `LD_DELETE_SAVED`, `LD_LIST_SAVED`, `QUERY_CHANGED`, `SAVE_NAME_CHANGED`, `SAVE_TOGGLED`, `LEVEL_TOGGLED`, `RUN_CLICKED`, `FIELD_PICKED`, `FILTER_REMOVED`, `FILTERS_CLEARED`, `OLDER_CLICKED`, `TAIL_TOGGLED`, `SAVE_CLICKED`, `SAVED_DELETED`, `HIT_CLOSED` |
 | `LogDiscoverLink` | none | `LD_LINK_OPENED` |
-| `LogSavedRowsRowStoreDriver` | `ROW_READ`, `ROW_LIST`, `ROWS_QUERY`, `ROWS_WRITE`, `FILE_READ`, `FILE_UNREADABLE`, `FILE_READ_FAILED`, `ROWS_LOADED`, `DIR_READY`, `WRITE_FAILED`, `ROWS_SAVED`, `ROWS_MOVED` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `ROWS_LOADED`, `FILE_UNREADABLE`, `DIR_READY`, `ROWS_SAVED`, `ROWS_MOVED`, `FILE_READ`, `FILE_READ_FAILED`, `WRITE_FAILED` |
+| `LogSavedRowsRowStoreDriver` | `ROW_READ`, `ROW_LIST`, `ROWS_QUERY`, `ROWS_WRITE`, `FILE_OPENED`, `CHUNK_READ`, `FILE_CLOSED`, `CHUNK_FAILED`, `READ_ABORTED`, `FILE_READ`, `FILE_UNREADABLE`, `FILE_READ_FAILED`, `ROWS_LOADED`, `DIR_READY`, `WRITE_FAILED`, `ROWS_SAVED`, `ROWS_MOVED` | `ROW_FOUND`, `ROWS_LISTED`, `ROWS_PAGE`, `ROWS_IDS`, `ROWS_WRITTEN`, `STORE_UNSUPPORTED`, `STORE_FAILED`, `ROWS_LOADED`, `FILE_UNREADABLE`, `DIR_READY`, `ROWS_SAVED`, `ROWS_MOVED`, `FILE_READ`, `FILE_READ_FAILED`, `FILE_OPENED`, `CHUNK_READ`, `CHUNK_FAILED`, `FILE_CLOSED`, `READ_ABORTED`, `WRITE_FAILED` |
 
 **Config knobs**
 
@@ -2303,14 +2379,15 @@ Entity: `LogDiscoverRun` (runtime)
 | `LdLocalHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LdLocalHttp` | `pool` | `string` | Connection pool |
 | `LdLocalHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LdLocalHttp` | `port` | `number` | Port |
+| `LdLocalHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LdLocalHttp` | `recvBytes` | `number` | Read size |
 | `LdLocalHttp` | `serverName` | `string` | Server name |
 | `LdLocalHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LdLocalHttp` | `statusLinePattern` | `string` | Status line |
+| `LdLocalHttp` | `stepOwner` | `string` |  |
 | `LdLocalHttp` | `streams` | `[string]` | Streams |
 | `LdLocalHttp` | `targetPattern` | `string` | Target |
-| `LdLocalHttp` | `tls` | `boolean` | TLS |
+| `LdLocalHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LdLocalHttp` | `tokenPattern` | `string` | Token |
 | `LdLocalHttp` | `valuePattern` | `string` | Header value |
 | `LdMacHttp` | `alpn` | `[string]` | ALPN |
@@ -2336,14 +2413,15 @@ Entity: `LogDiscoverRun` (runtime)
 | `LdMacHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LdMacHttp` | `pool` | `string` | Connection pool |
 | `LdMacHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LdMacHttp` | `port` | `number` | Port |
+| `LdMacHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LdMacHttp` | `recvBytes` | `number` | Read size |
 | `LdMacHttp` | `serverName` | `string` | Server name |
 | `LdMacHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LdMacHttp` | `statusLinePattern` | `string` | Status line |
+| `LdMacHttp` | `stepOwner` | `string` |  |
 | `LdMacHttp` | `streams` | `[string]` | Streams |
 | `LdMacHttp` | `targetPattern` | `string` | Target |
-| `LdMacHttp` | `tls` | `boolean` | TLS |
+| `LdMacHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LdMacHttp` | `tokenPattern` | `string` | Token |
 | `LdMacHttp` | `valuePattern` | `string` | Header value |
 | `LdRemoteHttp` | `alpn` | `[string]` | ALPN |
@@ -2369,14 +2447,15 @@ Entity: `LogDiscoverRun` (runtime)
 | `LdRemoteHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `LdRemoteHttp` | `pool` | `string` | Connection pool |
 | `LdRemoteHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `LdRemoteHttp` | `port` | `number` | Port |
+| `LdRemoteHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `LdRemoteHttp` | `recvBytes` | `number` | Read size |
 | `LdRemoteHttp` | `serverName` | `string` | Server name |
 | `LdRemoteHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `LdRemoteHttp` | `statusLinePattern` | `string` | Status line |
+| `LdRemoteHttp` | `stepOwner` | `string` |  |
 | `LdRemoteHttp` | `streams` | `[string]` | Streams |
 | `LdRemoteHttp` | `targetPattern` | `string` | Target |
-| `LdRemoteHttp` | `tls` | `boolean` | TLS |
+| `LdRemoteHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `LdRemoteHttp` | `tokenPattern` | `string` | Token |
 | `LdRemoteHttp` | `valuePattern` | `string` | Header value |
 | `LdDelay` | `delayMs` | `number` | Delay (ms) |
@@ -2466,17 +2545,22 @@ Entity: `LogShipRun` (runtime)
 | `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
 | `StorageClient` | `clientOps` | `[string]` | What a client may do |
 | `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
+| `StorageClient` | `stepOwner` | `string` |  |
 | `StorageGate` | `hostEnv` | `string` | Host variable |
 | `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
 | `StorageGate` | `port` | `number` | Port |
 | `StorageGate` | `publicUrlEnv` | `string` | Public url variable |
 | `StorageGate` | `region` | `string` | Signing region |
 | `StorageGate` | `regionEnv` | `string` | Region variable |
+| `StorageGate` | `stepOwner` | `string` |  |
 | `StorageGate` | `tls` | `boolean` | TLS |
 | `StorageCall` | `bucketPublic` | `boolean` | Is the bucket itself publicly readable? |
 | `StorageCall` | `pathPrefix` | `string` | Path prefix |
 | `StorageCall` | `pathStyle` | `boolean` | Bucket in the path |
+| `StorageCall` | `stepOwner` | `string` |  |
 | `StorageSigner` | `secretAccessKey` | `secret` | Secret access key credential |
+| `StorageSigner` | `stepOwner` | `string` |  |
+| `StorageKeyed` | `stepOwner` | `string` |  |
 | `StorageHttp` | `alpn` | `[string]` | ALPN |
 | `StorageHttp` | `bodyMethods` | `[string]` | Body methods |
 | `StorageHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -2500,22 +2584,25 @@ Entity: `LogShipRun` (runtime)
 | `StorageHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `StorageHttp` | `pool` | `string` | Connection pool |
 | `StorageHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `StorageHttp` | `port` | `number` | Port |
+| `StorageHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `StorageHttp` | `recvBytes` | `number` | Read size |
 | `StorageHttp` | `serverName` | `string` | Server name |
 | `StorageHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `StorageHttp` | `statusLinePattern` | `string` | Status line |
+| `StorageHttp` | `stepOwner` | `string` |  |
 | `StorageHttp` | `streams` | `[string]` | Streams |
 | `StorageHttp` | `targetPattern` | `string` | Target |
-| `StorageHttp` | `tls` | `boolean` | TLS |
+| `StorageHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `StorageHttp` | `tokenPattern` | `string` | Token |
 | `StorageHttp` | `valuePattern` | `string` | Header value |
 | `StorageTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `StorageTimeout` | `stepOwner` | `string` |  |
 | `StorageTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `StorageRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `StorageRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `StorageRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `StorageRetry` | `multiplier` | `number` | Backoff multiplier |
+| `StorageRetry` | `stepOwner` | `string` |  |
 
 ### `std-model-fit`
 
@@ -2531,7 +2618,7 @@ Entity: `ModelFitRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `ModelFitStats` | `STATS_START`, `STATS_STOP`, `STATS_WATCH`, `STATS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED`, `STATS_PROCESSES`, `STATS_PROCESSES_READ`, `STATS_PROCESSES_FAILED`, `STATS_FINISH` | `STATS_READ`, `STATS_FAILED`, `STATS_SAMPLE`, `STATS_PROCESSES`, `STATS_FINISH`, `STATS_PROCESS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED` |
+| `ModelFitStats` | `STATS_START`, `STATS_STOP`, `STATS_WATCHED`, `STATS_WATCH`, `STATS_WATCH_CHECK`, `STATS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED`, `STATS_PROCESSES`, `STATS_PROCESSES_READ`, `STATS_PROCESSES_FAILED`, `STATS_FINISH` | `STATS_READ`, `STATS_FAILED`, `STATS_SAMPLE`, `STATS_WATCH_CHECK`, `STATS_PROCESSES`, `STATS_FINISH`, `STATS_PROCESS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED` |
 | `ModelFit` | `MODEL_FIT`, `MODEL_PROBE`, `StatsRead`, `ProbeAnswered`, `ProbeFailed`, `DISK_READ`, `DISK_FAILED` | `STATS_START`, `STATS_STOP`, `LLM_GENERATE`, `MODEL_FIT_DECIDED`, `MODEL_PROBED`, `MODEL_FIT_FAILED`, `DISK_READ`, `DISK_FAILED` |
 
 **Config knobs**
@@ -2539,6 +2626,8 @@ Entity: `ModelFitRun` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `ModelFitStats` | `intervalMs` | `number` | Sample interval |
+| `ModelFitStats` | `stepOwner` | `string` |  |
+| `ModelFitStats` | `watchTimeoutMs` | `number` | Watch timeout |
 | `ModelFit` | `minTokensPerSecond` | `number` | Slowest acceptable speed |
 | `ModelFit` | `modelsPath` | `string` | Where models are stored |
 | `ModelFit` | `options` | `[ModelOption]` | Which models may this machine run, best first? |
@@ -2554,7 +2643,7 @@ unique names that holders claim (a handle, a slug, a namespace). CLAIM_NAME { na
 uses NameClaim from "std/behaviors/std-name-claim"
 ```
 
-Entity: `NameLock` (persistent)
+Entity: `NameClaimRun` (runtime)
 
 **Traits**
 
@@ -2590,14 +2679,13 @@ Entity: `RegistryState` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `Digest` | `SHA256_DIGEST` | `SHA256_DIGESTED`, `SHA256_REFUSED` |
-| `ApiKeys` | `VERIFY_KEY`, `KEY_PUMP`, `KEY_NEXT`, `SALT_UNUSABLE`, `KEY_ABSENT`, `KEY_FOUND` | `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `KEY_NEXT`, `KEY_PUMP`, `SALT_UNUSABLE`, `KEY_FOUND`, `KEY_ABSENT` |
+| `ApiKeys` | `VERIFY_KEY`, `SALT_UNUSABLE`, `KEY_ABSENT`, `KEY_FOUND` | `API_KEY_VERIFIED`, `API_KEY_REFUSED`, `SALT_UNUSABLE`, `KEY_FOUND`, `KEY_ABSENT` |
 | `PackageRegistry` | `REQUEST_RECEIVED`, `REGISTRY_DONE`, `REGISTRY_ENTER`, `PACKAGE_PUBLISH`, `PACKAGE_YANK`, `REG_KEY_VERIFIED`, `REG_KEY_REFUSED`, `PACKAGE_FETCH`, `PACKAGE_TARBALL`, `PACKAGE_VERSIONS`, `REGISTRY_FOUND`, `REGISTRY_YANKED`, `REGISTRY_MISSING`, `REG_DIGESTED`, `REG_LANGUAGE`, `REGISTRY_PUBLISHED`, `REG_HASH_REFUSED`, `REGISTRY_STORE_REFUSED`, `REGISTRY_LISTED` | `RESPOND`, `PACKAGE_REFUSED`, `VERIFY_KEY`, `REG_HASH`, `REGISTRY_PUBLISHED`, `PACKAGE_PUBLISHED`, `REG_LANGUAGE`, `REGISTRY_ENTER`, `REGISTRY_DONE`, `PACKAGE_PUBLISH`, `PACKAGE_FETCH`, `PACKAGE_TARBALL`, `PACKAGE_VERSIONS`, `PACKAGE_YANK`, `REGISTRY_FOUND`, `REGISTRY_MISSING`, `REGISTRY_LISTED`, `REGISTRY_YANKED`, `REGISTRY_STORE_REFUSED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
-| `ApiKeys` | `maxQueue` | `number` | Queue bound |
 | `ApiKeys` | `prefix` | `string` | Key prefix |
 | `ApiKeys` | `salt` | `secret` | Hash salt |
 | `PackageRegistry` | `apiPrefix` | `string` | API prefix |
@@ -2630,7 +2718,7 @@ watches the machine's processes and flags the ones that match a declared pattern
 uses ProcessWatch from "std/behaviors/std-process-watch"
 ```
 
-Entity: `ProcessVerdict` (persistent)
+Entity: `ProcessWatchRun` (runtime)
 
 **Traits**
 
@@ -2662,7 +2750,12 @@ Entity: `ProgramExportRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `ProgramExport` | `EXPORT_PROGRAM`, `EXPORT_GENERATED`, `EXPORT_REFUSED` | `PROGRAM_EXPORTED`, `PROGRAM_EXPORT_FAILED`, `EXPORT_GENERATED`, `EXPORT_REFUSED` |
+| `ThemeSheetExport` | `THEME_SHEET_GENERATE`, `THEME_SHEET_PRINT`, `THEME_SHEET_INPUTS`, `THEME_SHEET_FAILED`, `THEME_SHEET_PAINTED`, `THEME_SHEET_PRINT_DONE`, `THEME_SHEET_BUILT` | `THEME_SHEET_GENERATED`, `THEME_SHEET_PRINTED`, `THEME_SHEET_PRINT_DONE`, `THEME_SHEET_REFUSED`, `THEME_SHEET_BOOT`, `THEME_SHEET_INPUTS`, `THEME_SHEET_BUILT`, `THEME_SHEET_FAILED` |
+| `ProgramExport` | `EXPORT_PROGRAM`, `EXPORT_GENERATED`, `EXPORT_REFUSED` | `PROGRAM_EXPORTED`, `PROGRAM_EXPORT_FAILED`, `THEME_SHEET_GENERATE` |
+| `ThemesBootTheme` | `THEME_KEYS`, `THEME_RESOLVE`, `THEME_MERGE`, `THEME_CSS_VARS`, `THEME_CSS_TEXT`, `THEME_CSS_SHEET`, `THEME_FONT_REFS`, `THEME_CARRY` | `THEME_KEYS_RESULT`, `THEME_RESOLVED`, `THEME_MERGED`, `THEME_CSS_VARS_RESULT`, `THEME_CSS_TEXT_RESULT`, `THEME_CSS_SHEET_RESULT`, `THEME_FONT_REFS_RESULT`, `THEME_CARRIED` |
+| `ThemesBootCanvas` | `CANVAS_THEME_PRESET`, `THEME_MERGED`, `CANVAS_THEME_RESOLVE` | `THEME_MERGE`, `CANVAS_THEME_RESOLVE`, `CANVAS_THEME_RESULT` |
+| `ThemesBootMotion` | `PARSE_TRANSFORM`, `TF_STEP`, `TF_PARSED`, `TF_APPLY`, `TF_TRANSLATE`, `TF_Z`, `TF_SCALE`, `CSS_TIME_MS`, `RESOLVE_MOTION`, `RESOLVE_NEXT`, `TRANSFORM_RESULT` | `TRANSFORM_RESULT`, `CSS_TIME_RESULT`, `MOTION_RESOLVED`, `TF_STEP`, `TF_PARSED`, `TF_APPLY`, `TF_TRANSLATE`, `TF_Z`, `TF_SCALE`, `RESOLVE_NEXT` |
+| `ThemesThemeBoot` | `THEME_BOOT`, `THEME_TOGGLE`, `THEME_RESOLVED`, `THEME_MERGED`, `CANVAS_THEME_RESULT`, `MOTION_RESOLVED`, `THEME_SHEET_BOOT`, `SHEET_NEXT`, `THEME_CSS_VARS_RESULT`, `THEME_CSS_TEXT_RESULT`, `THEME_FONT_REFS_RESULT`, `THEME_CSS_SHEET_RESULT`, `THEME_PART` | `THEME_RESOLVE`, `CANVAS_THEME_PRESET`, `RESOLVE_MOTION`, `THEME_PART`, `SHEET_NEXT`, `THEME_CSS_VARS`, `THEME_CSS_TEXT`, `THEME_FONT_REFS`, `THEME_CSS_SHEET`, `THEME_SHEET`, `THEME_APPLIED` |
 
 **Config knobs**
 
@@ -2672,7 +2765,7 @@ Entity: `ProgramExportRun` (runtime)
 
 ### `std-samply`
 
-samples where a process spends its CPU time with samply, through the composed std-cli, and answers its hottest functions. SAMPLY_START { key, pid, rateHz } attaches samply to a running process (os/spawn, its own child) and answers SAMPLY_STARTED; SAMPLY_STOP { key } sends it INT, the signal samply saves on (its --duration does not end an attached recording). SAMPLY_RECORD { key, argv, rateHz } instead runs a command under samply to its end, through std-cli. Either way it samples at rateHz a second, writing <key>.json and its symbol sidecar into the outputDir knob (a directory under HOME, created if missing), then reads both and answers SAMPLY_HOT { key, startTime, samples, cpuUs, functions, output }: output the recorded command's standard output (empty for an attached recording), startTime the recording's start in milliseconds since 1970, samples the weighted sample count over every thread, cpuUs the CPU microseconds those samples cover, and functions each function a sample was in, as { name, lib, selfSamples, totalSamples, selfCpuUs, totalCpuUs } (self: the sample was in the function itself; total: the function was anywhere on the sampled stack, counted once per sample), by self CPU time, highest first, so a thread waiting in the kernel ranks by the CPU it used, not by how often it was seen. A thread's first sample carries the CPU it used before the recording began (samply's delta starts from the thread's start when it attaches), so that sample's CPU is not counted. A frame the symbol sidecar names is reported by that name; one it does not name keeps samply's own label (its address in hex), never a guess. One recording at a time: a second start while one runs answers SAMPLY_FAILED { key, code: busy, error }; a stop with nothing attached answers code idle. A samply run that exits non-zero (on macOS, attaching to a running process needs `samply setup` once), a file that cannot be read or a profile that is not samply's format answers SAMPLY_FAILED { key, code, error }.  Subject-agnostic: it knows nothing of what the process is.
+samples where a process spends its CPU time with samply, through the composed std-cli, and answers its hottest functions. SAMPLY_START { key, pid, rateHz } attaches samply to a running process (os/spawn, its own child) and answers SAMPLY_STARTED; SAMPLY_STOP { key } sends it INT, the signal samply saves on (its --duration does not end an attached recording). SAMPLY_RECORD { key, argv, rateHz } instead runs a command under samply to its end, through std-cli. Either way it samples at rateHz a second, writing <key>.json and its symbol sidecar into the outputDir knob (a directory under HOME, created if missing), then reads both and answers SAMPLY_HOT { key, startTime, samples, cpuUs, functions, output, file }: file the absolute path of the saved recording (<key>.json, kept after the run), output the recorded command's standard output (empty for an attached recording), startTime the recording's start in milliseconds since 1970, samples the weighted sample count over every thread, cpuUs the CPU microseconds those samples cover, and functions each function a sample was in, as { name, lib, selfSamples, totalSamples, selfCpuUs, totalCpuUs } (self: the sample was in the function itself; total: the function was anywhere on the sampled stack, counted once per sample), by self CPU time, highest first, so a thread waiting in the kernel ranks by the CPU it used, not by how often it was seen. A thread's first sample carries the CPU it used before the recording began (samply's delta starts from the thread's start when it attaches), so that sample's CPU is not counted. A frame the symbol sidecar names is reported by that name; one it does not name keeps samply's own label (its address in hex), never a guess. One recording at a time: a second start while one runs answers SAMPLY_FAILED { key, code: busy, error }; a stop with nothing attached answers code idle. A samply run that exits non-zero (on macOS, attaching to a running process needs `samply setup` once), a file that cannot be read or a profile that is not samply's format answers SAMPLY_FAILED { key, code, error }.  Subject-agnostic: it knows nothing of what the process is.
 
 ```clojure
 uses Samply from "std/behaviors/std-samply"
@@ -2685,7 +2778,7 @@ Entity: `SamplyRun` (runtime)
 | Trait | events | emits |
 |---|---|---|
 | `Samply` | `SAMPLY_RECORD`, `SAMPLY_START`, `SAMPLY_DIR_MADE`, `SAMPLY_DIR_RESOLVED`, `SAMPLY_SPAWNED`, `SAMPLY_STOP`, `SAMPLY_SIGNALLED`, `SAMPLY_ATTACH_ENDED`, `SAMPLY_DONE`, `SAMPLY_PROFILE_READ`, `SAMPLY_SYMS_READ`, `SAMPLY_FAILED_RUN`, `SAMPLY_HOST_FAILED` | `SAMPLY_HOT`, `SAMPLY_FAILED`, `SAMPLY_RUN`, `SAMPLY_STARTED` |
-| `SamplyRunner` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `SamplyRunner` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 
 **Config knobs**
 
@@ -2700,6 +2793,7 @@ Entity: `SamplyRun` (runtime)
 | `SamplyRunner` | `passEnv` | `[string]` | Host variables passed through |
 | `SamplyRunner` | `priority` | `string` | Scheduling priority |
 | `SamplyRunner` | `stdio` | `string` | Standard streams |
+| `SamplyRunner` | `stepOwner` | `string` |  |
 
 ### `std-step-runner`
 
@@ -2715,7 +2809,7 @@ Entity: `StepRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `StepCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `StepCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `StepRunner` | `STEPS_RUN`, `STEP_NEXT`, `STEP_EXEC`, `STEP_RAN`, `STEP_CLI_FAILED` | `STEPS_DONE`, `STEPS_FAILED`, `STEP_NEXT`, `STEP_EXEC`, `STEP_CLI_RUN` |
 
 **Config knobs**
@@ -2730,6 +2824,7 @@ Entity: `StepRun` (runtime)
 | `StepCli` | `passEnv` | `[string]` | Host variables passed through |
 | `StepCli` | `priority` | `string` | Scheduling priority |
 | `StepCli` | `stdio` | `string` | Standard streams |
+| `StepCli` | `stepOwner` | `string` |  |
 
 ### `std-system-stats`
 
@@ -2745,7 +2840,7 @@ Entity: `SystemStatsRun` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `SystemStatsMeter` | `STATS_START`, `STATS_STOP`, `STATS_WATCH`, `STATS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED`, `STATS_PROCESSES`, `STATS_PROCESSES_READ`, `STATS_PROCESSES_FAILED`, `STATS_FINISH` | `STATS_READ`, `STATS_FAILED`, `STATS_SAMPLE`, `STATS_PROCESSES`, `STATS_FINISH`, `STATS_PROCESS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED` |
+| `SystemStatsMeter` | `STATS_START`, `STATS_STOP`, `STATS_WATCHED`, `STATS_WATCH`, `STATS_WATCH_CHECK`, `STATS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED`, `STATS_PROCESSES`, `STATS_PROCESSES_READ`, `STATS_PROCESSES_FAILED`, `STATS_FINISH` | `STATS_READ`, `STATS_FAILED`, `STATS_SAMPLE`, `STATS_WATCH_CHECK`, `STATS_PROCESSES`, `STATS_FINISH`, `STATS_PROCESS_SAMPLE`, `STATS_MEMORY`, `STATS_MEMORY_FAILED`, `STATS_CPU`, `STATS_CPU_FAILED`, `STATS_LOAD`, `STATS_LOAD_FAILED`, `STATS_UPTIME`, `STATS_UPTIME_FAILED` |
 | `StatsProcessSample` | `PROCESS_SAMPLE`, `PROCESS_LISTED`, `PROCESS_LIST_FAILED` | `PROCESS_SAMPLED`, `PROCESS_SAMPLE_FAILED` |
 
 **Config knobs**
@@ -2753,6 +2848,8 @@ Entity: `SystemStatsRun` (runtime)
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `SystemStatsMeter` | `intervalMs` | `number` | Sample interval |
+| `SystemStatsMeter` | `stepOwner` | `string` |  |
+| `SystemStatsMeter` | `watchTimeoutMs` | `number` | Watch timeout |
 
 ### `std-training-board`
 
@@ -2768,8 +2865,8 @@ Entity: `TrainingBoard` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `TrAws` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
-| `TrSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `TrAws` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `TrSsh` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `TrainingView` | `BOARD_OPEN`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `BOARD_LOADING`, `BOARD_SHOW`, `BOARD_FAILED`, `BOARD_DETAIL`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED`, `ROW_ACTION_CLICKED` | `BOARD_LOAD`, `BOARD_REFRESH`, `BOARD_ROW_OPENED`, `BOARD_ROW_ACTION`, `ROW_ACTION_CLICKED`, `LOAD_CLICKED`, `REFRESH_CLICKED`, `ROW_TOGGLED`, `SEARCHED`, `SECTION_PICKED` |
 | `TrainingStatus` | `TR_SHOW`, `TR_ROW_OPENED`, `TRAINING_LOAD`, `TRAINING_REFRESH`, `TR_RAN`, `TR_CLI_FAILED`, `TR_NEXT`, `TR_SKIP` | `TRAINING_BOARD`, `TR_BOARD_LOADING`, `TR_BOARD_SHOW`, `TR_BOARD_FAILED`, `TR_BOARD_DETAIL`, `TR_SHOW`, `TR_AWS`, `TR_SSH`, `TR_NEXT`, `TR_SKIP` |
 
@@ -2785,6 +2882,7 @@ Entity: `TrainingBoard` (runtime)
 | `TrAws` | `passEnv` | `[string]` | Host variables passed through |
 | `TrAws` | `priority` | `string` | Scheduling priority |
 | `TrAws` | `stdio` | `string` | Standard streams |
+| `TrAws` | `stepOwner` | `string` |  |
 | `TrSsh` | `binaryOutput` | `boolean` | Binary output |
 | `TrSsh` | `commands` | `[std-cli::CliCommand]` | Commands |
 | `TrSsh` | `cwd` | `string` | Working directory |
@@ -2793,6 +2891,7 @@ Entity: `TrainingBoard` (runtime)
 | `TrSsh` | `passEnv` | `[string]` | Host variables passed through |
 | `TrSsh` | `priority` | `string` | Scheduling priority |
 | `TrSsh` | `stdio` | `string` | Standard streams |
+| `TrSsh` | `stepOwner` | `string` |  |
 | `TrainingView` | `bodyContent` | `render-ui` | Body content tree |
 | `TrainingView` | `emptyDescription` | `string` | Empty description |
 | `TrainingView` | `emptyTitle` | `string` | Empty title |
@@ -2829,7 +2928,7 @@ Entity: `WorkspaceJob` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `WorkspaceGit` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `WorkspaceGit` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `WorkspaceSteps` | `STEPS_RUN`, `STEP_NEXT`, `STEP_EXEC`, `STEP_RAN`, `STEP_CLI_FAILED` | `STEPS_DONE`, `STEPS_FAILED`, `STEP_NEXT`, `STEP_EXEC`, `STEP_CLI_RUN` |
 | `WorkspaceClient` | `WORKSPACE_TREE`, `WORKSPACE_READ_FILE`, `WORKSPACE_WRITE_FILE`, `WORKSPACE_REMOVE_FILE`, `WORKSPACE_SNAPSHOT`, `WORKSPACE_HISTORY`, `WORKSPACE_CHANGES`, `WORKSPACE_RESTORE`, `WORKSPACE_UNDO`, `WORKSPACE_REDO`, `WS_NEXT`, `WS_BEGIN`, `WS_ROOT_READY`, `WS_START`, `WS_STEPS_DONE`, `WS_STEPS_FAILED`, `WS_STEP_ERROR`, `WS_FAIL`, `WS_SCRIPT_DONE`, `WS_OPENED`, `WS_TARGET`, `WS_STAGE`, `WS_APPLY`, `WS_B_START`, `WS_B_RUN`, `WS_B_UPLOADED`, `WS_B_DELETED`, `WS_B_DOWNLOADED`, `WS_B_LISTED`, `WS_B_ADVANCE`, `WS_B_FAILED`, `WS_B_DONE`, `WS_FINISH`, `WS_ARCH`, `WS_SYNC_DONE`, `WS_R_NEXT`, `WS_R_GOT`, `WS_R_ERR`, `WS_R_DONE`, `WS_W_NEXT`, `WS_W_MKDIR_OK`, `WS_W_WROTE`, `WS_W_ERR`, `WS_W_DONE`, `WS_RM_OK`, `WS_RM_ERR`, `WS_WALK_INIT`, `WS_WALK_START`, `WS_WALK_LISTED`, `WS_WALK_ERR`, `WS_WALK_NEXT`, `WS_WALK_STATED`, `WS_WALK_DONE`, `WS_INIT`, `WS_SYNC` | `WORKSPACE_TREE_LOADED`, `WORKSPACE_FILE_READ`, `WORKSPACE_FILE_WRITTEN`, `WORKSPACE_FILE_REMOVED`, `WORKSPACE_SNAPSHOT_TAKEN`, `WORKSPACE_HISTORY_LOADED`, `WORKSPACE_CHANGES_LOADED`, `WORKSPACE_HISTORY_STEPPED`, `WORKSPACE_TREE_FAILED`, `WORKSPACE_READ_FAILED`, `WORKSPACE_WRITE_FAILED`, `WORKSPACE_REMOVE_FAILED`, `WORKSPACE_SNAPSHOT_FAILED`, `WORKSPACE_HISTORY_FAILED`, `WORKSPACE_CHANGES_FAILED`, `WORKSPACE_STEP_FAILED`, `WS_NEXT`, `WS_BEGIN`, `WS_START`, `WS_STEPS_RUN`, `WS_SCRIPT_DONE`, `WS_ROOT_READY`, `WS_STEP_ERROR`, `STORAGE_UPLOAD`, `STORAGE_DOWNLOAD`, `STORAGE_DELETE`, `STORAGE_LIST`, `WS_INIT`, `WS_FINISH`, `WS_SYNC`, `WS_SYNC_DONE`, `WS_ARCH`, `WS_B_START`, `WS_B_RUN`, `WS_B_ADVANCE`, `WS_B_DONE`, `WS_WALK_INIT`, `WS_WALK_START`, `WS_WALK_NEXT`, `WS_WALK_DONE`, `WS_R_NEXT`, `WS_R_DONE`, `WS_W_NEXT`, `WS_W_DONE`, `WS_R_GOT`, `WS_R_ERR`, `WS_W_MKDIR_OK`, `WS_W_WROTE`, `WS_W_ERR`, `WS_RM_OK`, `WS_RM_ERR`, `WS_WALK_LISTED`, `WS_WALK_STATED`, `WS_WALK_ERR`, `WS_OPENED`, `WS_TARGET`, `WS_STAGE`, `WS_APPLY`, `WS_FAIL` |
 | `StorageClient` | `STORAGE_UPLOAD`, `STORAGE_UPLOAD_MANY`, `STORAGE_DOWNLOAD`, `STORAGE_LIST`, `STORAGE_DELETE`, `STORAGE_GET_SIGNED_URL`, `STORAGE_DO_UPLOAD`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL` | `STORAGE_UPLOADED_MANY`, `STORAGE_FAILED`, `STORAGE_RESOLVE`, `STORAGE_PUT`, `STORAGE_BATCH_NEXT`, `STORAGE_DO_UPLOAD`, `STORAGE_DO_UPLOAD_MANY`, `STORAGE_DO_DOWNLOAD`, `STORAGE_DO_LIST`, `STORAGE_DO_DELETE`, `STORAGE_DO_SIGNED_URL`, `STORAGE_REQUEST` |
@@ -2853,6 +2952,7 @@ Entity: `WorkspaceJob` (runtime)
 | `WorkspaceGit` | `passEnv` | `[string]` | Host variables passed through |
 | `WorkspaceGit` | `priority` | `string` | Scheduling priority |
 | `WorkspaceGit` | `stdio` | `string` | Standard streams |
+| `WorkspaceGit` | `stepOwner` | `string` |  |
 | `WorkspaceClient` | `access` | `[WorkspaceAccess]` | Allowed workspaces |
 | `WorkspaceClient` | `appPaths` | `[string]` | History pathspecs |
 | `WorkspaceClient` | `bucket` | `string` | Bucket |
@@ -2865,17 +2965,22 @@ Entity: `WorkspaceJob` (runtime)
 | `StorageClient` | `clientKeyPrefix` | `string` | Keys a client may touch |
 | `StorageClient` | `clientOps` | `[string]` | What a client may do |
 | `StorageClient` | `clientSignIn` | `boolean` | Clients must be signed in |
+| `StorageClient` | `stepOwner` | `string` |  |
 | `StorageGate` | `hostEnv` | `string` | Host variable |
 | `StorageGate` | `keyIdEnv` | `string` | Access key id variable |
 | `StorageGate` | `port` | `number` | Port |
 | `StorageGate` | `publicUrlEnv` | `string` | Public url variable |
 | `StorageGate` | `region` | `string` | Signing region |
 | `StorageGate` | `regionEnv` | `string` | Region variable |
+| `StorageGate` | `stepOwner` | `string` |  |
 | `StorageGate` | `tls` | `boolean` | TLS |
 | `StorageCall` | `bucketPublic` | `boolean` | Is the bucket itself publicly readable? |
 | `StorageCall` | `pathPrefix` | `string` | Path prefix |
 | `StorageCall` | `pathStyle` | `boolean` | Bucket in the path |
+| `StorageCall` | `stepOwner` | `string` |  |
 | `StorageSigner` | `secretAccessKey` | `secret` | Secret access key credential |
+| `StorageSigner` | `stepOwner` | `string` |  |
+| `StorageKeyed` | `stepOwner` | `string` |  |
 | `StorageHttp` | `alpn` | `[string]` | ALPN |
 | `StorageHttp` | `bodyMethods` | `[string]` | Body methods |
 | `StorageHttp` | `chunkSizePattern` | `string` | Chunk size |
@@ -2899,22 +3004,25 @@ Entity: `WorkspaceJob` (runtime)
 | `StorageHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `StorageHttp` | `pool` | `string` | Connection pool |
 | `StorageHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `StorageHttp` | `port` | `number` | Port |
+| `StorageHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `StorageHttp` | `recvBytes` | `number` | Read size |
 | `StorageHttp` | `serverName` | `string` | Server name |
 | `StorageHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `StorageHttp` | `statusLinePattern` | `string` | Status line |
+| `StorageHttp` | `stepOwner` | `string` |  |
 | `StorageHttp` | `streams` | `[string]` | Streams |
 | `StorageHttp` | `targetPattern` | `string` | Target |
-| `StorageHttp` | `tls` | `boolean` | TLS |
+| `StorageHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `StorageHttp` | `tokenPattern` | `string` | Token |
 | `StorageHttp` | `valuePattern` | `string` | Header value |
 | `StorageTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `StorageTimeout` | `stepOwner` | `string` |  |
 | `StorageTimeout` | `timeoutMs` | `number` | Deadline (ms) |
 | `StorageRetry` | `baseDelayMs` | `number` | First backoff (ms) |
 | `StorageRetry` | `maxAttempts` | `number` | Maximum attempts |
 | `StorageRetry` | `maxDelayMs` | `number` | Backoff ceiling (ms) |
 | `StorageRetry` | `multiplier` | `number` | Backoff multiplier |
+| `StorageRetry` | `stepOwner` | `string` |  |
 
 ---
 

@@ -2,7 +2,7 @@
 
 # Agents
 
-27 behaviors · std/behaviors
+28 behaviors · std/behaviors
 
 <a id="atoms"></a>
 
@@ -47,8 +47,8 @@ Entity: `Completion` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `CompletionLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
-| `CompletionChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `CompletionLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `CompletionChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `CompletionChatRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `CompletionChatRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `CompletionChatHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
@@ -69,12 +69,13 @@ Entity: `Completion` (runtime)
 | `CompletionLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `CompletionLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `CompletionLlm` | `embedModel` | `string` | Embedding model |
-| `CompletionLlm` | `embedProvider` | `string` | Embedding provider |
+| `CompletionLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `CompletionLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `CompletionLlm` | `firstToolChoice` | `string` | First tool call |
+| `CompletionLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `CompletionLlm` | `model` | `string` | Default chat model |
 | `CompletionLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `CompletionLlm` | `provider` | `string` | Chat provider |
+| `CompletionLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `CompletionLlm` | `providerOrder` | `[string]` | Provider order |
 | `CompletionLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `CompletionLlm` | `providerSort` | `string` | Provider sort |
@@ -92,9 +93,11 @@ Entity: `Completion` (runtime)
 | `CompletionChatRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `CompletionChatRequest` | `nextMarkers` | `[string]` | Next markers |
 | `CompletionChatRequest` | `paginations` | `[string]` | Paginations |
+| `CompletionChatRequest` | `portEnv` | `string` | Port variable |
 | `CompletionChatRequest` | `queryEncoding` | `string` | Query encoding |
 | `CompletionChatRequest` | `textType` | `string` | Text content type |
 | `CompletionChatRequest` | `timeoutMs` | `number` | Request timeout |
+| `CompletionChatRequest` | `tlsEnv` | `string` | TLS variable |
 | `CompletionChatRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `CompletionChatRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `CompletionChatHttp` | `alpn` | `[string]` | ALPN |
@@ -120,14 +123,15 @@ Entity: `Completion` (runtime)
 | `CompletionChatHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CompletionChatHttp` | `pool` | `string` | Connection pool |
 | `CompletionChatHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CompletionChatHttp` | `port` | `number` | Port |
+| `CompletionChatHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CompletionChatHttp` | `recvBytes` | `number` | Read size |
 | `CompletionChatHttp` | `serverName` | `string` | Server name |
 | `CompletionChatHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CompletionChatHttp` | `statusLinePattern` | `string` | Status line |
+| `CompletionChatHttp` | `stepOwner` | `string` |  |
 | `CompletionChatHttp` | `streams` | `[string]` | Streams |
 | `CompletionChatHttp` | `targetPattern` | `string` | Target |
-| `CompletionChatHttp` | `tls` | `boolean` | TLS |
+| `CompletionChatHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CompletionChatHttp` | `tokenPattern` | `string` | Token |
 | `CompletionChatHttp` | `valuePattern` | `string` | Header value |
 
@@ -145,8 +149,8 @@ Entity: `AgentContextWindow` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `ContextSummarizerLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
-| `CtxChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `ContextSummarizerLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `CtxChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `CtxChatRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `CtxChatRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `CtxChatHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
@@ -167,12 +171,13 @@ Entity: `AgentContextWindow` (runtime)
 | `ContextSummarizerLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `ContextSummarizerLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `ContextSummarizerLlm` | `embedModel` | `string` | Embedding model |
-| `ContextSummarizerLlm` | `embedProvider` | `string` | Embedding provider |
+| `ContextSummarizerLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `ContextSummarizerLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `ContextSummarizerLlm` | `firstToolChoice` | `string` | First tool call |
+| `ContextSummarizerLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `ContextSummarizerLlm` | `model` | `string` | Default chat model |
 | `ContextSummarizerLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `ContextSummarizerLlm` | `provider` | `string` | Chat provider |
+| `ContextSummarizerLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `ContextSummarizerLlm` | `providerOrder` | `[string]` | Provider order |
 | `ContextSummarizerLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `ContextSummarizerLlm` | `providerSort` | `string` | Provider sort |
@@ -190,9 +195,11 @@ Entity: `AgentContextWindow` (runtime)
 | `CtxChatRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `CtxChatRequest` | `nextMarkers` | `[string]` | Next markers |
 | `CtxChatRequest` | `paginations` | `[string]` | Paginations |
+| `CtxChatRequest` | `portEnv` | `string` | Port variable |
 | `CtxChatRequest` | `queryEncoding` | `string` | Query encoding |
 | `CtxChatRequest` | `textType` | `string` | Text content type |
 | `CtxChatRequest` | `timeoutMs` | `number` | Request timeout |
+| `CtxChatRequest` | `tlsEnv` | `string` | TLS variable |
 | `CtxChatRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `CtxChatRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `CtxChatHttp` | `alpn` | `[string]` | ALPN |
@@ -218,14 +225,15 @@ Entity: `AgentContextWindow` (runtime)
 | `CtxChatHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CtxChatHttp` | `pool` | `string` | Connection pool |
 | `CtxChatHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CtxChatHttp` | `port` | `number` | Port |
+| `CtxChatHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CtxChatHttp` | `recvBytes` | `number` | Read size |
 | `CtxChatHttp` | `serverName` | `string` | Server name |
 | `CtxChatHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CtxChatHttp` | `statusLinePattern` | `string` | Status line |
+| `CtxChatHttp` | `stepOwner` | `string` |  |
 | `CtxChatHttp` | `streams` | `[string]` | Streams |
 | `CtxChatHttp` | `targetPattern` | `string` | Target |
-| `CtxChatHttp` | `tls` | `boolean` | TLS |
+| `CtxChatHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CtxChatHttp` | `tokenPattern` | `string` | Token |
 | `CtxChatHttp` | `valuePattern` | `string` | Header value |
 | `AgentContextCompactor` | `keepMessages` | `number` | Turns kept verbatim |
@@ -241,20 +249,20 @@ runs a long assistant task on a model with a small context window, crash-safely.
 uses AgentCoordinator from "std/behaviors/std-agent-coordinator"
 ```
 
-Entity: `AgentTask` (persistent)
+Entity: `AgentCoordinatorRun` (runtime)
 
 **Traits**
 
 | Trait | events | emits |
 |---|---|---|
-| `CoordLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
-| `CoordChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `CoordLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `CoordChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `CoordChatRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `CoordChatRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `CoordChatHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `CoordChatHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `CoordContext` | `UsageReported`, `COMPACT`, `ContextSummarized`, `ContextSummarizeFailed` | `COMPACTED`, `LLM_SUMMARIZE`, `CONTEXT_NOTICE` |
-| `CoordLoop` | `TOOL_POLICY_SET`, `GuestAttached`, `GuestDetached`, `LIST_TOOLS`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `CONVERSE`, `CANCEL`, `AgentIdentityReady`, `AgentIdentityRefused`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `ToolsCancelled`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `ToolsStep`, `ToolsRequested`, `ToolsReplied`, `ToolsFailed`, `RUN_NEXT`, `CALL_REPEATED`, `CALL_BEGIN`, `AgentActed`, `AgentActFailed`, `AgentLooked`, `AgentLookFailed`, `DISPATCHED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `DISPATCH_FAILED`, `READ_DONE`, `READ_FAILED`, `TOOL_CONFIRMED`, `TOOL_DECLINED`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `TOOL_RESULT`, `TOOL_FAILED` | `ASSISTANT_CONFIRM_REQUESTED`, `ASSISTANT_STEP`, `ASSISTANT_REPLIED`, `ASSISTANT_REPLY_FAILED`, `DELEGATE_REPLIED`, `DELEGATE_REPLY_FAILED`, `TOOLS_LISTED`, `TOOLS_LIST_FAILED`, `LLM_CALL_TOOLS`, `LLM_TOOLS_ANSWERED`, `LLM_CANCEL`, `TOOL_PENDING`, `AGENT_IDENTITY_REQUESTED`, `AGENT_ACT`, `AGENT_LOOK`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `RUN_NEXT`, `CALL_BEGIN`, `CALL_REPEATED`, `DISPATCHED`, `DISPATCH_FAILED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `READ_DONE`, `READ_FAILED` |
+| `CoordLoop` | `TOOL_POLICY_SET`, `GuestAttached`, `GuestDetached`, `LIST_TOOLS`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `CONVERSE`, `CANCEL`, `AgentIdentityReady`, `AgentIdentityRefused`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `ToolsCancelled`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `ToolsStep`, `ToolsRequested`, `ToolsReplied`, `ToolsFailed`, `RUN_NEXT`, `CALL_REPEATED`, `CALL_BEGIN`, `AgentActed`, `AgentActFailed`, `AgentLooked`, `AgentLookFailed`, `DISPATCHED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `GUEST_ANSWERED`, `DISPATCH_FAILED`, `READ_DONE`, `READ_FAILED`, `TOOL_CONFIRMED`, `TOOL_DECLINED`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `TOOL_RESULT`, `TOOL_FAILED` | `ASSISTANT_CONFIRM_REQUESTED`, `ASSISTANT_STEP`, `ASSISTANT_REPLIED`, `ASSISTANT_REPLY_FAILED`, `DELEGATE_REPLIED`, `DELEGATE_REPLY_FAILED`, `TOOLS_LISTED`, `TOOLS_LIST_FAILED`, `LLM_CALL_TOOLS`, `LLM_TOOLS_ANSWERED`, `LLM_CANCEL`, `AGENT_IDENTITY_REQUESTED`, `AGENT_ACT`, `AGENT_LOOK`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `RUN_NEXT`, `CALL_BEGIN`, `CALL_REPEATED`, `DISPATCHED`, `GUEST_ANSWERED`, `DISPATCH_FAILED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `READ_DONE`, `READ_FAILED` |
 | `AgentCoordinator` | `TASK_CANCEL`, `TASK_RELEASE`, `StepReleased`, `StepReleaseFailed`, `TASK_START`, `StepsLoadFailed`, `StepsLoaded`, `TaskCreateFailed`, `TaskMarkFailed`, `TaskCreated`, `LlmFailed`, `PlanExtracted`, `PLAN_READ`, `StepSaveFailed`, `StepSaved`, `TaskMarked`, `STEP_NEXT`, `StepReplied`, `CONTEXT_NOTICE`, `StepReplyFailed`, `StepStoreFailed`, `StepStored`, `AnswerGenerated`, `AnswerStored`, `AnswerStoreFailed`, `TASK_FAIL`, `StepRowFlagged`, `TaskRowFlagged`, `StepFlagFailed`, `TaskFlagFailed` | `TASK_PROGRESS`, `TASK_RELEASED`, `TASK_HELD`, `TASK_DONE`, `TASK_FAILED`, `LLM_EXTRACT`, `LLM_GENERATE`, `COMPACT`, `STEP_CANCEL`, `STEP_NEXT`, `PLAN_READ`, `TASK_FAIL` |
 
 **Config knobs**
@@ -270,12 +278,13 @@ Entity: `AgentTask` (persistent)
 | `CoordLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `CoordLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `CoordLlm` | `embedModel` | `string` | Embedding model |
-| `CoordLlm` | `embedProvider` | `string` | Embedding provider |
+| `CoordLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `CoordLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `CoordLlm` | `firstToolChoice` | `string` | First tool call |
+| `CoordLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `CoordLlm` | `model` | `string` | Default chat model |
 | `CoordLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `CoordLlm` | `provider` | `string` | Chat provider |
+| `CoordLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `CoordLlm` | `providerOrder` | `[string]` | Provider order |
 | `CoordLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `CoordLlm` | `providerSort` | `string` | Provider sort |
@@ -293,9 +302,11 @@ Entity: `AgentTask` (persistent)
 | `CoordChatRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `CoordChatRequest` | `nextMarkers` | `[string]` | Next markers |
 | `CoordChatRequest` | `paginations` | `[string]` | Paginations |
+| `CoordChatRequest` | `portEnv` | `string` | Port variable |
 | `CoordChatRequest` | `queryEncoding` | `string` | Query encoding |
 | `CoordChatRequest` | `textType` | `string` | Text content type |
 | `CoordChatRequest` | `timeoutMs` | `number` | Request timeout |
+| `CoordChatRequest` | `tlsEnv` | `string` | TLS variable |
 | `CoordChatRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `CoordChatRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `CoordChatHttp` | `alpn` | `[string]` | ALPN |
@@ -321,14 +332,15 @@ Entity: `AgentTask` (persistent)
 | `CoordChatHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `CoordChatHttp` | `pool` | `string` | Connection pool |
 | `CoordChatHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `CoordChatHttp` | `port` | `number` | Port |
+| `CoordChatHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `CoordChatHttp` | `recvBytes` | `number` | Read size |
 | `CoordChatHttp` | `serverName` | `string` | Server name |
 | `CoordChatHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `CoordChatHttp` | `statusLinePattern` | `string` | Status line |
+| `CoordChatHttp` | `stepOwner` | `string` |  |
 | `CoordChatHttp` | `streams` | `[string]` | Streams |
 | `CoordChatHttp` | `targetPattern` | `string` | Target |
-| `CoordChatHttp` | `tls` | `boolean` | TLS |
+| `CoordChatHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `CoordChatHttp` | `tokenPattern` | `string` | Token |
 | `CoordChatHttp` | `valuePattern` | `string` | Header value |
 | `CoordContext` | `keepMessages` | `number` | Turns kept verbatim |
@@ -336,7 +348,9 @@ Entity: `AgentTask` (persistent)
 | `CoordContext` | `tokenLimit` | `number` | Token limit |
 | `CoordContext` | `usageActions` | `[string]` | Replies that count |
 | `CoordLoop` | `announces` | `string` | Who hears its answer? |
+| `CoordLoop` | `attachGuests` | `boolean` | Operate an open guest program? |
 | `CoordLoop` | `caller` | `string` | Whose tools are these? |
+| `CoordLoop` | `guestAnswers` | `[std-agent-tool-loop::AgentGuestAnswer]` | Which guest inputs answer later? |
 | `CoordLoop` | `instructions` | `string` | How should the assistant behave? |
 | `CoordLoop` | `maxSteps` | `number` | Model round-trips per request |
 | `CoordLoop` | `quiet` | `boolean` | Run in the background? |
@@ -349,12 +363,13 @@ Entity: `AgentTask` (persistent)
 | `AgentCoordinator` | `maxSteps` | `number` | Most steps one plan may have |
 | `AgentCoordinator` | `planInstructions` | `string` | How should the task be planned? |
 | `AgentCoordinator` | `stepInstructions` | `string` | How should each step behave? |
+| `AgentCoordinator` | `stepOwner` | `string` |  |
 | `AgentCoordinator` | `synthesisInstructions` | `string` | How should the final answer be written? |
 | `AgentCoordinator` | `tools` | `[AgentTool]` | What may a step do? |
 
 ### `std-agent-delegate`
 
-one assistant a coordinating assistant delegates to: a desk and a tool loop of its own, in one orbital. The coordinator is offered this orbital's ASK { request } as a tool that waits (declared without fireAndForget; a coordinator whose tool is { scope: declared, events: ["ASK"] } is offered every delegate the program composes, with no list of its own), so its std-agent-tool-loop announces TOOL_PENDING { callId, tool } and stops until the result arrives. The desk hands the request to its own loop as a one-turn conversation, so the delegate sees only what the coordinator wrote; the loop works under this orbital's `instructions` and `tools` (narrow a { scope: declared } tool with `traits`, `orbitals` and `entities` to offer it one module's declared inputs) and announces as a delegate, so no conversation shows or stores its answer; the desk answers the coordinator's call with ANSWERED { callId, result } or ANSWER_FAILED { callId, error }. Compose one orbital per delegate: remap its page to a route of its own, bind the coordinator loop's TOOL_PENDING to CALL_PENDING, and bind ANSWERED and ANSWER_FAILED to the coordinator loop's TOOL_RESULT and TOOL_FAILED. The page is a route, not boot, so each viewer's session has its own desk and loop and a delegate acts as the viewer who asked (a trait mounted only on boot is program-wide and has no viewer, EXEC-DIST-9). A coordinator's tool loop runs one waiting call at a time, so the desk keeps the last call id announced; a desk that was not asked stays idle and answers nothing.
+one assistant a coordinating assistant delegates to: a desk and a tool loop of its own, in one orbital. The coordinator is offered this orbital's ASK { request } as a tool that waits (declared without fireAndForget; a coordinator whose tool is { scope: declared, events: ["ASK"] } is offered every delegate the program composes, with no list of its own), so its std-agent-tool-loop stops until the result arrives. The desk hands the request to its own loop as a one-turn conversation, so the delegate sees only what the coordinator wrote; the loop works under this orbital's `instructions` and `tools` (narrow a { scope: declared } tool with `traits`, `orbitals` and `entities` to offer it one module's declared inputs) and announces as a delegate, so no conversation shows or stores its answer; the desk answers the coordinator's call with ANSWERED { callId, result } or ANSWER_FAILED { callId, error }. Compose one orbital per delegate: remap its page to a route of its own, bind ANSWERED and ANSWER_FAILED to the coordinator loop's TOOL_RESULT and TOOL_FAILED. The page is a route, not boot, so each viewer's session has its own desk and loop and a delegate acts as the viewer who asked (a trait mounted only on boot is program-wide and has no viewer, EXEC-DIST-9). A coordinator's tool loop runs one waiting call at a time, so the desk keeps the call id its latest ASK carries in the dispatch key (a CallKey field the loop fills with `tool-call:` and the call id, the callKeyPrefix knob); a desk that was not asked stays idle and answers nothing.
 
 ```clojure
 uses AgentDelegate from "std/behaviors/std-agent-delegate"
@@ -366,14 +381,14 @@ Entity: `AgentDelegateCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `DelegateLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
-| `DelegateChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `DelegateLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `DelegateChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `DelegateChatRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `DelegateChatRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `DelegateChatHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `DelegateChatHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
-| `DelegateLoop` | `TOOL_POLICY_SET`, `GuestAttached`, `GuestDetached`, `LIST_TOOLS`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `CONVERSE`, `CANCEL`, `AgentIdentityReady`, `AgentIdentityRefused`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `ToolsCancelled`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `ToolsStep`, `ToolsRequested`, `ToolsReplied`, `ToolsFailed`, `RUN_NEXT`, `CALL_REPEATED`, `CALL_BEGIN`, `AgentActed`, `AgentActFailed`, `AgentLooked`, `AgentLookFailed`, `DISPATCHED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `DISPATCH_FAILED`, `READ_DONE`, `READ_FAILED`, `TOOL_CONFIRMED`, `TOOL_DECLINED`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `TOOL_RESULT`, `TOOL_FAILED` | `ASSISTANT_CONFIRM_REQUESTED`, `ASSISTANT_STEP`, `ASSISTANT_REPLIED`, `ASSISTANT_REPLY_FAILED`, `DELEGATE_REPLIED`, `DELEGATE_REPLY_FAILED`, `TOOLS_LISTED`, `TOOLS_LIST_FAILED`, `LLM_CALL_TOOLS`, `LLM_TOOLS_ANSWERED`, `LLM_CANCEL`, `TOOL_PENDING`, `AGENT_IDENTITY_REQUESTED`, `AGENT_ACT`, `AGENT_LOOK`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `RUN_NEXT`, `CALL_BEGIN`, `CALL_REPEATED`, `DISPATCHED`, `DISPATCH_FAILED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `READ_DONE`, `READ_FAILED` |
-| `AgentDelegate` | `CALL_PENDING`, `ASK`, `DELEGATE_REPLIED`, `DELEGATE_FAILED` | `DELEGATED`, `ANSWERED`, `ANSWER_FAILED` |
+| `DelegateLoop` | `TOOL_POLICY_SET`, `GuestAttached`, `GuestDetached`, `LIST_TOOLS`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `CONVERSE`, `CANCEL`, `AgentIdentityReady`, `AgentIdentityRefused`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `ToolsCancelled`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `ToolsStep`, `ToolsRequested`, `ToolsReplied`, `ToolsFailed`, `RUN_NEXT`, `CALL_REPEATED`, `CALL_BEGIN`, `AgentActed`, `AgentActFailed`, `AgentLooked`, `AgentLookFailed`, `DISPATCHED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `GUEST_ANSWERED`, `DISPATCH_FAILED`, `READ_DONE`, `READ_FAILED`, `TOOL_CONFIRMED`, `TOOL_DECLINED`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `TOOL_RESULT`, `TOOL_FAILED` | `ASSISTANT_CONFIRM_REQUESTED`, `ASSISTANT_STEP`, `ASSISTANT_REPLIED`, `ASSISTANT_REPLY_FAILED`, `DELEGATE_REPLIED`, `DELEGATE_REPLY_FAILED`, `TOOLS_LISTED`, `TOOLS_LIST_FAILED`, `LLM_CALL_TOOLS`, `LLM_TOOLS_ANSWERED`, `LLM_CANCEL`, `AGENT_IDENTITY_REQUESTED`, `AGENT_ACT`, `AGENT_LOOK`, `AWAIT_DISPATCHED`, `AWAIT_DISPATCH_FAILED`, `INPUTS_KNOWN`, `INPUTS_FAILED`, `LIST_INPUTS_KNOWN`, `LIST_INPUTS_FAILED`, `GUEST_INPUTS_KNOWN`, `GUEST_INPUTS_FAILED`, `RUN_NEXT`, `CALL_BEGIN`, `CALL_REPEATED`, `DISPATCHED`, `GUEST_ANSWERED`, `DISPATCH_FAILED`, `GUEST_ASK_REFUSED`, `GUEST_ASK_REFUSE_FAILED`, `READ_DONE`, `READ_FAILED` |
+| `AgentDelegate` | `ASK`, `DELEGATE_REPLIED`, `DELEGATE_FAILED` | `DELEGATED`, `ANSWERED`, `ANSWER_FAILED` |
 
 **Config knobs**
 
@@ -388,12 +403,13 @@ Entity: `AgentDelegateCall` (runtime)
 | `DelegateLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `DelegateLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `DelegateLlm` | `embedModel` | `string` | Embedding model |
-| `DelegateLlm` | `embedProvider` | `string` | Embedding provider |
+| `DelegateLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `DelegateLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `DelegateLlm` | `firstToolChoice` | `string` | First tool call |
+| `DelegateLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `DelegateLlm` | `model` | `string` | Default chat model |
 | `DelegateLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `DelegateLlm` | `provider` | `string` | Chat provider |
+| `DelegateLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `DelegateLlm` | `providerOrder` | `[string]` | Provider order |
 | `DelegateLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `DelegateLlm` | `providerSort` | `string` | Provider sort |
@@ -411,9 +427,11 @@ Entity: `AgentDelegateCall` (runtime)
 | `DelegateChatRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `DelegateChatRequest` | `nextMarkers` | `[string]` | Next markers |
 | `DelegateChatRequest` | `paginations` | `[string]` | Paginations |
+| `DelegateChatRequest` | `portEnv` | `string` | Port variable |
 | `DelegateChatRequest` | `queryEncoding` | `string` | Query encoding |
 | `DelegateChatRequest` | `textType` | `string` | Text content type |
 | `DelegateChatRequest` | `timeoutMs` | `number` | Request timeout |
+| `DelegateChatRequest` | `tlsEnv` | `string` | TLS variable |
 | `DelegateChatRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `DelegateChatRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `DelegateChatHttp` | `alpn` | `[string]` | ALPN |
@@ -439,18 +457,21 @@ Entity: `AgentDelegateCall` (runtime)
 | `DelegateChatHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `DelegateChatHttp` | `pool` | `string` | Connection pool |
 | `DelegateChatHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `DelegateChatHttp` | `port` | `number` | Port |
+| `DelegateChatHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `DelegateChatHttp` | `recvBytes` | `number` | Read size |
 | `DelegateChatHttp` | `serverName` | `string` | Server name |
 | `DelegateChatHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `DelegateChatHttp` | `statusLinePattern` | `string` | Status line |
+| `DelegateChatHttp` | `stepOwner` | `string` |  |
 | `DelegateChatHttp` | `streams` | `[string]` | Streams |
 | `DelegateChatHttp` | `targetPattern` | `string` | Target |
-| `DelegateChatHttp` | `tls` | `boolean` | TLS |
+| `DelegateChatHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `DelegateChatHttp` | `tokenPattern` | `string` | Token |
 | `DelegateChatHttp` | `valuePattern` | `string` | Header value |
 | `DelegateLoop` | `announces` | `string` | Who hears its answer? |
+| `DelegateLoop` | `attachGuests` | `boolean` | Operate an open guest program? |
 | `DelegateLoop` | `caller` | `string` | Whose tools are these? |
+| `DelegateLoop` | `guestAnswers` | `[std-agent-tool-loop::AgentGuestAnswer]` | Which guest inputs answer later? |
 | `DelegateLoop` | `instructions` | `string` | How should the assistant behave? |
 | `DelegateLoop` | `maxSteps` | `number` | Model round-trips per request |
 | `DelegateLoop` | `quiet` | `boolean` | Run in the background? |
@@ -459,6 +480,7 @@ Entity: `AgentDelegateCall` (runtime)
 | `DelegateLoop` | `replyWithinMs` | `number` | How long to wait for a module's later answer |
 | `DelegateLoop` | `resendOnCutoff` | `boolean` | Resend a cut-off first call |
 | `DelegateLoop` | `tools` | `[std-agent-tool-loop::AgentTool]` | What may the assistant do? |
+| `AgentDelegate` | `callKeyPrefix` | `string` | Call key prefix |
 | `AgentDelegate` | `note` | `string` | What its page says |
 
 ### `std-agent-draft`
@@ -469,13 +491,13 @@ an assistant stages a change and the person saves it on the page. The assistant'
 uses AgentDraft from "std/behaviors/std-agent-draft"
 ```
 
-Entity: `AgentDraft` (persistent)
+Entity: `AgentDraftCall` (runtime)
 
 **Traits**
 
 | Trait | events | emits |
 |---|---|---|
-| `AgentDraftTool` | `TOOL_PENDING`, `DRAFT_CHANGE`, `DraftsOfTarget`, `DraftKept`, `DraftWriteFailed` | `TOOL_RESULT`, `TOOL_FAILED`, `DRAFT_STAGED` |
+| `AgentDraftTool` | `DRAFT_CHANGE`, `DraftsOfTarget`, `DraftKept`, `DraftWriteFailed` | `TOOL_RESULT`, `TOOL_FAILED`, `DRAFT_STAGED` |
 | `AgentDraftBarModel` | `DRAFT_TARGETS`, `DRAFT_STAGED`, `DraftsReload`, `DraftsLoaded`, `DraftsLoadFailed`, `SAVE_DRAFT`, `DRAFT_COMMITTED`, `DRAFT_COMMIT_FAILED`, `DraftSaved`, `DISCARD_DRAFT`, `DraftDiscarded`, `DraftDeleteFailed` | `DRAFT_ACCEPTED`, `DRAFT_DISCARDED`, `AGENT_DRAFT_SCENE`, `DraftsReload` |
 | `AgentDraftBar` | `AGENT_DRAFT_SCENE`, `SAVE_DRAFT`, `DISCARD_DRAFT` | `SAVE_PRESSED`, `DISCARD_PRESSED` |
 | `AgentDraftRasm` | `AGENT_DRAFT_SCENE`, `AGENT_DRAFT_PARSE_AT`, `DRAFT_BLOCKS`, `DRAFT_LINK`, `RASM_RESIZE` | `AGENT_DRAFT_PARSE_AT`, `RASM_PLACE`, `RASM_MARKDOWN`, `MARKDOWN_PARSE`, `SAVE_PRESSED`, `DISCARD_PRESSED` |
@@ -486,6 +508,7 @@ Entity: `AgentDraft` (persistent)
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
+| `AgentDraftTool` | `callKeyPrefix` | `string` | Call key prefix |
 | `AgentDraftTool` | `kinds` | `[string]` | Draft kinds |
 | `AgentDraftTool` | `maxDrafts` | `number` | Most drafts read |
 | `AgentDraftBarModel` | `maxDrafts` | `number` | Most drafts shown |
@@ -513,7 +536,7 @@ Entity: `AgentDraft` (persistent)
 
 ### `std-agent-file-tools`
 
-the file tools an agent loop offers over one workspace directory. Each tool is a declared input the loop dispatches; the atom hears the loop's TOOL_PENDING for the call id and answers that call with TOOL_RESULT or TOOL_FAILED. READ_FILE { path } answers the file's text; a path ending in .pdf (any case) goes through std-pdf-text and answers the pages in order, each under a `--- page N ---` marker line and joined by a blank line, and a PDF with no text answers TOOL_FAILED. A file that is not valid UTF-8 text and is not a PDF answers TOOL_FAILED `binary file`. WRITE_FILE { path, content } writes text and answers `written`. SEARCH_FILE { path, text } answers every line holding the text as `N: line` (line numbers from 1), or that no line holds it. READ_LINES { path, from, to } answers lines from..to the same way, stopping at the last line. EDIT_FILE { path, oldText, newText } replaces oldText when it is found exactly once and answers `edited <path>`; missing or found more than once answers TOOL_FAILED with the count and writes nothing, so a large file changes by one exact text instead of being rewritten whole. SCOPE_SET { paths } (from the composer, not a tool) limits WRITE_FILE and EDIT_FILE to those files: a path outside answers TOOL_FAILED before any file is touched; reads, searches and listings stay open, and an empty list lifts the limit. LIST_FILES { path } answers a JSON array of { name, kind, size } for the directory's entries. GLOB { pattern } answers a JSON array of the matching paths relative to the root. Every path is relative to the rootDir knob, a directory under the working directory ending with /; an absolute path, or one that climbs out of the root with .., answers TOOL_FAILED before any file is touched. The fs grant for the root and the exec grant for pdftotext on a PDF path are the composer's to declare; nothing is truncated.
+the file tools an agent loop offers over one workspace directory. Each tool is a declared input the loop dispatches; the atom reads the call id from the key the loop dispatches the input with and answers that call with TOOL_RESULT or TOOL_FAILED. READ_FILE { path } answers the file's text; a path ending in .pdf (any case) goes through std-pdf-text and answers the pages in order, each under a `--- page N ---` marker line and joined by a blank line, and a PDF with no text answers TOOL_FAILED. A file that is not valid UTF-8 text and is not a PDF answers TOOL_FAILED `binary file`. WRITE_FILE { path, content } writes text and answers `written`. SEARCH_FILE { path, text } answers every line holding the text as `N: line` (line numbers from 1), or that no line holds it. READ_LINES { path, from, to } answers lines from..to the same way, stopping at the last line. EDIT_FILE { path, oldText, newText } replaces oldText when it is found exactly once and answers `edited <path>`; missing or found more than once answers TOOL_FAILED with the count and writes nothing, so a large file changes by one exact text instead of being rewritten whole. SCOPE_SET { paths } (from the composer, not a tool) limits WRITE_FILE and EDIT_FILE to those files: a path outside answers TOOL_FAILED before any file is touched; reads, searches and listings stay open, and an empty list lifts the limit. LIST_FILES { path } answers a JSON array of { name, kind, size } for the directory's entries. GLOB { pattern } answers a JSON array of the matching paths relative to the root. Every path is relative to the rootDir knob, a directory under the working directory ending with /; an absolute path, or one that climbs out of the root with .., answers TOOL_FAILED before any file is touched. The fs grant for the root and the exec grant for pdftotext on a PDF path are the composer's to declare; nothing is truncated.
 
 ```clojure
 uses AgentFileTools from "std/behaviors/std-agent-file-tools"
@@ -525,9 +548,9 @@ Entity: `AgentFileCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `PdfCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
+| `PdfCli` | `CLI_CANCEL`, `CLI_RUN`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_SPAWNED`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_HOST_FAILED`, `CLI_EXITED` | `CLI_LINES`, `CLI_DONE`, `CLI_FAILED`, `CLI_SPAWNED`, `CLI_ENV_NEXT`, `CLI_ENV_READ`, `CLI_STDIN_WRITTEN`, `CLI_STDIN_FAILED`, `CLI_STDIN_CLOSED`, `CLI_SPAWN_FAILED`, `CLI_OUT_CHUNK`, `CLI_ERR_CHUNK`, `CLI_EXITED`, `CLI_HOST_FAILED` |
 | `PdfText` | `PDF_READ`, `PDF_RAN`, `PDF_CLI_FAILED` | `PDF_TEXT`, `PDF_NO_TEXT`, `PDF_FAILED`, `PDF_EXEC` |
-| `AgentFileTools` | `TOOL_PENDING`, `SCOPE_SET`, `READ_FILE`, `FILE_READ`, `PDF_PATH`, `PDF_TEXT`, `PDF_NO_TEXT`, `PDF_FAILED`, `WRITE_FILE`, `FILE_WROTE`, `SEARCH_FILE`, `READ_LINES`, `EDIT_FILE`, `LIST_FILES`, `DIR_LISTED`, `LIST_NEXT`, `ENTRY_STAT`, `GLOB`, `GLOBBED`, `FILE_FAILED` | `TOOL_RESULT`, `TOOL_FAILED`, `PDF_REQUEST`, `FILE_READ`, `FILE_WROTE`, `PDF_PATH`, `DIR_LISTED`, `LIST_NEXT`, `ENTRY_STAT`, `GLOBBED`, `FILE_FAILED` |
+| `AgentFileTools` | `SCOPE_SET`, `READ_FILE`, `FILE_READ`, `PDF_PATH`, `PDF_TEXT`, `PDF_NO_TEXT`, `PDF_FAILED`, `WRITE_FILE`, `FILE_WROTE`, `SEARCH_FILE`, `READ_LINES`, `EDIT_FILE`, `LIST_FILES`, `DIR_LISTED`, `LIST_NEXT`, `ENTRY_STAT`, `GLOB`, `GLOBBED`, `FILE_FAILED` | `TOOL_RESULT`, `TOOL_FAILED`, `PDF_REQUEST`, `FILE_READ`, `FILE_WROTE`, `PDF_PATH`, `DIR_LISTED`, `LIST_NEXT`, `ENTRY_STAT`, `GLOBBED`, `FILE_FAILED` |
 
 **Config knobs**
 
@@ -541,6 +564,8 @@ Entity: `AgentFileCall` (runtime)
 | `PdfCli` | `passEnv` | `[string]` | Host variables passed through |
 | `PdfCli` | `priority` | `string` | Scheduling priority |
 | `PdfCli` | `stdio` | `string` | Standard streams |
+| `PdfCli` | `stepOwner` | `string` |  |
+| `AgentFileTools` | `callKeyPrefix` | `string` | Call key prefix |
 | `AgentFileTools` | `maxReadChars` | `number` | Largest file read_file returns |
 | `AgentFileTools` | `readsInScope` | `boolean` | Reads stay in the scope's folder |
 | `AgentFileTools` | `rootDir` | `string` | Workspace root |
@@ -559,8 +584,8 @@ Entity: `FixLoop` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `FixLoopLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
-| `FixLoopChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `FixLoopLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `FixLoopChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `FixLoopChatRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `FixLoopChatRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `FixLoopChatHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
@@ -580,12 +605,13 @@ Entity: `FixLoop` (runtime)
 | `FixLoopLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `FixLoopLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `FixLoopLlm` | `embedModel` | `string` | Embedding model |
-| `FixLoopLlm` | `embedProvider` | `string` | Embedding provider |
+| `FixLoopLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `FixLoopLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `FixLoopLlm` | `firstToolChoice` | `string` | First tool call |
+| `FixLoopLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `FixLoopLlm` | `model` | `string` | Default chat model |
 | `FixLoopLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `FixLoopLlm` | `provider` | `string` | Chat provider |
+| `FixLoopLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `FixLoopLlm` | `providerOrder` | `[string]` | Provider order |
 | `FixLoopLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `FixLoopLlm` | `providerSort` | `string` | Provider sort |
@@ -603,9 +629,11 @@ Entity: `FixLoop` (runtime)
 | `FixLoopChatRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `FixLoopChatRequest` | `nextMarkers` | `[string]` | Next markers |
 | `FixLoopChatRequest` | `paginations` | `[string]` | Paginations |
+| `FixLoopChatRequest` | `portEnv` | `string` | Port variable |
 | `FixLoopChatRequest` | `queryEncoding` | `string` | Query encoding |
 | `FixLoopChatRequest` | `textType` | `string` | Text content type |
 | `FixLoopChatRequest` | `timeoutMs` | `number` | Request timeout |
+| `FixLoopChatRequest` | `tlsEnv` | `string` | TLS variable |
 | `FixLoopChatRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `FixLoopChatRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `FixLoopChatHttp` | `alpn` | `[string]` | ALPN |
@@ -631,20 +659,21 @@ Entity: `FixLoop` (runtime)
 | `FixLoopChatHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `FixLoopChatHttp` | `pool` | `string` | Connection pool |
 | `FixLoopChatHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `FixLoopChatHttp` | `port` | `number` | Port |
+| `FixLoopChatHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `FixLoopChatHttp` | `recvBytes` | `number` | Read size |
 | `FixLoopChatHttp` | `serverName` | `string` | Server name |
 | `FixLoopChatHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `FixLoopChatHttp` | `statusLinePattern` | `string` | Status line |
+| `FixLoopChatHttp` | `stepOwner` | `string` |  |
 | `FixLoopChatHttp` | `streams` | `[string]` | Streams |
 | `FixLoopChatHttp` | `targetPattern` | `string` | Target |
-| `FixLoopChatHttp` | `tls` | `boolean` | TLS |
+| `FixLoopChatHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `FixLoopChatHttp` | `tokenPattern` | `string` | Token |
 | `FixLoopChatHttp` | `valuePattern` | `string` | Header value |
 
 ### `std-agent-google-tools`
 
-the Google tools an agent loop offers over a composed std-gmail and std-drive: search mail, read one mail, draft a mail or a reply, find files in Drive and read a Drive file as text. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id, asks the connector under the tag `agent:` plus that id, and ends the call with TOOL_RESULT or TOOL_FAILED when the answer with that tag arrives. The connectors never send mail, so no tool sends; a draft stays in the mailbox for the person to read and send. An answer with another tag, or one that arrives when no request is in flight, is ignored.
+the Google tools an agent loop offers over a composed std-gmail and std-drive: search mail, read one mail, draft a mail or a reply, find files in Drive and read a Drive file as text. Each tool is a declared input std-agent-tool-loop dispatches; the atom reads the call id from the key the loop dispatches the input with, asks the connector under the tag `agent:` plus that id, and ends the call with TOOL_RESULT or TOOL_FAILED when the answer with that tag arrives. The connectors never send mail, so no tool sends; a draft stays in the mailbox for the person to read and send. An answer with another tag, or one that arrives when no request is in flight, is ignored.
 
 ```clojure
 uses AgentGoogleTools from "std/behaviors/std-agent-google-tools"
@@ -656,7 +685,13 @@ Entity: `AgentGoogleCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AgentGoogleTools` | `TOOL_PENDING`, `GMAIL_SEARCH`, `GMAIL_READ`, `GMAIL_DRAFT`, `DRIVE_FIND`, `DRIVE_READ`, `INBOX_LISTED`, `DRAFT_CREATED`, `GMAIL_FAILED`, `DRIVE_FILES_LISTED`, `DRIVE_FILE_FETCHED`, `DRIVE_FAILED` | `TOOL_RESULT`, `TOOL_FAILED`, `LIST_INBOX`, `CREATE_DRAFT`, `DRIVE_LIST_FILES`, `DRIVE_GET_FILE` |
+| `AgentGoogleTools` | `GMAIL_SEARCH`, `GMAIL_READ`, `GMAIL_DRAFT`, `DRIVE_FIND`, `DRIVE_READ`, `INBOX_LISTED`, `DRAFT_CREATED`, `GMAIL_FAILED`, `DRIVE_FILES_LISTED`, `DRIVE_FILE_FETCHED`, `DRIVE_FAILED` | `TOOL_RESULT`, `TOOL_FAILED`, `LIST_INBOX`, `CREATE_DRAFT`, `DRIVE_LIST_FILES`, `DRIVE_GET_FILE` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `AgentGoogleTools` | `callKeyPrefix` | `string` | Call key prefix |
 
 ### `std-agent-identity`
 
@@ -672,7 +707,7 @@ Entity: `AgentIdentityRecord` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AgentIdentity` | `AGENT_IDENTITY_REQUESTED`, `AGENT_IDENTITY_SIGNING`, `AGENT_CREDENTIAL_ANSWERED`, `AGENT_CREDENTIAL_FAILED`, `AGENT_WHO_ANSWERED`, `AGENT_WHO`, `AGENT_ACT`, `AGENT_ACT_ANSWERED`, `AGENT_ACT_REFUSED`, `AGENT_LOOK`, `AGENT_LOOK_ANSWERED`, `AGENT_LOOK_REFUSED`, `AGENT_READ`, `AGENT_READ_DONE`, `AGENT_READ_FAILED` | `AGENT_IDENTITY_READY`, `AGENT_IDENTITY_REFUSED`, `AGENT_ACTED`, `AGENT_ACT_FAILED`, `AGENT_LOOKED`, `AGENT_LOOK_FAILED`, `AGENT_WHO_IS`, `AGENT_WHO_REFUSED`, `AGENT_ROWS_READ`, `AGENT_READ_REFUSED`, `AGENT_IDENTITY_SIGNING`, `AGENT_CREDENTIAL_ANSWERED`, `AGENT_CREDENTIAL_FAILED`, `AGENT_WHO_ANSWERED`, `AGENT_ACT_ANSWERED`, `AGENT_ACT_REFUSED`, `AGENT_LOOK_ANSWERED`, `AGENT_LOOK_REFUSED`, `AGENT_READ_DONE`, `AGENT_READ_FAILED` |
+| `AgentIdentity` | `AGENT_IDENTITY_REQUESTED`, `AGENT_IDENTITY_SIGNING`, `AGENT_CREDENTIAL_ANSWERED`, `AGENT_SESSION_MOUNTED`, `AGENT_CREDENTIAL_FAILED`, `AGENT_WHO_ANSWERED`, `AGENT_WHO`, `AGENT_ACT`, `AGENT_ACT_ANSWERED`, `AGENT_ACT_REFUSED`, `AGENT_LOOK`, `AGENT_LOOK_ANSWERED`, `AGENT_LOOK_REFUSED`, `AGENT_READ`, `AGENT_READ_DONE`, `AGENT_READ_FAILED` | `AGENT_IDENTITY_READY`, `AGENT_IDENTITY_REFUSED`, `AGENT_ACTED`, `AGENT_ACT_FAILED`, `AGENT_LOOKED`, `AGENT_LOOK_FAILED`, `AGENT_WHO_IS`, `AGENT_WHO_REFUSED`, `AGENT_ROWS_READ`, `AGENT_READ_REFUSED`, `AGENT_IDENTITY_SIGNING`, `AGENT_CREDENTIAL_ANSWERED`, `AGENT_CREDENTIAL_FAILED`, `AGENT_SESSION_MOUNTED`, `AGENT_WHO_ANSWERED`, `AGENT_ACT_ANSWERED`, `AGENT_ACT_REFUSED`, `AGENT_LOOK_ANSWERED`, `AGENT_LOOK_REFUSED`, `AGENT_READ_DONE`, `AGENT_READ_FAILED` |
 | `AgentSignIn` | `AGENT_SIGN_IN`, `AGENT_VERIFY`, `AGENT_TOKEN_VERIFIED` | `AGENT_BEARER`, `AGENT_VERIFIED`, `AGENT_REFUSED`, `AGENT_TOKEN_VERIFIED` |
 | `AgentBinding` | `AGENT_BEARER_PRESENT`, `BEARER_VERIFIED`, `ANONYMOUS_SEEN`, `REFUSED_SEEN`, `KEY_SEEN`, `SIGN_OUT_ASKED`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` | `IDENTITY_BOUND`, `IDENTITY_ANONYMOUS`, `IDENTITY_REFUSED`, `BEARER_VERIFY`, `IDENTITY_SIGNED_IN`, `IDENTITY_SIGN_IN_FAILED`, `IDENTITY_SIGNED_OUT`, `IDENTITY_SIGN_OUT_FAILED`, `SIGN_OUT_ASKED`, `INVITE_LEFT_BEHIND`, `CLAIM_LOOKUP`, `INVITE_LOOKED_UP`, `INVITE_LOOKUP_FAILED`, `INVITE_CLAIMED`, `INVITE_RETIRE_FAILED`, `CREATE_ROW`, `IDENTITY_CREATED`, `IDENTITY_CREATE_FAILED` |
 
@@ -697,10 +732,11 @@ Entity: `AgentIdentityRecord` (runtime)
 | `AgentBinding` | `createRole` | `string` | Role of a first identity row |
 | `AgentBinding` | `createRoles` | `[std-identity-binding::CreateRoleRule]` | Roles of a first identity row by email domain |
 | `AgentBinding` | `identityEntity` | `entity` | Identity entity |
+| `AgentBinding` | `publicDomainWaiver` | `string` | Public-domain admin waiver |
 
 ### `std-agent-kb-tools`
 
-the knowledge-base tools an agent loop offers over a composed std-knowledge-base. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id and ends that call with TOOL_RESULT or TOOL_FAILED. Every knowledge-base and document request of a call carries the key `agent:` followed by the call id, and an answer with another key is ignored. KB_ADD_FILE { path } reads a file under the rootDir knob, hashes it with SHA-256, has std-document-text read it into pages (DOC_TEXT_READ, answered DOC_TEXT or DOC_TEXT_FAILED) and adds it to the knowledge base under the hash (KB_ADD), with the kind its reader names (the textKind, pdfKind and ocrKind knobs), answering how many chunks were added and how it was read. SEARCH_KB { query, k } forwards to KB_SEARCH and answers each passage under its source and page. ASK_KB { question } forwards to KB_ASK and answers the grounded answer followed by each citation with its source, page and quote; an answer the documents cannot give says so. The words that introduce a source and a page are the sourceWord and pageWord knobs. An empty query or question, a path outside the workspace, a file that cannot be read or hashed, or a failed request answers TOOL_FAILED with the reason. Headless: the composer wires KB_ADD, KB_SEARCH and KB_ASK to its knowledge base and the answers back (KB_ADDED, KB_HITS, KB_ANSWERED, KB_FAILED), DOC_TEXT_READ to std-document-text and DOC_TEXT, DOC_TEXT_FAILED back, and grants the fs read its rootDir names.
+the knowledge-base tools an agent loop offers over a composed std-knowledge-base. Each tool is a declared input std-agent-tool-loop dispatches; the atom reads the call id from the key the loop dispatches the input with and ends that call with TOOL_RESULT or TOOL_FAILED. Every knowledge-base and document request of a call carries the key `agent:` followed by the call id, and an answer with another key is ignored. KB_ADD_FILE { path } reads a file under the rootDir knob, hashes it with SHA-256, has std-document-text read it into pages (DOC_TEXT_READ, answered DOC_TEXT or DOC_TEXT_FAILED) and adds it to the knowledge base under the hash (KB_ADD), with the kind its reader names (the textKind, pdfKind and ocrKind knobs), answering how many chunks were added and how it was read. SEARCH_KB { query, k } forwards to KB_SEARCH and answers each passage under its source and page. ASK_KB { question } forwards to KB_ASK and answers the grounded answer followed by each citation with its source, page and quote; an answer the documents cannot give says so. The words that introduce a source and a page are the sourceWord and pageWord knobs. An empty query or question, a path outside the workspace, a file that cannot be read or hashed, or a failed request answers TOOL_FAILED with the reason. Headless: the composer wires KB_ADD, KB_SEARCH and KB_ASK to its knowledge base and the answers back (KB_ADDED, KB_HITS, KB_ANSWERED, KB_FAILED), DOC_TEXT_READ to std-document-text and DOC_TEXT, DOC_TEXT_FAILED back, and grants the fs read its rootDir names.
 
 ```clojure
 uses AgentKbTools from "std/behaviors/std-agent-kb-tools"
@@ -716,9 +752,9 @@ Entity: `AgentMemory` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `AgentMemoryLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `AgentMemoryLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
 | `MemEmbedWait` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `MEM_EMBED_WAITED`, `TIMER_DUE`, `KEYED_DUE` |
-| `MemEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `MemEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `MemEmbedRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `MemEmbedRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `MemEmbedHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
@@ -741,12 +777,13 @@ Entity: `AgentMemory` (persistent)
 | `AgentMemoryLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `AgentMemoryLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `AgentMemoryLlm` | `embedModel` | `string` | Embedding model |
-| `AgentMemoryLlm` | `embedProvider` | `string` | Embedding provider |
+| `AgentMemoryLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `AgentMemoryLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `AgentMemoryLlm` | `firstToolChoice` | `string` | First tool call |
+| `AgentMemoryLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `AgentMemoryLlm` | `model` | `string` | Default chat model |
 | `AgentMemoryLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `AgentMemoryLlm` | `provider` | `string` | Chat provider |
+| `AgentMemoryLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `AgentMemoryLlm` | `providerOrder` | `[string]` | Provider order |
 | `AgentMemoryLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `AgentMemoryLlm` | `providerSort` | `string` | Provider sort |
@@ -765,9 +802,11 @@ Entity: `AgentMemory` (persistent)
 | `MemEmbedRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `MemEmbedRequest` | `nextMarkers` | `[string]` | Next markers |
 | `MemEmbedRequest` | `paginations` | `[string]` | Paginations |
+| `MemEmbedRequest` | `portEnv` | `string` | Port variable |
 | `MemEmbedRequest` | `queryEncoding` | `string` | Query encoding |
 | `MemEmbedRequest` | `textType` | `string` | Text content type |
 | `MemEmbedRequest` | `timeoutMs` | `number` | Request timeout |
+| `MemEmbedRequest` | `tlsEnv` | `string` | TLS variable |
 | `MemEmbedRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `MemEmbedRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `MemEmbedHttp` | `alpn` | `[string]` | ALPN |
@@ -793,14 +832,15 @@ Entity: `AgentMemory` (persistent)
 | `MemEmbedHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `MemEmbedHttp` | `pool` | `string` | Connection pool |
 | `MemEmbedHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `MemEmbedHttp` | `port` | `number` | Port |
+| `MemEmbedHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `MemEmbedHttp` | `recvBytes` | `number` | Read size |
 | `MemEmbedHttp` | `serverName` | `string` | Server name |
 | `MemEmbedHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `MemEmbedHttp` | `statusLinePattern` | `string` | Status line |
+| `MemEmbedHttp` | `stepOwner` | `string` |  |
 | `MemEmbedHttp` | `streams` | `[string]` | Streams |
 | `MemEmbedHttp` | `targetPattern` | `string` | Target |
-| `MemEmbedHttp` | `tls` | `boolean` | TLS |
+| `MemEmbedHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `MemEmbedHttp` | `tokenPattern` | `string` | Token |
 | `MemEmbedHttp` | `valuePattern` | `string` | Header value |
 | `AgentMemoryRecall` | `maxRows` | `number` | Memories ranked per recall |
@@ -813,7 +853,7 @@ Entity: `AgentMemory` (persistent)
 
 ### `std-agent-microsoft-tools`
 
-the Microsoft 365 tools an agent loop offers over a composed std-microsoft-graph: read and search mail, draft a mail or a reply, send a draft, read the calendar, add an event, and find files in OneDrive and SharePoint. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id, asks the connector under the tag `agent:` plus that id, and ends the call with TOOL_RESULT or TOOL_FAILED when the answer with that tag arrives. Sending is refused unless the composer turns it on.
+the Microsoft 365 tools an agent loop offers over a composed std-microsoft-graph: read and search mail, draft a mail or a reply, send a draft, read the calendar, add an event, and find files in OneDrive and SharePoint. Each tool is a declared input std-agent-tool-loop dispatches; the atom reads the call id from the key the loop dispatches the input with, asks the connector under the tag `agent:` plus that id, and ends the call with TOOL_RESULT or TOOL_FAILED when the answer with that tag arrives. Sending is refused unless the composer turns it on.
 
 ```clojure
 uses AgentMicrosoftTools from "std/behaviors/std-agent-microsoft-tools"
@@ -825,13 +865,14 @@ Entity: `AgentMicrosoftCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AgentMicrosoftTools` | `TOOL_PENDING`, `MAIL_READ`, `MAIL_DRAFT`, `MAIL_SEND`, `CALENDAR_READ`, `CALENDAR_ADD`, `FILES_FIND`, `MAIL_LISTED`, `DRAFT_CREATED`, `MAIL_SENT`, `EVENTS_LISTED`, `EVENT_CREATED`, `FILES_LISTED`, `GRAPH_FAILED` | `TOOL_RESULT`, `TOOL_FAILED`, `LIST_MAIL`, `CREATE_DRAFT`, `SEND_DRAFT`, `LIST_EVENTS`, `CREATE_EVENT`, `LIST_FILES` |
+| `AgentMicrosoftTools` | `MAIL_READ`, `MAIL_DRAFT`, `MAIL_SEND`, `CALENDAR_READ`, `CALENDAR_ADD`, `FILES_FIND`, `MAIL_LISTED`, `DRAFT_CREATED`, `MAIL_SENT`, `EVENTS_LISTED`, `EVENT_CREATED`, `FILES_LISTED`, `GRAPH_FAILED` | `TOOL_RESULT`, `TOOL_FAILED`, `LIST_MAIL`, `CREATE_DRAFT`, `SEND_DRAFT`, `LIST_EVENTS`, `CREATE_EVENT`, `LIST_FILES` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `AgentMicrosoftTools` | `allowSend` | `boolean` | The assistant may send mail |
+| `AgentMicrosoftTools` | `callKeyPrefix` | `string` | Call key prefix |
 
 ### `std-agent-navigate`
 
@@ -858,7 +899,7 @@ Entity: `AgentNavigateView` (runtime)
 
 ### `std-agent-orb-tools`
 
-the Orb language's read-only lookups as tools an agent loop offers, for an assistant that teaches or checks the language. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id, asks std-orb-lookup under that call id (ORB_LOOKUP { key, tool, args, cwd }, cwd the one ORB_TOOLS_CWD { cwd } set, empty until then) and ends the call with TOOL_RESULT (the lookup's answer as JSON text) or TOOL_FAILED (its reason). ORB_REFERENCE { topic } reads the language reference; ORB_OPERATORS and ORB_PATTERNS { name, category } list the operators or UI patterns, or give one entry; ORB_BEHAVIORS { scopes } lists the installed behaviors (scopes narrow it to registry folders); ORB_DESCRIBE_BEHAVIOR { spec } gives one behavior's contract; ORB_READ_BEHAVIOR { spec, from?, to? } gives its source, a worked example (a documentation page is a behavior too), as JSON, or with from and to the file path, its line count and those lines numbered like read_lines; ORB_VALIDATE { source } checks .lolo program text and answers its errors and warnings. Nothing is written: validate reads only the text it is given. An answer under another key is ignored. Headless: the composer composes std-orb-lookup and wires ORB_LOOKUP to it and ORB_LOOKUP_FOUND, ORB_LOOKUP_FAILED back.
+the Orb language's read-only lookups as tools an agent loop offers, for an assistant that teaches or checks the language. Each tool is a declared input std-agent-tool-loop dispatches; the atom reads the call id from the key the loop dispatches the input with, asks std-orb-lookup under that call id (ORB_LOOKUP { key, tool, args, cwd }, cwd the one ORB_TOOLS_CWD { cwd } set, empty until then) and ends the call with TOOL_RESULT (the lookup's answer as JSON text) or TOOL_FAILED (its reason). ORB_REFERENCE { topic } reads the language reference; ORB_OPERATORS and ORB_PATTERNS { name, category } list the operators or UI patterns, or give one entry; ORB_BEHAVIORS { scopes } lists the installed behaviors (scopes narrow it to registry folders); ORB_DESCRIBE_BEHAVIOR { spec } gives one behavior's contract; ORB_READ_BEHAVIOR { spec, from?, to? } gives its source, a worked example (a documentation page is a behavior too), as JSON, or with from and to the file path, its line count and those lines numbered like read_lines; ORB_VALIDATE { source } checks .lolo program text and answers its errors and warnings. Nothing is written: validate reads only the text it is given. An answer under another key is ignored. Headless: the composer composes std-orb-lookup and wires ORB_LOOKUP to it and ORB_LOOKUP_FOUND, ORB_LOOKUP_FAILED back.
 
 ```clojure
 uses AgentOrbTools from "std/behaviors/std-agent-orb-tools"
@@ -870,7 +911,13 @@ Entity: `AgentOrbCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AgentOrbTools` | `TOOL_PENDING`, `ORB_TOOLS_CWD`, `ORB_REFERENCE`, `ORB_OPERATORS`, `ORB_PATTERNS`, `ORB_BEHAVIORS`, `ORB_DESCRIBE_BEHAVIOR`, `ORB_READ_BEHAVIOR`, `ORB_VALIDATE`, `OrbLookupFound`, `OrbLookupFailed` | `TOOL_RESULT`, `TOOL_FAILED`, `ORB_LOOKUP` |
+| `AgentOrbTools` | `ORB_TOOLS_CWD`, `ORB_REFERENCE`, `ORB_OPERATORS`, `ORB_PATTERNS`, `ORB_BEHAVIORS`, `ORB_DESCRIBE_BEHAVIOR`, `ORB_READ_BEHAVIOR`, `ORB_VALIDATE`, `OrbLookupFound`, `OrbLookupFailed` | `TOOL_RESULT`, `TOOL_FAILED`, `ORB_LOOKUP` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `AgentOrbTools` | `callKeyPrefix` | `string` | Call key prefix |
 
 ### `std-agent-planner`
 
@@ -886,15 +933,15 @@ Entity: `AgentMemory` (persistent)
 
 | Trait | events | emits |
 |---|---|---|
-| `PlannerLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
+| `PlannerLlm` | `LLM_GENERATE`, `LLM_CLASSIFY`, `LLM_SUMMARIZE`, `LLM_CLASSIFY_MANY`, `LLM_CHAT_SEND`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_WIRE_RESULT`, `LLM_CHAT_WIRE_FAILED`, `LLM_CHAT_WIRE_REFUSED`, `LLM_CHAT_WIRE_STREAM`, `LLM_FIRST_BYTE_ELAPSED`, `LLM_JEV_WIRE_RESULT`, `LLM_JEV_WIRE_FAILED`, `LLM_JEV_WIRE_REFUSED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_CHOOSE`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_REPLIED`, `LLM_JEV_CHECKED`, `LLM_EXTRACT`, `LLM_POINT`, `LLM_CALL_TOOLS`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_TURN`, `LLM_TOOLS_ANSWERED`, `LLM_TOOLS_REPORT`, `LLM_EMBED`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_EMBED_SEND`, `LLM_EMBED_WAITED`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE_RESULT`, `LLM_EMBED_WIRE_FAILED`, `LLM_EMBED_WIRE_REFUSED`, `LLM_CANCEL`, `LLM_EMBED_REPLIED`, `LLM_EMBED_ERROR`, `LLM_ENV_PROVIDER`, `LLM_ENV_BASE_PATH`, `LLM_ENV_MODEL`, `LLM_ENV_EMBED_PROVIDER`, `LLM_ENV_EMBED_BASE_PATH`, `LLM_ENV_EMBED_MODEL`, `LLM_ENV_FAILED` | `LLM_GENERATE_RESULT`, `LLM_USAGE_REPORTED`, `LLM_GENERATE_DELTA`, `LLM_REASONING_DELTA`, `LLM_CLASSIFY_RESULT`, `LLM_CLASSIFY_MANY_RESULT`, `LLM_SUMMARIZE_RESULT`, `LLM_EMBED_RESULT`, `LLM_CHOOSE_RESULT`, `LLM_EXTRACT_RESULT`, `LLM_POINT_RESULT`, `LLM_CALL_TOOLS_RESULT`, `LLM_TOOLS_REQUESTED`, `LLM_TOOLS_STEP`, `LLM_CANCELLED`, `LLM_FAILED`, `LLM_CACHE_WRITE_FAILED`, `LLM_FIRST_BYTE_START`, `LLM_FIRST_BYTE_STOP`, `LLM_CACHE_LOOKUP`, `LLM_CACHE_NEXT`, `LLM_CACHE_LOADED`, `LLM_CACHE_ABSENT`, `LLM_CACHE_STORE`, `LLM_EMBED_CACHE_LOOKUP`, `LLM_EMBED_CACHE_NEXT`, `LLM_EMBED_CACHE_LOADED`, `LLM_EMBED_CACHE_ABSENT`, `LLM_CACHE_STORED`, `LLM_CACHE_NOT_STORED`, `LLM_CHAT_SEND`, `LLM_CHAT_DISPATCH`, `LLM_CHAT_REPLIED`, `LLM_CHAT_HTTP_OK`, `LLM_CHAT_HTTP_FAILED`, `LLM_CHAT_STREAM_MSG`, `LLM_CHAT_HTTP_ERROR`, `LLM_CHAT_ERROR`, `LLM_CHAT_CONTENT`, `LLM_CHAT_STRIPPED`, `LLM_CHAT_JSON`, `LLM_CHAT_CHECKED`, `LLM_CHAT_VERDICTS`, `LLM_JEV_REPLIED`, `LLM_JEV_UNREACHABLE`, `LLM_JEV_CHECKED`, `LLM_TOOLS_SEND`, `LLM_TOOLS_DISPATCH`, `LLM_TOOLS_REPLIED`, `LLM_TOOLS_UNREACHABLE`, `LLM_TOOLS_TURN`, `LLM_TOOLS_REPORT`, `LLM_EMBED_SEND`, `LLM_EMBED_REPLIED`, `LLM_EMBED_WAIT`, `LLM_EMBED_DISPATCH`, `LLM_EMBED_WIRE`, `LLM_CHAT_WIRE`, `LLM_EMBED_WIRE_CANCEL`, `LLM_CHAT_WIRE_CANCEL`, `LLM_JEV_WIRE`, `LLM_EMBED_ERROR` |
 | `PlannerEmbedWait` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `PLANNER_EMBED_WAITED`, `TIMER_DUE`, `KEYED_DUE` |
-| `PlannerEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `PlannerEmbedRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `PlannerEmbedRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `PlannerEmbedRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `PlannerEmbedHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
 | `PlannerEmbedHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
 | `PlannerMemory` | `LIST`, `MemoriesForList`, `MemoryListFailed`, `RECALL`, `MemoryEmbedded`, `MemoriesForRecall`, `MemoryEmbedFailed`, `AgentMemoriesLoadFailed` | `RECALLED`, `ASSISTANT_MEMORIES_LOADED`, `MemoriesForList`, `MemoryListFailed`, `MEMORY_RECALL_NOTICE`, `AgentMemoriesLoadFailed`, `MemoriesForRecall`, `LLM_EMBED` |
-| `PlannerChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
+| `PlannerChatRequest` | `HTTP_REQUEST_NEXT`, `HTTP_REQUEST_CANCEL`, `HTTP_REQUEST`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `HC_BUILD`, `HC_TIMER`, `TIMEOUT_ELAPSED`, `HTTP_REPLIED`, `HTTP_FAILED`, `HC_LINK`, `RETRY_ELAPSED`, `HTTP_NEXT`, `HTTP_STOP` | `HTTP_SEND`, `HTTP_REQUEST_REFUSED`, `HTTP_REQUEST_FAILED`, `HTTP_PAGE`, `HTTP_RESULT`, `HC_LINK`, `HC_TIMER`, `HTTP_REQUEST_NEXT`, `HTTP_REQUEST`, `HC_BUILD`, `HC_HOST_READ`, `HC_HOST_UNREAD`, `HC_PORT_READ`, `HC_PORT_UNREAD`, `HC_TLS_READ`, `HC_TLS_UNREAD`, `RETRY_WAIT`, `RETRY_STOP`, `TIMEOUT_START`, `TIMEOUT_STOP`, `HTTP_CANCEL` |
 | `PlannerChatRequestDelay` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `PlannerChatRequestDeadline` | `START`, `CANCEL`, `KEYED_DUE`, `TIMER_DUE` | `ELAPSED`, `TIMER_DUE`, `KEYED_DUE` |
 | `PlannerChatHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
@@ -915,12 +962,13 @@ Entity: `AgentMemory` (persistent)
 | `PlannerLlm` | `embedBasePath` | `string` | Embeddings base path |
 | `PlannerLlm` | `embedBatchMax` | `number` | Texts per embedding request |
 | `PlannerLlm` | `embedModel` | `string` | Embedding model |
-| `PlannerLlm` | `embedProvider` | `string` | Embedding provider |
+| `PlannerLlm` | `embedProvider` | `std-llm::LlmEmbedProvider` | Embedding provider |
 | `PlannerLlm` | `firstByteTimeoutMs` | `number` | First-byte timeout (ms) |
 | `PlannerLlm` | `firstToolChoice` | `string` | First tool call |
+| `PlannerLlm` | `fromEnv` | `boolean` | Settings from the environment |
 | `PlannerLlm` | `model` | `string` | Default chat model |
 | `PlannerLlm` | `parallelToolCalls` | `boolean` | Parallel tool calls |
-| `PlannerLlm` | `provider` | `string` | Chat provider |
+| `PlannerLlm` | `provider` | `std-llm::LlmProvider` | Chat provider |
 | `PlannerLlm` | `providerOrder` | `[string]` | Provider order |
 | `PlannerLlm` | `providerQuantizations` | `[string]` | Provider quantizations |
 | `PlannerLlm` | `providerSort` | `string` | Provider sort |
@@ -939,9 +987,11 @@ Entity: `AgentMemory` (persistent)
 | `PlannerEmbedRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `PlannerEmbedRequest` | `nextMarkers` | `[string]` | Next markers |
 | `PlannerEmbedRequest` | `paginations` | `[string]` | Paginations |
+| `PlannerEmbedRequest` | `portEnv` | `string` | Port variable |
 | `PlannerEmbedRequest` | `queryEncoding` | `string` | Query encoding |
 | `PlannerEmbedRequest` | `textType` | `string` | Text content type |
 | `PlannerEmbedRequest` | `timeoutMs` | `number` | Request timeout |
+| `PlannerEmbedRequest` | `tlsEnv` | `string` | TLS variable |
 | `PlannerEmbedRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `PlannerEmbedRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `PlannerEmbedHttp` | `alpn` | `[string]` | ALPN |
@@ -967,14 +1017,15 @@ Entity: `AgentMemory` (persistent)
 | `PlannerEmbedHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PlannerEmbedHttp` | `pool` | `string` | Connection pool |
 | `PlannerEmbedHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `PlannerEmbedHttp` | `port` | `number` | Port |
+| `PlannerEmbedHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PlannerEmbedHttp` | `recvBytes` | `number` | Read size |
 | `PlannerEmbedHttp` | `serverName` | `string` | Server name |
 | `PlannerEmbedHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `PlannerEmbedHttp` | `statusLinePattern` | `string` | Status line |
+| `PlannerEmbedHttp` | `stepOwner` | `string` |  |
 | `PlannerEmbedHttp` | `streams` | `[string]` | Streams |
 | `PlannerEmbedHttp` | `targetPattern` | `string` | Target |
-| `PlannerEmbedHttp` | `tls` | `boolean` | TLS |
+| `PlannerEmbedHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PlannerEmbedHttp` | `tokenPattern` | `string` | Token |
 | `PlannerEmbedHttp` | `valuePattern` | `string` | Header value |
 | `PlannerMemory` | `maxRows` | `number` | Memories ranked per recall |
@@ -990,9 +1041,11 @@ Entity: `AgentMemory` (persistent)
 | `PlannerChatRequest` | `multipartKinds` | `[string]` | Multipart kinds |
 | `PlannerChatRequest` | `nextMarkers` | `[string]` | Next markers |
 | `PlannerChatRequest` | `paginations` | `[string]` | Paginations |
+| `PlannerChatRequest` | `portEnv` | `string` | Port variable |
 | `PlannerChatRequest` | `queryEncoding` | `string` | Query encoding |
 | `PlannerChatRequest` | `textType` | `string` | Text content type |
 | `PlannerChatRequest` | `timeoutMs` | `number` | Request timeout |
+| `PlannerChatRequest` | `tlsEnv` | `string` | TLS variable |
 | `PlannerChatRequestDelay` | `delayMs` | `number` | Delay (ms) |
 | `PlannerChatRequestDeadline` | `delayMs` | `number` | Delay (ms) |
 | `PlannerChatHttp` | `alpn` | `[string]` | ALPN |
@@ -1018,14 +1071,15 @@ Entity: `AgentMemory` (persistent)
 | `PlannerChatHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
 | `PlannerChatHttp` | `pool` | `string` | Connection pool |
 | `PlannerChatHttp` | `poolUses` | `number` | Calls per pooled socket |
-| `PlannerChatHttp` | `port` | `number` | Port |
+| `PlannerChatHttp` | `port` | `std-http-client::HttpPortPart` | Port |
 | `PlannerChatHttp` | `recvBytes` | `number` | Read size |
 | `PlannerChatHttp` | `serverName` | `string` | Server name |
 | `PlannerChatHttp` | `signatureHeaders` | `[string]` | Signature headers |
 | `PlannerChatHttp` | `statusLinePattern` | `string` | Status line |
+| `PlannerChatHttp` | `stepOwner` | `string` |  |
 | `PlannerChatHttp` | `streams` | `[string]` | Streams |
 | `PlannerChatHttp` | `targetPattern` | `string` | Target |
-| `PlannerChatHttp` | `tls` | `boolean` | TLS |
+| `PlannerChatHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
 | `PlannerChatHttp` | `tokenPattern` | `string` | Token |
 | `PlannerChatHttp` | `valuePattern` | `string` | Header value |
 
@@ -1065,6 +1119,8 @@ Entity: `AgentRun` (persistent)
 |---|---|---|
 | `AgentTraceRecorder` | `REPLIED`, `REPLY_FAILED`, `RUN_RECORDED`, `RUN_STEPS_RECORDED`, `RUN_RECORD_FAILED` | `RUN_RECORDED`, `RUN_STEPS_RECORDED`, `RUN_RECORD_FAILED` |
 | `AgentRunBrowse` | `AgentRunsLoaded`, `AgentRunsLoadFailed`, `RUN_RECORDED`, `RUN_OPENED`, `AgentRunStepsLoaded`, `REFETCH_PAGE` | `AgentRunsLoaded`, `AgentRunsLoadFailed`, `AgentRunStepsLoaded` |
+| `AgentRunModel` | `AgentRunsLoaded`, `AgentRunsLoadFailed`, `RUN_RECORDED`, `REFETCH_PAGE` | `BROWSE_SCENE`, `AgentRunsLoaded`, `AgentRunsLoadFailed` |
+| `AgentRunRasm` | `BROWSE_SCENE`, `RUN_PICKED`, `PREVIOUS_TAPPED`, `NEXT_TAPPED` | `RASM_LIST_ROWS`, `RASM_STATE_SET`, `RASM_PRESS_SET`, `RASM_TEXT_SET`, `RUN_OPENED`, `REFETCH_PAGE_PRESSED` |
 
 **Config knobs**
 
@@ -1075,10 +1131,90 @@ Entity: `AgentRun` (persistent)
 | `AgentRunBrowse` | `heading` | `string` | Page heading |
 | `AgentRunBrowse` | `pageSize` | `number` | How many runs per page? |
 | `AgentRunBrowse` | `subheading` | `string` | Page subheading |
+| `AgentRunModel` | `pageSize` | `number` | How many runs per page? |
+| `AgentRunRasm` | `emptyKey` | `MessageKey` | Empty title key |
+| `AgentRunRasm` | `failedKey` | `MessageKey` | Load failed key |
+| `AgentRunRasm` | `listId` | `string` | List id |
+| `AgentRunRasm` | `nextId` | `string` | Next id |
+| `AgentRunRasm` | `pagerId` | `string` | Page counter id |
+| `AgentRunRasm` | `prevId` | `string` | Previous id |
+| `AgentRunRasm` | `stateId` | `string` | State id |
+| `AgentRunRasm` | `summaryKey` | `MessageKey` | Summary key |
+
+### `std-agent-web-search-api`
+
+the web search tool of an agent loop over a keyed JSON search API instead of a browser tab, for engines that challenge an automated browser. WEB_SEARCH { key, query } is a declared input std-agent-tool-loop dispatches; the atom reads the call id from the key (callKeyPrefix followed by the id), sends one GET of path with the query in queryParam over the composed std-http-client (the API key rides in the credential header the host fills at the boundary, so the program and the journal never hold it), reads the JSON answer, walks resultsPath to the list of results and answers TOOL_RESULT with the search phrase and each result's title, address and snippet (titleField, urlField, snippetField), so a result can be opened with std-agent-web-tools' OPEN_PAGE. No results answers that plainly. An empty query, a second search while one is in flight, a status other than 200, an answer that is not JSON or whose resultsPath is not a list, a timeout, an unreachable API and an answer over maxToolResultChars end the call with TOOL_FAILED naming the reason; nothing is truncated. The defaults speak the Brave Search API (api.search.brave.com, /res/v1/web/search, X-Subscription-Token from BRAVE_SEARCH_API_KEY, web.results with title, url and description); another engine is a composer's config: SearchApiHttp's host, serverName and credential knobs, the net grant of its host, and this trait's path and field knobs. A composer offers this WEB_SEARCH to the loop in place of std-agent-web-tools' one.
+
+```clojure
+uses AgentWebSearchApi from "std/behaviors/std-agent-web-search-api"
+```
+
+Entity: `AgentWebSearchApiCall` (runtime)
+
+**Traits**
+
+| Trait | events | emits |
+|---|---|---|
+| `SearchApiHttpFrame` | `FRAME_RUN`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` | `FRAME_EVENT`, `FRAME_DRAINED`, `FRAME_FAILED`, `FRAME_STEP`, `FRAME_BLOCK`, `FRAME_NOOP` |
+| `SearchApiHttp` | `HC_CLOSED`, `HTTP_CANCEL`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_POOL_LISTED`, `HC_POOL_FAILED`, `HC_POOL_TAKEN`, `HC_POOLED`, `HC_POOL_PUT_FAILED`, `HTTP_SEND`, `HTTP_CLOSE`, `HC_BUILT`, `HC_WANT`, `HC_ADVANCE`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_DRAINED`, `HC_FRAME_EVENT`, `HC_FRAME_FAILED`, `HC_AFTER` | `HTTP_REPLIED`, `HTTP_STREAM_EVENT`, `HTTP_FAILED`, `HC_BUILT`, `HC_AFTER`, `HC_ADVANCE`, `HC_WANT`, `HC_HEAD`, `HC_SIZE`, `HC_FRAMED`, `HC_FRAME`, `HC_CONNECTED`, `HC_SENT`, `HC_READ`, `HC_IO_FAILED`, `HC_CLOSED`, `HC_POOL_TAKEN`, `HC_POOL_FAILED`, `HC_POOLED`, `HC_POOL_PUT_FAILED` |
+| `SearchApiTimeout` | `START`, `SUCCEEDED`, `FAILED`, `CANCEL`, `TIMER_DUE` | `ASK_STARTED`, `COMPLETED`, `ASK_FAILED`, `TIMED_OUT`, `TIMER_DUE` |
+| `AgentWebSearchApi` | `WEB_SEARCH`, `SEARCH_API_ANSWERED`, `SEARCH_API_UNREACHABLE` | `TOOL_RESULT`, `TOOL_FAILED`, `SEARCH_API_HTTP_SEND` |
+
+**Config knobs**
+
+| Trait | Knob | Type | Label |
+|---|---|---|---|
+| `SearchApiHttp` | `alpn` | `[string]` | ALPN |
+| `SearchApiHttp` | `bodyMethods` | `[string]` | Body methods |
+| `SearchApiHttp` | `chunkSizePattern` | `string` | Chunk size |
+| `SearchApiHttp` | `credential` | `secret` | Credential |
+| `SearchApiHttp` | `credentialEncode` | `string` | Credential encode |
+| `SearchApiHttp` | `credentialHeader` | `string` | Credential header |
+| `SearchApiHttp` | `credentialHeaders` | `[string]` | Credential headers |
+| `SearchApiHttp` | `credentialIn` | `string` | Credential placement |
+| `SearchApiHttp` | `credentialName` | `string` | Credential name |
+| `SearchApiHttp` | `credentialOptional` | `boolean` | Credential optional |
+| `SearchApiHttp` | `credentialPrefix` | `string` | Credential prefix |
+| `SearchApiHttp` | `credentialScope` | `string` | Credential scope |
+| `SearchApiHttp` | `dynamicHost` | `boolean` | Dynamic host |
+| `SearchApiHttp` | `framingHeaders` | `[string]` | Framing headers |
+| `SearchApiHttp` | `hexDigits` | `string` | Hex digits |
+| `SearchApiHttp` | `host` | `std-http-client::HttpHostPart` | Host |
+| `SearchApiHttp` | `keepAlive` | `boolean` | Keep the connection |
+| `SearchApiHttp` | `lengthPattern` | `string` | Content length |
+| `SearchApiHttp` | `maxBody` | `number` | Largest body |
+| `SearchApiHttp` | `maxHead` | `number` | Largest head |
+| `SearchApiHttp` | `noBodyStatuses` | `[number]` | Statuses with no body |
+| `SearchApiHttp` | `pool` | `string` | Connection pool |
+| `SearchApiHttp` | `poolUses` | `number` | Calls per pooled socket |
+| `SearchApiHttp` | `port` | `std-http-client::HttpPortPart` | Port |
+| `SearchApiHttp` | `recvBytes` | `number` | Read size |
+| `SearchApiHttp` | `serverName` | `string` | Server name |
+| `SearchApiHttp` | `signatureHeaders` | `[string]` | Signature headers |
+| `SearchApiHttp` | `statusLinePattern` | `string` | Status line |
+| `SearchApiHttp` | `stepOwner` | `string` |  |
+| `SearchApiHttp` | `streams` | `[string]` | Streams |
+| `SearchApiHttp` | `targetPattern` | `string` | Target |
+| `SearchApiHttp` | `tls` | `std-http-client::HttpTlsPart` | TLS |
+| `SearchApiHttp` | `tokenPattern` | `string` | Token |
+| `SearchApiHttp` | `valuePattern` | `string` | Header value |
+| `SearchApiTimeout` | `cancelOnDeadline` | `boolean` | Cancel on deadline |
+| `SearchApiTimeout` | `stepOwner` | `string` |  |
+| `SearchApiTimeout` | `timeoutMs` | `number` | Deadline (ms) |
+| `AgentWebSearchApi` | `callKeyPrefix` | `string` | Call key prefix |
+| `AgentWebSearchApi` | `maxToolResultChars` | `number` | Longest answer |
+| `AgentWebSearchApi` | `noResultsText` | `string` | No results |
+| `AgentWebSearchApi` | `path` | `string` | Search path |
+| `AgentWebSearchApi` | `queryParam` | `string` | Query parameter |
+| `AgentWebSearchApi` | `resultsPath` | `[string]` | Results path |
+| `AgentWebSearchApi` | `searchLabel` | `string` | Word for the search phrase |
+| `AgentWebSearchApi` | `snippetField` | `string` | Snippet field |
+| `AgentWebSearchApi` | `titleField` | `string` | Title field |
+| `AgentWebSearchApi` | `urlField` | `string` | Address field |
 
 ### `std-agent-web-tools`
 
-the web-browsing tools an agent loop offers over a composed std-chrome tab. Each tool is a declared input std-agent-tool-loop dispatches; the atom hears the loop's TOOL_PENDING for the call id and ends that call with TOOL_RESULT or TOOL_FAILED. Every page request of a call carries the key `agent:` followed by the call id, and an answer with another key is ignored. OPEN_PAGE { url } navigates the tab to an address whose start is one of the allowedSchemes knob, reads the page and answers its address, title, language and full text; the address is the one the page ended at, so a step can cite it, and the page stays open for FIND_IN_PAGE even when its text is over the limit. WEB_SEARCH { query } navigates to the searchUrl knob with the query as the queryParam parameter, reads the results page and answers the page address, its text and the page's links as `text → address` lines, so the model can open a result with OPEN_PAGE. FIND_IN_PAGE { query } answers the numbered lines of the open page that contain the query, ignoring case. LIST_LINKS answers the open page's links and buttons as `[index] text → address`, marking each one whose text or address matches a stopPatterns pattern as blocked. CLICK_LINK { index } and DOWNLOAD { index } act only on an index the last LIST_LINKS answered for the current page and refuse a blocked one; a new page clears the list. CLICK_LINK answers the address and title it led to. DOWNLOAD saves the file behind the link, refuses one saved outside the rootDir workspace, hashes it with SHA-256 and answers its workspace path, address, size and hash; with recordDownloads on it first asks the composer to record it (WEB_DOWNLOAD_RECORD) and answers only once the composer confirms (WEB_DOWNLOAD_RECORDED) or reports the record failed (WEB_DOWNLOAD_RECORD_FAILED). An address that is not allowed, an empty query, a failed navigation or read, and an answer longer than maxToolResultChars end the call with TOOL_FAILED naming the reason; nothing is truncated. No tool types into a field or submits a form. A composing app wires the page events to a std-chrome instance and declares its exec and net grants; the atom reads the workspace (fs) only for DOWNLOAD.
+the web-browsing tools an agent loop offers over a composed std-chrome tab. Each tool is a declared input std-agent-tool-loop dispatches; the atom reads the call id from the key the loop dispatches the input with and ends that call with TOOL_RESULT or TOOL_FAILED. Every page request of a call carries the key `agent:` followed by the call id, and an answer with another key is ignored. OPEN_PAGE { url } navigates the tab to an address whose start is one of the allowedSchemes knob, reads the page and answers its address, title, language and full text; the address is the one the page ended at, so a step can cite it, and the page stays open for FIND_IN_PAGE even when its text is over the limit. WEB_SEARCH { query } navigates to the searchUrl knob with the query as the queryParam parameter, reads the results page and answers the page address, its text and the page's links as `text → address` lines, so the model can open a result with OPEN_PAGE. FIND_IN_PAGE { query } answers the numbered lines of the open page that contain the query, ignoring case. LIST_LINKS answers the open page's links and buttons as `[index] text → address`, marking each one whose text or address matches a stopPatterns pattern as blocked. CLICK_LINK { index } and DOWNLOAD { index } act only on an index the last LIST_LINKS answered for the current page and refuse a blocked one; a new page clears the list. CLICK_LINK answers the address and title it led to. DOWNLOAD saves the file behind the link, refuses one saved outside the rootDir workspace, hashes it with SHA-256 and answers its workspace path, address, size and hash; with recordDownloads on it first asks the composer to record it (WEB_DOWNLOAD_RECORD) and answers only once the composer confirms (WEB_DOWNLOAD_RECORDED) or reports the record failed (WEB_DOWNLOAD_RECORD_FAILED). An address that is not allowed, an empty query, a failed navigation or read, and an answer longer than maxToolResultChars end the call with TOOL_FAILED naming the reason; nothing is truncated. No tool types into a field or submits a form. A composing app wires the page events to a std-chrome instance and declares its exec and net grants; the atom reads the workspace (fs) only for DOWNLOAD.
 
 ```clojure
 uses AgentWebTools from "std/behaviors/std-agent-web-tools"
@@ -1090,13 +1226,14 @@ Entity: `AgentWebCall` (runtime)
 
 | Trait | events | emits |
 |---|---|---|
-| `AgentWebTools` | `TOOL_PENDING`, `OPEN_PAGE`, `WEB_SEARCH`, `FIND_IN_PAGE`, `LIST_LINKS`, `CLICK_LINK`, `DOWNLOAD`, `PAGE_LOADED`, `PAGE_FAILED`, `PAGE_CLICKED`, `PAGE_TEXT_READ`, `PAGE_LINKS_READ`, `PAGE_DOWNLOADED`, `DL_ROOT`, `DL_FAILED`, `DL_READ`, `WEB_DOWNLOAD_RECORDED`, `WEB_DOWNLOAD_RECORD_FAILED` | `TOOL_RESULT`, `TOOL_FAILED`, `PAGE_NAVIGATE`, `PAGE_TEXT`, `PAGE_LINKS`, `PAGE_CLICK`, `PAGE_DOWNLOAD`, `WEB_DOWNLOAD_RECORD`, `DL_ROOT`, `DL_READ`, `DL_FAILED` |
+| `AgentWebTools` | `OPEN_PAGE`, `WEB_SEARCH`, `FIND_IN_PAGE`, `LIST_LINKS`, `CLICK_LINK`, `DOWNLOAD`, `PAGE_LOADED`, `PAGE_FAILED`, `PAGE_CLICKED`, `PAGE_TEXT_READ`, `PAGE_LINKS_READ`, `PAGE_DOWNLOADED`, `DL_ROOT`, `DL_FAILED`, `DL_READ`, `WEB_DOWNLOAD_RECORDED`, `WEB_DOWNLOAD_RECORD_FAILED` | `TOOL_RESULT`, `TOOL_FAILED`, `PAGE_NAVIGATE`, `PAGE_TEXT`, `PAGE_LINKS`, `PAGE_CLICK`, `PAGE_DOWNLOAD`, `WEB_DOWNLOAD_RECORD`, `DL_ROOT`, `DL_READ`, `DL_FAILED` |
 
 **Config knobs**
 
 | Trait | Knob | Type | Label |
 |---|---|---|---|
 | `AgentWebTools` | `allowedSchemes` | `[string]` | Allowed address starts |
+| `AgentWebTools` | `callKeyPrefix` | `string` | Call key prefix |
 | `AgentWebTools` | `languageLabel` | `string` | Word for the language |
 | `AgentWebTools` | `linksLabel` | `string` | Word for the links |
 | `AgentWebTools` | `maxToolResultChars` | `number` | Longest answer |
@@ -1117,7 +1254,7 @@ one business process as declared data, run step by step by an agent through a co
 uses AgentWorkflow from "std/behaviors/std-agent-workflow"
 ```
 
-Entity: `WorkflowRun` (persistent)
+Entity: `WorkflowView` (runtime)
 
 **Traits**
 
@@ -1133,6 +1270,7 @@ Entity: `WorkflowRun` (persistent)
 | `AgentWorkflow` | `inputFields` | `[WorkflowField]` | What does a run need to be told? |
 | `AgentWorkflow` | `instructions` | `string` | What is the process? |
 | `AgentWorkflow` | `name` | `string` | What is this workflow called? |
+| `AgentWorkflow` | `stepOwner` | `string` |  |
 | `AgentWorkflow` | `steps` | `[WorkflowStep]` | The steps, in order |
 
 ### `std-agent-workflow-desk`
