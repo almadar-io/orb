@@ -100,6 +100,10 @@ if (fs.existsSync(values.static)) fs.cpSync(values.static, served, { recursive: 
 for (const installer of ['install.sh', 'install.ps1']) {
   fs.copyFileSync(path.join(import.meta.dirname, '..', 'cli', installer), path.join(served, installer));
 }
+// The program /fish offers for download is the one it plays (almadar-behaviors/fishing-game), never a second copy.
+const game = execFileSync(orb, ['behaviors', 'which', 'almadar-behaviors/fishing-game'], { cwd: root, encoding: 'utf8' }).trim().replace(/ \(@[^)]*\)$/, '');
+if (!game.endsWith('.lolo')) throw new Error(`fishing-game: expected its .lolo source, got ${game}`);
+fs.copyFileSync(game, path.join(served, 'fishing-game.lolo'));
 if (values['dev-packages']) {
   const repo = path.resolve(values['dev-packages']);
   const shell = path.join(repo, 'orbital-rust', 'crates', 'orbital-shell-typescript');
