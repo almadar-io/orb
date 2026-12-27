@@ -1,5 +1,12 @@
 # Changelog
 
+## 20.0.0
+
+### Removed (breaking, `@almadar/shell-web` and `@almadar/shell-runtime`)
+- `stampEmitSource` and `StampEmitIdentity`, with the subpath `@almadar/shell-runtime/events/emit-stamp`: the kernel stamps emitted events.
+- `SlotRenderConfig.autoDismissMs` and `SlotContent.autoDismissAt`: the web shell no longer removes slot content on a timer of its own.
+- The stub hooks `useFileSystem`, `useExtensions`, `useFileEditor`, `useCompile`, `usePreview`, `useAgentChat`, `useValidation` and `useDeepAgentGeneration`, with their types: they did no real work.
+
 ## 19.5.0 (2026-11-30)
 
 Released together: `@almadar/orb` 19.5.0, `@almadar/kernel` 19.5.0, `@almadar/orb-shell-typescript` 19.5.0, `@almadar/core` 11.7.0, `@almadar/std` 17.5.0, `@almadar/logger` 2.7.0, `@almadar/syntax` 2.5.0, `@almadar/shell-browser`, `-runtime`, `-web` and `-node` 1.5.0, and `@almadar/lolo-ar` and `@almadar/lolo-sl` 2.6.0.
