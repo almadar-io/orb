@@ -103,7 +103,7 @@ Most business software is rules: an order cannot ship before it is paid, a refun
 In Orb the rule is the shape of the program. If there is no `SHIP` transition out of `pending`, an unpaid order cannot ship, and that is checked, not hoped for. The same file is the specification, the implementation and the input to verification:
 
 - `orb validate` proves the program is well-formed (0 errors and 0 warnings is the bar);
-- `orb verify` walks every transition and checks that each one does what it declares;
+- `orb serve` runs the program so you can look at it and try it;
 - `orb compile` generates a TypeScript app, and other backends, from the same source.
 
 <a id="what-you-write"></a>

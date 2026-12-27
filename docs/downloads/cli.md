@@ -2,7 +2,7 @@
 
 # The orb CLI
 
-Every orb command: validate, verify, compile, serve, and the tools around them.
+Every orb command: validate, compile, serve, and the tools around them.
 
 `orb` (also installed as `orbital`) is one native binary. Install it from the [installation](../getting-started/installation.md) page.
 
@@ -13,9 +13,6 @@ Every orb command: validate, verify, compile, serve, and the tools around them.
 ```bash
 orb validate app.lolo                 # 0 errors and 0 warnings is the bar
 orb validate app.lolo --json          # findings with codes and source positions
-orb verify app.lolo                   # play every transition in the Rust kernel
-orb verify app.lolo --trait Checkout  # one trait at a time
-orb verify app.lolo --all             # the Rust kernel, the JS runtime and the compiled app
 orb test app.lolo                     # exhaustive state-machine tests
 ```
 
@@ -39,19 +36,18 @@ orb new my-app                        # scaffold a project
 orb emit orb app.lolo                 # the lowered .orb JSON
 orb resolve app.lolo --output app.orb # every import flattened
 orb emit ts app.lolo --section Checkout   # generated code for one part
-orb execute app.lolo --event PAY --payload '{"amount": 40}'
-orb format app.lolo                   # pretty-print in place
+orb execute app.lolo --event PAY --trait Checkout --payload '{"amount": 40}'
+orb format app.lolo --write           # pretty-print in place
 orb evaluate '(math/clamp 12 0 10)'   # evaluate an expression
 ```
 
 <a id="packages"></a>
 
-## Behaviors and engines
+## Behaviors and packages
 
 ```bash
 orb list --global                     # installed orb packages, and whether each loads
 orb add <package>                     # add one to a project
-orb engines install --global          # the verify engines for --runtime / --compiled
 orb signatures --out signatures.lolo  # the type catalog agents read
 ```
 

@@ -26,13 +26,13 @@ The agent plans the orbitals, writes the program, and runs `orb validate` after 
 
 - **Composition first.** Most requests match a behavior in the standard library. The agent binds it to your data instead of inventing a state machine, so the result is code that has already been verified.
 - **One closed vocabulary.** Every operator, pattern and prop comes from a registry. A made-up name is a validation error, not a silent bug.
-- **Checkable rules.** Guards are where requirements go, and `orb verify` plays both sides of each one.
+- **Checkable rules.** Guards are where requirements go, so each rule is written where you can read it.
 
 <a id="review"></a>
 
 ## Reviewing the result
 
-Read the program, not generated code. Look for the states, the guards and what each event does. `orb verify --trait <Name>` checks one trait at a time, and the [AVL](../../reference/avl.md) views draw each trait as a diagram.
+Read the program, not generated code. Look for the states, the guards and what each event does. `orb validate` checks the program, `orb serve` lets you try it, and the [AVL](../../reference/avl.md) views draw each trait as a diagram.
 
 <a id="fix"></a>
 

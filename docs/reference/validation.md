@@ -74,7 +74,7 @@ What orb validate rejects, by family, and why each check exists.
 
 ## After validation
 
-`orb verify` goes further: it plays every transition and fails on effects that change nothing a user can see or a store can keep. See [the closed circuit](../core-concepts/closed-circuit.md).
+`orb serve app.lolo` runs the program so you can look at it and try it. See [the closed circuit](../core-concepts/closed-circuit.md).
 
 ---
 

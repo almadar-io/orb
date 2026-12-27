@@ -103,10 +103,10 @@ orbital Loans {
 
 ```bash
 orb validate library.lolo
-orb verify library.lolo --all
+orb serve library.lolo
 ```
 
-Validation proves the wiring: `BOOK_LENT` is declared external with a payload, the loan log listens with the qualified source, both pages link to each other, and each renders something. Verification plays it in all three engines.
+Validation proves the wiring: `BOOK_LENT` is declared external with a payload, the loan log listens with the qualified source, both pages link to each other, and each renders something. With `orb serve` you can open both pages and try them.
 
 <a id="grow"></a>
 

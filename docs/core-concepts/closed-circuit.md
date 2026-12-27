@@ -117,17 +117,13 @@ The bar is 0 errors and 0 warnings. A warning is a finding, not a floor.
 
 <a id="verify"></a>
 
-## Then verify
+## Then look at it
 
-Validation proves the program is well formed. `orb verify` proves it does what it says: it plays every transition, checks the state it lands in, the effects it runs and the screen it draws, and fails on dead affordances and mutations that never persist.
+Validation proves the program is well formed. Then run it and look at it: open every page, press every button and see what each one does.
 
 ```bash
-orb verify checkout.lolo
-orb verify checkout.lolo --trait Checkout
-orb verify checkout.lolo --all
+orb serve checkout.lolo
 ```
-
-`--all` runs the same circuit on every host that carries the kernel (Rust natively, WASM in the browser, the Node add-on) and in the compiled app, so they cannot drift apart.
 
 <a id="next"></a>
 

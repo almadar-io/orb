@@ -2,7 +2,7 @@
 
 # Quickstart
 
-Write a program, validate it, verify it and run it, in five minutes.
+Write a program, validate it and run it, in five minutes.
 
 This walkthrough builds a counter: one orbital with one trait. It is small, but it is a complete Orb program, and every step is the same for a large one.
 
@@ -59,19 +59,9 @@ orb validate counter.lolo
 
 The bar is **0 errors and 0 warnings**. Try breaking it: delete the `RESET -> ready` transition and validate again. The compiler reports that the Reset button sends an event no state handles. That is the closed circuit at work: every affordance must lead somewhere.
 
-<a id="verify"></a>
-
-## 3. Verify
-
-```bash
-orb verify counter.lolo
-```
-
-Verification plays every transition and checks that it does what it declares: the state it lands in, the effects it runs, the screen it renders.
-
 <a id="run"></a>
 
-## 4. Run it
+## 3. Run it
 
 ```bash
 orb serve counter.lolo
@@ -134,7 +124,7 @@ What happens when **INCREMENT** fires:
 
 <a id="compile"></a>
 
-## 5. Compile it
+## 4. Compile it
 
 ```bash
 orb compile counter.lolo --output ./counter-app

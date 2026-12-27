@@ -34,7 +34,7 @@ orb complete app.lolo --offset 512
 orb validate app.lolo --json --deny-warnings
 ```
 
-Every finding carries a code, a path, a message, a suggestion and a source span. Agents loop on it until the program reports 0 errors and 0 warnings. `orb verify --json` adds the behavioural checks.
+Every finding carries a code, a path, a message, a suggestion and a source span. Agents loop on it until the program reports 0 errors and 0 warnings.
 
 <a id="loop"></a>
 
@@ -44,9 +44,9 @@ Every finding carries a code, a path, a message, a suggestion and a source span.
 2. Prefer composing a [standard behavior](../reference/behaviors.md) over writing a state machine.
 3. Write the program, then run `orb validate --json --deny-warnings`.
 4. Fix every finding at its source position and validate again.
-5. Run `orb verify` before calling it done.
+5. Run `orb serve` on the program and look at it before calling it done.
 
-The built-in agent (`orb` with no command) follows exactly this loop.
+The built-in agent (`orb` with no command) checks its programs with `orb validate`.
 
 ---
 

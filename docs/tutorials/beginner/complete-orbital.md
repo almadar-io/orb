@@ -89,7 +89,7 @@ APPROVE -> approved when (<= @entity.amount 500)
   (set @entity.note "Approved")
 ```
 
-When the guard is false, `APPROVE` is refused and the claim stays submitted. The rule lives in exactly one place, and the verifier tests both sides of it.
+When the guard is false, `APPROVE` is refused and the claim stays submitted. The rule lives in exactly one place, and you can try both sides of it with `orb serve`.
 
 <a id="finished"></a>
 
@@ -222,7 +222,7 @@ What happens when **APPROVE** fires:
 
 ▶ This example runs live on the site: [try it there](https://orb.almadar.io/docs/tutorials/beginner/complete-orbital)
 
-Run `orb verify` on it: every transition is played, the guard is tried with an amount above and below the limit, and each screen is checked.
+Check it with `orb validate`, then run it with `orb serve` and try one amount above the limit and one below it.
 
 <a id="next"></a>
 

@@ -14,7 +14,7 @@ Or use the curl installer:
 curl -fsSL https://orb.almadar.io/install.sh | sh
 ```
 
-The installer populates the user store (`~/.orb`) with `@almadar/std` so `orb validate`/`orb verify`
+The installer populates the user store (`~/.orb`) with `@almadar/std` so `orb validate` and `orb serve`
 resolve std behaviors right away (`orb update --global` refreshes everything orb installed); a
 project can pin its own std instead with `orb add @almadar/std`. Offline, install from a tarball:
 `orb add --global ./almadar-std-<v>.tgz`. Shells beyond TypeScript and other packages install the
