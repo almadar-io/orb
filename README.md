@@ -99,7 +99,7 @@ Save the checkout above as `checkout.lolo`, then:
 ```sh
 orb validate checkout.lolo        # 0 errors and 0 warnings is the bar
 orb verify checkout.lolo          # play every transition and check it does what it declares
-orb serve checkout.lolo --open    # run it in the browser
+orb serve checkout.lolo           # run it, then open http://localhost:3030
 orb compile checkout.lolo -o out  # write a full application you can deploy
 ```
 

@@ -43,10 +43,7 @@ This downloads a headless Chromium for the browser checks. Add `--no-browsers` t
 
 ## Editor support
 
-- **VS Code**: install the `almadar.orb` extension for `.lolo` syntax highlighting, completion and inline validation.
-- **Zed**: install the Orb extension from `almadar-io/zed-orbital`.
-
-Both use `orb complete` and `orb validate` under the hood, so they always agree with the CLI.
+No editor extension is published yet. Any editor can call `orb complete` for completion and `orb validate` for checks; both answer exactly as they do on the command line.
 
 <a id="next"></a>
 

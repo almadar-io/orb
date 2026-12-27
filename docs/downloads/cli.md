@@ -24,7 +24,7 @@ orb test app.lolo                     # exhaustive state-machine tests
 ## Build and run
 
 ```bash
-orb serve app.lolo --open             # compile and serve with the bundled runtime
+orb serve app.lolo                    # compile and serve with the bundled runtime
 orb compile app.lolo --output ./out   # write a full TypeScript app
 orb compile app.lolo --mode client    # client only: a static site for browser-stored data
 orb compile app.lolo --shell ios --renderer native-gpu   # other shells: typescript, rust, android

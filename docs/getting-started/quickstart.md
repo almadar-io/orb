@@ -37,10 +37,10 @@ Verification plays every transition and checks that it does what it declares: th
 ## 4. Run it
 
 ```bash
-orb serve counter.lolo --open
+orb serve counter.lolo
 ```
 
-`orb serve` compiles the program to a TypeScript app and serves it with a bundled runtime, with no Node.js needed. Here is the same program, running on this page:
+Open `http://localhost:3030` in your browser. `orb serve` compiles the program to a TypeScript app and serves it with a bundled runtime, with no Node.js needed. Here is the same program, running on this page:
 
 ▶ This example runs live on the site: [try it there](https://orb.almadar.io/docs/getting-started/quickstart)
 
