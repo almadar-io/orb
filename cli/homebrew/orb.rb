@@ -5,7 +5,7 @@ class Orb < Formula
   desc "Compile Orbital schemas to full-stack applications"
   homepage "https://orb.almadar.io"
   version "1.0.0"
-  license "MIT"
+  license "Apache-2.0"
 
   on_macos do
     on_intel do

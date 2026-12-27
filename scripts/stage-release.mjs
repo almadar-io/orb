@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
 const splitSymbols = path.resolve(repo, '../../orbital-rust/crates/orbital-core/scripts/split-symbols.sh');
+const LEGAL = ['LICENSE', 'NOTICE'];
 
 export const PLATFORMS = [
   { name: 'darwin-arm64', os: 'darwin', cpu: 'arm64', target: 'aarch64-apple-darwin', addonTarget: 'aarch64-apple-darwin', exe: '', node: 'liborbital_node.dylib' },
@@ -51,7 +52,7 @@ export function platformManifest(platform, version, reads, ir) {
     name: `@almadar/orb-${platform.name}`,
     version,
     description: `Orb CLI binary for ${platform.name}`,
-    license: 'MIT',
+    license: 'Apache-2.0',
     repository: { type: 'git', url: 'https://github.com/almadar-io/orb.git' },
     os: [platform.os],
     cpu: [platform.cpu],
@@ -112,11 +113,12 @@ function stage({ version, from, profile, out }) {
       fs.rmSync(path.join(dir, `${path.parse(outName).name}.pdb`), { force: true });
     }
     fs.writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify(platformManifest(platform, version, reads, ir), null, 2)}\n`);
+    for (const file of LEGAL) fs.copyFileSync(path.join(repo, file), path.join(dir, file));
 
     if (platform.exe) {
-      execFileSync('zip', ['-j', '-q', path.join(archives, `orb-${platform.name}.zip`), orb]);
+      execFileSync('zip', ['-j', '-q', path.join(archives, `orb-${platform.name}.zip`), orb, ...LEGAL.map((file) => path.join(dir, file))]);
     } else {
-      execFileSync('tar', ['-czf', path.join(archives, `orb-${platform.name}.tar.gz`), '-C', dir, 'orb']);
+      execFileSync('tar', ['-czf', path.join(archives, `orb-${platform.name}.tar.gz`), '-C', dir, 'orb', ...LEGAL]);
     }
   }
 

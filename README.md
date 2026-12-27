@@ -258,4 +258,4 @@ Report bugs and ask for features in [Issues](https://github.com/almadar-io/orb/i
 
 ## License
 
-[MIT](./LICENSE). This covers the documentation, the site content, the `orb` CLI and its npm packages.
+[Apache 2.0](./LICENSE). This covers the documentation, the site content, the `orb` CLI and its npm packages.

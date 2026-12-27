@@ -45,4 +45,4 @@ npm run build      # a fresh static build in dist/
 
 ## License
 
-[MIT](LICENSE).
+[Apache 2.0](LICENSE).

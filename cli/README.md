@@ -91,4 +91,4 @@ See [orb.almadar.io/docs](https://orb.almadar.io/docs/getting-started/introducti
 
 ## License
 
-[MIT](LICENSE).
+[Apache 2.0](LICENSE).
