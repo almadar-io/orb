@@ -73,6 +73,10 @@ Returns: `any`
 
 **Example**
 
+```clojure
+(validate/check {"name":"Ann","email":"ann@example.com","age":20} {"name":[{"rule":"required"},{"rule":"minLength","args":[2]},{"rule":"maxLength","args":[50]}],"email":[{"rule":"required"},{"rule":"email"}],"age":[{"rule":"number"}]})
+```
+
 ### `validate/creditCard`
 
 Check if value is a valid credit card number (Luhn algorithm)
@@ -134,6 +138,10 @@ Check if value is a valid email format
 Returns: `boolean`
 
 **Example**
+
+```clojure
+(validate/email "ann@example.com")
+```
 
 ### `validate/equals`
 
