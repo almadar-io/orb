@@ -101,7 +101,7 @@ for (const installer of ['install.sh', 'install.ps1']) {
   fs.copyFileSync(path.join(import.meta.dirname, '..', 'cli', installer), path.join(served, installer));
 }
 // The program a video page offers for download is the one it plays (almadar-behaviors/<game>), never a second copy.
-for (const name of ['fishing-game', 'lamplighter-game']) {
+for (const name of ['fishing-game', 'lamplighter-game', 'ghoul-game', 'duel-game', 'wreck-game', 'horde-game', 'night-monster']) {
   const game = execFileSync(orb, ['behaviors', 'which', `almadar-behaviors/${name}`], { cwd: root, encoding: 'utf8' }).trim().replace(/ \(@[^)]*\)$/, '');
   if (!game.endsWith('.lolo')) throw new Error(`${name}: expected its .lolo source, got ${game}`);
   fs.copyFileSync(game, path.join(served, `${name}.lolo`));
