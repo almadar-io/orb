@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stages one orb release from a local build tree: the @almadar/orb-<platform> packages, the @almadar/orb wrapper,
 // the GitHub release archives and the symbol files. `orb release` runs it as a declared step after the build.
-// Usage: node scripts/stage-release.mjs --version <x.y.z> --from <cargo target dir> --profile <dist|release> --out <dir> --platforms <a,b,…>
+// Usage: node scripts/stage-release.mjs --version <x.y.z> --from <dir of cargo target dirs, one per build> --profile <dist|release> --out <dir> --platforms <a,b,…>
 // --platforms states which platform packages and archives are built now; the @almadar/orb wrapper always names all five.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -14,11 +14,11 @@ const splitSymbols = path.resolve(repo, '../../orbital-rust/crates/orbital-core/
 const LEGAL = ['LICENSE', 'NOTICE'];
 
 export const PLATFORMS = [
-  { name: 'darwin-arm64', os: 'darwin', cpu: 'arm64', target: 'aarch64-apple-darwin', addonTarget: 'aarch64-apple-darwin', exe: '', node: 'liborbital_node.dylib' },
-  { name: 'darwin-x64', os: 'darwin', cpu: 'x64', target: 'x86_64-apple-darwin', addonTarget: 'x86_64-apple-darwin', exe: '', node: 'liborbital_node.dylib' },
-  { name: 'linux-x64', os: 'linux', cpu: 'x64', target: 'x86_64-unknown-linux-musl', addonTarget: 'x86_64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so' },
-  { name: 'linux-arm64', os: 'linux', cpu: 'arm64', target: 'aarch64-unknown-linux-musl', addonTarget: 'aarch64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so' },
-  { name: 'windows-x64', os: 'win32', cpu: 'x64', target: 'x86_64-pc-windows-msvc', addonTarget: 'x86_64-pc-windows-msvc', exe: '.exe', node: 'orbital_node.dll' },
+  { name: 'darwin-arm64', os: 'darwin', cpu: 'arm64', build: 'darwin', addonBuild: 'darwin', target: 'aarch64-apple-darwin', addonTarget: 'aarch64-apple-darwin', exe: '', node: 'liborbital_node.dylib' },
+  { name: 'darwin-x64', os: 'darwin', cpu: 'x64', build: 'darwin', addonBuild: 'darwin', target: 'x86_64-apple-darwin', addonTarget: 'x86_64-apple-darwin', exe: '', node: 'liborbital_node.dylib' },
+  { name: 'linux-x64', os: 'linux', cpu: 'x64', build: 'linux', addonBuild: 'linux-gnu', target: 'x86_64-unknown-linux-musl', addonTarget: 'x86_64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so' },
+  { name: 'linux-arm64', os: 'linux', cpu: 'arm64', build: 'linux', addonBuild: 'linux-gnu', target: 'aarch64-unknown-linux-musl', addonTarget: 'aarch64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so' },
+  { name: 'windows-x64', os: 'win32', cpu: 'x64', build: 'windows', addonBuild: 'windows', target: 'x86_64-pc-windows-msvc', addonTarget: 'x86_64-pc-windows-msvc', exe: '.exe', node: 'orbital_node.dll' },
 ];
 
 export function parseArgs(argv) {
@@ -75,8 +75,8 @@ export function wrapperManifest(source, version) {
   return { ...source, version, optionalDependencies: optional };
 }
 
-export function built(from, target, profile, file) {
-  const at = path.join(from, target, profile, file);
+export function built(from, build, target, profile, file) {
+  const at = path.join(from, build, target, profile, file);
   if (!fs.existsSync(at)) throw new Error(`missing build output ${at}`);
   return at;
 }
@@ -97,18 +97,18 @@ function stage({ version, from, profile, out, platforms }) {
   const host = PLATFORMS.find((p) => p.target === `${process.arch === 'arm64' ? 'aarch64' : 'x86_64'}-apple-darwin`);
   if (!host) throw new Error('stage-release runs on a macOS host');
   const reads = languageRange(
-    execFileSync(built(from, host.target, profile, 'orb'), ['--version'], { env: { ...process.env, ORB_HANDED_OFF: '1' } }).toString(),
+    execFileSync(built(from, host.build, host.target, profile, 'orb'), ['--version'], { env: { ...process.env, ORB_HANDED_OFF: '1' } }).toString(),
   );
   const ir = irVersion(
-    execFileSync(built(from, host.target, profile, 'orb'), ['--ir-version'], { env: { ...process.env, ORB_HANDED_OFF: '1' } }).toString(),
+    execFileSync(built(from, host.build, host.target, profile, 'orb'), ['--ir-version'], { env: { ...process.env, ORB_HANDED_OFF: '1' } }).toString(),
   );
 
   for (const platform of asked) {
     const dir = path.join(packages, `orb-${platform.name}`);
     fs.mkdirSync(dir, { recursive: true });
     const orb = path.join(dir, `orb${platform.exe}`);
-    copyExecutable(built(from, platform.target, profile, `orb${platform.exe}`), orb);
-    if (platform.exe) fs.copyFileSync(built(from, platform.target, profile, 'orb.pdb'), path.join(dir, 'orb.pdb'));
+    copyExecutable(built(from, platform.build, platform.target, profile, `orb${platform.exe}`), orb);
+    if (platform.exe) fs.copyFileSync(built(from, platform.build, platform.target, profile, 'orb.pdb'), path.join(dir, 'orb.pdb'));
     execFileSync('bash', [splitSymbols, orb, path.join(symbols, `orb-${platform.name}.symbols`)], { stdio: 'inherit' });
     fs.rmSync(path.join(dir, 'orb.pdb'), { force: true });
 
@@ -117,8 +117,8 @@ function stage({ version, from, profile, out, platforms }) {
     ];
     for (const [file, outName, label, pdb] of addons) {
       const dest = path.join(dir, outName);
-      fs.copyFileSync(built(from, platform.addonTarget, profile, file), dest);
-      if (platform.exe) fs.copyFileSync(built(from, platform.addonTarget, profile, pdb), path.join(dir, `${path.parse(outName).name}.pdb`));
+      fs.copyFileSync(built(from, platform.addonBuild, platform.addonTarget, profile, file), dest);
+      if (platform.exe) fs.copyFileSync(built(from, platform.addonBuild, platform.addonTarget, profile, pdb), path.join(dir, `${path.parse(outName).name}.pdb`));
       execFileSync('bash', [splitSymbols, dest, path.join(symbols, `orb-${platform.name}.symbols.${label}`)], { stdio: 'inherit' });
       fs.rmSync(path.join(dir, `${path.parse(outName).name}.pdb`), { force: true });
     }
