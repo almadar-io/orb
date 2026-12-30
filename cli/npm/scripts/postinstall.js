@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
+const { missingPlatformMessage } = require('./missing-platform.js');
 
 const platformMap = {
   'darwin-x64': '@almadar/orb-darwin-x64',
@@ -48,8 +49,7 @@ function main() {
     path.join(__dirname, '..', '..', '..', packageName),
   ].find((p) => fs.existsSync(p));
   if (!platformDir) {
-    console.warn(`\n  Orb CLI: Platform package ${packageName} not found`);
-    console.warn('  Try: npm install -g @almadar/orb --include=optional\n');
+    console.warn(`\n${missingPlatformMessage(process.platform, packageName, require('../package.json').version)}\n`);
     return;
   }
   const outcome = setUpLanguage(platformDir);

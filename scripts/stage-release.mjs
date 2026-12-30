@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Stages one orb release from a local build tree: the @almadar/orb-<platform> packages, the @almadar/orb wrapper,
 // the GitHub release archives and the symbol files. `orb release` runs it as a declared step after the build.
-// Usage: node scripts/stage-release.mjs --version <x.y.z> --from <cargo target dir> --profile <dist|release> --out <dir>
+// Usage: node scripts/stage-release.mjs --version <x.y.z> --from <cargo target dir> --profile <dist|release> --out <dir> --platforms <a,b,…>
+// --platforms states which platform packages and archives are built now; the @almadar/orb wrapper always names all five.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,10 +28,18 @@ export function parseArgs(argv) {
     if (!flag.startsWith('--') || argv[i + 1] === undefined) throw new Error(`expected --flag value pairs, got ${flag}`);
     args[flag.slice(2)] = argv[i + 1];
   }
-  for (const required of ['version', 'from', 'profile', 'out']) {
+  for (const required of ['version', 'from', 'profile', 'out', 'platforms']) {
     if (!args[required]) throw new Error(`--${required} is required`);
   }
   return args;
+}
+
+export function askedPlatforms(list) {
+  const names = list.split(',');
+  const unknown = names.filter((name) => !PLATFORMS.some((p) => p.name === name));
+  if (unknown.length) throw new Error(`unknown platform ${unknown.join(', ')} (expected ${PLATFORMS.map((p) => p.name).join(', ')})`);
+  if (new Set(names).size !== names.length) throw new Error(`--platforms names a platform twice: ${list}`);
+  return PLATFORMS.filter((p) => names.includes(p.name));
 }
 
 /** The language range `orb --version` names: `orb 19.1.0 (language ^1)` reads `^1`. */
@@ -62,11 +71,11 @@ export function platformManifest(platform, version, reads, ir) {
 }
 
 export function wrapperManifest(source, version) {
-  const optional = Object.fromEntries(Object.keys(source.optionalDependencies ?? {}).map((name) => [name, version]));
+  const optional = Object.fromEntries(PLATFORMS.map((p) => [`@almadar/orb-${p.name}`, version]));
   return { ...source, version, optionalDependencies: optional };
 }
 
-function built(from, target, profile, file) {
+export function built(from, target, profile, file) {
   const at = path.join(from, target, profile, file);
   if (!fs.existsSync(at)) throw new Error(`missing build output ${at}`);
   return at;
@@ -77,7 +86,8 @@ function copyExecutable(source, dest) {
   fs.chmodSync(dest, 0o755);
 }
 
-function stage({ version, from, profile, out }) {
+function stage({ version, from, profile, out, platforms }) {
+  const asked = askedPlatforms(platforms);
   fs.rmSync(out, { recursive: true, force: true });
   const packages = path.join(out, 'npm');
   const archives = path.join(out, 'release');
@@ -93,7 +103,7 @@ function stage({ version, from, profile, out }) {
     execFileSync(built(from, host.target, profile, 'orb'), ['--ir-version'], { env: { ...process.env, ORB_HANDED_OFF: '1' } }).toString(),
   );
 
-  for (const platform of PLATFORMS) {
+  for (const platform of asked) {
     const dir = path.join(packages, `orb-${platform.name}`);
     fs.mkdirSync(dir, { recursive: true });
     const orb = path.join(dir, `orb${platform.exe}`);

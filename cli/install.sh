@@ -90,21 +90,24 @@ detect_platform() {
   echo "${PLATFORM}-${ARCH}"
 }
 
-# The newest CLI release tag (`v<semver>`) from a GitHub releases list on
-# stdin. The repo also carries Almadar Studio's `studio-v*` releases, so its
-# "latest" release is not necessarily the CLI's.
+# The newest CLI release tag (`v<semver>`) that carries the file $1, from a
+# GitHub releases list on stdin. A platform may follow the others, so the newest
+# release need not have its file; the repo also carries `studio-v*` releases.
 pick_cli_tag() {
-  grep '"tag_name"' | sed -E 's/.*"([^"]+)".*/\1/' | grep -E '^v[0-9]' | head -n 1
+  tr '{}[],' '\n\n\n\n\n' | awk -F'"' -v want="$1" '
+    $2 == "tag_name" { tag = $4 }
+    $2 == "name" && $4 == want && tag ~ /^v[0-9]/ { print tag; exit }
+  '
 }
 
 # Get latest version from GitHub
 get_latest_version() {
   if command -v curl > /dev/null 2>&1; then
-    curl -fsSL "https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=100" | pick_cli_tag
+    curl -fsSL "https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=100" | pick_cli_tag "$1"
   elif command -v wget > /dev/null 2>&1; then
-    wget -qO- "https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=100" | pick_cli_tag
+    wget -qO- "https://api.github.com/repos/${GITHUB_REPO}/releases?per_page=100" | pick_cli_tag "$1"
   else
-    echo "${RED}Error: curl or wget is required${NC}"
+    echo "${RED}Error: curl or wget is required${NC}" >&2
     exit 1
   fi
 }
@@ -155,6 +158,13 @@ install_via_npm() {
 # Download and install
 install() {
   PLATFORM_ARCH=$(detect_platform)
+  # detect_platform runs in a subshell, so PLATFORM is read back from its answer.
+  PLATFORM=${PLATFORM_ARCH%-*}
+  if [ "$PLATFORM" = "windows" ]; then
+    FILENAME="orb-${PLATFORM_ARCH}.zip"
+  else
+    FILENAME="orb-${PLATFORM_ARCH}.tar.gz"
+  fi
 
   echo "${BLUE}Orb CLI Installer${NC}"
   echo ""
@@ -162,9 +172,9 @@ install() {
   # Get version
   if [ "$VERSION" = "latest" ]; then
     echo "Fetching latest version..."
-    VERSION=$(get_latest_version)
+    VERSION=$(get_latest_version "$FILENAME")
     if [ -z "$VERSION" ]; then
-      echo "${RED}Failed to get latest version${NC}"
+      echo "${RED}Failed to find an orb release that carries ${FILENAME}${NC}"
       exit 1
     fi
   fi
@@ -175,12 +185,6 @@ install() {
   echo ""
 
   # Construct download URL
-  if [ "$PLATFORM" = "windows" ]; then
-    FILENAME="orb-${PLATFORM_ARCH}.zip"
-  else
-    FILENAME="orb-${PLATFORM_ARCH}.tar.gz"
-  fi
-
   DOWNLOAD_URL="https://github.com/${GITHUB_REPO}/releases/download/${VERSION}/${FILENAME}"
 
   # Create temp directory

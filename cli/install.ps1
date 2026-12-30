@@ -37,17 +37,18 @@ function Get-Platform {
     }
 }
 
-# The newest CLI release (`v<semver>`): the repo also carries Almadar Studio's
-# `studio-v*` releases, so its "latest" release is not necessarily the CLI's.
-function Get-LatestVersion {
+# The newest CLI release (`v<semver>`) that carries this platform's file: a platform
+# may follow the others, and the repo also carries Almadar Studio's `studio-v*` releases.
+function Get-LatestVersion($Filename) {
     $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/$GitHubRepo/releases?per_page=100" -Headers @{ "User-Agent" = "Orb-Installer" }
-    $cli = $releases | Where-Object { $_.tag_name -match '^v[0-9]' } | Select-Object -First 1
-    if (-not $cli) { throw "no orb CLI release found" }
+    $cli = $releases | Where-Object { $_.tag_name -match '^v[0-9]' -and ($_.assets.name -contains $Filename) } | Select-Object -First 1
+    if (-not $cli) { throw "no orb CLI release carries $Filename" }
     return $cli.tag_name
 }
 
 function Install-OrbCLI {
     $Platform = Get-Platform
+    $Filename = "orb-$Platform.zip"
 
     Write-ColorOutput Blue "Orb CLI Installer"
     Write-Output ""
@@ -56,7 +57,7 @@ function Install-OrbCLI {
     if ($Version -eq "latest") {
         Write-Output "Fetching latest version..."
         try {
-            $Version = Get-LatestVersion
+            $Version = Get-LatestVersion $Filename
         } catch {
             Write-ColorOutput Red "Failed to get latest version: $_"
             exit 1
@@ -69,7 +70,6 @@ function Install-OrbCLI {
     Write-Output ""
 
     # Construct download URL
-    $Filename = "orb-$Platform.zip"
     $DownloadUrl = "https://github.com/$GitHubRepo/releases/download/$Version/$Filename"
 
     # Create temp directory
