@@ -14,11 +14,11 @@ const splitSymbols = path.resolve(repo, '../../orbital-rust/crates/orbital-core/
 const LEGAL = ['LICENSE', 'NOTICE'];
 
 export const PLATFORMS = [
-  { name: 'darwin-arm64', os: 'darwin', cpu: 'arm64', build: 'darwin', addonBuild: 'darwin', target: 'aarch64-apple-darwin', addonTarget: 'aarch64-apple-darwin', exe: '', node: 'liborbital_node.dylib' },
-  { name: 'darwin-x64', os: 'darwin', cpu: 'x64', build: 'darwin', addonBuild: 'darwin', target: 'x86_64-apple-darwin', addonTarget: 'x86_64-apple-darwin', exe: '', node: 'liborbital_node.dylib' },
-  { name: 'linux-x64', os: 'linux', cpu: 'x64', build: 'linux', addonBuild: 'linux-gnu', target: 'x86_64-unknown-linux-musl', addonTarget: 'x86_64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so' },
-  { name: 'linux-arm64', os: 'linux', cpu: 'arm64', build: 'linux', addonBuild: 'linux-gnu', target: 'aarch64-unknown-linux-musl', addonTarget: 'aarch64-unknown-linux-gnu', exe: '', node: 'liborbital_node.so' },
-  { name: 'windows-x64', os: 'win32', cpu: 'x64', build: 'windows', addonBuild: 'windows', target: 'x86_64-pc-windows-msvc', addonTarget: 'x86_64-pc-windows-msvc', exe: '.exe', node: 'orbital_node.dll' },
+  { name: 'darwin-arm64', os: 'darwin', cpu: 'arm64', build: 'darwin', target: 'aarch64-apple-darwin', exe: '' },
+  { name: 'darwin-x64', os: 'darwin', cpu: 'x64', build: 'darwin', target: 'x86_64-apple-darwin', exe: '' },
+  { name: 'linux-x64', os: 'linux', cpu: 'x64', build: 'linux', target: 'x86_64-unknown-linux-musl', exe: '' },
+  { name: 'linux-arm64', os: 'linux', cpu: 'arm64', build: 'linux', target: 'aarch64-unknown-linux-musl', exe: '' },
+  { name: 'windows-x64', os: 'win32', cpu: 'x64', build: 'windows', target: 'x86_64-pc-windows-msvc', exe: '.exe' },
 ];
 
 export function parseArgs(argv) {
@@ -111,17 +111,6 @@ function stage({ version, from, profile, out, platforms }) {
     if (platform.exe) fs.copyFileSync(built(from, platform.build, platform.target, profile, 'orb.pdb'), path.join(dir, 'orb.pdb'));
     execFileSync('bash', [splitSymbols, orb, path.join(symbols, `orb-${platform.name}.symbols`)], { stdio: 'inherit' });
     fs.rmSync(path.join(dir, 'orb.pdb'), { force: true });
-
-    const addons = [
-      [platform.node, 'kernel.node', 'kernel-node', 'orbital_node.pdb'],
-    ];
-    for (const [file, outName, label, pdb] of addons) {
-      const dest = path.join(dir, outName);
-      fs.copyFileSync(built(from, platform.addonBuild, platform.addonTarget, profile, file), dest);
-      if (platform.exe) fs.copyFileSync(built(from, platform.addonBuild, platform.addonTarget, profile, pdb), path.join(dir, `${path.parse(outName).name}.pdb`));
-      execFileSync('bash', [splitSymbols, dest, path.join(symbols, `orb-${platform.name}.symbols.${label}`)], { stdio: 'inherit' });
-      fs.rmSync(path.join(dir, `${path.parse(outName).name}.pdb`), { force: true });
-    }
     fs.writeFileSync(path.join(dir, 'package.json'), `${JSON.stringify(platformManifest(platform, version, reads, ir), null, 2)}\n`);
     for (const file of LEGAL) fs.copyFileSync(path.join(repo, file), path.join(dir, file));
 
