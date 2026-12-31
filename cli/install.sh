@@ -155,6 +155,55 @@ install_via_npm() {
   fi
 }
 
+# The major number of a version or tag (`v20.0.0` -> 20); empty when it is not one.
+major_of() {
+  echo "$1" | sed -nE 's/^v?([0-9]+)\..*/\1/p'
+}
+
+# The `version` a package in the store ($HOME/.orb) states; empty when it is not installed.
+store_version() {
+  sed -nE 's/^ *"version": *"([^"]+)".*/\1/p' "$HOME/.orb/node_modules/@almadar/$1/package.json" 2>/dev/null | head -n 1
+}
+
+# Orb 20 cannot read the language packages of Orb 19 and older (@almadar/std below 18), so it cannot
+# update them in place: they are moved to $OLD_STORE, never deleted, and Orb is installed fresh.
+set_old_store_aside() {
+  OLD_STORE=""
+  NEW_MAJOR=$(major_of "$1")
+  OLD_MAJOR=$(major_of "$(store_version std)")
+  if [ -z "$NEW_MAJOR" ] || [ -z "$OLD_MAJOR" ] || [ "$NEW_MAJOR" -lt 20 ] || [ "$OLD_MAJOR" -ge 18 ]; then
+    return 0
+  fi
+  OLD_ORB=$(store_version "orb-${PLATFORM_ARCH}")
+  OLD_STORE="$HOME/.orb/old-${OLD_ORB:-orb}"
+  if [ -e "$OLD_STORE" ]; then OLD_STORE="$OLD_STORE-$(date +%s)"; fi
+  echo "Found an older Orb ${OLD_ORB}. Its packages are moved to ${OLD_STORE}."
+  mkdir -p "$OLD_STORE"
+  mv "$HOME/.orb/node_modules" "$OLD_STORE/node_modules"
+  if [ -f "$HOME/.orb/orb.lock.json" ]; then mv "$HOME/.orb/orb.lock.json" "$OLD_STORE/orb.lock.json"; fi
+}
+
+# The install failed: what it wrote is removed and the older Orb is back as it was.
+put_old_store_back() {
+  rm -rf "$HOME/.orb/node_modules" "$HOME/.orb/orb.lock.json"
+  mv "$OLD_STORE/node_modules" "$HOME/.orb/node_modules"
+  if [ -f "$OLD_STORE/orb.lock.json" ]; then mv "$OLD_STORE/orb.lock.json" "$HOME/.orb/orb.lock.json"; fi
+  rmdir "$OLD_STORE"
+}
+
+# Install again, with the orb $1, what the older store held beside the packages every install has.
+# A program's own package per platform comes with the program.
+add_old_packages() {
+  for dir in "$OLD_STORE"/node_modules/@*/* "$OLD_STORE"/node_modules/[!.@]*; do
+    if [ ! -f "$dir/package.json" ] || [ -L "$dir" ]; then continue; fi
+    name=${dir#"$OLD_STORE/node_modules/"}
+    case "$name" in *-darwin-arm64|*-darwin-x64|*-linux-arm64|*-linux-x64|*-windows-x64) continue ;; esac
+    if [ -e "$HOME/.orb/node_modules/$name" ]; then continue; fi
+    echo "Adding $name again..."
+    "$1" add "$name" --global || printf '%b\n' "${YELLOW}$name could not be added; try 'orb add $name --global' later.${NC}"
+  done
+}
+
 # Download and install
 install() {
   PLATFORM_ARCH=$(detect_platform)
@@ -228,9 +277,19 @@ install() {
     chmod +x orb
     STORE_ORB="$HOME/.orb/node_modules/@almadar/orb-${PLATFORM_ARCH}/orb"
     rm -f "$INSTALL_DIR/almadar"
+    set_old_store_aside "$VERSION"
     if ./orb update --global && [ -x "$STORE_ORB" ]; then
       rm -f "$INSTALL_DIR/orb"
       ln -s "$STORE_ORB" "$INSTALL_DIR/orb"
+      if [ -n "$OLD_STORE" ]; then
+        add_old_packages "$STORE_ORB"
+        echo "The older Orb is kept in ${OLD_STORE}; delete that folder when you no longer need it."
+      fi
+    elif [ -n "$OLD_STORE" ]; then
+      put_old_store_back
+      echo ""
+      printf '%b\n' "${RED}Orb ${VERSION} could not be set up. Your older Orb is back as it was; run this installer again later.${NC}"
+      exit 1
     else
       mv orb "$INSTALL_DIR/orb"
       echo ""
