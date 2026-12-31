@@ -60,17 +60,11 @@ test('a platform that was asked for and has no binary is an error', () => {
   assert.throws(() => built('/nonexistent', 'windows', 'x86_64-pc-windows-msvc', 'dist', 'orb.exe'), /missing build output \/nonexistent\/windows\/x86_64-pc-windows-msvc\/dist\/orb\.exe/);
 });
 
-test('the five platforms each name a build target, and Linux add-ons are glibc builds beside a static orb', () => {
+test('the five platforms each name a build target, Linux is a static orb, and none carries the Node add-on (the web shell ships it)', () => {
   assert.deepEqual(PLATFORMS.map((p) => p.name), ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64', 'windows-x64']);
   for (const p of PLATFORMS.filter((p) => p.os === 'linux')) {
     assert.match(p.target, /-musl$/);
-    assert.match(p.addonTarget, /-gnu$/);
   }
-  assert.deepEqual(PLATFORMS.map((p) => [p.build, p.addonBuild]), [
-    ['darwin', 'darwin'],
-    ['darwin', 'darwin'],
-    ['linux', 'linux-gnu'],
-    ['linux', 'linux-gnu'],
-    ['windows', 'windows'],
-  ]);
+  assert.deepEqual(PLATFORMS.map((p) => p.build), ['darwin', 'darwin', 'linux', 'linux', 'windows']);
+  assert.ok(PLATFORMS.every((p) => !('addonBuild' in p) && !('addonTarget' in p)));
 });
