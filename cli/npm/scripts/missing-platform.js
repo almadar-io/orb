@@ -9,7 +9,7 @@ function missingPlatformMessage(platform, packageName, version) {
   }
   return [
     `The Windows program of Orb ${version} is not installed (looked for ${packageName}@${version}).`,
-    'Mac and Linux are released first. If that version is not on npm yet, the Windows program is still coming.',
+    'npm may have left it out (optional packages switched off), or not list it yet: a new version takes some minutes.',
     'To install the previous Windows version:',
     `  npm view ${packageName} version`,
     '  npm install -g @almadar/orb@<the version it prints>',
