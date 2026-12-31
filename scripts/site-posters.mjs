@@ -55,8 +55,9 @@ const slug = (route) => (route.path === '/' ? 'home' : route.path.replace(/^\//,
 const documentOf = (route) => path.join(dist, route.path === '/' ? 'index.html' : path.join(route.path, 'index.html'));
 
 fs.mkdirSync(path.join(dist, 'posters'), { recursive: true });
-// the installed Chrome paints the canvas as a visitor's browser does; the bundled build draws it paler
-const browser = await chromium.launch({ channel: 'chrome', args: ['--headless=new'] });
+// Chrome for Testing, the full browser: it paints the canvas as a visitor's does (the headless shell draws it paler), and a hidden run of the
+// person's own Chrome would keep them from opening it.
+const browser = await chromium.launch({ channel: 'chromium' });
 const scratch = await browser.newPage();
 const taken = [];
 const refused = [];
